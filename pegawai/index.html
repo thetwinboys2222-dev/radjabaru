@@ -1304,8 +1304,18 @@ function _resetQty(){
   $('p_qtyDisplay').classList.add('f-placeholder');
   $('p_qtyTrigger').style.opacity = '0.4'; $('p_qtyTrigger').style.pointerEvents = 'none';
 }
+function _resetProductionFields(){
+  if($('p_jenis')) $('p_jenis').value='';
+  ['prod_model','prod_warna','prod_batch_jahit','prod_batch_packing'].forEach(id=>{const el=$(id);if(el)el.value='';});
+  ['prod_jahit_baik','prod_jahit_retur','prod_jahit_ket','prod_packing_ket'].forEach(id=>{const el=$(id);if(el)el.value='';});
+  document.querySelectorAll('.prod-size-qty,.prod-final-qty,.prod-pack-retur').forEach(el=>el.value='');
+  const total=$('prod_total_qty'); if(total) total.textContent='QTY: 0 PCS';
+  const grid=$('prod_packing_grid'); if(grid) grid.innerHTML='<div style="font-size:10px;color:rgba(255,255,255,.6);">Pilih batch untuk menampilkan rincian ukuran.</div>';
+  _updateProductionTotal();
+}
 window.cancelTransaksi = () => {
   onGantiBrand();
+  _resetProductionFields();
   showToast('Transaksi dibatalkan');
 };
 function _updateBtnSimpan(){
