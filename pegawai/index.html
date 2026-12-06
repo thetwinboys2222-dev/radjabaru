@@ -481,7 +481,7 @@
       <div class="card-label" style="color:#ffb347;display:flex;align-items:center;gap:7px;"><i class="fa-solid fa-industry"></i> Alur Produksi</div>
       <div id="produksiFlowHint" style="font-size:10px;color:rgba(255,255,255,.7);line-height:1.45;margin:4px 0 10px;"></div>
       <div id="produksiCuttingFields" style="display:none;">
-        <div class="field-group"><label class="card-label">Model</label><select class="f-input" id="prod_model"><option value="">-- pilih model --</option></select></div>
+        <div class="field-group"><label class="card-label">Model</label><select class="f-input" id="prod_model" onchange="onProductionModelChange()"><option value="">-- pilih model --</option></select></div>
         <div class="field-group"><label class="card-label">Warna</label><select class="f-input" id="prod_warna"><option value="UMUM">UMUM</option></select></div>
         <div class="field-group"><label class="card-label">Rincian hasil cutting per ukuran</label><div id="prod_size_grid" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;"></div></div>
       </div>
@@ -680,8 +680,23 @@ function _renderProductionModels(){
   const brand = $('p_brand')?.value || '';
   const rows = _prodModels.filter(m=>!brand || !m.brand_nama || String(m.brand_nama).toLowerCase()===String(brand).toLowerCase());
   const el=$('prod_model'); if(!el) return;
+  const current=el.value;
   el.innerHTML='<option value="">-- pilih model --</option>'+rows.map(m=>`<option value="${_escProd(m.nama)}">${_escProd(m.nama)}</option>`).join('');
+  if(current && rows.some(m=>m.nama===current)) el.value=current;
+  _syncProductionJobList(rows);
 }
+function _syncProductionJobList(rows){
+  if(!_prodRole()) return;
+  const names=[...new Set((rows||[]).map(m=>String(m.nama||'').trim()).filter(Boolean))].sort();
+  const job=$('p_jenis'), model=$('prod_model'); if(!job||!model) return;
+  const current=model.value||job.value;
+  resetSelect('p_jenis',names,'-- pilih model --',!$('p_brand')?.value||!names.length);
+  if(current && names.includes(current)){job.value=current;model.value=current;}
+}
+window.onProductionModelChange=()=>{
+  const model=$('prod_model')?.value||'';
+  if(model && $('p_jenis')){$('p_jenis').value=model; window.onGantiJenis();}
+};
 async function _loadProductionBatches(){
   const role=_prodRole(); if(!role || role==='cutting') return;
   const {data,error}=await invSb.from('produksi_batch').select('id,batch_code,brand,model,warna,status,cutting_total,jahit_baik,jahit_retur').in('status',role==='jahit'?['cutting']:['jahit']).order('created_at',{ascending:false});
@@ -1227,6 +1242,7 @@ function _refreshFormAfterMasterUpdate(){
 window.onGantiJenis = () => {
   const brand = $('p_brand').value;
   const jenis = $('p_jenis').value;
+  if (_prodRole() && $('prod_model') && jenis) $('prod_model').value = jenis;
   _resetQty();
   const hint = $('p_hargaHint');
   if (brand && jenis) {
