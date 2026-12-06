@@ -1039,8 +1039,8 @@ window.addEventListener('storage',function(e){
 });
 
 // Tabel Inventory (brand, model, warna, ukuran, riwayat_input_item) HANYA dibaca (select) di sini.
-// Pengecualian: transaksi + transaksi_item DITULIS saat order dibuat (lihat syncStokKeluarPesanan()
-// di bagian CHECKOUT) supaya stok otomatis berkurang, konsisten dengan hitungStokItem() di app INDEX.
+// Pengecualian: transaksi + transaksi_item BARU DITULIS setelah Gudang menekan
+// STOK AMAN di aplikasi Inventory. Checkout hanya membuat antrean pesanan.
 const SIZE_RANK={XXS:0,XS:1,S:2,M:3,L:4,XL:5,XXL:6,'2XL':6,XXXL:7,'3XL':7,'4XL':8,XXXXL:8,'5XL':9,XXXXXL:9,'6XL':10};
 function sizeSortKey(nama){
  const u=(nama||'').trim().toUpperCase();
@@ -1631,8 +1631,8 @@ function renderProduct(){
  const s=state.sel,p=P(s.pid);if(!p)return;
  const hasVar=p.colors.length>0;
  if(hasVar && !s.size){
-  const firstAvail=p.sizes.find(z=>stokFor(p,p.colors[s.color].n,z)>0);
-  if(firstAvail){s.size=firstAvail;s.qty=p.min}
+  const firstSize=p.sizes[0];
+  if(firstSize){s.size=firstSize;s.qty=p.min}
  }
  const curStok = s.size&&hasVar?stokFor(p,p.colors[s.color].n,s.size):null;
  const curColorObj = hasVar?p.colors[s.color]:null;
@@ -1690,8 +1690,8 @@ function renderProduct(){
  '<div class="opt-lbl">Warna — <span>'+esc(p.colors[s.color].n)+'</span></div>'+
  '<div class="swatches">'+p.colors.map((c,i)=>({c,i,tot:stokForColor(p,c.n)})).sort((a,b)=>(a.tot<=0)-(b.tot<=0)).map(({c,i,tot})=>{const off=tot<=0;return '<div class="sw '+(i===s.color?'on':'')+(off?' off':'')+'" title="'+esc(c.n)+(off?' — Habis':'')+'" onclick="state.sel.color='+i+';state.sel.size=\'\';state.sel.qty='+p.min+';renderProduct();renderBuyModal()"><i style="background:'+c.h+'"></i></div>'}).join('')+'</div>'+
  '<div class="opt-lbl">Ukuran — <span>'+(s.size?esc(s.size):'pilih ukuran')+'</span></div>'+
- '<div class="sizes sizes-lg">'+p.sizes.map(z=>{const st=stokFor(p,p.colors[s.color].n,z),off=st<=0;return '<div class="sz sz-lg '+(s.size===z?'on':'')+(off?' off':'')+'" '+(off?'':'onclick="state.sel.size=\''+z.replace(/'/g,"\\'")+'\';state.sel.qty=0;renderProduct();renderBuyModal()"')+'>'+(off?'<span class="sz-off-lbl">Habis</span>':esc(z))+'</div>'}).join('')+'</div>'+
- '<div class="qty-note" style="margin:6px 0 0">'+(s.size?('📦 Stok tersedia: <b>'+curStok+' pcs</b>'):'⚠️ Stok habis untuk semua ukuran warna ini')+'</div>'+
+ '<div class="sizes sizes-lg">'+p.sizes.map(z=>'<div class="sz sz-lg '+(s.size===z?'on':'')+'" onclick="state.sel.size=\''+z.replace(/'/g,"\\'")+'\';state.sel.qty=0;renderProduct();renderBuyModal()">'+esc(z)+'</div>').join('')+'</div>'+
+ '<div class="qty-note" style="margin:6px 0 0">📦 Jumlah akan diverifikasi Gudang setelah pesanan dibuat</div>'+
  (curOff?'':'<div class="pd-tap-hint" onclick="openBuyModal()">👆 <b>Ketuk foto produk</b> untuk isi jumlah &amp; pesan</div>')
  ):'<p style="color:var(--danger);font-weight:700;margin:14px 0">⚠️ Produk ini belum memiliki data stok di Inventory.</p><div class="pd-cta"><button class="btn btn-outline" disabled style="opacity:.5;cursor:not-allowed">Stok Belum Tersedia</button></div>')+
  '</div>'+
@@ -1768,8 +1768,6 @@ function unlockBodyScroll(){
 }
 function openBuyModal(){
  const s=state.sel,p=P(s.pid);if(!p||!p.colors.length)return;
- const curColorObj=p.colors[s.color];
- if(curColorObj && stokForColor(p,curColorObj.n)<=0){toast('⚠️ Warna ini stoknya habis');return}
  buyModalOpen=true;
  // Langsung tampilkan numpad begitu popup beli terbuka (misal karena gambar produk/katalog
  // diketuk) — tidak perlu lagi ketuk kolom Jumlah dulu untuk memunculkan numpad.
@@ -1833,25 +1831,11 @@ function closeNumpad(commit){
  if(isNaN(nv)||nv<1)nv=0;
  numpadOpen=false;
  if(nv>0&&p&&p.colors.length&&s.size){
-  const avail=stokFor(p,p.colors[s.color].n,s.size);
   const key=s.pid+'|'+p.colors[s.color].n+'|'+s.size;
   const ex=cart.find(c=>c.key===key);
-  const already=ex?ex.qty:0;
-  const remaining=avail-already;
-  if(avail<=0){
-   toast('⚠️ Stok varian ini habis');
-  }else if(remaining<=0){
-   toast('⚠️ Sudah '+already+' pcs di keranjang, sisa stok habis');
-  }else{
-   if(nv>remaining){
-    nv=remaining;
-    toast('⚠️ Sisa stok '+remaining+' pcs, jumlah disesuaikan');
-   }else{
-    toast('✅ '+p.name+' masuk keranjang');
-   }
-   if(ex)ex.qty+=nv;else cart.push({key,pid:s.pid,color:p.colors[s.color].n,size:s.size,qty:nv});
-   saveCart();
-  }
+  toast('✅ '+p.name+' masuk keranjang');
+  if(ex)ex.qty+=nv;else cart.push({key,pid:s.pid,color:p.colors[s.color].n,size:s.size,qty:nv});
+  saveCart();
  }
  if(s)s.qty=0;
  closeBuyModal();
@@ -1859,27 +1843,11 @@ function closeNumpad(commit){
 }
 function numpadKey(k){
  const s=state.sel,p=P(s.pid);
- let maxStok=Infinity,already=0,avail=Infinity;
- if(p&&s.size&&p.colors.length){
-  avail=stokFor(p,p.colors[s.color].n,s.size);
-  const key=s.pid+'|'+p.colors[s.color].n+'|'+s.size;
-  const ex=cart.find(c=>c.key===key);
-  already=ex?ex.qty:0;
-  maxStok=avail-already;
- }
  if(k==='back'){numpadBuf=numpadBuf.slice(0,-1)}
  else if(k==='clear'){numpadBuf=''}
  else if(numpadBuf.length<5){
   const candidate=(numpadBuf==='0'?'':numpadBuf)+k;
-  const nv=parseInt(candidate,10);
-  if(isFinite(maxStok)&&maxStok<=0){
-   toast(already>0?('⚠️ Sudah '+already+' pcs di keranjang, sisa stok habis'):'⚠️ Stok varian ini habis');
-  }else if(isFinite(maxStok)&&nv>maxStok){
-   numpadBuf=String(maxStok);
-   toast(already>0?('⚠️ Sisa stok tinggal '+maxStok+' pcs'):('⚠️ Jumlah tidak boleh melebihi stok ('+maxStok+' pcs)'));
-  }else{
-   numpadBuf=candidate;
-  }
+  numpadBuf=candidate;
  }
  const el=$('qtyInput');if(el)el.value=numpadBuf;
 }
@@ -1951,15 +1919,7 @@ function commitNumpadIfOpen(){
  const s=state.sel,p=P(s.pid);if(!p)return;
  let nv=parseInt(numpadBuf,10);
  if(isNaN(nv)||nv<1)nv=p.min;
- let maxStok=Infinity;
- if(s.size&&p.colors.length){
-  const avail=stokFor(p,p.colors[s.color].n,s.size);
-  const key=s.pid+'|'+p.colors[s.color].n+'|'+s.size;
-  const ex=cart.find(c=>c.key===key);
-  maxStok=avail-(ex?ex.qty:0);
- }
  nv=Math.max(p.min,nv);
- if(isFinite(maxStok)){if(maxStok<=0)nv=p.min;else if(nv>maxStok)nv=maxStok}
  s.qty=nv;
  numpadBuf=String(nv);
 }
@@ -1969,20 +1929,10 @@ function addSel(buy){
  if(!p.colors.length){toast('⚠️ Produk belum memiliki stok');return}
  if(!s.size){toast('⚠️ Pilih ukuran terlebih dahulu');return}
  if(!s.qty||s.qty<1){toast('⚠️ Masukkan jumlah terlebih dahulu');return}
- const avail=stokFor(p,p.colors[s.color].n,s.size);
- if(avail<=0){toast('⚠️ Stok habis untuk varian ini');return}
  const key=s.pid+'|'+p.colors[s.color].n+'|'+s.size;
  const ex=cart.find(c=>c.key===key);
- const already=ex?ex.qty:0;
- const remaining=avail-already;
- if(remaining<=0){toast('⚠️ Sudah '+already+' pcs di keranjang, sisa stok habis');return}
  let addQty=s.qty;
- if(addQty>remaining){
-  addQty=remaining;
-  toast('⚠️ Sisa stok '+remaining+' pcs, jumlah disesuaikan');
- }else{
-  toast('✅ '+p.name+' masuk keranjang');
- }
+ toast('✅ '+p.name+' masuk keranjang');
  if(ex)ex.qty+=addQty;else cart.push({key,pid:s.pid,color:p.colors[s.color].n,size:s.size,qty:addQty});
  saveCart();
  s.qty=0;
@@ -1998,22 +1948,14 @@ function renderCart(){
  setCrumb('Beranda / <b>Keranjang</b>');
  const before=cart.length;
  cart=cart.filter(c=>!!P(c.pid));
- let stokAdjusted=false;
- cart=cart.filter(c=>{
-  const p=P(c.pid);const avail=stokFor(p,c.color,c.size);
-  if(avail<=0){stokAdjusted=true;return false}
-  if(c.qty>avail){c.qty=avail;stokAdjusted=true}
-  return true
- });
- if(cart.length!==before||stokAdjusted)saveCart();
- if(stokAdjusted)toast('⚠️ Jumlah di keranjang disesuaikan otomatis dengan stok terbaru');
+ if(cart.length!==before)saveCart();
  if(!cart.length){w.innerHTML='<div class="empty-wrap"><div class="success"><div class="big" style="background:var(--navy-100);color:var(--navy-600)">🛒</div><h1>Keranjang Kosong</h1><p>Yuk mulai pilih produk konveksi favoritmu.</p><button class="btn btn-accent" onclick="go(\'catalog\')">🛍️ Belanja Sekarang</button></div></div>';return}
- const rows=cart.map((c,i)=>{const p=P(c.pid);const avail=stokFor(p,c.color,c.size);
+ const rows=cart.map((c,i)=>{const p=P(c.pid);
   const cObj=colorObjByName(p,c.color);
   const explicitImg=cObj?(p.imgByColor[(cObj.n||'').trim().toUpperCase()]||''):'';
   const baseImg=explicitImg||(p?p.img:PLACEHOLDER_IMG);
   return '<div class="c-item"><img id="cart-img-'+i+'" src="'+baseImg+'">'+
-  '<div class="inf"><b>'+esc(p.name)+'</b><div class="var">'+esc(c.color)+' • Ukuran '+esc(c.size)+' • '+priceLabel(p)+'/pcs'+(avail<c.qty?' • <span style="color:var(--danger);font-weight:700">stok hanya '+avail+'</span>':'')+'</div>'+
+  '<div class="inf"><b>'+esc(p.name)+'</b><div class="var">'+esc(c.color)+' • Ukuran '+esc(c.size)+' • '+priceLabel(p)+'/pcs</div>'+
   '<div class="row"><div class="stepper-qty"><button onclick="cQty('+i+',-1)">−</button><input value="'+c.qty+'" type="text" inputmode="numeric" pattern="[0-9]*" oninput="this.value=this.value.replace(/[^0-9]/g,\'\')" onchange="cSetQty('+i+',this.value)" onblur="cSetQty('+i+',this.value)"><button onclick="cQty('+i+',1)">+</button></div>'+
   '<span class="est">'+fmt(c.qty*p.est[0])+'</span>'+
   '<button class="rm" onclick="cRm('+i+')">🗑 Hapus</button></div></div></div>'}).join('');
@@ -2042,19 +1984,14 @@ function renderCart(){
 }
 function cQty(i,d){
  const c=cart[i],p=P(c.pid);if(!p)return;
- const avail=stokFor(p,c.color,c.size);
- if(d>0){if(avail<=c.qty){toast('⚠️ Stok tidak mencukupi');return}}
  c.qty=Math.max(p.min,c.qty+d);
- if(avail)c.qty=Math.min(c.qty,avail);
  saveCart();renderCart();
 }
 function cSetQty(i,v){
  const c=cart[i],p=P(c.pid);if(!p)return;
- const avail=stokFor(p,c.color,c.size);
  let nv=parseInt(v,10);
  if(isNaN(nv)||nv<1)nv=p.min;
  nv=Math.max(p.min,nv);
- if(avail){if(avail<=0){toast('⚠️ Stok tidak mencukupi');nv=p.min}else if(nv>avail){nv=avail;toast('⚠️ Jumlah disesuaikan dengan stok tersedia')}}
  c.qty=nv;saveCart();renderCart();
 }
 function cRm(i){cart.splice(i,1);saveCart();renderCart();toast('Item dihapus dari keranjang')}
@@ -2170,7 +2107,9 @@ function toggleCheckoutPriority(idx,btn){
   }
  }
 }
-// Kurangi stok Inventory otomatis: setiap grup brand+model di keranjang jadi satu baris
+// Sinkron stok dilakukan setelah Gudang mengonfirmasi di aplikasi Inventory.
+// Checkout hanya membuat antrean pesanan; tidak ada transaksi Inventory pada tahap ini.
+// Setiap grup brand+model nantinya menjadi satu baris `transaksi` setelah tombol STOK AMAN.
 // `transaksi` (header) + baris-baris `transaksi_item` (warna/ukuran/qty), meniru persis
 // pola simpanTransaksi() di app INDEX supaya hitungStokItem() ikut menghitungnya sebagai keluar.
 // Semua transaksi yang masuk dari aplikasi Pesanan Online ini dicatat sebagai
@@ -2191,6 +2130,10 @@ function formatInventoryTimestamp(timestamp){
  };
 }
 async function syncStokKeluarPesanan(code,cartSnapshot,orderCreatedAt){
+ // Checkout tidak lagi memotong stok. Pemotongan hanya boleh dilakukan setelah
+ // Gudang menekan STOK AMAN di aplikasi Inventory.
+ return true;
+ /* Legacy implementation retained below for reference; unreachable by design. */
  if(!sb)return false;
  if(isLockedHistoricalOrder(new Date(orderCreatedAt).getTime())){
   console.warn('[Sync] Periode historis terkunci, sinkronisasi dilewati:',code);
@@ -2315,7 +2258,6 @@ async function placeOrder(){
  const btnBuatPesanan=document.querySelector('#coWrap .btn-accent.btn-block');
  if(btnBuatPesanan){btnBuatPesanan.disabled=true;btnBuatPesanan.style.opacity='0.6';btnBuatPesanan.textContent='⏳ Memproses...'}
  try{
- for(const c of cart){const p=P(c.pid);if(!p)continue;const avail=stokFor(p,c.color,c.size);if(avail<c.qty){toast('⚠️ Stok '+p.name+' ('+c.color+', '+c.size+') tidak mencukupi lagi');return}}
  const code=state.draftCode||('TRX-'+String(Math.floor(Math.random()*90000)+10000).padStart(5,'0'));
  const items=cart.map(c=>({pid:c.pid,brand:P(c.pid)?.brand||'',name:P(c.pid)?.name||'',color:c.color,size:c.size,qty:c.qty,est:P(c.pid)?.est||[0,0]}));
  const cartSnapshot=cart.slice();
@@ -2325,24 +2267,17 @@ async function placeOrder(){
  const priorityItems=(state.priorityItems||[]).map(idx=>code+'__'+idx);
  orders.unshift({code,ts:orderCreatedAt,stage:0,statusBayar:'belum_lunas',mine:true,synced:false,items,note,priorityItems});
  LS.set('rj_orders',orders);state.lastOrder=code;state.draftCode=null;state.note='';state.priorityItems=[];cart=[];saveCart();
- // Sinkron ke server (produksi_orders + potong stok Inventory) DIDULUKAN dan
- // dipisah dari urusan tampilan (popup), supaya kalau nanti ada error di UI
- // popup, sinkronisasi stok Inventory tetap sudah selesai duluan dan tidak ikut gagal.
+ // Sinkron ke server hanya membuat antrean pesanan.
+ // Stok TIDAK dipotong di sini; Gudang akan memeriksa jumlah aktual di Inventory.
  if(sb){
   let orderSynced=false;
   try{const {error}=await sb.from(ORDERS_TABLE).insert({order_code:code,items,stage:0,note,priority_items:priorityItems});
    if(error)throw error;
    orderSynced=true;
-  }catch(e){console.error(e);toast('⚠️ Pesanan tersimpan lokal, tapi gagal sync ke server — stok Inventory TIDAK dipotong. Coba "Sinkron Ulang" di Admin nanti.')}
-  // PERBAIKAN: stok Inventory hanya dipotong kalau pesanan BENAR-BENAR berhasil tersimpan
-  // di server (produksi_orders). Sebelumnya syncStokKeluarPesanan() selalu dipanggil di sini
-  // TANPA syarat, walau insert di atas gagal — akibatnya stok Inventory bisa berkurang padahal
-  // pesanannya sendiri tidak pernah tercatat di server (data jadi tidak konsisten/tidak terlacak).
-  if(orderSynced){
-   const o=orders.find(x=>x.code===code);
-   if(o)o.synced=await syncStokKeluarPesanan(code,cartSnapshot,orderCreatedAt);
-   LS.set('rj_orders',orders);
-  }
+   }catch(e){console.error(e);toast('⚠️ Pesanan tersimpan lokal, tapi gagal sync ke server. Coba sinkron ulang dari Admin.')}
+  const o=orders.find(x=>x.code===code);
+  if(o)o.synced=orderSynced;
+  LS.set('rj_orders',orders);
  }
  try{showOrderModal(code)}
  catch(e){console.error('Gagal menampilkan popup konfirmasi:',e);toast('✅ Pesanan '+code+' berhasil dibuat');navStack=[];go('home')}
@@ -2952,7 +2887,7 @@ function orderBody(o,i,showPill){
  if(showPill===undefined)showPill=true;
  const hasNote=!!(o.note&&o.note.trim());
  const stagePill=o.stage===0
-  ?(o.synced===false?'<button class="btn btn-accent btn-sm" disabled title="Sinkronkan pesanan ke server dulu sebelum konfirmasi">✅ Konfirmasi</button>':'<button class="btn btn-accent btn-sm" onclick="setStage('+i+',1)">✅ Konfirmasi</button>')
+  ?'<button class="btn btn-outline btn-sm" disabled title="Pengecekan stok dilakukan di aplikasi Inventory">⏳ Menunggu cek Inventory</button>'
   :'<span class="stage-pill ord-stage final">'+STAGES[o.stage][0]+' '+STAGES[o.stage][1]+'</span>';
  return '<div class="top"><span class="code">'+o.code+'</span>'+
  (hasNote?'<span title="Ada catatan dari vendor" style="background:var(--warn-soft);color:var(--warn);font-size:11px;font-weight:800;padding:2px 8px;border-radius:20px;margin-left:6px">🔔 CATATAN</span>':'')+
@@ -2999,20 +2934,16 @@ function itemQtyStep(oi,ii,d){
  if(o.statusBayar==='lunas'){toast('🔒 Pesanan sudah LUNAS — item tidak bisa diubah');return}
  if(isLockedHistoricalOrder(o)){toast('🔒 Periode 12–18 September 2026 sudah dikunci');return}
  const newQty=Math.max(1,(+it.qty||1)+d);
- if(!checkStokCukup(it,newQty))return;
  it.qty=newQty;
  saveOrderItems(o);
- syncItemChangeToInventory(o,it,'update');
 }
 function itemQtySet(oi,ii,val){
  const o=orders[oi];if(!o)return;const it=o.items[ii];if(!it)return;
  if(o.statusBayar==='lunas'){toast('🔒 Pesanan sudah LUNAS — item tidak bisa diubah');renderAdmin();return}
  if(isLockedHistoricalOrder(o)){toast('🔒 Periode 12–18 September 2026 sudah dikunci');renderAdmin();return}
  const v=Math.max(1,parseInt(val)||1);
- if(!checkStokCukup(it,v)){renderAdmin();return}
  it.qty=v;
  saveOrderItems(o);
- syncItemChangeToInventory(o,it,'update');
 }
 // Cek stok tersedia sebelum qty dinaikkan. stokFor() sudah menghitung stok bersih (sudah
 // memperhitungkan qty item ini yang sudah terpotong sebelumnya), jadi selisih kenaikannya
@@ -3036,7 +2967,6 @@ function removeOrderItem(oi,ii){
  o.items.splice(ii,1);
  if(state.editItem&&state.editItem.oi===oi)state.editItem=null;
  saveOrderItems(o);
- syncItemChangeToInventory(o,removed,'delete');
 }
 function toggleAddItem(oi){
  const o=orders[oi];if(o&&o.statusBayar==='lunas'){toast('🔒 Pesanan sudah LUNAS — item tidak bisa diubah');return}
@@ -3070,13 +3000,10 @@ function confirmAddItem(oi){
  const p=P(s.pid);if(!p){toast('⚠️ Produk tidak ditemukan');return}
  if(!s.color||!s.size){toast('⚠️ Pilih warna & ukuran dulu');return}
  const qty=Math.max(1,parseInt(s.qty)||1);
- const avail=stokFor(p,s.color,s.size);
- if(qty>avail){toast('⚠️ STOK TIDAK CUKUP — Total stok '+p.name+' ('+s.color+', '+s.size+') hanya '+avail+' pcs');return}
  const newItem={pid:s.pid,brand:p.brand||'',name:p.name,color:s.color,size:s.size,qty,est:p.est||[0,0]};
  o.items.push(newItem);
  state.addItemFor=null;
  saveOrderItems(o);
- syncItemChangeToInventory(o,newItem,'add');
  toast('➕ Item ditambahkan ke '+o.code);
 }
 // Simpan perubahan `items` ke localStorage + coba sinkron ke produksi_orders.items di Supabase.
@@ -3094,6 +3021,10 @@ function saveOrderItems(o){
 // di app Inventory. Cari baris transaksi lewat order_code + brand + model (ini pola yang sama
 // dipakai syncStokKeluarPesanan() waktu pesanan pertama kali dibuat).
 async function syncItemChangeToInventory(o,item,mode){
+ // Orderwijzigingen in Pesanan zijn alleen een wijziging van de aanvraag. De
+ // voorraadtransactie wordt uitsluitend aangemaakt vanuit Inventory na STOK AMAN.
+ return;
+ /* Legacy implementation retained below for reference; unreachable by design. */
  if(!sb)return;
  if(isLockedHistoricalOrder(o)){console.warn('[Sync] Periode historis terkunci, perubahan item dilewati:',o.code);return}
  if(o.synced===false)return; // pesanan ini belum pernah sinkron stok — nanti ikut kebawa saat "Sinkron Ulang"
@@ -3223,13 +3154,8 @@ async function retryOrderSync(i){
    const {error}=await sb.from(ORDERS_TABLE).insert({order_code:o.code,items:o.items,stage:o.stage||0,note:o.note||'',priority_items:o.priorityItems||[]});
    if(error)throw error;
   }
-  const ok=await syncStokKeluarPesanan(o.code,o.items,o.ts);
-  if(!ok)throw new Error('Sinkron stok belum selesai untuk semua item');
-  // PERBAIKAN: o.synced baru ditandai true SETELAH sinkron stok Inventory selesai (bukan
-  // sebelumnya) — supaya kalau admin sempat menekan Hapus tepat di tengah proses ini,
-  // delOrder() tidak keliru menganggap prosesnya sudah selesai.
   o.synced=true;LS.set('rj_orders',orders);
-  toast('✅ Pesanan '+o.code+' berhasil disinkron & stok dipotong');
+  toast('✅ Pesanan '+o.code+' berhasil disinkron. Stok menunggu verifikasi Inventory.');
   renderAdmin();
  }catch(e){console.error(e);toast('❌ Gagal sinkron ulang: '+(e.message||e.code||'unknown error'))}
 }

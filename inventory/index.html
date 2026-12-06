@@ -3994,14 +3994,18 @@ async function fetchBayarSebagianData() {
         if (title) title.textContent = orderCode;
         wrap.innerHTML = items.length ? items.map((it, idx) => {
             const model = it.name || it.nama || it.productName || it.model || it.pid || '—';
+            const brand = it.brand || it.brand_name || it.brandName || '';
             const size = it.size || it.ukuran || '';
             const color = it.warna || it.color || '';
             const qty = Math.max(0, Number(it.qty || 0));
+            const stokAktual = typeof hitungStokItem === 'function'
+                ? Math.max(0, Number(hitungStokItem(model, color, size, brand) || 0))
+                : 0;
             return '<div class="edit-pesanan-row" data-index="' + idx + '">' +
                 '<div class="edit-pesanan-model"><div class="edit-pesanan-model-top"><b>' + _escPesanan(model) + '</b><button type="button" class="edit-pesanan-delete" title="Hapus item" aria-label="Hapus item" onclick="hapusItemEditPesanan(this)"><i class="fa-regular fa-trash-can"></i> HAPUS</button></div><small>Item ' + (idx + 1) + '</small></div>' +
                 '<label>SIZE<input class="edit-pesanan-field" data-field="size" value="' + _escPesanan(size) + '"></label>' +
                 '<label>WARNA<input class="edit-pesanan-field" data-field="warna" value="' + _escPesanan(color) + '"></label>' +
-                '<label>QTY<input class="edit-pesanan-field edit-pesanan-qty" data-field="qty" type="number" min="0" step="1" value="' + qty + '"></label>' +
+                '<label>QTY<input class="edit-pesanan-field edit-pesanan-qty" data-field="qty" type="number" min="0" step="1" value="' + qty + '"><small style="display:block;margin-top:4px;color:' + (stokAktual < qty ? '#dc2626' : '#64748b') + ';font-size:10px;">Stok saat ini: <b>' + stokAktual + ' pcs</b></small></label>' +
                 '</div>';
         }).join('') : '<div style="padding:24px;text-align:center;color:#64748b;font-size:12px;">Pesanan ini belum memiliki item.</div>';
         modal.dataset.orderCode = orderCode;
@@ -4027,6 +4031,54 @@ async function fetchBayarSebagianData() {
         if (!row) return;
         row.classList.add('is-removed');
         row.style.display = 'none';
+    }
+
+    async function _validatePesananStock(items, orderCode) {
+        const requested = new Map();
+        (items || []).forEach(item => {
+            const brand = String(item.brand || item.brand_name || item.brandName || '').trim().toUpperCase();
+            const model = String(item.name || item.nama || item.productName || item.model || '').trim().toUpperCase();
+            const warna = String(item.warna ?? item.color ?? '').trim().toUpperCase();
+            const ukuran = String(item.ukuran ?? item.size ?? '').trim().toUpperCase();
+            const key = [brand, model, warna, ukuran].join('||');
+            requested.set(key, (requested.get(key) || 0) + Math.max(0, Number(item.qty || 0)));
+        });
+
+        const existing = new Map();
+        if (orderCode) {
+            const { data: headers, error: headerError } = await sbClient
+                .from('transaksi').select('id,brand,model').eq('order_code', orderCode);
+            if (headerError) throw headerError;
+            for (const header of (headers || [])) {
+                const { data: rows, error: itemError } = await sbClient
+                    .from('transaksi_item').select('warna,ukuran,qty').eq('transaksi_id', header.id);
+                if (itemError) throw itemError;
+                (rows || []).forEach(row => {
+                    const key = [header.brand, header.model, row.warna, row.ukuran]
+                        .map(v => String(v ?? '').trim().toUpperCase()).join('||');
+                    existing.set(key, (existing.get(key) || 0) + Number(row.qty || 0));
+                });
+            }
+        }
+
+        const { data: stockRows, error: stockError } = await sbClient
+            .from('v_stok_ringkas').select('brand,model,warna,ukuran,stok');
+        if (stockError) throw stockError;
+        const available = new Map((stockRows || []).map(row => [
+            [row.brand, row.model, row.warna, row.ukuran]
+                .map(v => String(v ?? '').trim().toUpperCase()).join('||'),
+            Number(row.stok || 0)
+        ]));
+
+        for (const [key, qty] of requested) {
+            const currentOrderQty = existing.get(key) || 0;
+            const additionalNeeded = Math.max(0, qty - currentOrderQty);
+            const stock = Math.max(0, available.get(key) || 0);
+            if (additionalNeeded > stock) {
+                const [, model, warna, ukuran] = key.split('||');
+                throw new Error('Stok '+model+' '+warna+'/'+ukuran+' hanya '+stock+' pcs. Ubah jumlah Gudang sebelum menekan STOK AMAN.');
+            }
+        }
     }
 
     // produksi_orders.items dan transaksi_item adalah dua data yang berbeda.
@@ -4060,14 +4112,29 @@ async function fetchBayarSebagianData() {
             else group.items.push({ key: itemKey, warna: color, ukuran: size, qty: Math.max(0, Number(it.qty || 0)) });
         });
 
-        const { data: headers, error: headerError } = await sbClient
+        let { data: headers, error: headerError } = await sbClient
             .from('transaksi').select('id,brand,model').eq('order_code', orderCode);
         if (headerError) throw headerError;
-        if (!headers?.length && groups.size) throw new Error('Transaksi Riwayat untuk pesanan belum tersedia');
 
         for (const group of groups.values()) {
-            const header = headers.find(h => String(h.brand || '') === String(group.brand || '') && String(h.model || '') === String(group.model || ''));
-            if (!header) throw new Error('Transaksi ' + (group.model || 'pesanan') + ' belum tersedia');
+            let header = (headers || []).find(h => String(h.brand || '') === String(group.brand || '') && String(h.model || '') === String(group.model || ''));
+            if (!header) {
+                const model = (masterData.model || []).find(m =>
+                    String(m.brandNama || '').trim().toUpperCase() === String(group.brand || '').trim().toUpperCase() &&
+                    String(m.nama || '').trim().toUpperCase() === String(group.model || '').trim().toUpperCase()
+                );
+                const now = new Date();
+                const tanggal = now.toLocaleDateString('id-ID', { day:'2-digit', month:'short', year:'numeric' });
+                const jam = now.toLocaleTimeString('id-ID', { hour:'2-digit', minute:'2-digit' });
+                const { data: insertedHeader, error: insertHeaderError } = await sbClient.from('transaksi').insert({
+                    vendor: 'BANG FARID', brand: group.brand, model: group.model,
+                    harga: Number(model?.harga || 0), harga_modal: Number(model?.hargaModal || 0),
+                    status: 'credit', order_code: orderCode, tanggal, jam
+                }).select('id,brand,model').single();
+                if (insertHeaderError) throw insertHeaderError;
+                header = insertedHeader;
+                headers = [...(headers || []), header];
+            }
             const { data: current, error: itemError } = await sbClient
                 .from('transaksi_item').select('id,warna,ukuran,qty').eq('transaksi_id', header.id);
             if (itemError) throw itemError;
@@ -4120,7 +4187,6 @@ async function fetchBayarSebagianData() {
         try {
             const { error } = await externalRepository.pesanan.updateItems(orderCode, items);
             if (error) throw error;
-            await _syncPesananItemsToTransaksi(orderCode, items);
             order.items = items;
             // Tetap tandai sebagai draft sampai konfirmasi database benar-benar sukses.
             _setPesananDraft(orderCode, true);
@@ -4137,7 +4203,7 @@ async function fetchBayarSebagianData() {
         } finally {
             if (saveBtn) {
                 saveBtn.disabled = false;
-                saveBtn.innerHTML = lanjutKonfirmasi ? '<i class="fa-solid fa-check"></i> KONFIRMASI' : '<i class="fa-solid fa-floppy-disk"></i> SIMPAN';
+                saveBtn.innerHTML = lanjutKonfirmasi ? '<i class="fa-solid fa-check"></i> STOK AMAN' : '<i class="fa-solid fa-floppy-disk"></i> SIMPAN';
             }
         }
     }
@@ -4160,6 +4226,10 @@ async function fetchBayarSebagianData() {
             if (!sbClient) { showToast('❌ Tidak ada koneksi ke server'); return; }
             if (btnEl) { btnEl.disabled = true; btnEl.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i>'; }
             try {
+                const currentOrder = _pesananOrdersCache.find(o => String(o.order_code) === String(orderCode));
+                if (!currentOrder) throw new Error('Data pesanan tidak ditemukan. Muat ulang daftar pesanan.');
+                await _validatePesananStock(currentOrder.items || [], orderCode);
+                await _syncPesananItemsToTransaksi(orderCode, currentOrder.items || []);
                 const { data: updRows, error } = await externalRepository.pesanan.confirm(orderCode);
                 if (error) throw error;
                 // PERBAIKAN: Supabase TIDAK mengembalikan error kalau update-nya tidak match baris
@@ -14280,7 +14350,7 @@ function updateSSK(tab, rowId) {
             <div id="edit-pesanan-items" style="padding:10px 16px 16px;overflow-y:auto;display:flex;flex-direction:column;gap:9px;"></div>
                 <div style="display:flex;gap:8px;padding:12px 16px 16px;border-top:1px solid #e2e8f0;flex-shrink:0;">
                 <button id="edit-pesanan-save" onclick="simpanEditPesanan(false)" style="flex:1;padding:11px;border:0;border-radius:10px;background:#0f766e;color:#fff;font-size:10px;font-weight:900;cursor:pointer;"><i class="fa-solid fa-floppy-disk"></i> SIMPAN</button>
-                <button id="edit-pesanan-confirm" onclick="simpanEditPesanan(true)" style="flex:1.35;padding:11px;border:0;border-radius:10px;background:linear-gradient(90deg,#16a34a,#22c55e);color:#fff;font-size:10px;font-weight:900;cursor:pointer;"><i class="fa-solid fa-check"></i> KONFIRMASI</button>
+                <button id="edit-pesanan-confirm" onclick="simpanEditPesanan(true)" style="flex:1.35;padding:11px;border:0;border-radius:10px;background:linear-gradient(90deg,#16a34a,#22c55e);color:#fff;font-size:10px;font-weight:900;cursor:pointer;"><i class="fa-solid fa-check"></i> STOK AMAN</button>
             </div>
         </div>
     </div>

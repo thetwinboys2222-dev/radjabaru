@@ -476,6 +476,27 @@
       <div class="harga-hint show" id="p_hargaHint">Harga satuan: <b>Rp 0</b></div>
     </div>
 
+    <!-- FORM PRODUKSI: hanya muncul untuk bagian Cutting, Jahit, atau Packing -->
+    <div class="card" id="produksiFormCard" style="display:none;border:1px solid rgba(255,140,0,.38);background:rgba(255,140,0,.07);">
+      <div class="card-label" style="color:#ffb347;display:flex;align-items:center;gap:7px;"><i class="fa-solid fa-industry"></i> Alur Produksi</div>
+      <div id="produksiFlowHint" style="font-size:10px;color:rgba(255,255,255,.7);line-height:1.45;margin:4px 0 10px;"></div>
+      <div id="produksiCuttingFields" style="display:none;">
+        <div class="field-group"><label class="card-label">Model</label><select class="f-input" id="prod_model"><option value="">-- pilih model --</option></select></div>
+        <div class="field-group"><label class="card-label">Warna</label><select class="f-input" id="prod_warna"><option value="UMUM">UMUM</option></select></div>
+        <div class="field-group"><label class="card-label">Rincian hasil cutting per ukuran</label><div id="prod_size_grid" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;"></div></div>
+      </div>
+      <div id="produksiJahitFields" style="display:none;">
+        <div class="field-group"><label class="card-label">Batch Cutting</label><select class="f-input" id="prod_batch_jahit"><option value="">-- pilih batch --</option></select></div>
+        <div class="field-row2 field-group"><div><label class="card-label">Hasil jahit baik</label><input class="f-input" id="prod_jahit_baik" type="number" min="0" placeholder="0"></div><div><label class="card-label">Retur jahit</label><input class="f-input" id="prod_jahit_retur" type="number" min="0" placeholder="0"></div></div>
+        <div class="field-group"><label class="card-label">Keterangan retur</label><input class="f-input" id="prod_jahit_ket" placeholder="opsional"></div>
+      </div>
+      <div id="produksiPackingFields" style="display:none;">
+        <div class="field-group"><label class="card-label">Batch Cutting</label><select class="f-input" id="prod_batch_packing" onchange="onProductionBatchChange()"><option value="">-- pilih batch --</option></select></div>
+        <div id="prod_packing_grid" style="display:grid;gap:7px;"></div>
+        <div class="field-group"><label class="card-label">Keterangan koreksi packing</label><input class="f-input" id="prod_packing_ket" placeholder="contoh: cacat jahitan/warna"></div>
+      </div>
+    </div>
+
     <div class="card ringkasan-card" id="ringkasanCard">
       <button class="ringkasan-cancel-btn" onclick="cancelTransaksi()" title="Batalkan"><i class="fa-solid fa-xmark"></i></button>
       <div class="ringkasan-label">Cek dulu sebelum simpan</div>
@@ -563,6 +584,11 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 const SUPABASE_URL = "https://zekapkummftbpgyfcemr.supabase.co";
 const SUPABASE_ANON_KEY = 'sb_publishable_uhI2424t32ar_rVLkAfZ5w_FnsTU_YL';
 const sb = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+// Database Inventory dibaca/tulis khusus untuk alur produksi. Payroll tetap
+// memakai koneksi di atas agar laporan upah lama tidak berubah.
+const INVENTORY_URL = 'https://lkguasmeqbucsserqujd.supabase.co';
+const INVENTORY_ANON_KEY = 'sb_publishable_3sXr47QVZJgN26MDELyc5A_99WcLLOt';
+const invSb = createClient(INVENTORY_URL, INVENTORY_ANON_KEY);
 
 const COL = { master: 'payroll_master', harga: 'payroll_harga', input: 'payroll_input', pinjaman: 'payroll_pinjaman', bayar: 'payroll_bayar', tambahan: 'tambahan' };
 const LS_KEY = 'radja_input_last_nama';
@@ -608,6 +634,105 @@ function todayBadgeLabel(){
   const bulan = ['JAN','FEB','MAR','APR','MEI','JUN','JUL','AGU','SEP','OKT','NOV','DES'];
   const d = new Date();
   return String(d.getDate()).padStart(2,'0') + ' ' + bulan[d.getMonth()] + ' ' + d.getFullYear();
+}
+
+const PROD_SIZES = ['XS','S','M','L','XL','XXL'];
+let _prodModels = [];
+let _prodBatches = [];
+function _prodRole(){
+  const bagian = String((MASTER.pegawaiData[$('p_nama')?.value]||{}).bagian||'').toLowerCase();
+  if (bagian.includes('cut')) return 'cutting';
+  if (bagian.includes('jahit') || bagian.includes('sew')) return 'jahit';
+  if (bagian.includes('pack')) return 'packing';
+  return '';
+}
+function _prodSetVisible(id, visible){ const el=$(id); if(el) el.style.display=visible?'':'none'; }
+function _prodBatchLabel(b){ return `${b.batch_code} • ${b.brand} / ${b.model} • ${b.cutting_total} pcs`; }
+async function _loadProductionMasters(){
+  if (!$('produksiFormCard') || !_prodRole()) return;
+  try {
+    const [models, colors, sizes, brands] = await Promise.all([
+      invSb.from('model').select('id,nama,brand_nama').order('nama'),
+      invSb.from('warna').select('nama').order('nama'),
+      invSb.from('ukuran').select('nama').order('id'),
+      invSb.from('brand').select('nama').order('nama')
+    ]);
+    _prodModels = models.data || [];
+    const invBrands = (brands.data||[]).map(x=>x.nama).filter(Boolean);
+    if (invBrands.length && _prodRole()) {
+      const current = $('p_brand')?.value;
+      resetSelect('p_brand', invBrands, '-- pilih brand --', false);
+      if (current && invBrands.includes(current)) $('p_brand').value = current;
+    }
+    const warna = (colors.data||[]).map(x=>x.nama).filter(Boolean);
+    const sizeNames = [...new Set((sizes.data||[]).map(x=>String(x.nama||'').toUpperCase()).filter(Boolean))];
+    const usedSizes = sizeNames.length ? sizeNames : PROD_SIZES;
+    const ws = $('prod_warna');
+    if(ws) ws.innerHTML = ['UMUM',...warna.filter(x=>x!=='UMUM')].map(x=>`<option value="${_escProd(x)}">${_escProd(x)}</option>`).join('');
+    const grid = $('prod_size_grid');
+    if(grid) grid.innerHTML = usedSizes.map(s=>`<label style="font-size:10px;color:#fff;">${_escProd(s)}<input class="f-input prod-size-qty" data-size="${_escProd(s)}" type="number" min="0" placeholder="0" style="margin-top:3px;"></label>`).join('');
+    _renderProductionModels();
+    await _loadProductionBatches();
+  } catch(e) { console.warn('Master produksi belum tersedia:', e); }
+}
+function _escProd(v){ return String(v??'').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function _renderProductionModels(){
+  const brand = $('p_brand')?.value || '';
+  const rows = _prodModels.filter(m=>!brand || !m.brand_nama || String(m.brand_nama).toLowerCase()===String(brand).toLowerCase());
+  const el=$('prod_model'); if(!el) return;
+  el.innerHTML='<option value="">-- pilih model --</option>'+rows.map(m=>`<option value="${_escProd(m.nama)}">${_escProd(m.nama)}</option>`).join('');
+}
+async function _loadProductionBatches(){
+  const role=_prodRole(); if(!role || role==='cutting') return;
+  const {data,error}=await invSb.from('produksi_batch').select('id,batch_code,brand,model,warna,status,cutting_total,jahit_baik,jahit_retur').in('status',role==='jahit'?['cutting']:['jahit']).order('created_at',{ascending:false});
+  if(error) throw error; _prodBatches=data||[];
+  ['prod_batch_jahit','prod_batch_packing'].forEach(id=>{const el=$(id); if(el) el.innerHTML='<option value="">-- pilih batch --</option>'+_prodBatches.map(b=>`<option value="${b.id}">${_escProd(_prodBatchLabel(b))}</option>`).join('');});
+  _renderPackingRows();
+}
+function _renderPackingRows(){
+  const id=Number($('prod_batch_packing')?.value||0), b=_prodBatches.find(x=>Number(x.id)===id), el=$('prod_packing_grid'); if(!el) return;
+  if(!b){el.innerHTML='<div style="font-size:10px;color:rgba(255,255,255,.6);">Pilih batch untuk menampilkan rincian ukuran.</div>';return;}
+  invSb.from('produksi_batch_item').select('ukuran,qty_cutting,retur_jahit,qty_final').eq('batch_id',id).order('id').then(({data,error})=>{
+    if(error){el.innerHTML='<div style="font-size:10px;color:#ff9b9b;">Gagal memuat ukuran batch.</div>';return;}
+    el.innerHTML=(data||[]).map(x=>`<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;align-items:end;"><div style="font-size:10px;color:#fff;font-weight:800;">${_escProd(x.ukuran)}<small style="display:block;color:#a9b5c6;font-weight:500;">Cut ${x.qty_cutting} · Retur jahit ${x.retur_jahit||0}</small></div><label style="font-size:9px;color:#fff;">Final baik<input class="f-input prod-final-qty" data-size="${_escProd(x.ukuran)}" data-cut="${x.qty_cutting}" data-jahit-retur="${x.retur_jahit||0}" type="number" min="0" placeholder="0" style="margin-top:3px;"></label><label style="font-size:9px;color:#fff;">Retur packing<input class="f-input prod-pack-retur" data-size="${_escProd(x.ukuran)}" type="number" min="0" placeholder="0" style="margin-top:3px;"></label></div>`).join('');
+  });
+}
+window.onProductionBatchChange=()=>_renderPackingRows();
+async function _saveProductionData(nama, bagian){
+  const role=_prodRole();
+  if(role==='cutting'){
+    const brand=$('p_brand').value, model=$('prod_model').value, warna=$('prod_warna').value||'UMUM';
+    const items=[...document.querySelectorAll('.prod-size-qty')].map(el=>({ukuran:el.dataset.size,qty:Number(el.value||0)})).filter(x=>x.qty>0);
+    const total=items.reduce((s,x)=>s+x.qty,0); if(!brand||!model||!items.length) throw new Error('Lengkapi model dan minimal satu hasil ukuran Cutting.');
+    const code='CUT-'+new Date().toISOString().replace(/\D/g,'').slice(0,14)+'-'+Math.random().toString(36).slice(2,6).toUpperCase();
+    const {data:b,error:be}=await invSb.from('produksi_batch').insert({batch_code:code,brand,model,warna,status:'cutting',cutting_total:total,catatan:`Input Cutting oleh ${nama}`}).select().single(); if(be) throw be;
+    const {error:ie}=await invSb.from('produksi_batch_item').insert(items.map(x=>({batch_id:b.id,ukuran:x.ukuran,qty_cutting:x.qty}))); if(ie) throw ie;
+    const now=new Date(), {data:ri,error:re}=await invSb.from('riwayat_input').insert({mode:'masuk',brand,model,keterangan:`CUTTING ${code} | ${nama}`,tanggal:now.toLocaleDateString('id-ID'),jam:now.toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'})}).select().single(); if(re) throw re;
+    const {error:rie}=await invSb.from('riwayat_input_item').insert(items.map(x=>({riwayat_input_id:ri.id,warna,ukuran:x.ukuran,qty:x.qty}))); if(rie) throw rie;
+    return `✅ Cutting ${code} masuk stok: ${total} pcs`;
+  }
+  const batchId=Number($(role==='jahit'?'prod_batch_jahit':'prod_batch_packing')?.value||0); if(!batchId) throw new Error('Pilih batch produksi.');
+  const {data:batch,error:be}=await invSb.from('produksi_batch').select('*,produksi_batch_item(*)').eq('id',batchId).single(); if(be) throw be;
+  if(role==='jahit'){
+    const baik=Math.max(0,Number($('prod_jahit_baik').value||0)), retur=Math.max(0,Number($('prod_jahit_retur').value||0));
+    if(baik+retur!==Number(batch.cutting_total)) throw new Error(`Total Jahit harus ${batch.cutting_total} pcs (baik + retur).`);
+    const {error}=await invSb.from('produksi_jahit_log').insert({batch_id:batchId,qty_baik:baik,qty_retur:retur,keterangan:$('prod_jahit_ket').value.trim()}); if(error) throw error;
+    const {error:up}=await invSb.from('produksi_batch').update({status:'jahit',jahit_baik:baik,jahit_retur:retur,updated_at:new Date().toISOString()}).eq('id',batchId); if(up) throw up;
+    return `✅ Hasil Jahit tersimpan. Stok belum dikurangi sampai Packing.`;
+  }
+  const finals=[...document.querySelectorAll('.prod-final-qty')], packs=[...document.querySelectorAll('.prod-pack-retur')]; if(!finals.length) throw new Error('Rincian ukuran belum tersedia.');
+  let totalFinal=0, totalRetur=0; for(const f of finals){const p=packs.find(x=>x.dataset.size===f.dataset.size), baik=Number(f.value||0), rp=Number(p?.value||0), rj=Number(f.dataset.jahitRetur||0), cut=Number(f.dataset.cut||0); if(baik+rp+rj!==cut) throw new Error(`Ukuran ${f.dataset.size}: final + retur packing + retur jahit harus ${cut} pcs.`); totalFinal+=baik; totalRetur+=rp;}
+  const now=new Date(), {data:ri,error:re}=await invSb.from('riwayat_input').insert({mode:'retur',brand:batch.brand,model:batch.model,keterangan:`PACKING batch ${batch.batch_code} | retur jahit ${batch.jahit_retur||0} pcs + retur packing ${totalRetur} pcs | ${$('prod_packing_ket').value.trim()}`,tanggal:now.toLocaleDateString('id-ID'),jam:now.toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'})}).select().single(); if(re) throw re;
+  const retItems=finals.map(f=>({riwayat_input_id:ri.id,warna:batch.warna,ukuran:f.dataset.size,qty:Number(f.dataset.jahitRetur||0)+Number(packs.find(x=>x.dataset.size===f.dataset.size)?.value||0)})).filter(x=>x.qty>0); if(retItems.length){const {error}=await invSb.from('riwayat_input_item').insert(retItems); if(error) throw error;}
+  const {error:up}=await invSb.from('produksi_batch').update({status:'packing',packing_total:totalFinal,updated_at:new Date().toISOString()}).eq('id',batchId); if(up) throw up;
+  await invSb.from('produksi_batch_item').upsert(finals.map(f=>({batch_id:batchId,ukuran:f.dataset.size,qty_cutting:Number(f.dataset.cut),qty_final:Number(f.value||0),retur_jahit:Number(f.dataset.jahitRetur||0),retur_packing:Number(packs.find(x=>x.dataset.size===f.dataset.size)?.value||0)})),{onConflict:'batch_id,ukuran'});
+  return `✅ Packing selesai. Stok final: ${totalFinal} pcs.`;
+}
+function _refreshProductionForm(){
+  const role=_prodRole(), active=!!role; _prodSetVisible('produksiFormCard',active); if(!active)return;
+  $('produksiFlowHint').textContent=role==='cutting'?'Cutting menambah stok awal berdasarkan rincian ukuran.':role==='jahit'?'Jahit wajib menyelesaikan total sesuai Cutting; stok belum berkurang.':'Packing melakukan verifikasi final dan koreksi stok.';
+  _prodSetVisible('produksiCuttingFields',role==='cutting'); _prodSetVisible('produksiJahitFields',role==='jahit'); _prodSetVisible('produksiPackingFields',role==='packing');
+  if(role==='cutting') _renderProductionModels(); else _loadProductionBatches();
 }
 
 // Sama seperti aplikasi utama: tolak karakter yang bisa membentuk tag/atribut
@@ -1013,6 +1138,8 @@ window.onGantiNama = (fromUser = true) => {
   resetSelect('p_jenis', [], '-- pekerjaan --', true);
   _resetQty();
   _updateBtnSimpan();
+  _refreshProductionForm();
+  _loadProductionMasters();
   muatRiwayat();
 
   // Kunci nama ini ke perangkat ini kalau belum ada kunci resmi tersimpan
@@ -1032,6 +1159,8 @@ window.onGantiBrand = () => {
   _resetQty();
   $('p_hargaHint').className = 'harga-hint show';
   $('p_hargaHint').innerHTML = 'Harga satuan: <b>Rp 0</b>';
+  _renderProductionModels();
+  _refreshProductionForm();
   _updateBtnSimpan();
 };
 
@@ -1199,6 +1328,32 @@ window.simpanData = async () => {
   if (MASTER.inputLocked) { showToast('🔒 Input sedang ditutup oleh admin'); return; }
   const nama = $('p_nama').value;
   const bagian = (MASTER.pegawaiData[nama]||{}).bagian || '';
+  if (_prodRole()) {
+    const btnProd = $('btnSimpan');
+    if (btnProd) { btnProd.disabled = true; btnProd.textContent = 'Menyimpan...'; }
+    showLoading('MENYIMPAN PRODUKSI...');
+    try {
+      const message = await _saveProductionData(nama, bagian);
+      // Tetap simpan jejak kerja di Payroll, tanpa menjadikan Payroll sebagai
+      // sumber stok. Detail stok tetap hanya berada di database Inventory.
+      try {
+        const role = _prodRole();
+        const qty = role==='cutting'
+          ? [...document.querySelectorAll('.prod-size-qty')].reduce((s,x)=>s+Number(x.value||0),0)
+          : role==='jahit'
+            ? Number($('prod_jahit_baik')?.value||0)+Number($('prod_jahit_retur')?.value||0)
+            : [...document.querySelectorAll('.prod-final-qty')].reduce((s,x)=>s+Number(x.value||0),0);
+        const tanggalISO=todayISO(), tanggal=String(new Date().getDate()).padStart(2,'0')+'/'+String(new Date().getMonth()+1).padStart(2,'0')+'/'+new Date().getFullYear();
+        await sbInsertRow(COL.input,{tanggal,tanggalISO,nama,bagian,jenis:'PRODUKSI '+role.toUpperCase(),brand:$('p_brand').value,qty,harga:0,jumlah:0,production_stage:role,waktu:new Date().toISOString()});
+      } catch(payrollError) { console.warn('Jejak Payroll produksi gagal disimpan:',payrollError); }
+      showToast(message, 5000);
+      if (_prodRole()==='cutting') document.querySelectorAll('.prod-size-qty').forEach(x=>x.value='');
+      else { if($('prod_jahit_baik')) $('prod_jahit_baik').value=''; if($('prod_jahit_retur')) $('prod_jahit_retur').value=''; }
+      await _loadProductionBatches();
+    } catch(e) { console.error(e); showToast('❌ '+(e.message||'Gagal menyimpan produksi'),5000); }
+    finally { if(btnProd){btnProd.disabled=false;btnProd.textContent='Simpan Data';} hideLoading(); }
+    return;
+  }
   const brand = $('p_brand').value;
   const jenis = $('p_jenis').value;
   const qty = parseInt($('p_qty').value) || 0;
