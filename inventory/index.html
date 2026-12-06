@@ -2870,8 +2870,8 @@ END $$;</textarea>
             if (!url.startsWith('https://') || !url.includes('.supabase')) {
                 throw new Error('Format URL tidak valid. Contoh: https://xxxx.supabase.co');
             }
-            if (!key || !key.startsWith('eyJ')) {
-                throw new Error('Format Anon Key tidak valid. Copy dari Project Settings → API.');
+            if (!key || !(key.startsWith('eyJ') || key.startsWith('sb_publishable_'))) {
+                throw new Error('Format publishable/anon key tidak valid. Copy dari Project Settings → API.');
             }
 
             // Update teks loading agar user tahu sedang proses
