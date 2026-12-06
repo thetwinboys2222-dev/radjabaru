@@ -1407,14 +1407,21 @@ window.simpanData = async () => {
             ? Number($('prod_jahit_baik')?.value||0)+Number($('prod_jahit_retur')?.value||0)
             : [...document.querySelectorAll('.prod-final-qty')].reduce((s,x)=>s+Number(x.value||0),0);
         const tanggalISO=todayISO(), tanggal=String(new Date().getDate()).padStart(2,'0')+'/'+String(new Date().getMonth()+1).padStart(2,'0')+'/'+new Date().getFullYear();
-        await sbInsertRow(COL.input,{tanggal,tanggalISO,nama,bagian,jenis:'PRODUKSI '+role.toUpperCase(),brand:$('p_brand').value,qty,harga:0,jumlah:0,production_stage:role,waktu:new Date().toISOString()});
+        const brandProduksi=$('p_brand').value, jenisProduksi=$('p_jenis').value;
+        const hargaProduksi=hargaFor(brandProduksi,bagian,jenisProduksi);
+        await sbInsertRow(COL.input,{tanggal,tanggalISO,nama,bagian,jenis:'PRODUKSI '+role.toUpperCase(),brand:brandProduksi,qty,harga:hargaProduksi,jumlah:hargaProduksi*qty,production_stage:role,waktu:new Date().toISOString()});
       } catch(payrollError) { console.warn('Jejak Payroll produksi gagal disimpan:',payrollError); }
       showToast(message, 5000);
-      if (_prodRole()==='cutting') document.querySelectorAll('.prod-size-qty').forEach(x=>x.value='');
-      else { if($('prod_jahit_baik')) $('prod_jahit_baik').value=''; if($('prod_jahit_retur')) $('prod_jahit_retur').value=''; }
+      _resetProductionFields();
       await _loadProductionBatches();
     } catch(e) { console.error(e); showToast('❌ '+(e.message||'Gagal menyimpan produksi'),5000); }
-    finally { if(btnProd){btnProd.disabled=false;btnProd.textContent='Simpan Data';} hideLoading(); }
+    finally {
+      if(btnProd){
+        btnProd.textContent='Simpan Data';
+        if(_prodRole()) _updateProductionTotal(); else btnProd.disabled=false;
+      }
+      hideLoading();
+    }
     return;
   }
   const brand = $('p_brand').value;
