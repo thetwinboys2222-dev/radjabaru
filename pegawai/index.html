@@ -1412,7 +1412,9 @@ window.simpanData = async () => {
         const hargaHintText=$('p_hargaHint')?.textContent||'';
         const hargaDariTampilan=Number((hargaHintText.match(/[0-9][0-9.]*/)||['0'])[0].replace(/\./g,''))||0;
         const hargaProduksi=hargaMaster||hargaDariTampilan;
-        await sbInsertRow(COL.input,{tanggal,tanggalISO,nama,bagian,jenis:'PRODUKSI '+role.toUpperCase(),production_model:jenisProduksi,brand:brandProduksi,qty,harga:hargaProduksi,jumlah:hargaProduksi*qty,production_stage:role,waktu:new Date().toISOString()});
+        const productionItems=role==='cutting' ? [...document.querySelectorAll('.prod-size-qty')].map(x=>({ukuran:x.dataset.size,qty:Number(x.value||0)})).filter(x=>x.qty>0) : [];
+        const productionBatchCode=role==='cutting' ? ((message.match(/CUT-[A-Z0-9-]+/)||[])[0]||'') : '';
+        await sbInsertRow(COL.input,{tanggal,tanggalISO,nama,bagian,jenis:'PRODUKSI '+role.toUpperCase(),production_model:jenisProduksi,production_batch_code:productionBatchCode,production_items:productionItems,brand:brandProduksi,qty,harga:hargaProduksi,jumlah:hargaProduksi*qty,production_stage:role,waktu:new Date().toISOString()});
       } catch(payrollError) { console.warn('Jejak Payroll produksi gagal disimpan:',payrollError); }
       showToast(message, 5000);
       _resetProductionFields();
@@ -1477,6 +1479,16 @@ window.simpanData = async () => {
 // ===== RIWAYAT PERIODE INI (Minggu s/d Sabtu, khusus pegawai yang sedang dipilih) =====
 let _riwayatRowsCache = new Map();
 function tutupEditRiwayat(){ const el=$('editRiwayatOverlay'); if(el) el.remove(); }
+function _historyProductionDetail(data){
+  if(data.production_stage!=='cutting') return '';
+  const items=Array.isArray(data.production_items)?data.production_items:[];
+  if(!items.length) return '<div id="editRiwayatSizeDetail" style="margin-top:13px;padding:10px;border-radius:9px;background:#f6f8fc;color:#63718a;font-size:10px;">Rincian ukuran belum tersimpan pada data lama.</div>';
+  return '<div id="editRiwayatSizeDetail" style="margin-top:13px;"><div style="font-size:11px;font-weight:900;margin-bottom:7px;">RINCIAN SIZE CUTTING</div><div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;">'+items.map(x=>`<label style="font-size:10px;font-weight:800;">${_escProd(x.ukuran)}<input class="f-input edit-prod-size" data-size="${_escProd(x.ukuran)}" style="color:#14213d;background:#eef4fc;border-color:#b6cbe5;margin-top:3px;" type="number" min="0" value="${Math.max(0,Number(x.qty||0))}" oninput="this.value=this.value.replace(/\\D/g,'');_syncEditProductionQty()"></label>`).join('')+'</div></div>';
+}
+window._syncEditProductionQty=()=>{
+  const total=[...document.querySelectorAll('.edit-prod-size')].reduce((s,x)=>s+Math.max(0,Number(x.value||0)),0);
+  const qty=$('editRiwayatQty'); if(qty) qty.value=total;
+};
 window.bukaEditRiwayat = (rowId) => {
   const row=_riwayatRowsCache.get(String(rowId)); if(!row) return;
   const data=row.data||{};
@@ -1489,6 +1501,7 @@ window.bukaEditRiwayat = (rowId) => {
     <label style="display:block;font-size:11px;font-weight:800;margin-bottom:5px;">QTY HASIL PEKERJAAN</label>
     <input id="editRiwayatQty" class="f-input" style="color:#14213d;background:#eef4fc;border-color:#b6cbe5;" type="number" min="0" step="1" value="${Math.max(0,Number(data.qty||0))}" onkeydown="if(['e','E','+','-','.',','].includes(event.key))event.preventDefault()" oninput="this.value=this.value.replace(/\\D/g,'')">
     <div style="font-size:10px;color:#63718a;margin-top:8px;">Harga satuan: <b>Rp ${fmt(data.harga||0)}</b> · Jumlah akan dihitung ulang otomatis.</div>
+    ${_historyProductionDetail(data)}
     ${data.production_stage?'<div style="margin-top:12px;padding:9px 10px;border-radius:9px;background:#fff7e8;color:#8a5a00;font-size:10px;line-height:1.45;">Catatan: koreksi ini memperbarui hasil di Riwayat Payroll. Koreksi detail stok produksi tetap dilakukan melalui alur Cutting/Jahit/Packing.</div>':''}
     <div style="display:flex;gap:8px;margin-top:18px;"><button onclick="tutupEditRiwayat()" style="flex:1;padding:12px;border:1px solid #b6cbe5;border-radius:10px;background:#fff;color:#52617a;font-weight:800;cursor:pointer;">Batal</button><button onclick="simpanEditRiwayat('${_escProd(row.id)}')" style="flex:1;padding:12px;border:0;border-radius:10px;background:#1f5aa6;color:#fff;font-weight:900;cursor:pointer;">Simpan Koreksi</button></div>
   </div>`;
@@ -1497,6 +1510,10 @@ window.bukaEditRiwayat = (rowId) => {
 window.simpanEditRiwayat = async (rowId) => {
   const row=_riwayatRowsCache.get(String(rowId)), input=$('editRiwayatQty'); if(!row||!input) return;
   const qty=Math.max(0,parseInt(input.value,10)||0), data={...(row.data||{})};
+  if(data.production_stage==='cutting' && document.querySelectorAll('.edit-prod-size').length){
+    data.production_items=[...document.querySelectorAll('.edit-prod-size')].map(x=>({ukuran:x.dataset.size,qty:Math.max(0,parseInt(x.value,10)||0)})).filter(x=>x.qty>0);
+    data.qty=data.production_items.reduce((s,x)=>s+x.qty,0);
+  }
   if(qty<1){showToast('⚠ QTY minimal 1');return;}
   const harga=Number(data.harga||0); data.qty=qty; data.jumlah=harga*qty;
   const btn=document.querySelector('#editRiwayatOverlay button[onclick^="simpanEditRiwayat"]'); if(btn){btn.disabled=true;btn.textContent='Menyimpan...';}
