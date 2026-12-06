@@ -452,7 +452,7 @@
 
     <!-- FORM PEKERJAAN -->
     <div class="card card-brand">
-      <div class="field-row2 field-group">
+      <div class="field-row2 field-group" id="p_brand_job_row">
         <div>
           <label class="card-label" for="p_brand">Brand</label>
           <select class="f-input" id="p_brand" disabled onchange="onGantiBrand()">
@@ -466,7 +466,7 @@
           </select>
         </div>
       </div>
-      <div class="field-group">
+      <div class="field-group" id="p_payroll_qty_field">
         <label class="card-label" for="p_qtyDisplay">Qty</label>
         <div class="qty-trigger" id="p_qtyTrigger" onclick="bukaNumpad()">
           <input class="f-input f-placeholder" type="text" id="p_qtyDisplay" readonly placeholder="ketuk qty..." inputmode="none">
@@ -481,13 +481,13 @@
       <div class="card-label" style="color:#ffb347;display:flex;align-items:center;gap:7px;"><i class="fa-solid fa-industry"></i> Alur Produksi</div>
       <div id="produksiFlowHint" style="font-size:10px;color:rgba(255,255,255,.7);line-height:1.45;margin:4px 0 10px;"></div>
       <div id="produksiCuttingFields" style="display:none;">
-        <div class="field-group"><label class="card-label">Model</label><select class="f-input" id="prod_model" onchange="onProductionModelChange()"><option value="">-- pilih model --</option></select></div>
+        <div class="field-group" id="prod_model_field" style="display:none;"><label class="card-label">Model</label><select class="f-input" id="prod_model" onchange="onProductionModelChange()"><option value="">-- pilih model --</option></select></div>
         <div class="field-group"><label class="card-label">Warna</label><select class="f-input" id="prod_warna"><option value="UMUM">UMUM</option></select></div>
-        <div class="field-group"><label class="card-label">Rincian hasil cutting per ukuran</label><div id="prod_size_grid" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;"></div></div>
+        <div class="field-group"><label class="card-label">Rincian hasil cutting per ukuran</label><div id="prod_size_grid" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;"></div><div id="prod_total_qty" style="margin-top:10px;padding:10px 12px;border-radius:10px;background:rgba(255,140,0,.13);color:#ffbd69;font-size:12px;font-weight:900;">Total: 0 pcs</div></div>
       </div>
       <div id="produksiJahitFields" style="display:none;">
         <div class="field-group"><label class="card-label">Batch Cutting</label><select class="f-input" id="prod_batch_jahit"><option value="">-- pilih batch --</option></select></div>
-        <div class="field-row2 field-group"><div><label class="card-label">Hasil jahit baik</label><input class="f-input" id="prod_jahit_baik" type="number" min="0" placeholder="0"></div><div><label class="card-label">Retur jahit</label><input class="f-input" id="prod_jahit_retur" type="number" min="0" placeholder="0"></div></div>
+        <div class="field-row2 field-group"><div><label class="card-label">Hasil jahit baik</label><input class="f-input" id="prod_jahit_baik" oninput="_updateProductionTotal()" type="number" min="0" placeholder="0"></div><div><label class="card-label">Retur jahit</label><input class="f-input" id="prod_jahit_retur" oninput="_updateProductionTotal()" type="number" min="0" placeholder="0"></div></div>
         <div class="field-group"><label class="card-label">Keterangan retur</label><input class="f-input" id="prod_jahit_ket" placeholder="opsional"></div>
       </div>
       <div id="produksiPackingFields" style="display:none;">
@@ -648,6 +648,13 @@ function _prodRole(){
 }
 function _prodSetVisible(id, visible){ const el=$(id); if(el) el.style.display=visible?'':'none'; }
 function _prodBatchLabel(b){ return `${b.batch_code} • ${b.brand} / ${b.model} • ${b.cutting_total} pcs`; }
+function _updateProductionTotal(){
+  const role=_prodRole(); let total=0;
+  if(role==='cutting') total=[...document.querySelectorAll('.prod-size-qty')].reduce((s,x)=>s+Math.max(0,Number(x.value||0)),0);
+  else if(role==='jahit') total=Math.max(0,Number($('prod_jahit_baik')?.value||0))+Math.max(0,Number($('prod_jahit_retur')?.value||0));
+  else if(role==='packing') total=[...document.querySelectorAll('.prod-final-qty')].reduce((s,x)=>s+Math.max(0,Number(x.value||0)),0);
+  const el=$('prod_total_qty'); if(el) el.textContent='Total: '+fmt(total)+' pcs';
+}
 async function _loadProductionMasters(){
   if (!$('produksiFormCard') || !_prodRole()) return;
   try {
@@ -670,7 +677,10 @@ async function _loadProductionMasters(){
     const ws = $('prod_warna');
     if(ws) ws.innerHTML = ['UMUM',...warna.filter(x=>x!=='UMUM')].map(x=>`<option value="${_escProd(x)}">${_escProd(x)}</option>`).join('');
     const grid = $('prod_size_grid');
-    if(grid) grid.innerHTML = usedSizes.map(s=>`<label style="font-size:10px;color:#fff;">${_escProd(s)}<input class="f-input prod-size-qty" data-size="${_escProd(s)}" type="number" min="0" placeholder="0" style="margin-top:3px;"></label>`).join('');
+    if(grid) {
+      grid.innerHTML = usedSizes.map(s=>`<label style="font-size:10px;color:#fff;">${_escProd(s)}<input class="f-input prod-size-qty" data-size="${_escProd(s)}" type="number" min="0" placeholder="0" style="margin-top:3px;"></label>`).join('');
+      grid.querySelectorAll('input').forEach(input=>input.addEventListener('input',_updateProductionTotal));
+    }
     _renderProductionModels();
     await _loadProductionBatches();
   } catch(e) { console.warn('Master produksi belum tersedia:', e); }
@@ -710,6 +720,8 @@ function _renderPackingRows(){
   invSb.from('produksi_batch_item').select('ukuran,qty_cutting,retur_jahit,qty_final').eq('batch_id',id).order('id').then(({data,error})=>{
     if(error){el.innerHTML='<div style="font-size:10px;color:#ff9b9b;">Gagal memuat ukuran batch.</div>';return;}
     el.innerHTML=(data||[]).map(x=>`<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;align-items:end;"><div style="font-size:10px;color:#fff;font-weight:800;">${_escProd(x.ukuran)}<small style="display:block;color:#a9b5c6;font-weight:500;">Cut ${x.qty_cutting} · Retur jahit ${x.retur_jahit||0}</small></div><label style="font-size:9px;color:#fff;">Final baik<input class="f-input prod-final-qty" data-size="${_escProd(x.ukuran)}" data-cut="${x.qty_cutting}" data-jahit-retur="${x.retur_jahit||0}" type="number" min="0" placeholder="0" style="margin-top:3px;"></label><label style="font-size:9px;color:#fff;">Retur packing<input class="f-input prod-pack-retur" data-size="${_escProd(x.ukuran)}" type="number" min="0" placeholder="0" style="margin-top:3px;"></label></div>`).join('');
+    el.querySelectorAll('input').forEach(input=>input.addEventListener('input',_updateProductionTotal));
+    _updateProductionTotal();
   });
 }
 window.onProductionBatchChange=()=>_renderPackingRows();
@@ -744,9 +756,16 @@ async function _saveProductionData(nama, bagian){
   return `✅ Packing selesai. Stok final: ${totalFinal} pcs.`;
 }
 function _refreshProductionForm(){
-  const role=_prodRole(), active=!!role; _prodSetVisible('produksiFormCard',active); if(!active)return;
+  const role=_prodRole(), active=!!role; _prodSetVisible('produksiFormCard',active);
+  const brandJobRow=$('p_brand_job_row'), payrollQty=$('p_payroll_qty_field'), priceHint=$('p_hargaHint');
+  if(brandJobRow) brandJobRow.style.gridTemplateColumns=active?'1fr':'';
+  if(payrollQty) payrollQty.style.display=active?'none':'';
+  if(priceHint) priceHint.style.display=active?'none':'';
+  document.querySelectorAll('#produksiFormCard .field-row2').forEach(row=>row.style.gridTemplateColumns=active?'1fr':'');
+  if(!active) return;
   $('produksiFlowHint').textContent=role==='cutting'?'Cutting menambah stok awal berdasarkan rincian ukuran.':role==='jahit'?'Jahit wajib menyelesaikan total sesuai Cutting; stok belum berkurang.':'Packing melakukan verifikasi final dan koreksi stok.';
   _prodSetVisible('produksiCuttingFields',role==='cutting'); _prodSetVisible('produksiJahitFields',role==='jahit'); _prodSetVisible('produksiPackingFields',role==='packing');
+  _updateProductionTotal();
   if(role==='cutting') _renderProductionModels(); else _loadProductionBatches();
 }
 
