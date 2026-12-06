@@ -659,7 +659,9 @@ function _updateProductionTotal(){
     // tetapi nilainya sekarang berasal dari total rincian produksi.
     $('p_qty').value=total>0?String(total):'';
     const brand=$('p_brand')?.value||'', jenis=$('p_jenis')?.value||'';
-    _updateRingkasan(!!(brand&&jenis&&total>0),brand,jenis,total,0);
+    const bagian=(MASTER.pegawaiData[$('p_nama')?.value]||{}).bagian||'';
+    const harga=hargaFor(brand,bagian,jenis);
+    _updateRingkasan(!!(brand&&jenis&&total>0),brand,jenis,total,harga);
   }
 }
 async function _loadProductionMasters(){
