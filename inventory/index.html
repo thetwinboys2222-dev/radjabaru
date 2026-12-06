@@ -2528,7 +2528,7 @@ END $$;</textarea>
     // Isi di sini ATAU biarkan kosong (app akan minta lewat UI saat pertama buka)
     // ================================================================
     const SUPABASE_URL = 'https://lkguasmeqbucsserqujd.supabase.co';
-    const SUPABASE_KEY = window.__SUPABASE_ANON_KEY__ || localStorage.getItem('supabase_anon_key') || '';
+    const SUPABASE_KEY = 'sb_publishable_3sXr47QVZJgN26MDELyc5A_99WcLLOt';
     // ================================================================
 
     // ==================== KONEKSI KEDUA: APLIKASI PAYROLL (read-only) ====================
@@ -2536,7 +2536,7 @@ END $$;</textarea>
     // Inventory di atas (datanya beda skema: payroll_input & tambahan berbentuk JSON).
     // Dipakai HANYA untuk menarik total payroll ke kartu "PAYROLL" di TAB LABA RUGI.
     const PAY_URL = 'https://zekapkummftbpgyfcemr.supabase.co';
-    const PAY_KEY = 'sb_publishable_3sXr47QVZJgN26MDELyc5A_99WcLLOt';
+    const PAY_KEY = 'sb_publishable_uhI2424t32ar_rVLkAfZ5w_FnsTU_YL';
     let sbPay = null;
     try { sbPay = window.supabase.createClient(PAY_URL, PAY_KEY); } catch (e) { console.warn('⚠️ sbPay init gagal:', e); }
 
