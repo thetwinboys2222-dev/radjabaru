@@ -357,6 +357,16 @@
 </style>
 </head>
 <body>
+<style>
+  #return-to-main-menu{position:fixed;top:14px;right:16px;z-index:9998;width:42px;height:42px;border:1px solid rgba(255,255,255,.42);border-radius:50%;background:rgba(116,24,52,.96);color:#fff;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:800;line-height:1;cursor:pointer;box-shadow:0 5px 18px rgba(0,0,0,.5),0 0 0 3px rgba(255,255,255,.08)}
+  #return-to-main-menu:hover{background:#d43d68}#return-to-main-menu:active{transform:scale(.92)}
+  @media print{#return-to-main-menu{display:none!important}}
+</style>
+<button id="return-to-main-menu" type="button" aria-label="Kembali ke menu utama" title="Kembali ke menu utama">✕</button>
+<script>
+  function kembaliKeMenuUtama(){try{if(window.parent!==window&&typeof window.parent.closeModule==='function'){window.parent.closeModule();return}}catch(error){}window.location.href='../'}
+  document.getElementById('return-to-main-menu').addEventListener('click',kembaliKeMenuUtama);
+</script>
 
 <div class="loading-overlay active" id="loadingOverlay">
   <div class="spin-ring"></div>
