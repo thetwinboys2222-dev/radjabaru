@@ -2536,7 +2536,7 @@ END $$;</textarea>
     // Inventory di atas (datanya beda skema: payroll_input & tambahan berbentuk JSON).
     // Dipakai HANYA untuk menarik total payroll ke kartu "PAYROLL" di TAB LABA RUGI.
     const PAY_URL = 'https://zekapkummftbpgyfcemr.supabase.co';
-    const PAY_KEY = window.__SUPABASE_ANON_KEY__ || localStorage.getItem('supabase_anon_key') || '';
+    const PAY_KEY = 'sb_publishable_3sXr47QVZJgN26MDELyc5A_99WcLLOt';
     let sbPay = null;
     try { sbPay = window.supabase.createClient(PAY_URL, PAY_KEY); } catch (e) { console.warn('⚠️ sbPay init gagal:', e); }
 

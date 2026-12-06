@@ -551,7 +551,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 // (tabel & kredensial dipakai bersama supaya data yang diinput di sini
 // langsung sinkron ke aplikasi admin, tanpa perlu proses import manual)
 const SUPABASE_URL = "https://zekapkummftbpgyfcemr.supabase.co";
-    const SUPABASE_ANON_KEY = window.__SUPABASE_ANON_KEY__ || localStorage.getItem('supabase_anon_key') || '';
+const SUPABASE_ANON_KEY = 'sb_publishable_uhI2424t32ar_rVLkAfZ5w_FnsTU_YL';
 const sb = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
 const COL = { master: 'payroll_master', harga: 'payroll_harga', input: 'payroll_input', pinjaman: 'payroll_pinjaman', bayar: 'payroll_bayar', tambahan: 'tambahan' };
