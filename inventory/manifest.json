@@ -1,0 +1,35 @@
+{
+  "name": "Radja Production",
+  "short_name": "Radja",
+  "description": "Aplikasi Inventory & Manajemen Stok Radja Production",
+  "start_url": "/inventory/index.html",
+  "scope": "/inventory/",
+  "display": "standalone",
+  "background_color": "#06142B",
+  "theme_color": "#06142B",
+  "orientation": "portrait-primary",
+  "lang": "id",
+  "categories": ["business", "productivity"],
+  "icons": [
+    { "src": "/inventory/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/inventory/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "/inventory/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/inventory/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    {
+      "name": "Input Data",
+      "short_name": "Input",
+      "description": "Input data stok masuk",
+      "url": "/inventory/index.html?tab=input",
+      "icons": [{ "src": "/inventory/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Transaksi",
+      "short_name": "Transaksi",
+      "description": "Buat transaksi baru",
+      "url": "/inventory/index.html?tab=transaksi",
+      "icons": [{ "src": "/inventory/icon-192.png", "sizes": "192x192" }]
+    }
+  ]
+}

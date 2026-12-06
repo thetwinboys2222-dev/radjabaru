@@ -1,2 +1,10 @@
+.gradle/
+.idea/
+npm-cache/
+local.properties
+*.iml
+build/
+**/build/
+node_modules/
+*.log
 .DS_Store
-**/.DS_Store
