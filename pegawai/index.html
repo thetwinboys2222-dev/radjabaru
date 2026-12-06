@@ -229,7 +229,7 @@
   .rw-stat-label{font-size:9px;font-weight:700;color:rgba(255,255,255,.78);text-transform:uppercase;letter-spacing:.05em;margin-bottom:3px}
   .rw-stat-val{font-size:16px;font-weight:900;line-height:1.1;word-break:break-word}
   .rw-list{background:rgba(234,243,255,.12);border:1px solid rgba(255,255,255,.22);border-radius:13px;padding:4px;flex:1;min-height:180px;overflow-y:auto}
-  .rw-item{display:flex;align-items:center;gap:8px;padding:9px 10px;border-radius:10px;background:rgba(234,243,255,.1)}
+  .rw-item{display:flex;align-items:center;gap:8px;padding:9px 10px;border-radius:10px;background:rgba(234,243,255,.1);cursor:pointer}
   .rw-item + .rw-item{margin-top:2px}
   .rw-item-main{flex:1;min-width:0}
   .rw-item-title{font-size:19px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -1408,8 +1408,11 @@ window.simpanData = async () => {
             : [...document.querySelectorAll('.prod-final-qty')].reduce((s,x)=>s+Number(x.value||0),0);
         const tanggalISO=todayISO(), tanggal=String(new Date().getDate()).padStart(2,'0')+'/'+String(new Date().getMonth()+1).padStart(2,'0')+'/'+new Date().getFullYear();
         const brandProduksi=$('p_brand').value, jenisProduksi=$('p_jenis').value;
-        const hargaProduksi=hargaFor(brandProduksi,bagian,jenisProduksi);
-        await sbInsertRow(COL.input,{tanggal,tanggalISO,nama,bagian,jenis:'PRODUKSI '+role.toUpperCase(),brand:brandProduksi,qty,harga:hargaProduksi,jumlah:hargaProduksi*qty,production_stage:role,waktu:new Date().toISOString()});
+        const hargaMaster=hargaFor(brandProduksi,bagian,jenisProduksi);
+        const hargaHintText=$('p_hargaHint')?.textContent||'';
+        const hargaDariTampilan=Number((hargaHintText.match(/[0-9][0-9.]*/)||['0'])[0].replace(/\./g,''))||0;
+        const hargaProduksi=hargaMaster||hargaDariTampilan;
+        await sbInsertRow(COL.input,{tanggal,tanggalISO,nama,bagian,jenis:'PRODUKSI '+role.toUpperCase(),production_model:jenisProduksi,brand:brandProduksi,qty,harga:hargaProduksi,jumlah:hargaProduksi*qty,production_stage:role,waktu:new Date().toISOString()});
       } catch(payrollError) { console.warn('Jejak Payroll produksi gagal disimpan:',payrollError); }
       showToast(message, 5000);
       _resetProductionFields();
@@ -1472,6 +1475,36 @@ window.simpanData = async () => {
 };
 
 // ===== RIWAYAT PERIODE INI (Minggu s/d Sabtu, khusus pegawai yang sedang dipilih) =====
+let _riwayatRowsCache = new Map();
+function tutupEditRiwayat(){ const el=$('editRiwayatOverlay'); if(el) el.remove(); }
+window.bukaEditRiwayat = (rowId) => {
+  const row=_riwayatRowsCache.get(String(rowId)); if(!row) return;
+  const data=row.data||{};
+  tutupEditRiwayat();
+  const overlay=document.createElement('div'); overlay.id='editRiwayatOverlay'; overlay.className='popup active';
+  overlay.innerHTML=`<div class="popup-sheet" style="color:#14213d;">
+    <button onclick="tutupEditRiwayat()" style="float:right;border:0;background:rgba(20,33,61,.1);border-radius:50%;width:32px;height:32px;font-size:18px;cursor:pointer;">×</button>
+    <div style="font-size:17px;font-weight:900;margin:4px 0 3px;">Koreksi Hasil Pekerjaan</div>
+    <div style="font-size:11px;color:#52617a;margin-bottom:16px;">${_escProd(data.brand||'')} — ${_escProd(data.jenis||'')}<br>${_escProd(data.tanggal||'')}</div>
+    <label style="display:block;font-size:11px;font-weight:800;margin-bottom:5px;">QTY HASIL PEKERJAAN</label>
+    <input id="editRiwayatQty" class="f-input" style="color:#14213d;background:#eef4fc;border-color:#b6cbe5;" type="number" min="0" step="1" value="${Math.max(0,Number(data.qty||0))}" onkeydown="if(['e','E','+','-','.',','].includes(event.key))event.preventDefault()" oninput="this.value=this.value.replace(/\\D/g,'')">
+    <div style="font-size:10px;color:#63718a;margin-top:8px;">Harga satuan: <b>Rp ${fmt(data.harga||0)}</b> · Jumlah akan dihitung ulang otomatis.</div>
+    ${data.production_stage?'<div style="margin-top:12px;padding:9px 10px;border-radius:9px;background:#fff7e8;color:#8a5a00;font-size:10px;line-height:1.45;">Catatan: koreksi ini memperbarui hasil di Riwayat Payroll. Koreksi detail stok produksi tetap dilakukan melalui alur Cutting/Jahit/Packing.</div>':''}
+    <div style="display:flex;gap:8px;margin-top:18px;"><button onclick="tutupEditRiwayat()" style="flex:1;padding:12px;border:1px solid #b6cbe5;border-radius:10px;background:#fff;color:#52617a;font-weight:800;cursor:pointer;">Batal</button><button onclick="simpanEditRiwayat('${_escProd(row.id)}')" style="flex:1;padding:12px;border:0;border-radius:10px;background:#1f5aa6;color:#fff;font-weight:900;cursor:pointer;">Simpan Koreksi</button></div>
+  </div>`;
+  document.body.appendChild(overlay);
+};
+window.simpanEditRiwayat = async (rowId) => {
+  const row=_riwayatRowsCache.get(String(rowId)), input=$('editRiwayatQty'); if(!row||!input) return;
+  const qty=Math.max(0,parseInt(input.value,10)||0), data={...(row.data||{})};
+  if(qty<1){showToast('⚠ QTY minimal 1');return;}
+  const harga=Number(data.harga||0); data.qty=qty; data.jumlah=harga*qty;
+  const btn=document.querySelector('#editRiwayatOverlay button[onclick^="simpanEditRiwayat"]'); if(btn){btn.disabled=true;btn.textContent='Menyimpan...';}
+  try{
+    const {error}=await sb.from(COL.input).update({data}).eq('id',row.id); if(error) throw error;
+    row.data=data; tutupEditRiwayat(); showToast('✅ Koreksi riwayat berhasil disimpan'); await muatRiwayat(true);
+  }catch(e){console.error(e);showToast('❌ Gagal menyimpan koreksi: '+(e.message||'unknown error'));if(btn){btn.disabled=false;btn.textContent='Simpan Koreksi';}}
+};
 window.muatRiwayat = async (manual) => {
   const nama = $('p_nama').value;
   const rwList = $('rwList');
@@ -1494,7 +1527,9 @@ window.muatRiwayat = async (manual) => {
       .lte('data->>tanggalISO', sabtuISO)
       .eq('data->>nama', nama);
     if (error) throw error;
-    const items = (rows||[]).map(r => r.data).sort((a,b) => String(b.waktu||'').localeCompare(String(a.waktu||'')));
+    const rowItems = (rows||[]).map(r => ({id:r.id,data:r.data||{}})).sort((a,b) => String(b.data.waktu||'').localeCompare(String(a.data.waktu||'')));
+    _riwayatRowsCache = new Map(rowItems.map(r=>[String(r.id),r]));
+    const items = rowItems.map(r => r.data);
     const totalMingguIni = items.reduce((s,i)=>s+(i.jumlah||0),0);
     $('rwEntri').textContent = items.length;
     $('rwTotal').textContent = 'Rp ' + fmt(totalMingguIni);
@@ -1503,9 +1538,10 @@ window.muatRiwayat = async (manual) => {
     if (items.length === 0) {
       rwList.innerHTML = '<div class="rw-empty">Belum ada data tersimpan minggu ini</div>';
     } else {
-      rwList.innerHTML = items.map(it => {
+      rwList.innerHTML = rowItems.map(row => {
+        const it=row.data;
         const tgl = it.tanggal ? it.tanggal + ' · ' : '';
-        return `<div class="rw-item">
+        return `<div class="rw-item" onclick="bukaEditRiwayat('${_escProd(row.id)}')" title="Klik untuk koreksi hasil pekerjaan">
           <div class="rw-item-main">
             <div class="rw-item-title">${it.brand||''} — ${it.jenis||''}</div>
             <div class="rw-item-sub">${tgl}${it.qty||0}x @ Rp ${fmt(it.harga)}</div>
