@@ -1269,9 +1269,9 @@ window.onGantiJenis = () => {
     if (harga) {
       $('p_qtyTrigger').style.opacity = '1'; $('p_qtyTrigger').style.pointerEvents = 'auto';
       hint.className = 'harga-hint show'; hint.innerHTML = `Harga satuan: <b>Rp ${fmt(harga)}</b>`;
-      // Buka numpad otomatis -- pegawai langsung bisa isi qty tanpa tap kolom qty lagi.
-      // Delay kecil supaya dropdown native pekerjaan sempat menutup dulu di HP.
-      setTimeout(bukaNumpad, 150);
+      // Untuk input borongan biasa, numpad tetap dibuka otomatis.
+      // Alur produksi tidak memakai QTY manual; total dihitung dari rincian ukuran.
+      if (!_prodRole()) setTimeout(bukaNumpad, 150);
     } else {
       hint.className = 'harga-hint show warn'; hint.innerHTML = `<i class="fa-solid fa-triangle-exclamation"></i> Harga belum diset admin untuk pekerjaan ini`;
     }
