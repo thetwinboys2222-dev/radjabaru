@@ -4649,6 +4649,11 @@
     let _inventoryPayrollBrands = [], _inventoryPayrollModels = [], _inventoryPayrollModelsLoaded = false;
     const _normHargaPart = value => String(value == null ? '' : value).trim().toUpperCase();
     const _hargaKey = (brand, pekerjaan) => _normHargaPart(brand) + '|' + _normHargaPart(pekerjaan);
+    const _hargaUntukInput = (brand, pekerjaan, bagian) => {
+      const b = _normHargaPart(brand), p = _normHargaPart(pekerjaan), bag = _normHargaPart(bagian);
+      const item = MASTER.hargaList.find(h => h.brand === b && h.pekerjaan === p && (!bag || !h.bagian || h.bagian === bag));
+      return Number(item?.harga || MASTER.harga[_hargaKey(b, p)] || 0) || 0;
+    };
     // ID dokumen tetap (singleton) di tabel payroll_master untuk status ON/OFF
     // aplikasi. Dipakai bareng semua perangkat/admin lewat Supabase realtime.
     const APP_STATUS_DOC_ID = 'app_status_singleton';
@@ -5714,12 +5719,13 @@
     window.onInpJenis = () => {
       const brand = _normHargaPart($('inp_brand').value);
       const jenis = _normHargaPart($('inp_jenis').value); $('inp_jenis').style.color = jenis ? '#1A2340' : '#7B8DB0';
+      const bagian = _normHargaPart($('inp_bagian').value);
       $('inp_qty').value = ''; $('inp_qty_display').value = '';
       $('inp_qty_trigger').style.opacity = '0.4'; $('inp_qty_trigger').style.pointerEvents = 'none';
       setDis('btnTambahInput', true); 
       _styleBtnTambah && _styleBtnTambah(false);
       if(brand && jenis) {
-        const hargaVal = MASTER.harga[_hargaKey(brand, jenis)] || 0;
+        const hargaVal = _hargaUntukInput(brand, jenis, bagian);
         if(hargaVal) { $('inp_qty_trigger').style.opacity = '1'; $('inp_qty_trigger').style.pointerEvents = 'auto'; }
       }
     };
@@ -5727,7 +5733,8 @@
     window.onInpQty = () => {
       const brand = _normHargaPart($('inp_brand').value);
       const jenis = _normHargaPart($('inp_jenis').value);
-      const harga = MASTER.harga[_hargaKey(brand, jenis)] || 0;
+      const bagian = _normHargaPart($('inp_bagian').value);
+      const harga = _hargaUntukInput(brand, jenis, bagian);
       const qty = parseInt($('inp_qty').value) || 0;
       $('inp_qty_display').style.color = qty > 0 ? '#1A2340' : '#7B8DB0';
       if(qty > 0 && harga > 0) { setDis('btnTambahInput', false); _styleBtnTambah(true); }
@@ -5884,7 +5891,7 @@
       const brand = $('inp_brand').value;
       const qty = parseInt($('inp_qty').value) || 0;
       if(!nama || !brand || !jenis || qty < 1) { showToast('⚠ Lengkapi semua field!'); return; }
-      const harga = MASTER.harga[_hargaKey(brand, jenis)] || 0;
+      const harga = _hargaUntukInput(brand, jenis, bagian);
       if(!harga) { showToast('⚠ Harga belum diset!'); return; }
       _stagingList.push({ nama, bagian, jenis, brand, qty, harga, jumlah: harga * qty });
       _renderStaging();
