@@ -49,7 +49,7 @@
             const key = variantKey(modelName, warnaName, ukuranName);
             const result = {};
             applyRecords(result, inputs, normalize(brandName), brandId, (row, record) =>
-                record.mode === 'retur' ? -Number(row.qty || 0) : Number(row.qty || 0)
+                (record.mode === 'retur' || record.mode === 'packing') ? -Number(row.qty || 0) : Number(row.qty || 0)
             );
             applyRecords(result, transactions, normalize(brandName), brandId, row =>
                 -Number(row.qty || 0)
@@ -60,7 +60,7 @@
         function brand(brandId) {
             const result = {};
             applyRecords(result, inputs, '', brandId, (row, record) =>
-                record.mode === 'retur' ? -Number(row.qty || 0) : Number(row.qty || 0)
+                (record.mode === 'retur' || record.mode === 'packing') ? -Number(row.qty || 0) : Number(row.qty || 0)
             );
             applyRecords(result, transactions, '', brandId, row =>
                 -Number(row.qty || 0)
@@ -89,7 +89,7 @@
             }
 
             inputs.forEach(record => addRecord(record, (row, record) =>
-                record.mode === 'retur' ? -Number(row.qty || 0) : Number(row.qty || 0)
+                (record.mode === 'retur' || record.mode === 'packing') ? -Number(row.qty || 0) : Number(row.qty || 0)
             , true));
             transactions.forEach(record => addRecord(record, row =>
                 -Number(row.qty || 0)

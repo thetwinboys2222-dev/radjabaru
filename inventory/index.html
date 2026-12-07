@@ -344,7 +344,7 @@ html, body { background: #ffffff !important; }}</style>
                     const key = variantKey(modelName, warnaName, ukuranName);
                     const result = {};
                     applyRecords(result, inputs, normalize(brandName), brandId, (row, record) =>
-                        record.mode === 'retur' ? -Number(row.qty || 0) : Number(row.qty || 0)
+                    (record.mode === 'retur' || record.mode === 'packing') ? -Number(row.qty || 0) : Number(row.qty || 0)
                     );
                     applyRecords(result, transactions, normalize(brandName), brandId, row =>
                         -Number(row.qty || 0)
@@ -355,7 +355,7 @@ html, body { background: #ffffff !important; }}</style>
                 function brand(brandId) {
                     const result = {};
                     applyRecords(result, inputs, '', brandId, (row, record) =>
-                        record.mode === 'retur' ? -Number(row.qty || 0) : Number(row.qty || 0)
+                    (record.mode === 'retur' || record.mode === 'packing') ? -Number(row.qty || 0) : Number(row.qty || 0)
                     );
                     applyRecords(result, transactions, '', brandId, row =>
                         -Number(row.qty || 0)
@@ -384,7 +384,7 @@ html, body { background: #ffffff !important; }}</style>
                     }
 
                     inputs.forEach(record => addRecord(record, (row, record) =>
-                        record.mode === 'retur' ? -Number(row.qty || 0) : Number(row.qty || 0)
+                        (record.mode === 'retur' || record.mode === 'packing') ? -Number(row.qty || 0) : Number(row.qty || 0)
                     , true));
                     transactions.forEach(record => addRecord(record, row =>
                         -Number(row.qty || 0)
@@ -1450,9 +1450,9 @@ grid-template-columns: repeat(4, 1fr);}
                 <p>Catat barang masuk, beban operasional, dan retur stok.</p>
             </div>
             <div class="rp-input-mode-grid">
-                <div id="input-mode-masuk" class="rp-input-mode-card rp-input-mode-orange rp-input-mode-active">
+                    <div id="input-mode-masuk" class="rp-input-mode-card rp-input-mode-orange rp-input-mode-active">
                     <div class="rp-input-mode-card-icon"><i class="fa-solid fa-box"></i></div>
-                    <div class="rp-input-mode-card-title">STOK MASUK</div>
+                    <div class="rp-input-mode-card-title">CUTTING</div>
                     <div class="rp-input-mode-card-arrow"><i class="fa-solid fa-chevron-right"></i></div>
                     <button type="button" class="rp-input-mode-card-zone rp-input-mode-card-zone-left" onclick="setInputMode('masuk')" aria-label="Buka form STOK MASUK"></button>
                     <button type="button" class="rp-input-mode-card-zone rp-input-mode-card-zone-right" onclick="bukaRiwayatStokMasuk()" aria-label="Lihat riwayat STOK MASUK"></button>
@@ -1463,6 +1463,13 @@ grid-template-columns: repeat(4, 1fr);}
                     <div class="rp-input-mode-card-arrow"><i class="fa-solid fa-chevron-right"></i></div>
                     <button type="button" class="rp-input-mode-card-zone rp-input-mode-card-zone-left" onclick="setInputMode('beban')" aria-label="Buka form BEBAN"></button>
                     <button type="button" class="rp-input-mode-card-zone rp-input-mode-card-zone-right" onclick="bukaRiwayatBeban()" aria-label="Lihat riwayat BEBAN"></button>
+                </div>
+                <div id="input-mode-packing" class="rp-input-mode-card rp-input-mode-blue">
+                    <div class="rp-input-mode-card-icon"><i class="fa-solid fa-box-open"></i></div>
+                    <div class="rp-input-mode-card-title">PACKING</div>
+                    <div class="rp-input-mode-card-arrow"><i class="fa-solid fa-chevron-right"></i></div>
+                    <button type="button" class="rp-input-mode-card-zone rp-input-mode-card-zone-left" onclick="setInputMode('packing')" aria-label="Buka form PACKING"></button>
+                    <button type="button" class="rp-input-mode-card-zone rp-input-mode-card-zone-right" onclick="bukaRiwayatStokMasuk()" aria-label="Lihat riwayat PACKING"></button>
                 </div>
                 <div id="input-mode-retur" class="rp-input-mode-card rp-input-mode-red">
                     <div class="rp-input-mode-card-icon"><i class="fa-solid fa-rotate-left"></i></div>
@@ -1483,6 +1490,33 @@ grid-template-columns: repeat(4, 1fr);}
                 </div>
             </div>
             <div id="retur-keterangan-wrapper" class="hidden flex-col gap-1.5 flex-shrink-0">
+                <div class="grid grid-cols-2 gap-2">
+                    <div class="flex flex-col gap-1.5">
+                        <label class="text-[10px] font-bold text-black tracking-wider">PENYEBAB RETUR</label>
+                        <select id="input-retur-penyebab" onchange="_updateSimpanInputBtnState()" class="w-full bg-cardBg border-2 border-red-500/40 rounded-lg px-3 py-2.5 text-xs text-black focus:outline-none focus:border-red-500">
+                            <option value="BELUM DITENTUKAN">Belum ditentukan</option>
+                            <option value="CUTTING">Cutting</option>
+                            <option value="JAHIT">Jahit</option>
+                            <option value="OVERDEK">Overdek</option>
+                            <option value="OBRAS">Obras</option>
+                            <option value="SABLON">Sablon</option>
+                            <option value="PACKING">Packing</option>
+                            <option value="LAINNYA">Lainnya</option>
+                        </select>
+                    </div>
+                    <div class="flex flex-col gap-1.5">
+                        <label class="text-[10px] font-bold text-black tracking-wider">DIBEBANKAN KE</label>
+                        <select id="input-retur-beban" onchange="_updateSimpanInputBtnState()" class="w-full bg-cardBg border-2 border-red-500/40 rounded-lg px-3 py-2.5 text-xs text-black focus:outline-none focus:border-red-500">
+                            <option value="HOLD">HOLD — PERLU CEK ADMIN</option>
+                            <option value="TIM CUTTING">Tim Cutting</option>
+                            <option value="TIM JAHIT">Tim Jahit</option>
+                            <option value="TIM OVERDEK">Tim Overdek</option>
+                            <option value="TIM OBRAS">Tim Obras</option>
+                            <option value="TIM SABLON">Tim Sablon</option>
+                            <option value="TIM PACKING">Tim Packing</option>
+                        </select>
+                    </div>
+                </div>
                 <label class="text-[10px] font-bold text-black tracking-wider">ALASAN RETUR</label>
                 <div class="relative">
                     <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none"><i class="fa-solid fa-comment-dots text-black text-xs"></i></div>
@@ -2655,7 +2689,7 @@ END $$;</textarea>
             ? [..._stockVariantServer.values()].reduce((sum, qty) => sum + (Number(qty) || 0), 0)
             : null;
         const localInput = appData.riwayatInput.reduce((sum, row) =>
-            sum + (row.items || []).reduce((s, item) => s + (Number(item.qty) || 0), 0) * (row.mode === 'retur' ? -1 : 1), 0);
+            sum + (row.items || []).reduce((s, item) => s + (Number(item.qty) || 0), 0) * ((row.mode === 'retur' || row.mode === 'packing') ? -1 : 1), 0);
         const localOutput = appData.riwayatTransaksi.reduce((sum, row) =>
             sum + (row.items || []).reduce((s, item) => s + (Number(item.qty) || 0), 0), 0);
         const result = {
@@ -5194,7 +5228,7 @@ async function fetchBayarSebagianData() {
             if (!(d.model || '').toUpperCase().includes(needle)) return;
             d.items.forEach(item => {
                 const key = `${(d.model||'').trim().toUpperCase()}||${(item.warna||'').trim().toUpperCase()}||${(item.ukuran||'').trim().toUpperCase()}||brand:${(d.brand||'').trim().toUpperCase()}`;
-                groups[key] = (groups[key] || 0) + (d.mode === 'retur' ? -item.qty : item.qty);
+                groups[key] = (groups[key] || 0) + ((d.mode === 'retur' || d.mode === 'packing') ? -item.qty : item.qty);
             });
         });
         appData.riwayatTransaksi.forEach(d => {
@@ -5223,7 +5257,7 @@ function hitungStokBrand(brandId) {
             const key = `${currentModel}||${currentWarna}||${currentUkuran}`;
 
             if (!map[key]) map[key] = 0;
-            map[key] += d.mode === 'retur' ? -item.qty : item.qty;
+            map[key] += (d.mode === 'retur' || d.mode === 'packing') ? -item.qty : item.qty;
         });
     });
     appData.riwayatTransaksi.forEach(d => {
@@ -5275,7 +5309,7 @@ function hitungStokSemuaBrandDanModel() {
         d.items.forEach(item => {
             const key = `${(d.model || '').trim().toUpperCase()}||${(item.warna || '').trim().toUpperCase()}||${(item.ukuran || '').trim().toUpperCase()}`;
             if (!map[key]) map[key] = 0;
-            map[key] += d.mode === 'retur' ? -item.qty : item.qty;
+            map[key] += (d.mode === 'retur' || d.mode === 'packing') ? -item.qty : item.qty;
         });
     });
 
@@ -5365,7 +5399,7 @@ function _primeStokItemCacheModel(modelNama, brandNama, brandId) {
         d.items.forEach(item => {
             const k = `${(item.warna||"").trim().toUpperCase()}||${(item.ukuran||"").trim().toUpperCase()}`;
             if (!stokMap[k]) stokMap[k] = 0;
-            stokMap[k] += d.mode === 'retur' ? -item.qty : item.qty;
+            stokMap[k] += (d.mode === 'retur' || d.mode === 'packing') ? -item.qty : item.qty;
         });
     });
     appData.riwayatTransaksi.forEach(d => {
@@ -5418,7 +5452,7 @@ function hitungStokItem(modelNama, warnaNama, ukuranNama, brandNama, brandId) {
             const currentUkuran = (item.ukuran || "").trim().toUpperCase();
 
             if (`${currentModel}||${currentWarna}||${currentUkuran}` === key) {
-                stok += d.mode === 'retur' ? -item.qty : item.qty;
+                stok += (d.mode === 'retur' || d.mode === 'packing') ? -item.qty : item.qty;
             }
         });
     });
@@ -5555,7 +5589,7 @@ function updateSSK(tab, rowId) {
             sskEl.style.color = '';
             return;
         }
-        if (inputState.mode === 'retur') {
+        if (inputState.mode === 'retur' || inputState.mode === 'packing') {
             // FIX: sebelumnya kolom SSK di sini cuma menampilkan stok saat ini tanpa
             // membandingkan ke qty yang diketik, jadi user bisa ngetik qty retur lebih
             // besar dari stok (baru ketahuan pas SIMPAN). Sekarang di-clamp langsung
@@ -5678,7 +5712,7 @@ function updateSSK(tab, rowId) {
             // Tetap hitung dari data lokal seperti sebelumnya supaya dashboard tidak blank.
             appData.riwayatInput.forEach(d => {
                 const qty = d.items.reduce((s, i) => s + i.qty, 0);
-                if (d.mode === 'retur') totalRetur += qty; else totalMasuk += qty;
+                if (d.mode === 'retur' || d.mode === 'packing') totalRetur += qty; else totalMasuk += qty;
             });
             appData.riwayatTransaksi.forEach(d => {
                 const qty = d.items.reduce((s, i) => s + i.qty, 0);
@@ -7799,9 +7833,15 @@ function updateSSK(tab, rowId) {
             const brandDisp = document.getElementById('input-brand-display');
             const modelDisp = document.getElementById('input-model-display');
             const variasiList = document.getElementById('input-variasi-list');
+            const returCause = document.getElementById('input-retur-penyebab');
+            const returCharge = document.getElementById('input-retur-beban');
+            const returNote = document.getElementById('input-retur-keterangan');
             if (brandDisp) brandDisp.textContent = 'Pilih brand';
             if (modelDisp) modelDisp.textContent = 'Pilih model';
             if (variasiList) variasiList.innerHTML = '';
+            if (returCause) returCause.value = 'BELUM DITENTUKAN';
+            if (returCharge) returCharge.value = 'HOLD';
+            if (returNote) returNote.value = '';
             inputRowCount = 0;
             if (typeof _updateInputBrandModelLock === 'function') _updateInputBrandModelLock();
             if (typeof updateInputVariasiState === 'function') updateInputVariasiState();
@@ -7816,6 +7856,7 @@ function updateSSK(tab, rowId) {
         const btnMasuk = document.getElementById('input-mode-masuk');
         const btnBeban = document.getElementById('input-mode-beban');
         const btnRetur = document.getElementById('input-mode-retur');
+        const btnPacking = document.getElementById('input-mode-packing');
         const banner = document.getElementById('retur-info-banner');
         const keteranganWrapper = document.getElementById('retur-keterangan-wrapper');
         const headerTitle = document.getElementById('input-header-title');
@@ -7829,6 +7870,7 @@ function updateSSK(tab, rowId) {
         if (btnMasuk) btnMasuk.classList.toggle('rp-input-mode-active', mode === 'masuk');
         if (btnBeban) btnBeban.classList.toggle('rp-input-mode-active', mode === 'beban');
         if (btnRetur) btnRetur.classList.toggle('rp-input-mode-active', mode === 'retur');
+        if (btnPacking) btnPacking.classList.toggle('rp-input-mode-active', mode === 'packing');
         // PERF: ganti pengecekan :has() di CSS jadi class biasa di sini —
         // toggle 1x tiap ganti mode, jauh lebih murah daripada relational selector
         // yang harus dievaluasi ulang tiap ada perubahan DOM di dalam #tab-input.
@@ -7873,7 +7915,12 @@ function updateSSK(tab, rowId) {
             if (banner) { banner.classList.add('hidden'); banner.classList.remove('flex'); }
             if (keteranganWrapper) { keteranganWrapper.classList.add('hidden'); keteranganWrapper.classList.remove('flex'); }
             if (headerTitle) headerTitle.innerHTML = 'Input <span>Data</span>';
-            if (btnText) btnText.textContent = 'SIMPAN DATA MASUK';
+            if (btnText) btnText.textContent = 'SIMPAN DATA CUTTING';
+        } else if (mode === 'packing') {
+            if (banner) { banner.classList.add('hidden'); banner.classList.remove('flex'); }
+            if (keteranganWrapper) { keteranganWrapper.classList.add('hidden'); keteranganWrapper.classList.remove('flex'); }
+            if (headerTitle) headerTitle.innerHTML = 'Input <span>Packing</span>';
+            if (btnText) btnText.textContent = 'SIMPAN PACKING';
         } else {
             if (banner) { banner.classList.remove('hidden'); banner.classList.add('flex'); }
             if (keteranganWrapper) { keteranganWrapper.classList.remove('hidden'); keteranganWrapper.classList.add('flex'); }
@@ -8756,7 +8803,7 @@ function updateSSK(tab, rowId) {
 
     function getInputSheetWarnaList(rowId) {
         let warnaList = masterData.warna || [];
-        if (inputState.mode === 'retur' && inputState.modelNama) {
+        if ((inputState.mode === 'retur' || inputState.mode === 'packing') && inputState.modelNama) {
             warnaList = warnaList.filter(w => {
                 return masterData.ukuran.some(u => hitungStokItem(inputState.modelNama, w.nama, u.nama, inputState.brandNama, inputState.brandId) > 0);
             });
@@ -8767,7 +8814,7 @@ function updateSSK(tab, rowId) {
 	    function getInputSheetUkuranList(rowId) {
 	        const warnaNama = document.getElementById('input-warna-label-' + rowId)?.textContent?.trim();
 	        let ukuranList = masterData.ukuran || [];
-	        if (inputState.mode === 'retur' && inputState.modelNama) {
+	        if ((inputState.mode === 'retur' || inputState.mode === 'packing') && inputState.modelNama) {
 	            if (!_isInputPlaceholder(warnaNama)) {
                 ukuranList = ukuranList.filter(u => hitungStokItem(inputState.modelNama, warnaNama, u.nama, inputState.brandNama, inputState.brandId) > 0);
             } else {
@@ -8787,14 +8834,14 @@ function updateSSK(tab, rowId) {
         return hitungStokItem(inputState.modelNama, warna, ukuran, inputState.brandNama, inputState.brandId);
     }
     function openQtyCustomNumpad(type, id) {
-        if (type === 'input' && inputState.mode === 'retur') {
+        if (type === 'input' && (inputState.mode === 'retur' || inputState.mode === 'packing')) {
             const stokTersedia = _getInputReturStock(id);
             if (stokTersedia === null) {
-                showToast('Pilih warna dan ukuran terlebih dahulu untuk mengisi qty retur.');
+                showToast('Pilih warna dan ukuran terlebih dahulu untuk mengisi qty.');
                 return;
             }
             if (stokTersedia <= 0) {
-                showToast('Stok varian ini kosong, retur tidak dapat diinput.');
+                showToast('Stok varian ini kosong, qty packing/retur tidak dapat diinput.');
                 return;
             }
         }
@@ -8855,11 +8902,11 @@ function updateSSK(tab, rowId) {
             val = (val === '0') ? key : val + key;
             if (val.length > 6) val = val.slice(0, 6);
         }
-        if (type === 'input' && inputState.mode === 'retur') {
+        if (type === 'input' && (inputState.mode === 'retur' || inputState.mode === 'packing')) {
             const stokTersedia = _getInputReturStock(id);
             if (stokTersedia === null || stokTersedia <= 0) {
                 val = '0';
-                showToast('Pilih varian dengan stok tersedia sebelum mengisi qty retur.');
+                showToast('Pilih varian dengan stok tersedia sebelum mengisi qty.');
             } else if (parseInt(val, 10) > stokTersedia) {
                 val = String(stokTersedia);
                 showToast(`Qty retur dibatasi sesuai stok tersedia: ${stokTersedia} pcs.`);
@@ -8882,6 +8929,32 @@ function updateSSK(tab, rowId) {
     window.closeQtyCustomNumpad = closeQtyCustomNumpad;
     window.qtyCustomNumpadPress = qtyCustomNumpadPress;
 
+    async function _buatBatchCutting(brand, model, items) {
+        if (!sbClient || !items.length) return [];
+        const byWarna = new Map();
+        items.forEach(item => {
+            const warna = String(item.warna || '').trim().toUpperCase();
+            if (!byWarna.has(warna)) byWarna.set(warna, []);
+            byWarna.get(warna).push(item);
+        });
+        const codes = [];
+        for (const [warna, warnaItems] of byWarna) {
+            const batchCode = `CUT-${new Date().toISOString().replace(/\D/g, '').slice(0, 14)}-${Math.random().toString(36).slice(2, 6).toUpperCase()}`;
+            const total = warnaItems.reduce((sum, item) => sum + (Number(item.qty) || 0), 0);
+            const { data: batch, error: batchError } = await sbClient.from('produksi_batch').insert({
+                batch_code: batchCode, brand, model, warna,
+                status: 'cutting', cutting_total: total, catatan: 'Dibuat dari input CUTTING Inventory'
+            }).select('id').single();
+            if (batchError) throw batchError;
+            const { error: itemError } = await sbClient.from('produksi_batch_item').insert(
+                warnaItems.map(item => ({ batch_id: batch.id, ukuran: item.ukuran, qty_cutting: Number(item.qty) || 0 }))
+            );
+            if (itemError) throw itemError;
+            codes.push(batchCode);
+        }
+        return codes;
+    }
+
     let _inputIsSaving = false;
     async function simpanInputData() {
         if (_inputIsSaving) { showToast('⚠️ Sedang menyimpan, harap tunggu...'); return; }
@@ -8892,8 +8965,13 @@ function updateSSK(tab, rowId) {
 	            return !_isInputRowPristine(idNum);
 	        });
         if (rows.length === 0) { showAlert('Tambahkan minimal satu variasi!', {type:'warning'}); return; }
-        const keterangan = inputState.mode === 'retur' ? document.getElementById('input-retur-keterangan').value.trim() : '';
-        if (inputState.mode === 'retur' && !keterangan) { showAlert('Isi alasan retur!', {type:'warning'}); return; }
+        const returCause = document.getElementById('input-retur-penyebab')?.value || 'BELUM DITENTUKAN';
+        const returCharge = document.getElementById('input-retur-beban')?.value || 'HOLD';
+        const returNote = document.getElementById('input-retur-keterangan')?.value.trim() || '';
+        const keterangan = inputState.mode === 'retur'
+            ? `PENYEBAB: ${returCause} | DIBEBANKAN KE: ${returCharge}${returNote ? ' | CATATAN: ' + returNote : ''}`
+            : '';
+        let savedKeterangan = keterangan;
         let valid = true, items = [];
         rows.forEach(row => {
             const idNum = row.id.replace('input-row-', '');
@@ -8904,11 +8982,11 @@ function updateSSK(tab, rowId) {
             if (_isInputPlaceholder(ukuran)) { showAlert('Pilih ukuran!', {type:'warning'}); valid = false; return; }
             if (qty <= 0) { showAlert('Qty tidak boleh 0!', {type:'warning'}); valid = false; return; }
             // Validasi retur: qty retur tidak boleh melebihi stok tersedia
-            if (inputState.mode === 'retur') {
+            if (inputState.mode === 'retur' || inputState.mode === 'packing') {
                 const stokTersedia = hitungStokItem(inputState.modelNama, warna, ukuran, inputState.brandNama, inputState.brandId);
                 if (qty > stokTersedia) {
                     showAlert(
-                        `Qty retur melebihi stok tersedia!\n\n${inputState.modelNama} • ${warna}/${ukuran}\nStok tersedia: ${stokTersedia} pcs\nQty retur: ${qty} pcs\n\nRetur dibatalkan.`,
+                        `Qty ${inputState.mode === 'packing' ? 'packing' : 'retur'} melebihi stok tersedia!\n\n${inputState.modelNama} • ${warna}/${ukuran}\nStok tersedia: ${stokTersedia} pcs\nQty input: ${qty} pcs\n\nInput dibatalkan.`,
                         { type: 'danger', title: '⚠️ STOK TIDAK CUKUP' }
                     );
                     valid = false;
@@ -8924,7 +9002,7 @@ function updateSSK(tab, rowId) {
         setButtonLoading(btnSimpanInput, true, 'MENYIMPAN...');
         // Notifikasi eksplisit supaya user tahu proses simpan sedang berjalan,
         // selain perubahan tombol jadi spinner "MENYIMPAN...".
-        showToast(inputState.mode === 'retur' ? '⏳ Menyimpan retur...' : '⏳ Menyimpan data...');
+        showToast(inputState.mode === 'retur' ? '⏳ Menyimpan retur...' : inputState.mode === 'packing' ? '⏳ Menyimpan packing...' : '⏳ Menyimpan data cutting...');
         try {
             const now = new Date();
             const tanggal = now.toLocaleDateString('id-ID', { day:'2-digit', month:'short', year:'numeric' });
@@ -8956,7 +9034,21 @@ function updateSSK(tab, rowId) {
             }
             const itemsWithId = (insertedItems || []).map(i => ({ id: i.id, warna: i.warna, ukuran: i.ukuran, qty: i.qty }));
 
-            appData.riwayatInput.unshift({ id: ri.id, mode: inputState.mode, brand: inputState.brandNama, model: inputState.modelNama, keterangan, tanggal, jam, items: itemsWithId.length ? itemsWithId : items });
+            if (inputState.mode === 'masuk') {
+                try {
+                    const batchCodes = await _buatBatchCutting(inputState.brandNama, inputState.modelNama, items);
+                    if (batchCodes.length) {
+                        const batchNote = 'CUTTING ' + batchCodes.join(', ');
+                        await dataRepository.writes.update('riwayat_input', { keterangan: batchNote }, 'id', ri.id);
+                        savedKeterangan = batchNote;
+                    }
+                } catch (batchError) {
+                    console.error('Batch Cutting gagal dibuat:', batchError);
+                    showToast('⚠ Cutting tersimpan, tetapi batch belum terbentuk. Hubungi admin untuk sinkronisasi batch.');
+                }
+            }
+
+            appData.riwayatInput.unshift({ id: ri.id, mode: inputState.mode, brand: inputState.brandNama, model: inputState.modelNama, keterangan: savedKeterangan, tanggal, jam, items: itemsWithId.length ? itemsWithId : items });
             _dedupeRiwayatInputState();
 
             // FIX: data sudah SUKSES tersimpan ke Supabase di titik ini. Sebelumnya,
@@ -8969,7 +9061,7 @@ function updateSSK(tab, rowId) {
             // tetap tampil, karena datanya memang sudah aman tersimpan.
             const savedMode = inputState.mode;
             await refreshStockCachesAfterMutation();
-            showToast(savedMode === 'retur' ? '🔄 Retur disimpan!' : '✅ Data masuk disimpan!');
+            showToast(savedMode === 'retur' ? '🔄 Retur disimpan!' : savedMode === 'packing' ? '📦 Data packing disimpan!' : '✅ Data cutting disimpan!');
             try {
                 inputState.brandId = null; inputState.brandNama = ''; inputState.modelId = null; inputState.modelNama = '';
                 const brandDisplay = document.getElementById('input-brand-display');
@@ -8980,6 +9072,10 @@ function updateSSK(tab, rowId) {
                 if (variasiList) variasiList.innerHTML = '';
                 const returKeterangan = document.getElementById('input-retur-keterangan');
                 if (returKeterangan) returKeterangan.value = '';
+                const returCauseAfterSave = document.getElementById('input-retur-penyebab');
+                const returChargeAfterSave = document.getElementById('input-retur-beban');
+                if (returCauseAfterSave) returCauseAfterSave.value = 'BELUM DITENTUKAN';
+                if (returChargeAfterSave) returChargeAfterSave.value = 'HOLD';
                 inputRowCount = 0;
 
                 // ===== ENABLE KEMBALI SEMUA SELECTOR SETELAH CLEAR =====
@@ -9675,7 +9771,7 @@ function updateSSK(tab, rowId) {
                 let stokDB = 0;
                 (inputRows || []).forEach(r => {
                     if (r.riwayat_input?.model === modelNama && r.riwayat_input?.brand === brandNamaFilter) {
-                        stokDB += r.riwayat_input.mode === 'retur' ? -r.qty : r.qty;
+                        stokDB += (r.riwayat_input.mode === 'retur' || r.riwayat_input.mode === 'packing') ? -r.qty : r.qty;
                     }
                 });
                 (trxRows || []).forEach(r => {
@@ -10427,9 +10523,10 @@ function updateSSK(tab, rowId) {
             try {
                 if (cardEl) {
                     const isRetur = d.mode === 'retur';
-                    const borderClass = isRetur ? 'border-red-500/40' : 'border-borderDark';
-                    const badgeClass = isRetur ? 'bg-red-500/20 text-red-400 border-red-500/40' : 'bg-green-500/20 text-green-400 border-green-500/40';
-                    const badgeText = isRetur ? '↩ RETUR' : '↓ MASUK';
+                    const isPacking = d.mode === 'packing';
+                    const borderClass = isRetur ? 'border-red-500/40' : isPacking ? 'border-blue-500/40' : 'border-borderDark';
+                    const badgeClass = isRetur ? 'bg-red-500/20 text-red-400 border-red-500/40' : isPacking ? 'bg-blue-500/20 text-blue-400 border-blue-500/40' : 'bg-green-500/20 text-green-400 border-green-500/40';
+                    const badgeText = isRetur ? '↩ RETUR' : isPacking ? '📦 PACKING' : '↓ CUTTING';
                     const totalQty = d.items.reduce((s, i) => s + i.qty, 0);
                     cardEl.className = `flex-1 min-w-0 ${isRetur ? 'rp-card-retur' : 'rp-card-lunas'}`;
                     cardEl.innerHTML = `<div class="rp-card-head flex items-center justify-between">

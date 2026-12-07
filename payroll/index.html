@@ -3304,6 +3304,13 @@
             </div>
           </div>
         </div>
+        <div style="margin-top:14px;">
+          <div style="font-size:10px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:5px;">Batch Cutting</div>
+          <select id="inp_batch" disabled onchange="onInpBatch()" style="width:100%;padding:17px 14px;border:1.5px solid var(--muted);border-radius:13px;background:var(--bg2);font-size:14px;font-family:inherit;font-weight:600;color:#7B8DB0;appearance:none;-webkit-appearance:none;outline:none;">
+            <option value="">pilih batch cutting...</option>
+          </select>
+          <div id="inp_batch_hint" style="font-size:10px;color:var(--muted);margin-top:5px;line-height:1.4;">Pekerjaan harus dikaitkan ke batch Cutting agar qty dapat dilacak.</div>
+        </div>
 
       </div>
 
@@ -4654,6 +4661,78 @@
       const item = MASTER.hargaList.find(h => h.brand === b && h.pekerjaan === p && (!bag || !h.bagian || h.bagian === bag));
       return Number(item?.harga || MASTER.harga[_hargaKey(b, p)] || 0) || 0;
     };
+    let _inventoryBatches = [], _inventoryCuttingTotals = new Map(), _inventoryCuttingLoaded = false, _inventoryCuttingLoading = null;
+    async function _loadInventoryCuttingTotals() {
+      if (_inventoryCuttingLoaded) return _inventoryCuttingTotals;
+      if (_inventoryCuttingLoading) return _inventoryCuttingLoading;
+      _inventoryCuttingLoading = (async () => {
+        try {
+          const headers = { apikey: INVENTORY_ANON_KEY, Authorization:`Bearer ${INVENTORY_ANON_KEY}` };
+          const [batchRes, hRes, iRes] = await Promise.all([
+            fetch(`${INVENTORY_URL}/rest/v1/produksi_batch?select=brand,model,cutting_total&status=neq.cancelled`, { headers }),
+            fetch(`${INVENTORY_URL}/rest/v1/riwayat_input?select=id,mode,brand,model&mode=eq.masuk`, { headers }),
+            fetch(`${INVENTORY_URL}/rest/v1/riwayat_input_item?select=riwayat_input_id,qty`, { headers })
+          ]);
+          if (batchRes.ok) {
+            const batchRows = await batchRes.json();
+            _inventoryBatches = (batchRows || []).filter(row => row.batch_code && row.brand && row.model);
+            const totals = new Map();
+            _inventoryBatches.forEach(row => {
+              const key = _hargaKey(row.brand, row.model);
+              totals.set(key, (totals.get(key) || 0) + (Number(row.cutting_total) || 0));
+            });
+            if (totals.size) {
+              _inventoryCuttingTotals = totals;
+              _inventoryCuttingLoaded = true;
+              if ($('inputPage')?.classList.contains('active')) _populateInputBatchSelect();
+              if ($('inputPage')?.classList.contains('active') && $('inp_qty')?.value) onInpQty();
+              return _inventoryCuttingTotals;
+            }
+          }
+          if (!hRes.ok || !iRes.ok) throw new Error('Inventory HTTP ' + (hRes.status || iRes.status));
+          const [headersRows, itemRows] = await Promise.all([hRes.json(), iRes.json()]);
+          const itemsByHeader = new Map();
+          (itemRows || []).forEach(row => itemsByHeader.set(row.riwayat_input_id, (itemsByHeader.get(row.riwayat_input_id) || 0) + (Number(row.qty) || 0)));
+          const totals = new Map();
+          (headersRows || []).forEach(row => {
+            const key = _hargaKey(row.brand, row.model);
+            totals.set(key, (totals.get(key) || 0) + (itemsByHeader.get(row.id) || 0));
+          });
+          _inventoryCuttingTotals = totals;
+          _inventoryCuttingLoaded = true;
+          if ($('inputPage')?.classList.contains('active')) _populateInputBatchSelect();
+          if ($('inputPage')?.classList.contains('active') && $('inp_qty')?.value) onInpQty();
+        } catch (e) {
+          console.warn('Batas Cutting Inventory belum dimuat:', e.message);
+        } finally {
+          _inventoryCuttingLoading = null;
+        }
+        return _inventoryCuttingTotals;
+      })();
+      return _inventoryCuttingLoading;
+    }
+    const _bagianMemuat = (bagian, target) => _normHargaPart(bagian).split('+').map(x => x.trim()).includes(target);
+    const _cekBatasOverdek = (brand, pekerjaan, bagian, qty, tambahan=[], batch='') => {
+      if (_bagianMemuat(bagian, 'CUTTING') || _bagianMemuat(bagian, 'PACKING')) return null;
+      const b = _normHargaPart(brand), p = _normHargaPart(pekerjaan);
+      const rows = [...(_CACHE.input || []), ...(tambahan || [])];
+      const sama = row => _normHargaPart(row.brand) === b && _normHargaPart(row.jenis) === p;
+      const payrollCutting = rows.filter(row => sama(row) && _bagianMemuat(row.bagian, 'CUTTING'))
+        .reduce((sum, row) => sum + (Number(row.qty) || 0), 0);
+      const cutting = _inventoryCuttingTotals.get(_hargaKey(b, p)) ?? payrollCutting;
+      // Riwayat lama belum memiliki production_batch_code. Perlakukan sebagai
+      // penggunaan legacy agar tidak membuka celah qty setelah flow batch aktif.
+      const sameBatch = row => !batch || !row.production_batch_code || String(row.production_batch_code) === String(batch);
+      const batchRow = _inventoryBatches.find(row => String(row.batch_code) === String(batch));
+      const overdek = rows.filter(row => sama(row) && sameBatch(row) && _normHargaPart(row.bagian) === _normHargaPart(bagian))
+        .reduce((sum, row) => sum + (Number(row.qty) || 0), 0);
+      const batchCutting = batchRow ? Number(batchRow.cutting_total) || 0 : cutting;
+      const sisa = Math.max(0, batchCutting - overdek);
+      const inputQty = Number(qty) || 0;
+      return inputQty > sisa
+        ? { cutting:batchCutting, overdek, sisa, inputQty }
+        : null;
+    };
     // ID dokumen tetap (singleton) di tabel payroll_master untuk status ON/OFF
     // aplikasi. Dipakai bareng semua perangkat/admin lewat Supabase realtime.
     const APP_STATUS_DOC_ID = 'app_status_singleton';
@@ -5598,6 +5677,8 @@
       bagianEl.value = '';
       bagianEl.style.color = '#7B8DB0';
       resetSelect('inp_jenis', [], '-- Pilih Pekerjaan --', true);
+      resetSelect('inp_batch', [], '-- Pilih Batch Cutting --', true);
+      $('inp_batch_hint').textContent = 'Pilih pegawai dan pekerjaan terlebih dahulu.';
       resetSelect('inp_brand', [], '-- Pilih Brand --', true);
       $('inp_qty').value = ''; $('inp_qty_display').value = '';
       $('inp_qty_trigger').style.opacity = '0.4'; $('inp_qty_trigger').style.pointerEvents = 'none';
@@ -5664,6 +5745,7 @@
         _renderStaging();
       }
       $('inputPage').classList.add('active');
+      _loadInventoryCuttingTotals();
       history.pushState({ page: 'inputPage' }, '');
       refreshQuickStats();
     };
@@ -5700,6 +5782,16 @@
       bagianEl.value = peg.bagian;
       bagianEl.style.color = peg.bagian ? '#1A2340' : '#7B8DB0';
       const pegawaiBagian = _normHargaPart(peg.bagian);
+      if (_bagianMemuat(pegawaiBagian, 'CUTTING')) {
+        resetSelect('inp_brand', [], '-- Cutting input melalui Inventory --', true);
+        resetSelect('inp_jenis', [], '-- Tidak berlaku --', true);
+        resetSelect('inp_batch', [], '-- Tidak berlaku --', true);
+        $('inp_batch_hint').textContent = 'Bagian Cutting wajib memasukkan warna, size, dan qty melalui aplikasi Inventory.';
+        $('inp_qty').value = ''; $('inp_qty_display').value = '';
+        $('inp_qty_trigger').style.opacity = '0.4'; $('inp_qty_trigger').style.pointerEvents = 'none';
+        setDis('btnTambahInput', true); _styleBtnTambah && _styleBtnTambah(false);
+        return;
+      }
       const brandsForBagian = [...new Set(MASTER.hargaList.filter(h => (!pegawaiBagian || !h.bagian || h.bagian === pegawaiBagian)).map(h => h.brand))].filter(Boolean).sort();
       resetSelect('inp_brand', brandsForBagian, '-- Pilih Brand --', !nama || !brandsForBagian.length);
       resetSelect('inp_jenis', [], '-- Pilih Pekerjaan --', true);
@@ -5712,14 +5804,44 @@
       const bagian = _normHargaPart($('inp_bagian').value);
       const pekerjaanList = [...new Set(MASTER.hargaList.filter(h => h.brand === brand && (!bagian || !h.bagian || h.bagian === bagian) && h.pekerjaan).map(h => h.pekerjaan))].sort();
       resetSelect('inp_jenis', pekerjaanList, '-- Pilih Pekerjaan --', !brand || !pekerjaanList.length);
+      resetSelect('inp_batch', [], '-- Pilih Batch Cutting --', true);
       $('inp_qty').value = ''; $('inp_qty_display').value = ''; $('inp_qty_trigger').style.opacity = '0.4'; $('inp_qty_trigger').style.pointerEvents = 'none';
       setDis('btnTambahInput', true); _styleBtnTambah && _styleBtnTambah(false);
+    };
+
+    function _populateInputBatchSelect() {
+      const sel = $('inp_batch'), hint = $('inp_batch_hint');
+      if (!sel) return;
+      const bagian = _normHargaPart($('inp_bagian').value);
+      const brand = _normHargaPart($('inp_brand').value);
+      const pekerjaan = _normHargaPart($('inp_jenis').value);
+      sel.innerHTML = '<option value="">-- Pilih Batch Cutting --</option>';
+      if (_bagianMemuat(bagian, 'CUTTING')) {
+        sel.disabled = true;
+        if (hint) hint.textContent = 'Bagian Cutting memasukkan detail warna/size melalui aplikasi Inventory.';
+        return;
+      }
+      const batches = _inventoryBatches.filter(b => _normHargaPart(b.brand) === brand && _normHargaPart(b.model) === pekerjaan && b.status !== 'cancelled');
+      batches.forEach(b => {
+        const sisa = Math.max(0, Number(b.cutting_total) || 0);
+        sel.innerHTML += `<option value="${b.batch_code}">${b.batch_code} · ${b.warna || 'SEMUA WARNA'} · ${fmt(sisa)} pcs tersedia</option>`;
+      });
+      sel.disabled = !batches.length;
+      if (hint) hint.textContent = batches.length ? 'Pilih batch sumber pekerjaan ini.' : 'Belum ada batch Cutting untuk Brand dan Pekerjaan ini.';
+      sel.style.color = batches.length ? '#1A2340' : '#7B8DB0';
+    }
+
+    window.onInpBatch = () => {
+      const sel = $('inp_batch');
+      if (sel) sel.style.color = sel.value ? '#1A2340' : '#7B8DB0';
+      onInpQty();
     };
 
     window.onInpJenis = () => {
       const brand = _normHargaPart($('inp_brand').value);
       const jenis = _normHargaPart($('inp_jenis').value); $('inp_jenis').style.color = jenis ? '#1A2340' : '#7B8DB0';
       const bagian = _normHargaPart($('inp_bagian').value);
+      _populateInputBatchSelect();
       $('inp_qty').value = ''; $('inp_qty_display').value = '';
       $('inp_qty_trigger').style.opacity = '0.4'; $('inp_qty_trigger').style.pointerEvents = 'none';
       setDis('btnTambahInput', true); 
@@ -5737,7 +5859,10 @@
       const harga = _hargaUntukInput(brand, jenis, bagian);
       const qty = parseInt($('inp_qty').value) || 0;
       $('inp_qty_display').style.color = qty > 0 ? '#1A2340' : '#7B8DB0';
-      if(qty > 0 && harga > 0) { setDis('btnTambahInput', false); _styleBtnTambah(true); }
+      const batch = $('inp_batch')?.value || '';
+      const wajibBatch = !_bagianMemuat(bagian, 'CUTTING') && _inventoryBatches.length > 0;
+      const batasOverdek = _cekBatasOverdek(brand, jenis, bagian, qty, _stagingList, batch);
+      if(qty > 0 && harga > 0 && (!wajibBatch || batch) && !batasOverdek) { setDis('btnTambahInput', false); _styleBtnTambah(true); }
       else { setDis('btnTambahInput', true); _styleBtnTambah(false); }
     };
 
@@ -5893,12 +6018,20 @@
       if(!nama || !brand || !jenis || qty < 1) { showToast('⚠ Lengkapi semua field!'); return; }
       const harga = _hargaUntukInput(brand, jenis, bagian);
       if(!harga) { showToast('⚠ Harga belum diset!'); return; }
-      _stagingList.push({ nama, bagian, jenis, brand, qty, harga, jumlah: harga * qty });
+      const batch = $('inp_batch')?.value || '';
+      if (!_bagianMemuat(bagian, 'CUTTING') && _inventoryBatches.length > 0 && !batch) { showToast('⚠ Pilih batch Cutting terlebih dahulu!'); return; }
+      const batasOverdek = _cekBatasOverdek(brand, jenis, bagian, qty, _stagingList, batch);
+      if(batasOverdek) {
+        showToast(`⚠ Qty ${bagian} maksimal ${fmt(batasOverdek.sisa)} pcs. CUTTING tersedia ${fmt(batasOverdek.cutting)} pcs, sudah dipakai bagian ini ${fmt(batasOverdek.overdek)} pcs.`);
+        return;
+      }
+      _stagingList.push({ nama, bagian, jenis, brand, production_batch_code: batch, qty, harga, jumlah: harga * qty });
       _renderStaging();
       // Reset brand, pekerjaan, qty — tapi nama & bagian tetap
       const bagianNorm = _normHargaPart(bagian);
       resetSelect('inp_brand', [...new Set(MASTER.hargaList.filter(h => (!bagianNorm || !h.bagian || h.bagian === bagianNorm) && h.brand).map(h => h.brand))].sort(), '-- Pilih Brand --', false);
       resetSelect('inp_jenis', [], '-- Pilih Pekerjaan --', true);
+      resetSelect('inp_batch', [], '-- Pilih Batch Cutting --', true);
       $('inp_qty').value = '';
       $('inp_qty').value = ''; $('inp_qty_display').value = ''; $('inp_qty_trigger').style.opacity = '0.4'; $('inp_qty_trigger').style.pointerEvents = 'none';
       setDis('btnTambahInput', true);
@@ -5913,6 +6046,14 @@
       showLoading('Menyimpan data...');
       const totalItemDisimpan = _stagingList.length;
       try {
+        const inputFlowCheck = [];
+        for (const item of _stagingList) {
+          const batasOverdek = _cekBatasOverdek(item.brand, item.jenis, item.bagian, item.qty, inputFlowCheck, item.production_batch_code);
+          if (batasOverdek) {
+            throw new Error(`Qty ${item.bagian} maksimal ${fmt(batasOverdek.sisa)} pcs untuk ${item.brand} - ${item.jenis}.`);
+          }
+          inputFlowCheck.push(item);
+        }
         const tanggal = fmtTgl(new Date());
         const tanggalISO = _localISODate(new Date());
         // Buang item dari _stagingList begitu berhasil disimpan (bukan baru
@@ -5921,7 +6062,7 @@
         // kalau user menekan tombol SIMPAN sekali lagi.
         while (_stagingList.length) {
           const item = _stagingList[0];
-          await sbInsert(sbTable(db, COL.input), { tanggal, tanggalISO, nama:item.nama, bagian:item.bagian, jenis:item.jenis, brand:item.brand, qty:item.qty, harga:item.harga, jumlah:item.jumlah, waktu:sbTimestamp() });
+          await sbInsert(sbTable(db, COL.input), { tanggal, tanggalISO, nama:item.nama, bagian:item.bagian, jenis:item.jenis, brand:item.brand, production_batch_code:item.production_batch_code || '', production_stage:_normHargaPart(item.bagian), qty:item.qty, harga:item.harga, jumlah:item.jumlah, waktu:sbTimestamp() });
           _stagingList.shift();
           _renderStaging();
         }
@@ -5935,6 +6076,7 @@
         resetSelect('inp_nama', MASTER.pegawai, 'Nama Pegawai....');
         const bagianEl = $('inp_bagian'); bagianEl.value = ''; bagianEl.style.color = '#7B8DB0';
         resetSelect('inp_jenis', [], '-- Pilih Pekerjaan --', true);
+        resetSelect('inp_batch', [], '-- Pilih Batch Cutting --', true);
         resetSelect('inp_brand', [], '-- Pilih Brand --', true);
         $('inp_qty').value = ''; $('inp_qty').value = ''; $('inp_qty_display').value = ''; $('inp_qty_trigger').style.opacity = '0.4'; $('inp_qty_trigger').style.pointerEvents = 'none';
         setDis('btnTambahInput', true); _styleBtnTambah(false);
