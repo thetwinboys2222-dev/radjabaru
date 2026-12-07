@@ -1522,6 +1522,17 @@ window.simpanEditRiwayat = async (rowId) => {
     row.data=data; tutupEditRiwayat(); showToast('✅ Koreksi riwayat berhasil disimpan'); await muatRiwayat(true);
   }catch(e){console.error(e);showToast('❌ Gagal menyimpan koreksi: '+(e.message||'unknown error'));if(btn){btn.disabled=false;btn.textContent='Simpan Koreksi';}}
 };
+window.hapusRiwayatPegawai = async (rowId) => {
+  const row=_riwayatRowsCache.get(String(rowId)); if(!row) return;
+  const data=row.data||{};
+  const total=Number(data.qty||0);
+  if(!confirm(`Hapus riwayat pekerjaan ini?\n\n${data.brand||''} — ${data.jenis||''}\n${total} pcs\n\nData yang dihapus tidak bisa dikembalikan.`)) return;
+  try{
+    const {error}=await sb.from(COL.input).delete().eq('id',row.id); if(error) throw error;
+    _riwayatRowsCache.delete(String(rowId));
+    tutupEditRiwayat(); showToast('✅ Riwayat pekerjaan dihapus'); await muatRiwayat(true);
+  }catch(e){console.error(e);showToast('❌ Gagal menghapus riwayat: '+(e.message||'unknown error'));}
+};
 window.muatRiwayat = async (manual) => {
   const nama = $('p_nama').value;
   const rwList = $('rwList');
@@ -1564,6 +1575,7 @@ window.muatRiwayat = async (manual) => {
             <div class="rw-item-sub">${tgl}${it.qty||0}x @ Rp ${fmt(it.harga)}</div>
           </div>
           <div class="rw-item-jum">Rp ${fmt(it.jumlah)}</div>
+          <button onclick="event.stopPropagation();hapusRiwayatPegawai('${_escProd(row.id)}')" title="Hapus riwayat" style="width:30px;height:30px;flex-shrink:0;border:1px solid rgba(248,113,113,.5);border-radius:8px;background:rgba(248,113,113,.12);color:#fecaca;cursor:pointer;"><i class="fa-regular fa-trash-can"></i></button>
         </div>`;
       }).join('');
     }
