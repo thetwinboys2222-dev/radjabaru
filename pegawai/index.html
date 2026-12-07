@@ -1093,6 +1093,8 @@ function hargaFor(brand, bagian, jenis){
   if (b && MASTER.harga[brand+'|'+b+'|'+jenis]) return MASTER.harga[brand+'|'+b+'|'+jenis];
   if (MASTER.harga[brand+'||'+jenis]) return MASTER.harga[brand+'||'+jenis]; // baris harga tanpa bagian
   if (!b) return MASTER.harga[brand+'|'+jenis] || 0; // pegawai tanpa bagian: perilaku lama
+  const normalized=(MASTER.hargaList||[]).find(h=>_nb(h.brand)===_nb(brand) && (!_nb(h.bagian)||_nb(h.bagian)===b) && _nb(h.pekerjaan)===_nb(jenis));
+  if(normalized) return Number(normalized.harga||0);
   return 0;
 }
 function hargaProduksiFor(brand, bagian, jenis){
@@ -1347,9 +1349,7 @@ window.onGantiJenis = () => {
   _resetQty();
   const hint = $('p_hargaHint');
   if (brand && jenis) {
-    const harga = _prodRole()
-      ? hargaProduksiFor(brand, (MASTER.pegawaiData[$('p_nama').value]||{}).bagian, jenis)
-      : hargaFor(brand, (MASTER.pegawaiData[$('p_nama').value]||{}).bagian, jenis);
+    const harga = hargaProduksiFor(brand, (MASTER.pegawaiData[$('p_nama').value]||{}).bagian, jenis);
     if (harga) {
       $('p_qtyTrigger').style.opacity = '1'; $('p_qtyTrigger').style.pointerEvents = 'auto';
       hint.className = 'harga-hint show'; hint.innerHTML = `Harga satuan: <b>Rp ${fmt(harga)}</b>`;
@@ -1388,7 +1388,7 @@ window.cancelTransaksi = () => {
 function _updateBtnSimpan(){
   const nama = $('p_nama').value, brand = $('p_brand').value, jenis = $('p_jenis').value;
   const qty = parseInt($('p_qty').value) || 0;
-  const harga = hargaFor(brand, (MASTER.pegawaiData[nama]||{}).bagian, jenis);
+  const harga = hargaProduksiFor(brand, (MASTER.pegawaiData[nama]||{}).bagian, jenis);
   const ok = nama && brand && jenis && qty > 0 && harga > 0 && !MASTER.inputLocked;
   $('btnSimpan').classList.toggle('active', !!ok);
   _updateRingkasan(ok, brand, jenis, qty, harga);
