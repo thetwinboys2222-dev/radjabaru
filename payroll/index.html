@@ -3568,12 +3568,13 @@
           </div>
           <div id="hrg_rows_container">
             <div class="hrg-row" style="display:grid;grid-template-columns:1fr 1fr auto;gap:8px;align-items:center;margin-bottom:8px;">
-              <input type="text" class="hrg-pekerjaan-inp" placeholder="Nama pekerjaan..." oninput="this.value=this.value.toUpperCase();cekSimpanHargaBaru()" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" style="padding:11px 12px;border:1.5px solid var(--muted);border-radius:12px;background:var(--card2);font-size:13px;font-family:inherit;color:var(--text);outline:none;width:100%;text-transform:uppercase;">
+              <select class="hrg-model-select" onchange="cekSimpanHargaBaru()" style="padding:11px 12px;border:1.5px solid var(--muted);border-radius:12px;background:var(--card2);font-size:13px;font-family:inherit;color:var(--text);outline:none;width:100%;"><option value="">Pilih model inventory...</option></select>
               <input type="number" class="hrg-harga-inp" placeholder="Harga (Rp)" inputmode="numeric" oninput="cekSimpanHargaBaru()" style="padding:11px 12px;border:1.5px solid var(--muted);border-radius:12px;background:var(--card2);font-size:13px;font-family:inherit;color:var(--text);outline:none;width:100%;">
               <button onclick="hapusHrgRow(this)" style="width:36px;height:36px;border-radius:10px;border:1.5px solid var(--muted);background:var(--card2);color:var(--muted);font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;"><i class="fa-solid fa-xmark"></i></button>
             </div>
           </div>
-          <button onclick="tambahHrgRow()" style="width:100%;padding:10px;border:1.5px dashed var(--muted);border-radius:12px;background:transparent;color:var(--muted);font-size:12px;font-weight:700;font-family:inherit;cursor:pointer;margin-bottom:14px;letter-spacing:.04em;">+ Tambah Pekerjaan Lain</button>
+          <div style="margin:0 0 12px;padding:10px 12px;border-radius:11px;background:#FFF7ED;color:#9A3412;font-size:11px;line-height:1.5;"><i class="fa-solid fa-circle-info"></i> Harga baru memakai <b>Brand + Bagian + Model Inventory</b>. Harga lama tetap tersimpan sebagai arsip dan tidak dipetakan otomatis.</div>
+          <button onclick="tambahHrgRow()" style="width:100%;padding:10px;border:1.5px dashed var(--muted);border-radius:12px;background:transparent;color:var(--muted);font-size:12px;font-weight:700;font-family:inherit;cursor:pointer;margin-bottom:14px;letter-spacing:.04em;">+ Tambah Model Lain</button>
           <button id="btnSimpanSemuaHarga" onclick="simpanSemuaHarga()" disabled style="width:100%;padding:14px;background:linear-gradient(135deg, var(--primary3), var(--primary));border:none;border-radius:14px;color:#fff;font-size:14px;font-weight:800;font-family:inherit;cursor:pointer;letter-spacing:.04em;display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 4px 16px rgba(0,180,216,.28);"><i class="fa-solid fa-floppy-disk"></i> Simpan Semua Harga</button>
           <div style="margin-top:12px;">
             <button onclick="toggleDaftarHarga()" style="width:100%;padding:10px 14px;background:transparent;border:none;color:var(--primary3);font-size:13px;font-weight:700;font-family:inherit;cursor:pointer;display:flex;align-items:center;gap:8px;letter-spacing:.02em;">
@@ -4411,6 +4412,8 @@
     const SUPABASE_URL = "https://zekapkummftbpgyfcemr.supabase.co";
     const SUPABASE_ANON_KEY = 'sb_publishable_uhI2424t32ar_rVLkAfZ5w_FnsTU_YL';
     const sb = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    const INVENTORY_URL = 'https://lkguasmeqbucsserqujd.supabase.co';
+    const INVENTORY_ANON_KEY = 'sb_publishable_3sXr47QVZJgN26MDELyc5A_99WcLLOt';
 
     const COL = {
       master: 'payroll_master',
@@ -4643,6 +4646,7 @@
 
     // ===== STATE =====
     let MASTER = { pegawai:[], pegawaiData:{}, bagian:[], brand:[], subBagian:{}, jenisPinjaman:[], harga:{}, hargaList:[], brands:[], tambahanItemList:[], appStatus:{ status:'on', note:'', updatedAt:'' }, pegawaiInputStatus:{ status:'on', note:'', updatedAt:'' } };
+    let _inventoryPayrollModels = [], _inventoryPayrollModelsLoaded = false;
     // ID dokumen tetap (singleton) di tabel payroll_master untuk status ON/OFF
     // aplikasi. Dipakai bareng semua perangkat/admin lewat Supabase realtime.
     const APP_STATUS_DOC_ID = 'app_status_singleton';
@@ -4885,10 +4889,11 @@
             return;
           }
           if(data.brand) {
-            const key = data.pekerjaan ? (data.brand + '|' + data.pekerjaan) : data.brand;
+            const model = data.model || data.pekerjaan || '';
+            const key = model ? (data.brand + '|' + model) : data.brand;
             MASTER.harga[key] = data.harga;
             _hargaDocIds[key] = d.id;
-            MASTER.hargaList.push({ id:d.id, brand:data.brand, bagian:data.bagian||'', pekerjaan:data.pekerjaan||'', harga:data.harga });
+            MASTER.hargaList.push({ id:d.id, brand:data.brand, bagian:data.bagian||'', model, pekerjaan:model, legacyPekerjaan:data.model ? '' : (data.pekerjaan||''), harga:data.harga });
           }
         });
         _initFlags.harga = true;
@@ -6902,20 +6907,54 @@ window.tutupNumpadBayar = () => {
       const sel = $('hrg_brand');
       if(!sel) return;
       sel.innerHTML = '<option value="">--- PILIH ---</option>';
-      (MASTER.brands||[]).sort().forEach(b => sel.innerHTML += `<option value="${b}">${b}</option>`);
+      const brands = [...new Set([...(MASTER.brands||[]), ..._inventoryPayrollModels.map(m => m.brand).filter(Boolean)])].sort();
+      brands.forEach(b => sel.innerHTML += `<option value="${b}">${b}</option>`);
       sel.value = '';
     }
 
+    function _escapeHtmlHarga(value) {
+      return String(value == null ? '' : value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    }
+
+    async function _loadInventoryPayrollModels() {
+      if(_inventoryPayrollModelsLoaded) { _refreshHrgModelSelects(); return; }
+      try {
+        const res = await fetch(`${INVENTORY_URL}/rest/v1/model?select=id,nama,brand_nama&order=nama.asc`, { headers:{ apikey:INVENTORY_ANON_KEY, Authorization:`Bearer ${INVENTORY_ANON_KEY}` } });
+        if(!res.ok) throw new Error('HTTP ' + res.status);
+        const rows = await res.json();
+        _inventoryPayrollModels = (rows || []).filter(x => x.nama).map(x => ({ id:x.id, nama:String(x.nama).toUpperCase(), brand:String(x.brand_nama||'').toUpperCase() }));
+        _inventoryPayrollModelsLoaded = true;
+        _populateHrgBrandSelect();
+        _refreshHrgModelSelects();
+      } catch(e) { console.warn('Model Inventory Payroll gagal dimuat:', e); showToast('⚠ Model Inventory belum dapat dimuat. Coba buka ulang halaman Harga.'); }
+    }
+
+    function _refreshHrgModelSelects() {
+      const brand = ($('hrg_brand')?.value || '').toUpperCase();
+      const models = _inventoryPayrollModels.filter(m => !brand || !m.brand || m.brand === brand);
+      document.querySelectorAll('#hrg_rows_container .hrg-model-select').forEach(sel => {
+        const current = sel.value;
+        sel.innerHTML = '<option value="">Pilih model inventory...</option>' + models.map(m => `<option value="${_escapeHtmlHarga(m.nama)}">${_escapeHtmlHarga(m.nama)}${m.brand && m.brand !== brand ? ' · '+_escapeHtmlHarga(m.brand) : ''}</option>`).join('');
+        if(models.some(m => m.nama === current)) sel.value = current;
+      });
+    }
+
+    function _newHrgRowHtml() {
+      return `<div class="hrg-row" style="display:grid;grid-template-columns:1fr 1fr auto;gap:8px;align-items:center;margin-bottom:8px;">
+        <select class="hrg-model-select" onchange="cekSimpanHargaBaru()" style="padding:11px 12px;border:1.5px solid var(--muted);border-radius:12px;background:var(--card2);font-size:13px;font-family:inherit;color:var(--text);outline:none;width:100%;"><option value="">Pilih model inventory...</option></select>
+        <input type="number" class="hrg-harga-inp" placeholder="Harga (Rp)" inputmode="numeric" oninput="cekSimpanHargaBaru()" style="padding:11px 12px;border:1.5px solid var(--muted);border-radius:12px;background:var(--card2);font-size:13px;font-family:inherit;color:var(--text);outline:none;width:100%;">
+        <button onclick="hapusHrgRow(this)" style="width:36px;height:36px;border-radius:10px;border:1.5px solid var(--muted);background:var(--card2);color:var(--muted);font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;"><i class="fa-solid fa-xmark"></i></button>
+      </div>`;
+    }
+
     function initHargaPage() {
+      _loadInventoryPayrollModels();
       _populateHrgBrandSelect();
       const selBag = $('hrg_bagian');
       if(selBag) { selBag.innerHTML = '<option value="">--- PILIH ---</option>'; selBag.disabled = true; selBag.value = ''; }
       const cont = $('hrg_rows_container');
-      if(cont) cont.innerHTML = `<div class="hrg-row" style="display:grid;grid-template-columns:1fr 1fr auto;gap:8px;align-items:center;margin-bottom:8px;">
-        <input type="text" class="hrg-pekerjaan-inp" placeholder="Nama pekerjaan..." oninput="this.value=this.value.toUpperCase();cekSimpanHargaBaru()" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" style="padding:11px 12px;border:1.5px solid var(--muted);border-radius:12px;background:var(--card2);font-size:13px;font-family:inherit;color:var(--text);outline:none;width:100%;text-transform:uppercase;">
-        <input type="number" class="hrg-harga-inp" placeholder="Harga (Rp)" inputmode="numeric" oninput="cekSimpanHargaBaru()" style="padding:11px 12px;border:1.5px solid var(--muted);border-radius:12px;background:var(--card2);font-size:13px;font-family:inherit;color:var(--text);outline:none;width:100%;">
-        <button onclick="hapusHrgRow(this)" style="width:36px;height:36px;border-radius:10px;border:1.5px solid var(--muted);background:var(--card2);color:var(--muted);font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;"><i class="fa-solid fa-xmark"></i></button>
-      </div>`;
+      if(cont) cont.innerHTML = _newHrgRowHtml();
+      _refreshHrgModelSelects();
       setDis('btnSimpanSemuaHarga', true);
       _populateTamBagianSelect();
       _renderTamDaftarBagian('');
@@ -6925,6 +6964,7 @@ window.tutupNumpadBayar = () => {
       const brand = $('hrg_brand').value;
       const selBag = $('hrg_bagian');
       if(selBag) { selBag.innerHTML = '<option value="">--- PILIH ---</option>'; if(!brand) { selBag.disabled = true; } else { selBag.disabled = false; (MASTER.bagian||[]).sort().forEach(b => selBag.innerHTML += `<option value="${b}">${b}</option>`); } selBag.value = ''; }
+      _refreshHrgModelSelects();
       cekSimpanHargaBaru();
       renderDaftarHarga();
     };
@@ -6940,32 +6980,30 @@ window.tutupNumpadBayar = () => {
     window.tambahHrgRow = () => {
       const cont = $('hrg_rows_container');
       const div = document.createElement('div');
-      div.innerHTML = `<div class="hrg-row" style="display:grid;grid-template-columns:1fr 1fr auto;gap:8px;align-items:center;margin-bottom:8px;">
-        <input type="text" class="hrg-pekerjaan-inp" placeholder="Nama pekerjaan..." oninput="this.value=this.value.toUpperCase();cekSimpanHargaBaru()" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" style="padding:11px 12px;border:1.5px solid var(--muted);border-radius:12px;background:var(--card2);font-size:13px;font-family:inherit;color:var(--text);outline:none;width:100%;text-transform:uppercase;">
-        <input type="number" class="hrg-harga-inp" placeholder="Harga (Rp)" inputmode="numeric" oninput="cekSimpanHargaBaru()" style="padding:11px 12px;border:1.5px solid var(--muted);border-radius:12px;background:var(--card2);font-size:13px;font-family:inherit;color:var(--text);outline:none;width:100%;">
-        <button onclick="hapusHrgRow(this)" style="width:36px;height:36px;border-radius:10px;border:1.5px solid var(--muted);background:var(--card2);color:var(--muted);font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;"><i class="fa-solid fa-xmark"></i></button>
-      </div>`;
+      div.innerHTML = _newHrgRowHtml();
       cont.appendChild(div.firstElementChild);
+      _refreshHrgModelSelects();
     };
 
     window.cekSimpanHargaBaru = () => {
       const brand = $('hrg_brand').value;
       let ada = false;
       document.querySelectorAll('#hrg_rows_container .hrg-row').forEach(row => {
-        const pek = row.querySelector('.hrg-pekerjaan-inp')?.value.trim();
+        const pek = row.querySelector('.hrg-model-select')?.value.trim();
         const hrg = parseInt(row.querySelector('.hrg-harga-inp')?.value)||0;
         if(pek && hrg > 0) ada = true;
       });
-      setDis('btnSimpanSemuaHarga', !(brand && ada));
+      setDis('btnSimpanSemuaHarga', !(brand && $('hrg_bagian').value && ada));
     };
 
     window.simpanSemuaHarga = async () => {
       const brand = $('hrg_brand').value;
       const bagian = $('hrg_bagian').value;
       if(!brand){ showToast('⚠ Pilih Brand terlebih dahulu!'); return; }
+      if(!bagian){ showToast('⚠ Pilih Bagian terlebih dahulu!'); return; }
       const rows = [];
       document.querySelectorAll('#hrg_rows_container .hrg-row').forEach(row => {
-        const pek = row.querySelector('.hrg-pekerjaan-inp')?.value.trim();
+        const pek = row.querySelector('.hrg-model-select')?.value.trim();
         const hrg = parseInt(row.querySelector('.hrg-harga-inp')?.value)||0;
         if(pek && hrg > 0) rows.push({ pekerjaan:pek, harga:hrg });
       });
@@ -6975,15 +7013,15 @@ window.tutupNumpadBayar = () => {
         for(const r of rows) {
           const key = brand + '|' + r.pekerjaan;
           if(_hargaDocIds[key]) {
-            await sbUpdate(sbDoc(db, COL.harga, _hargaDocIds[key]), { brand, bagian, pekerjaan:r.pekerjaan, harga:r.harga });
+            await sbUpdate(sbDoc(db, COL.harga, _hargaDocIds[key]), { brand, bagian, model:r.pekerjaan, pekerjaan:r.pekerjaan, harga:r.harga });
             // Update MASTER.hargaList in-place
             const idx = MASTER.hargaList.findIndex(h => h.id === _hargaDocIds[key]);
-            if(idx >= 0) { MASTER.hargaList[idx].harga = r.harga; MASTER.hargaList[idx].bagian = bagian; }
+            if(idx >= 0) { MASTER.hargaList[idx].harga = r.harga; MASTER.hargaList[idx].bagian = bagian; MASTER.hargaList[idx].model = r.pekerjaan; MASTER.hargaList[idx].pekerjaan = r.pekerjaan; }
           } else {
-            const res = await sbInsert(sbTable(db, COL.harga), { brand, bagian, pekerjaan:r.pekerjaan, harga:r.harga, waktu:sbTimestamp() });
+            const res = await sbInsert(sbTable(db, COL.harga), { brand, bagian, model:r.pekerjaan, pekerjaan:r.pekerjaan, harga:r.harga, waktu:sbTimestamp() });
             // Tambah ke MASTER.hargaList dan _hargaDocIds
             _hargaDocIds[key] = res.id;
-            MASTER.hargaList.push({ id:res.id, brand, bagian, pekerjaan:r.pekerjaan, harga:r.harga });
+            MASTER.hargaList.push({ id:res.id, brand, bagian, model:r.pekerjaan, pekerjaan:r.pekerjaan, harga:r.harga });
           }
           MASTER.harga[key] = r.harga;
         }
@@ -6991,11 +7029,8 @@ window.tutupNumpadBayar = () => {
         $('hrg_brand').value = '';
         const selBag = $('hrg_bagian'); if(selBag) { selBag.innerHTML = '<option value="">--- PILIH ---</option>'; selBag.disabled = true; selBag.value = ''; }
         const cont = $('hrg_rows_container');
-        if(cont) cont.innerHTML = `<div class="hrg-row" style="display:grid;grid-template-columns:1fr 1fr auto;gap:8px;align-items:center;margin-bottom:8px;">
-          <input type="text" class="hrg-pekerjaan-inp" placeholder="Nama pekerjaan..." oninput="this.value=this.value.toUpperCase();cekSimpanHargaBaru()" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" style="padding:11px 12px;border:1.5px solid var(--muted);border-radius:12px;background:var(--card2);font-size:13px;font-family:inherit;color:var(--text);outline:none;width:100%;text-transform:uppercase;">
-          <input type="number" class="hrg-harga-inp" placeholder="Harga (Rp)" inputmode="numeric" oninput="cekSimpanHargaBaru()" style="padding:11px 12px;border:1.5px solid var(--muted);border-radius:12px;background:var(--card2);font-size:13px;font-family:inherit;color:var(--text);outline:none;width:100%;">
-          <button onclick="hapusHrgRow(this)" style="width:36px;height:36px;border-radius:10px;border:1.5px solid var(--muted);background:var(--card2);color:var(--muted);font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;"><i class="fa-solid fa-xmark"></i></button>
-        </div>`;
+        if(cont) cont.innerHTML = _newHrgRowHtml();
+        _refreshHrgModelSelects();
         setDis('btnSimpanSemuaHarga', true);
         renderDaftarHarga();
       } catch(e){ showToast('❌ Gagal: '+e.message); }
@@ -7075,11 +7110,13 @@ window.tutupNumpadBayar = () => {
       try {
         const item = MASTER.hargaList.find(h => h.id === id);
         if(!item) { showToast('❌ Data tidak ditemukan!'); return; }
-        await sbUpdate(sbDoc(db, COL.harga, id), { pekerjaan: newNama, harga: newHarga });
+        const updateData = item.model ? { model:newNama, pekerjaan:newNama, harga:newHarga } : { pekerjaan:newNama, harga:newHarga };
+        await sbUpdate(sbDoc(db, COL.harga, id), updateData);
         // Update MASTER in-place
         const oldKey = item.brand + '|' + item.pekerjaan;
         const newKey = item.brand + '|' + newNama;
         item.pekerjaan = newNama;
+        if(item.model) item.model = newNama;
         item.harga = newHarga;
         delete MASTER.harga[oldKey];
         MASTER.harga[newKey] = newHarga;
