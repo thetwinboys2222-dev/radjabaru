@@ -660,7 +660,7 @@ function _updateProductionTotal(){
     $('p_qty').value=total>0?String(total):'';
     const brand=$('p_brand')?.value||'', jenis=$('p_jenis')?.value||'';
     const bagian=(MASTER.pegawaiData[$('p_nama')?.value]||{}).bagian||'';
-    const harga=hargaFor(brand,bagian,jenis);
+    const harga=hargaProduksiFor(brand,bagian,jenis);
     _updateRingkasan(!!(brand&&jenis&&total>0),brand,jenis,total,harga);
     const warna=$('prod_warna')?.value||'';
     const batch=Number($(role==='jahit'?'prod_batch_jahit':'prod_batch_packing')?.value||0);
@@ -1039,6 +1039,14 @@ function hargaFor(brand, bagian, jenis){
   if (!b) return MASTER.harga[brand+'|'+jenis] || 0; // pegawai tanpa bagian: perilaku lama
   return 0;
 }
+function hargaProduksiFor(brand, bagian, jenis){
+  const direct=hargaFor(brand,bagian,jenis); if(direct>0) return direct;
+  const rows=(MASTER.hargaList||[]).filter(h=>_nb(h.brand)===_nb(brand) && (!_nb(bagian)||!_nb(h.bagian)||_nb(h.bagian)===_nb(bagian)) && _nb(h.pekerjaan)===_nb(jenis));
+  if(rows.length) return Number(rows[0].harga||0);
+  const hint=$('p_hargaHint')?.textContent||'';
+  if(!/belum diset/i.test(hint)){const m=hint.match(/Rp\s*([0-9.]+)/i);if(m)return Number(m[1].replace(/\./g,''))||0;}
+  return 0;
+}
 function resetSelect(id, items, placeholder, disabled=false){
   const el = $(id);
   el.innerHTML = `<option value="" class="f-placeholder">${placeholder}</option>` +
@@ -1283,7 +1291,9 @@ window.onGantiJenis = () => {
   _resetQty();
   const hint = $('p_hargaHint');
   if (brand && jenis) {
-    const harga = hargaFor(brand, (MASTER.pegawaiData[$('p_nama').value]||{}).bagian, jenis);
+    const harga = _prodRole()
+      ? hargaProduksiFor(brand, (MASTER.pegawaiData[$('p_nama').value]||{}).bagian, jenis)
+      : hargaFor(brand, (MASTER.pegawaiData[$('p_nama').value]||{}).bagian, jenis);
     if (harga) {
       $('p_qtyTrigger').style.opacity = '1'; $('p_qtyTrigger').style.pointerEvents = 'auto';
       hint.className = 'harga-hint show'; hint.innerHTML = `Harga satuan: <b>Rp ${fmt(harga)}</b>`;
@@ -1408,7 +1418,7 @@ window.simpanData = async () => {
             : [...document.querySelectorAll('.prod-final-qty')].reduce((s,x)=>s+Number(x.value||0),0);
         const tanggalISO=todayISO(), tanggal=String(new Date().getDate()).padStart(2,'0')+'/'+String(new Date().getMonth()+1).padStart(2,'0')+'/'+new Date().getFullYear();
         const brandProduksi=$('p_brand').value, jenisProduksi=$('p_jenis').value;
-        const hargaMaster=hargaFor(brandProduksi,bagian,jenisProduksi);
+        const hargaMaster=hargaProduksiFor(brandProduksi,bagian,jenisProduksi);
         const hargaHintText=$('p_hargaHint')?.textContent||'';
         const hargaDariTampilan=Number((hargaHintText.match(/[0-9][0-9.]*/)||['0'])[0].replace(/\./g,''))||0;
         const hargaProduksi=hargaMaster||hargaDariTampilan;
