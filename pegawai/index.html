@@ -32,10 +32,10 @@
   }
   *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html{background:#0D2B6E}
-  html,body{width:100%;min-height:100vh;min-height:100dvh;background:transparent;color:var(--text);
-    font-family:'Plus Jakarta Sans',sans-serif;overflow-x:hidden;
-    overscroll-behavior:none;overscroll-behavior-x:none;overscroll-behavior-y:none;
-    touch-action:pan-y;
+  html,body{width:100%;height:auto;min-height:100vh;min-height:100dvh;background:transparent;color:var(--text);
+    font-family:'Plus Jakarta Sans',sans-serif;overflow-x:hidden;overflow-y:auto!important;
+    overscroll-behavior-x:none;overscroll-behavior-y:auto;
+    touch-action:auto;
     scrollbar-width:none;-ms-overflow-style:none}
   body::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;background-color:#0D2B6E;
     background-image:linear-gradient(90deg,#0D2B6E 0%,rgba(13,43,110,.97) 25%,rgba(13,43,110,.72) 58%,rgba(13,43,110,.28) 100%),
@@ -62,7 +62,7 @@
   .toast.show{transform:translateX(-50%) translateY(0);opacity:1}
 
   /* APP SHELL */
-  .app{position:relative;z-index:1;width:100%;max-width:520px;margin:0 auto;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
+  .app{position:relative;z-index:1;width:100%;max-width:520px;margin:0 auto;min-height:100vh;min-height:100dvh;height:auto;display:flex;flex-direction:column}
 
   .app-header{background:var(--header-grad);padding:0 14px 18px;padding-top:calc(16px + var(--safe-top));
     flex-shrink:0;position:relative;overflow:hidden;border-radius:0 0 26px 26px}
@@ -105,7 +105,7 @@
   .hdr-stat-clickable{cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .12s}
   .hdr-stat-clickable:active{transform:scale(.97)}
 
-  .app-body{flex:1;min-width:0;padding:14px 10px calc(24px + var(--safe-bottom));display:flex;flex-direction:column;gap:10px}
+  .app-body{flex:0 0 auto;min-width:0;min-height:auto;padding:14px 10px calc(24px + var(--safe-bottom));display:flex;flex-direction:column;gap:10px}
 
   /* CARD */
   .card{background:var(--card);background:rgba(234,243,255,.88);border-radius:20px;padding:14px 12px;
@@ -346,7 +346,7 @@
   .tab-btn .tab-dot{position:absolute;top:6px;right:10px;width:7px;height:7px;border-radius:50%;background:var(--gold);
     box-shadow:0 0 0 2px var(--card)}
   .tab-panel{display:none;flex-direction:column;gap:10px}
-  .tab-panel.active{display:flex;flex:1;min-height:0}
+  .tab-panel.active{display:flex;flex:0 0 auto;min-height:0}
   :focus-visible{outline:3px solid #F59E0B;outline-offset:2px}
   @media (forced-colors:active){
     .card,.tab-bar,.hdr-badge,.hdr-stat,.riwayat-card,.rw-stat,.rw-list,.f-input,.bagian-chip{
