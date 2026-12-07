@@ -1412,9 +1412,16 @@ window.simpanData = async () => {
         const hargaHintText=$('p_hargaHint')?.textContent||'';
         const hargaDariTampilan=Number((hargaHintText.match(/[0-9][0-9.]*/)||['0'])[0].replace(/\./g,''))||0;
         const hargaProduksi=hargaMaster||hargaDariTampilan;
-        const productionItems=role==='cutting' ? [...document.querySelectorAll('.prod-size-qty')].map(x=>({ukuran:x.dataset.size,qty:Number(x.value||0)})).filter(x=>x.qty>0) : [];
+        const productionItems=role==='cutting'
+          ? [...document.querySelectorAll('.prod-size-qty')].map(x=>({ukuran:x.dataset.size,qty:Number(x.value||0)})).filter(x=>x.qty>0)
+          : role==='packing'
+            ? [...document.querySelectorAll('.prod-final-qty')].map(x=>({ukuran:x.dataset.size,qty_final:Number(x.value||0),retur_jahit:Number(x.dataset.jahitRetur||0),retur_packing:Number(document.querySelector(`.prod-pack-retur[data-size="${x.dataset.size}"]`)?.value||0)}))
+            : [];
         const productionBatchCode=role==='cutting' ? ((message.match(/CUT-[A-Z0-9-]+/)||[])[0]||'') : '';
-        await sbInsertRow(COL.input,{tanggal,tanggalISO,nama,bagian,jenis:'PRODUKSI '+role.toUpperCase(),production_model:jenisProduksi,production_batch_code:productionBatchCode,production_items:productionItems,brand:brandProduksi,qty,harga:hargaProduksi,jumlah:hargaProduksi*qty,production_stage:role,waktu:new Date().toISOString()});
+        const productionBatchId=role==='jahit' ? Number($('prod_batch_jahit')?.value||0) : role==='packing' ? Number($('prod_batch_packing')?.value||0) : 0;
+        const productionGoodQty=role==='jahit' ? Number($('prod_jahit_baik')?.value||0) : 0;
+        const productionRejectQty=role==='jahit' ? Number($('prod_jahit_retur')?.value||0) : 0;
+        await sbInsertRow(COL.input,{tanggal,tanggalISO,nama,bagian,jenis:'PRODUKSI '+role.toUpperCase(),production_model:jenisProduksi,production_batch_id:productionBatchId,production_batch_code:productionBatchCode,production_items:productionItems,production_good_qty:productionGoodQty,production_reject_qty:productionRejectQty,production_color:$('prod_warna')?.value||'',brand:brandProduksi,qty,harga:hargaProduksi,jumlah:hargaProduksi*qty,production_stage:role,waktu:new Date().toISOString()});
       } catch(payrollError) { console.warn('Jejak Payroll produksi gagal disimpan:',payrollError); }
       showToast(message, 5000);
       _resetProductionFields();
@@ -1485,6 +1492,53 @@ function _historyProductionDetail(data){
   if(!items.length) return '<div id="editRiwayatSizeDetail" style="margin-top:13px;padding:10px;border-radius:9px;background:#f6f8fc;color:#63718a;font-size:10px;">Rincian ukuran belum tersimpan pada data lama.</div>';
   return '<div id="editRiwayatSizeDetail" style="margin-top:13px;"><div style="font-size:11px;font-weight:900;margin-bottom:7px;">RINCIAN SIZE CUTTING</div><div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;">'+items.map(x=>`<label style="font-size:10px;font-weight:800;">${_escProd(x.ukuran)}<input class="f-input edit-prod-size" data-size="${_escProd(x.ukuran)}" style="color:#14213d;background:#eef4fc;border-color:#b6cbe5;margin-top:3px;" type="number" min="0" value="${Math.max(0,Number(x.qty||0))}" oninput="this.value=this.value.replace(/\\D/g,'');_syncEditProductionQty()"></label>`).join('')+'</div></div>';
 }
+async function _syncProductionHistoryToInventory(data, action){
+  if(!data?.production_stage || !data?.production_batch_id && !data?.production_batch_code) return;
+  const stage=String(data.production_stage).toLowerCase();
+  const batchId=Number(data.production_batch_id||0);
+  if(stage==='cutting' && data.production_batch_code){
+    const {data:headers,error:headerError}=await invSb.from('riwayat_input').select('id').ilike('keterangan','%'+data.production_batch_code+'%');
+    if(headerError) throw headerError;
+    const header=headers?.[0];
+    if(action==='delete'){
+      if(header){const {error}=await invSb.from('riwayat_input').delete().eq('id',header.id);if(error)throw error;}
+      const {error}=await invSb.from('produksi_batch').delete().eq('batch_code',data.production_batch_code);if(error)throw error;
+      return;
+    }
+    if(!header) throw new Error('Data stok Cutting tidak ditemukan untuk batch ini.');
+    const items=(data.production_items||[]).filter(x=>Number(x.qty||0)>0);
+    const {data:oldItems,error:itemError}=await invSb.from('riwayat_input_item').select('id,warna,ukuran').eq('riwayat_input_id',header.id);if(itemError)throw itemError;
+    for(const item of items){
+      const old=(oldItems||[]).find(x=>String(x.ukuran).toUpperCase()===String(item.ukuran).toUpperCase());
+      if(old){const {error}=await invSb.from('riwayat_input_item').update({qty:Number(item.qty)}).eq('id',old.id);if(error)throw error;}
+      else {const {error}=await invSb.from('riwayat_input_item').insert({riwayat_input_id:header.id,warna:data.production_color||'UMUM',ukuran:item.ukuran,qty:Number(item.qty)});if(error)throw error;}
+    }
+    for(const old of (oldItems||[])) if(!items.some(x=>String(x.ukuran).toUpperCase()===String(old.ukuran).toUpperCase())){const {error}=await invSb.from('riwayat_input_item').delete().eq('id',old.id);if(error)throw error;}
+    const total=items.reduce((s,x)=>s+Number(x.qty||0),0);
+    const {error:batchError}=await invSb.from('produksi_batch').update({cutting_total:total,updated_at:new Date().toISOString()}).eq('batch_code',data.production_batch_code);if(batchError)throw batchError;
+    return;
+  }
+  if(!batchId) return;
+  if(stage==='jahit'){
+    const {data:logs,error}=await invSb.from('produksi_jahit_log').select('id').eq('batch_id',batchId).order('created_at',{ascending:false}).limit(1);if(error)throw error;
+    if(action==='delete'){
+      if(logs?.[0]){const {error:e}=await invSb.from('produksi_jahit_log').delete().eq('id',logs[0].id);if(e)throw e;}
+      const {error:e}=await invSb.from('produksi_batch').update({status:'cutting',jahit_baik:0,jahit_retur:0,updated_at:new Date().toISOString()}).eq('id',batchId);if(e)throw e;
+    } else if(logs?.[0]){
+      const {error:e}=await invSb.from('produksi_jahit_log').update({qty_baik:Number(data.production_good_qty||0),qty_retur:Number(data.production_reject_qty||0)}).eq('id',logs[0].id);if(e)throw e;
+      const {error:e2}=await invSb.from('produksi_batch').update({status:'jahit',jahit_baik:Number(data.production_good_qty||0),jahit_retur:Number(data.production_reject_qty||0),updated_at:new Date().toISOString()}).eq('id',batchId);if(e2)throw e2;
+    }
+  }
+  if(stage==='packing'){
+    const {data:batch,error:batchReadError}=await invSb.from('produksi_batch').select('batch_code').eq('id',batchId).single();if(batchReadError)throw batchReadError;
+    const {data:headers,error:headerError}=await invSb.from('riwayat_input').select('id').ilike('keterangan','%PACKING batch '+batch.batch_code+'%');if(headerError)throw headerError;
+    if(action==='delete'){
+      if(headers?.[0]){const {error}=await invSb.from('riwayat_input').delete().eq('id',headers[0].id);if(error)throw error;}
+      const {error}=await invSb.from('produksi_batch').update({status:'jahit',packing_total:null,updated_at:new Date().toISOString()}).eq('id',batchId);if(error)throw error;
+      const {error:itemError}=await invSb.from('produksi_batch_item').update({qty_final:null,retur_packing:0}).eq('batch_id',batchId);if(itemError)throw itemError;
+    }
+  }
+}
 window._syncEditProductionQty=()=>{
   const total=[...document.querySelectorAll('.edit-prod-size')].reduce((s,x)=>s+Math.max(0,Number(x.value||0)),0);
   const qty=$('editRiwayatQty'); if(qty) qty.value=total;
@@ -1502,7 +1556,7 @@ window.bukaEditRiwayat = (rowId) => {
     <input id="editRiwayatQty" class="f-input" style="color:#14213d;background:#eef4fc;border-color:#b6cbe5;" type="number" min="0" step="1" value="${Math.max(0,Number(data.qty||0))}" onkeydown="if(['e','E','+','-','.',','].includes(event.key))event.preventDefault()" oninput="this.value=this.value.replace(/\\D/g,'')">
     <div style="font-size:10px;color:#63718a;margin-top:8px;">Harga satuan: <b>Rp ${fmt(data.harga||0)}</b> · Jumlah akan dihitung ulang otomatis.</div>
     ${_historyProductionDetail(data)}
-    ${data.production_stage?'<div style="margin-top:12px;padding:9px 10px;border-radius:9px;background:#fff7e8;color:#8a5a00;font-size:10px;line-height:1.45;">Catatan: koreksi ini memperbarui hasil di Riwayat Payroll. Koreksi detail stok produksi tetap dilakukan melalui alur Cutting/Jahit/Packing.</div>':''}
+    ${data.production_stage?`<div style="margin-top:12px;padding:9px 10px;border-radius:9px;background:#fff7e8;color:#8a5a00;font-size:10px;line-height:1.45;">${(data.production_batch_id||data.production_batch_code)?'Koreksi akan disinkronkan ke Inventory berdasarkan batch produksi.':'Data lama belum memiliki penghubung batch; koreksi hanya memperbarui Riwayat Payroll.'}</div>`:''}
     <div style="display:flex;gap:8px;margin-top:18px;"><button onclick="tutupEditRiwayat()" style="flex:1;padding:12px;border:1px solid #b6cbe5;border-radius:10px;background:#fff;color:#52617a;font-weight:800;cursor:pointer;">Batal</button><button onclick="simpanEditRiwayat('${_escProd(row.id)}')" style="flex:1;padding:12px;border:0;border-radius:10px;background:#1f5aa6;color:#fff;font-weight:900;cursor:pointer;">Simpan Koreksi</button></div>
   </div>`;
   document.body.appendChild(overlay);
@@ -1518,6 +1572,7 @@ window.simpanEditRiwayat = async (rowId) => {
   const harga=Number(data.harga||0); data.qty=qty; data.jumlah=harga*qty;
   const btn=document.querySelector('#editRiwayatOverlay button[onclick^="simpanEditRiwayat"]'); if(btn){btn.disabled=true;btn.textContent='Menyimpan...';}
   try{
+    await _syncProductionHistoryToInventory(data,'edit');
     const {error}=await sb.from(COL.input).update({data}).eq('id',row.id); if(error) throw error;
     row.data=data; tutupEditRiwayat(); showToast('✅ Koreksi riwayat berhasil disimpan'); await muatRiwayat(true);
   }catch(e){console.error(e);showToast('❌ Gagal menyimpan koreksi: '+(e.message||'unknown error'));if(btn){btn.disabled=false;btn.textContent='Simpan Koreksi';}}
@@ -1528,6 +1583,7 @@ window.hapusRiwayatPegawai = async (rowId) => {
   const total=Number(data.qty||0);
   if(!confirm(`Hapus riwayat pekerjaan ini?\n\n${data.brand||''} — ${data.jenis||''}\n${total} pcs\n\nData yang dihapus tidak bisa dikembalikan.`)) return;
   try{
+    await _syncProductionHistoryToInventory(data,'delete');
     const {error}=await sb.from(COL.input).delete().eq('id',row.id); if(error) throw error;
     _riwayatRowsCache.delete(String(rowId));
     tutupEditRiwayat(); showToast('✅ Riwayat pekerjaan dihapus'); await muatRiwayat(true);
