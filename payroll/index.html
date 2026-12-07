@@ -4669,7 +4669,7 @@
         try {
           const headers = { apikey: INVENTORY_ANON_KEY, Authorization:`Bearer ${INVENTORY_ANON_KEY}` };
           const [batchRes, hRes, iRes] = await Promise.all([
-            fetch(`${INVENTORY_URL}/rest/v1/produksi_batch?select=brand,model,cutting_total&status=neq.cancelled`, { headers }),
+            fetch(`${INVENTORY_URL}/rest/v1/produksi_batch?select=batch_code,brand,model,warna,cutting_total,status&status=neq.cancelled`, { headers }),
             fetch(`${INVENTORY_URL}/rest/v1/riwayat_input?select=id,mode,brand,model&mode=eq.masuk`, { headers }),
             fetch(`${INVENTORY_URL}/rest/v1/riwayat_input_item?select=riwayat_input_id,qty`, { headers })
           ]);
