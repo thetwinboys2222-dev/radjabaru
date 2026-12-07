@@ -10644,20 +10644,39 @@ function updateSSK(tab, rowId) {
             // Jejak input pegawai berada di project Payroll yang berbeda.
             // Untuk data produksi baru, production_batch_code menjadi penghubung
             // yang aman sehingga riwayat Payroll ikut dibersihkan.
-            if (batchCode && typeof sbPay !== 'undefined' && sbPay) {
-                const { data: payRows, error: payFindError } = await sbPay
-                    .from('payroll_input').select('id').eq('data->>production_batch_code', batchCode);
+            if (typeof sbPay !== 'undefined' && sbPay && (batchCode || /^CUTTING\b/i.test(String(record.keterangan || '')))) {
+                let payRows = [];
+                let payFindError = null;
+                if (batchCode) {
+                    const result = await sbPay.from('payroll_input').select('id,data').eq('data->>production_batch_code', batchCode);
+                    payRows = result.data || []; payFindError = result.error;
+                }
+                // Kompatibilitas data lama: sebelum production_batch_code ada,
+                // cari hanya satu kandidat yang cocok agar tidak menghapus riwayat lain.
+                if (!payFindError && !payRows.length) {
+                    const result = await sbPay.from('payroll_input').select('id,data').eq('data->>production_stage', 'cutting');
+                    payFindError = result.error;
+                    const nameMatch = String(record.keterangan || '').match(/\|\s*(.+)$/);
+                    const pegawaiNama = nameMatch ? nameMatch[1].trim() : '';
+                    payRows = (result.data || []).filter(row => {
+                        const d = row.data || {};
+                        return String(d.brand || '').toLowerCase() === String(record.brand || '').toLowerCase()
+                            && String(d.production_model || '').toLowerCase() === String(record.model || '').toLowerCase()
+                            && Number(d.qty || 0) === totalQty
+                            && (!pegawaiNama || String(d.nama || '').toLowerCase() === pegawaiNama.toLowerCase());
+                    });
+                }
                 if (payFindError) {
                     console.warn('Jejak Payroll tidak bisa dibaca:', payFindError);
                     batchWarning += ' Riwayat Pegawai perlu dicek manual.';
-                } else {
-                    for (const payRow of (payRows || [])) {
-                        const { error: payDeleteError } = await sbPay.from('payroll_input').delete().eq('id', payRow.id);
-                        if (payDeleteError) {
-                            console.warn('Jejak Payroll gagal dihapus:', payDeleteError);
-                            batchWarning += ' Riwayat Pegawai perlu dicek manual.';
-                        }
+                } else if (payRows.length === 1) {
+                    const { error: payDeleteError } = await sbPay.from('payroll_input').delete().eq('id', payRows[0].id);
+                    if (payDeleteError) {
+                        console.warn('Jejak Payroll gagal dihapus:', payDeleteError);
+                        batchWarning += ' Riwayat Pegawai perlu dicek manual.';
                     }
+                } else if (payRows.length > 1) {
+                    batchWarning += ' Ditemukan beberapa riwayat yang cocok; tidak ada yang dihapus otomatis.';
                 }
             }
             const idx = appData.riwayatInput.findIndex(d => d.id === id);
