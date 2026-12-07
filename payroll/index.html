@@ -4647,6 +4647,8 @@
     // ===== STATE =====
     let MASTER = { pegawai:[], pegawaiData:{}, bagian:[], brand:[], subBagian:{}, jenisPinjaman:[], harga:{}, hargaList:[], brands:[], tambahanItemList:[], appStatus:{ status:'on', note:'', updatedAt:'' }, pegawaiInputStatus:{ status:'on', note:'', updatedAt:'' } };
     let _inventoryPayrollBrands = [], _inventoryPayrollModels = [], _inventoryPayrollModelsLoaded = false;
+    const _normHargaPart = value => String(value == null ? '' : value).trim().toUpperCase();
+    const _hargaKey = (brand, pekerjaan) => _normHargaPart(brand) + '|' + _normHargaPart(pekerjaan);
     // ID dokumen tetap (singleton) di tabel payroll_master untuk status ON/OFF
     // aplikasi. Dipakai bareng semua perangkat/admin lewat Supabase realtime.
     const APP_STATUS_DOC_ID = 'app_status_singleton';
@@ -4889,11 +4891,13 @@
             return;
           }
           if(data.brand) {
-            const model = data.model || data.pekerjaan || '';
-            const key = model ? (data.brand + '|' + model) : data.brand;
+            const brand = _normHargaPart(data.brand);
+            const model = _normHargaPart(data.model || data.pekerjaan || '');
+            const bagian = _normHargaPart(data.bagian || '');
+            const key = model ? _hargaKey(brand, model) : brand;
             MASTER.harga[key] = data.harga;
             _hargaDocIds[key] = d.id;
-            MASTER.hargaList.push({ id:d.id, brand:data.brand, bagian:data.bagian||'', model, pekerjaan:model, legacyPekerjaan:data.model ? '' : (data.pekerjaan||''), harga:data.harga });
+            MASTER.hargaList.push({ id:d.id, brand, bagian, model, pekerjaan:model, legacyPekerjaan:data.model ? '' : _normHargaPart(data.pekerjaan), harga:data.harga });
           }
         });
         _initFlags.harga = true;
@@ -5690,7 +5694,8 @@
       const bagianEl = $('inp_bagian');
       bagianEl.value = peg.bagian;
       bagianEl.style.color = peg.bagian ? '#1A2340' : '#7B8DB0';
-      const brandsForBagian = [...new Set(MASTER.hargaList.filter(h => (!peg.bagian || !h.bagian || h.bagian === peg.bagian)).map(h => h.brand))].filter(Boolean).sort();
+      const pegawaiBagian = _normHargaPart(peg.bagian);
+      const brandsForBagian = [...new Set(MASTER.hargaList.filter(h => (!pegawaiBagian || !h.bagian || h.bagian === pegawaiBagian)).map(h => h.brand))].filter(Boolean).sort();
       resetSelect('inp_brand', brandsForBagian, '-- Pilih Brand --', !nama || !brandsForBagian.length);
       resetSelect('inp_jenis', [], '-- Pilih Pekerjaan --', true);
       $('inp_qty').value = ''; $('inp_qty_display').value = ''; $('inp_qty_trigger').style.opacity = '0.4'; $('inp_qty_trigger').style.pointerEvents = 'none';
@@ -5698,8 +5703,8 @@
     };
 
     window.onInpBrand = () => {
-      const brand = $('inp_brand').value; $('inp_brand').style.color = brand ? '#1A2340' : '#7B8DB0';
-      const bagian = $('inp_bagian').value;
+      const brand = _normHargaPart($('inp_brand').value); $('inp_brand').style.color = brand ? '#1A2340' : '#7B8DB0';
+      const bagian = _normHargaPart($('inp_bagian').value);
       const pekerjaanList = [...new Set(MASTER.hargaList.filter(h => h.brand === brand && (!bagian || !h.bagian || h.bagian === bagian) && h.pekerjaan).map(h => h.pekerjaan))].sort();
       resetSelect('inp_jenis', pekerjaanList, '-- Pilih Pekerjaan --', !brand || !pekerjaanList.length);
       $('inp_qty').value = ''; $('inp_qty_display').value = ''; $('inp_qty_trigger').style.opacity = '0.4'; $('inp_qty_trigger').style.pointerEvents = 'none';
@@ -5707,24 +5712,22 @@
     };
 
     window.onInpJenis = () => {
-      const brand = $('inp_brand').value;
-      const jenis = $('inp_jenis').value; $('inp_jenis').style.color = jenis ? '#1A2340' : '#7B8DB0';
+      const brand = _normHargaPart($('inp_brand').value);
+      const jenis = _normHargaPart($('inp_jenis').value); $('inp_jenis').style.color = jenis ? '#1A2340' : '#7B8DB0';
       $('inp_qty').value = ''; $('inp_qty_display').value = '';
       $('inp_qty_trigger').style.opacity = '0.4'; $('inp_qty_trigger').style.pointerEvents = 'none';
       setDis('btnTambahInput', true); 
       _styleBtnTambah && _styleBtnTambah(false);
       if(brand && jenis) {
-        const key = brand + '|' + jenis;
-        const hargaVal = MASTER.harga[key] || 0;
+        const hargaVal = MASTER.harga[_hargaKey(brand, jenis)] || 0;
         if(hargaVal) { $('inp_qty_trigger').style.opacity = '1'; $('inp_qty_trigger').style.pointerEvents = 'auto'; }
       }
     };
 
     window.onInpQty = () => {
-      const brand = $('inp_brand').value;
-      const jenis = $('inp_jenis').value;
-      const key = brand + '|' + jenis;
-      const harga = MASTER.harga[key] || 0;
+      const brand = _normHargaPart($('inp_brand').value);
+      const jenis = _normHargaPart($('inp_jenis').value);
+      const harga = MASTER.harga[_hargaKey(brand, jenis)] || 0;
       const qty = parseInt($('inp_qty').value) || 0;
       $('inp_qty_display').style.color = qty > 0 ? '#1A2340' : '#7B8DB0';
       if(qty > 0 && harga > 0) { setDis('btnTambahInput', false); _styleBtnTambah(true); }
@@ -5881,13 +5884,13 @@
       const brand = $('inp_brand').value;
       const qty = parseInt($('inp_qty').value) || 0;
       if(!nama || !brand || !jenis || qty < 1) { showToast('⚠ Lengkapi semua field!'); return; }
-      const key = brand + '|' + jenis;
-      const harga = MASTER.harga[key] || 0;
+      const harga = MASTER.harga[_hargaKey(brand, jenis)] || 0;
       if(!harga) { showToast('⚠ Harga belum diset!'); return; }
       _stagingList.push({ nama, bagian, jenis, brand, qty, harga, jumlah: harga * qty });
       _renderStaging();
       // Reset brand, pekerjaan, qty — tapi nama & bagian tetap
-      resetSelect('inp_brand', [...new Set(MASTER.hargaList.filter(h => (!bagian || !h.bagian || h.bagian === bagian) && h.brand).map(h => h.brand))].sort(), '-- Pilih Brand --', false);
+      const bagianNorm = _normHargaPart(bagian);
+      resetSelect('inp_brand', [...new Set(MASTER.hargaList.filter(h => (!bagianNorm || !h.bagian || h.bagian === bagianNorm) && h.brand).map(h => h.brand))].sort(), '-- Pilih Brand --', false);
       resetSelect('inp_jenis', [], '-- Pilih Pekerjaan --', true);
       $('inp_qty').value = '';
       $('inp_qty').value = ''; $('inp_qty_display').value = ''; $('inp_qty_trigger').style.opacity = '0.4'; $('inp_qty_trigger').style.pointerEvents = 'none';
