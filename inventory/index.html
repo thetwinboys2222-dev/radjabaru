@@ -10541,6 +10541,9 @@ function updateSSK(tab, rowId) {
                 <button onclick="bukaPilihItemRetur(${d.id})" class="w-7 h-7 rounded-lg bg-yellow-500/10 hover:bg-yellow-500/20 border-2 border-yellow-500/30 flex items-center justify-center text-yellow-400 text-[10px] flex-shrink-0" title="Edit qty">
                     <i class="fa-solid fa-pen"></i>
                 </button>
+                <button onclick="hapusRiwayatMasuk(${d.id})" class="w-7 h-7 rounded-lg bg-red-500/10 hover:bg-red-500/20 border-2 border-red-500/30 flex items-center justify-center text-red-400 text-[10px] flex-shrink-0" title="Hapus input masuk">
+                    <i class="fa-regular fa-trash-can"></i>
+                </button>
             </div>
             </div>`;
         }).join('') + _renderPaginationControls({
@@ -10617,6 +10620,37 @@ function updateSSK(tab, rowId) {
         });
     }
     window.renderRiwayatReturTab = renderRiwayatReturTab;
+
+    // Hapus 1 record input masuk beserta item-nya. Karena stok dihitung dari
+    // riwayat_input secara langsung, menghapus header otomatis mengembalikan
+    // stok ke kondisi sebelum input tersebut.
+    function hapusRiwayatMasuk(id) {
+        const record = appData.riwayatInput.find(d => d.id === id && d.mode !== 'retur');
+        if (!record) { showToast('❌ Data input masuk tidak ditemukan.'); return; }
+        const totalQty = record.items.reduce((s, i) => s + Number(i.qty || 0), 0);
+        const batchMatch = String(record.keterangan || '').match(/(?:CUTTING\s+)?(CUT-[A-Z0-9-]+)/i);
+        const batchCode = batchMatch ? batchMatch[1] : '';
+        showConfirm(`Hapus input stok masuk ini?\n\n${record.brand} — ${record.model}\n${totalQty} pcs • ${record.tanggal} ${record.jam}\n\nStok akan berkurang kembali sebesar ${totalQty} pcs. Data yang sudah dihapus tidak bisa dikembalikan.`, async function() {
+            const { error } = await dataRepository.writes.remove('riwayat_input', 'id', id);
+            if (error) { showToast('❌ Gagal hapus input masuk: ' + error.message); return; }
+            let batchWarning = '';
+            if (batchCode && typeof sbClient !== 'undefined' && sbClient) {
+                const { error: batchError } = await sbClient.from('produksi_batch').delete().eq('batch_code', batchCode);
+                if (batchError) {
+                    console.warn('Batch Cutting gagal ikut dihapus:', batchError);
+                    batchWarning = ' Batch produksi perlu dicek manual.';
+                }
+            }
+            const idx = appData.riwayatInput.findIndex(d => d.id === id);
+            if (idx !== -1) appData.riwayatInput.splice(idx, 1);
+            _invalidateStokItemCache();
+            showToast('✅ Input masuk dihapus, stok dikembalikan.' + batchWarning);
+            renderStokDashboard();
+            if (typeof _renderRiwayatInputOri === 'function') _renderRiwayatInputOri();
+            if (typeof renderRiwayatInputTab === 'function') renderRiwayatInputTab();
+        });
+    }
+    window.hapusRiwayatMasuk = hapusRiwayatMasuk;
 
     // Hapus 1 record retur (riwayat_input mode='retur') beserta item-nya (cascade di DB).
     // "Aman" di sini artinya: karena stok dihitung on-the-fly dari appData.riwayatInput
