@@ -1087,19 +1087,20 @@ function _applyInputLockUI(){
 
 // Normalisasi bagian: abaikan spasi ujung & huruf besar/kecil supaya filter tidak salah buang pekerjaan
 const _nb = v => String(v == null ? '' : v).trim().toLowerCase();
+const _nk = v => _nb(v).replace(/[^a-z0-9]/g,'');
 // Cari harga berdasarkan brand + bagian pegawai + pekerjaan.
 function hargaFor(brand, bagian, jenis){
   const b = _nb(bagian);
   if (b && MASTER.harga[brand+'|'+b+'|'+jenis]) return MASTER.harga[brand+'|'+b+'|'+jenis];
   if (MASTER.harga[brand+'||'+jenis]) return MASTER.harga[brand+'||'+jenis]; // baris harga tanpa bagian
   if (!b) return MASTER.harga[brand+'|'+jenis] || 0; // pegawai tanpa bagian: perilaku lama
-  const normalized=(MASTER.hargaList||[]).find(h=>_nb(h.brand)===_nb(brand) && (!_nb(h.bagian)||_nb(h.bagian)===b) && _nb(h.pekerjaan)===_nb(jenis));
+  const normalized=(MASTER.hargaList||[]).find(h=>_nk(h.brand)===_nk(brand) && (!_nk(h.bagian)||_nk(h.bagian)===_nk(bagian)) && _nk(h.pekerjaan)===_nk(jenis));
   if(normalized) return Number(normalized.harga||0);
   return 0;
 }
 function hargaProduksiFor(brand, bagian, jenis){
   const direct=hargaFor(brand,bagian,jenis); if(direct>0) return direct;
-  const rows=(MASTER.hargaList||[]).filter(h=>_nb(h.brand)===_nb(brand) && (!_nb(bagian)||!_nb(h.bagian)||_nb(h.bagian)===_nb(bagian)) && _nb(h.pekerjaan)===_nb(jenis));
+  const rows=(MASTER.hargaList||[]).filter(h=>_nk(h.brand)===_nk(brand) && (!_nk(bagian)||!_nk(h.bagian)||_nk(h.bagian)===_nk(bagian)) && _nk(h.pekerjaan)===_nk(jenis));
   if(rows.length) return Number(rows[0].harga||0);
   const hint=$('p_hargaHint')?.textContent||'';
   if(!/belum diset/i.test(hint)){const m=hint.match(/Rp\s*([0-9.]+)/i);if(m)return Number(m[1].replace(/\./g,''))||0;}
