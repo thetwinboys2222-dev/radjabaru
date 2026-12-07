@@ -6919,10 +6919,10 @@ window.tutupNumpadBayar = () => {
     async function _loadInventoryPayrollModels() {
       if(_inventoryPayrollModelsLoaded) { _refreshHrgModelSelects(); return; }
       try {
-        const res = await fetch(`${INVENTORY_URL}/rest/v1/model?select=id,nama,brand_nama&order=nama.asc`, { headers:{ apikey:INVENTORY_ANON_KEY, Authorization:`Bearer ${INVENTORY_ANON_KEY}` } });
+        const res = await fetch(`${INVENTORY_URL}/rest/v1/model?select=id,nama,brand_nama,brand:brand_id(nama)&order=nama.asc`, { headers:{ apikey:INVENTORY_ANON_KEY, Authorization:`Bearer ${INVENTORY_ANON_KEY}` } });
         if(!res.ok) throw new Error('HTTP ' + res.status);
         const rows = await res.json();
-        _inventoryPayrollModels = (rows || []).filter(x => x.nama).map(x => ({ id:x.id, nama:String(x.nama).toUpperCase(), brand:String(x.brand_nama||'').toUpperCase() }));
+        _inventoryPayrollModels = (rows || []).filter(x => x.nama).map(x => ({ id:x.id, nama:String(x.nama).toUpperCase(), brand:String(x.brand?.nama || x.brand_nama || '').toUpperCase() }));
         _inventoryPayrollModelsLoaded = true;
         _populateHrgBrandSelect();
         _refreshHrgModelSelects();
@@ -6931,7 +6931,10 @@ window.tutupNumpadBayar = () => {
 
     function _refreshHrgModelSelects() {
       const brand = ($('hrg_brand')?.value || '').toUpperCase();
-      const models = _inventoryPayrollModels.filter(m => !brand || !m.brand || m.brand === brand);
+      const seen = new Set();
+      const models = _inventoryPayrollModels
+        .filter(m => !brand || !m.brand || m.brand === brand)
+        .filter(m => { const key = m.nama.trim().toUpperCase(); if(seen.has(key)) return false; seen.add(key); return true; });
       document.querySelectorAll('#hrg_rows_container .hrg-model-select').forEach(sel => {
         const current = sel.value;
         sel.innerHTML = '<option value="">Pilih model inventory...</option>' + models.map(m => `<option value="${_escapeHtmlHarga(m.nama)}">${_escapeHtmlHarga(m.nama)}${m.brand && m.brand !== brand ? ' · '+_escapeHtmlHarga(m.brand) : ''}</option>`).join('');

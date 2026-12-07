@@ -687,12 +687,12 @@ async function _loadProductionMasters(){
   if (!$('produksiFormCard')) return;
   try {
     const [models, colors, sizes, brands] = await Promise.all([
-      invSb.from('model').select('id,nama,brand_nama').order('nama'),
+      invSb.from('model').select('id,nama,brand_nama,brand:brand_id(nama)').order('nama'),
       invSb.from('warna').select('nama').order('nama'),
       invSb.from('ukuran').select('nama').order('id'),
       invSb.from('brand').select('nama').order('nama')
     ]);
-    _prodModels = models.data || [];
+    _prodModels = (models.data || []).map(x => ({ ...x, brand_nama:x.brand?.nama || x.brand_nama || '' }));
     const invBrands = (brands.data||[]).map(x=>x.nama).filter(Boolean);
     if (invBrands.length) {
       const current = $('p_brand')?.value;
