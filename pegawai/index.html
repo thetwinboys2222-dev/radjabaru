@@ -1503,21 +1503,35 @@ function _historyProductionDetail(data){
   return '<div id="editRiwayatSizeDetail" style="margin-top:13px;"><div style="font-size:11px;font-weight:900;margin-bottom:7px;">RINCIAN SIZE CUTTING</div><div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;">'+items.map(x=>`<label style="font-size:10px;font-weight:800;">${_escProd(x.ukuran)}<input class="f-input edit-prod-size" data-size="${_escProd(x.ukuran)}" style="color:#14213d;background:#eef4fc;border-color:#b6cbe5;margin-top:3px;" type="number" min="0" value="${Math.max(0,Number(x.qty||0))}" oninput="this.value=this.value.replace(/\\D/g,'');_syncEditProductionQty()"></label>`).join('')+'</div></div>';
 }
 async function _syncProductionHistoryToInventory(data, action){
-  if(!data?.production_stage || !data?.production_batch_id && !data?.production_batch_code) return;
+  if(!data?.production_stage) return;
   const stage=String(data.production_stage).toLowerCase();
   const batchId=Number(data.production_batch_id||0);
-  if(stage==='cutting' && data.production_batch_code){
-    const {data:headers,error:headerError}=await invSb.from('riwayat_input').select('id').ilike('keterangan','%'+data.production_batch_code+'%');
+  let legacyHeader=null;
+  if(stage==='cutting' && !data.production_batch_code){
+    const {data:legacyHeaders,error}=await invSb.from('riwayat_input').select('id,keterangan').eq('mode','masuk').eq('brand',data.brand||'').eq('model',data.production_model||'').ilike('keterangan','%'+String(data.nama||'')+'%');
+    if(error) throw error;
+    if((legacyHeaders||[]).length===1) legacyHeader=legacyHeaders[0];
+  }
+  if(stage==='cutting' && (data.production_batch_code || legacyHeader)){
+    const {data:headers,error:headerError}=data.production_batch_code
+      ? await invSb.from('riwayat_input').select('id').ilike('keterangan','%'+data.production_batch_code+'%')
+      : {data:[legacyHeader],error:null};
     if(headerError) throw headerError;
     const header=headers?.[0];
     if(action==='delete'){
       if(header){const {error}=await invSb.from('riwayat_input').delete().eq('id',header.id);if(error)throw error;}
-      const {error}=await invSb.from('produksi_batch').delete().eq('batch_code',data.production_batch_code);if(error)throw error;
+      if(data.production_batch_code){const {error}=await invSb.from('produksi_batch').delete().eq('batch_code',data.production_batch_code);if(error)throw error;}
       return;
     }
     if(!header) throw new Error('Data stok Cutting tidak ditemukan untuk batch ini.');
-    const items=(data.production_items||[]).filter(x=>Number(x.qty||0)>0);
-    const {data:oldItems,error:itemError}=await invSb.from('riwayat_input_item').select('id,warna,ukuran').eq('riwayat_input_id',header.id);if(itemError)throw itemError;
+    const {data:oldItems,error:itemError}=await invSb.from('riwayat_input_item').select('id,warna,ukuran,qty').eq('riwayat_input_id',header.id);if(itemError)throw itemError;
+    let items=(data.production_items||[]).filter(x=>Number(x.qty||0)>0);
+    if(!items.length && oldItems?.length){
+      const target=Math.max(0,Number(data.qty||0));
+      const current=oldItems.reduce((s,x)=>s+Number(x.qty||0),0);
+      items=oldItems.map(x=>({ukuran:x.ukuran,qty:Number(x.qty||0)}));
+      items[0].qty=Math.max(0,items[0].qty+(target-current));
+    }
     for(const item of items){
       const old=(oldItems||[]).find(x=>String(x.ukuran).toUpperCase()===String(item.ukuran).toUpperCase());
       if(old){const {error}=await invSb.from('riwayat_input_item').update({qty:Number(item.qty)}).eq('id',old.id);if(error)throw error;}
@@ -1525,7 +1539,7 @@ async function _syncProductionHistoryToInventory(data, action){
     }
     for(const old of (oldItems||[])) if(!items.some(x=>String(x.ukuran).toUpperCase()===String(old.ukuran).toUpperCase())){const {error}=await invSb.from('riwayat_input_item').delete().eq('id',old.id);if(error)throw error;}
     const total=items.reduce((s,x)=>s+Number(x.qty||0),0);
-    const {error:batchError}=await invSb.from('produksi_batch').update({cutting_total:total,updated_at:new Date().toISOString()}).eq('batch_code',data.production_batch_code);if(batchError)throw batchError;
+    if(data.production_batch_code){const {error:batchError}=await invSb.from('produksi_batch').update({cutting_total:total,updated_at:new Date().toISOString()}).eq('batch_code',data.production_batch_code);if(batchError)throw batchError;}
     return;
   }
   if(!batchId) return;
