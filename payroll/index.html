@@ -5908,9 +5908,18 @@
     };
 
     window.numpadQtyConfirm = () => {
-      const val = parseInt(_numpadQtyValue) || 0;
+      let val = parseInt(_numpadQtyValue) || 0;
       const target = _numpadQtyTarget;
       if (target === 'input') {
+        const brand = $('inp_brand').value;
+        const jenis = $('inp_jenis').value;
+        const bagian = $('inp_bagian').value;
+        const batch = $('inp_batch')?.value || '';
+        const batas = _cekBatasOverdek(brand, jenis, bagian, val, _stagingList, batch);
+        if (batas) {
+          val = batas.sisa;
+          showToast(`⚠ Qty dibatasi maksimal ${fmt(batas.sisa)} pcs untuk batch ini.`);
+        }
         $('inp_qty').value = val || '';
         $('inp_qty_display').value = val > 0 ? val : '';
         $('inp_qty_display').style.color = val > 0 ? '#1A2340' : '#7B8DB0';
