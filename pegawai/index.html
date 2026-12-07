@@ -708,14 +708,15 @@ function _escProd(v){ return String(v??'').replace(/[&<>"']/g, c=>({'&':'&amp;',
 function _renderProductionModels(){
   const brand = $('p_brand')?.value || '';
   const rows = _prodModels.filter(m=>!brand || !m.brand_nama || String(m.brand_nama).toLowerCase()===String(brand).toLowerCase());
-  const el=$('prod_model'); if(!el) return;
-  const current=el.value;
-  el.innerHTML='<option value="">-- pilih model --</option>'+rows.map(m=>`<option value="${_escProd(m.nama)}">${_escProd(m.nama)}</option>`).join('');
-  if(current && rows.some(m=>m.nama===current)) el.value=current;
+  const el=$('prod_model');
+  const current=el?.value||$('p_jenis')?.value||'';
+  if(el){
+    el.innerHTML='<option value="">-- pilih model --</option>'+rows.map(m=>`<option value="${_escProd(m.nama)}">${_escProd(m.nama)}</option>`).join('');
+    if(current && rows.some(m=>m.nama===current)) el.value=current;
+  }
   _syncProductionJobList(rows);
 }
 function _syncProductionJobList(rows){
-  if(!_prodRole()) return;
   const names=[...new Set((rows||[]).map(m=>String(m.nama||'').trim()).filter(Boolean))].sort();
   const job=$('p_jenis'), model=$('prod_model'); if(!job||!model) return;
   const current=model.value||job.value;
