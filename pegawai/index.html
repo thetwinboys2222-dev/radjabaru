@@ -653,6 +653,10 @@ function _prodRole(){
   if (bagian.includes('pack')) return 'packing';
   return '';
 }
+function _isBatchLinkedSection(){
+  const bagian=String((MASTER.pegawaiData[$('p_nama')?.value]||{}).bagian||'').toLowerCase();
+  return ['overdek','obras','sablon','bordir','finishing'].some(x=>bagian.includes(x));
+}
 function _prodSetVisible(id, visible){ const el=$(id); if(el) el.style.display=visible?'':'none'; }
 function _prodBatchLabel(b){ return `${b.batch_code} • ${b.brand} / ${b.model} • ${b.cutting_total} pcs`; }
 function _updateProductionTotal(){
@@ -727,7 +731,8 @@ function _renderProductionModels(){
   const role=_prodRole();
   const needsCuttingBatch=role==='jahit' && $('prod_source')?.value!=='maklun';
   const needsJahitBatch=role==='packing';
-  if(needsCuttingBatch || needsJahitBatch){
+  const needsLinkedBatch=_isBatchLinkedSection();
+  if(needsCuttingBatch || needsJahitBatch || needsLinkedBatch){
     const batchModels=new Set((_prodBatches||[]).map(b=>String(b.model||'').trim().toLowerCase()));
     rows=rows.filter(m=>batchModels.has(String(m.nama||'').trim().toLowerCase()));
   }
@@ -751,8 +756,9 @@ window.onProductionModelChange=()=>{
   if(model && $('p_jenis')){$('p_jenis').value=model; window.onGantiJenis();}
 };
 async function _loadProductionBatches(){
-  const role=_prodRole(); if(!role || role==='cutting') return;
-  const {data,error}=await invSb.from('produksi_batch').select('id,batch_code,brand,model,warna,status,cutting_total,jahit_baik,jahit_retur').in('status',role==='jahit'?['cutting']:['jahit']).order('created_at',{ascending:false});
+  const role=_prodRole(); if((!role || role==='cutting') && !_isBatchLinkedSection()) return;
+  const statuses=role==='packing'?['jahit']:_isBatchLinkedSection()?['cutting','jahit']:['cutting'];
+  const {data,error}=await invSb.from('produksi_batch').select('id,batch_code,brand,model,warna,status,cutting_total,jahit_baik,jahit_retur').in('status',statuses).order('created_at',{ascending:false});
   if(error) throw error; _prodBatches=data||[];
   ['prod_batch_jahit','prod_batch_packing'].forEach(id=>{const el=$(id); if(el) el.innerHTML='<option value="">-- pilih batch --</option>'+_prodBatches.map(b=>`<option value="${b.id}">${_escProd(_prodBatchLabel(b))}</option>`).join('');});
   _renderProductionModels();
