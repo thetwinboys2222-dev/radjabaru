@@ -10641,6 +10641,25 @@ function updateSSK(tab, rowId) {
                     batchWarning = ' Batch produksi perlu dicek manual.';
                 }
             }
+            // Jejak input pegawai berada di project Payroll yang berbeda.
+            // Untuk data produksi baru, production_batch_code menjadi penghubung
+            // yang aman sehingga riwayat Payroll ikut dibersihkan.
+            if (batchCode && typeof sbPay !== 'undefined' && sbPay) {
+                const { data: payRows, error: payFindError } = await sbPay
+                    .from('payroll_input').select('id').eq('data->>production_batch_code', batchCode);
+                if (payFindError) {
+                    console.warn('Jejak Payroll tidak bisa dibaca:', payFindError);
+                    batchWarning += ' Riwayat Pegawai perlu dicek manual.';
+                } else {
+                    for (const payRow of (payRows || [])) {
+                        const { error: payDeleteError } = await sbPay.from('payroll_input').delete().eq('id', payRow.id);
+                        if (payDeleteError) {
+                            console.warn('Jejak Payroll gagal dihapus:', payDeleteError);
+                            batchWarning += ' Riwayat Pegawai perlu dicek manual.';
+                        }
+                    }
+                }
+            }
             const idx = appData.riwayatInput.findIndex(d => d.id === id);
             if (idx !== -1) appData.riwayatInput.splice(idx, 1);
             _invalidateStokItemCache();
