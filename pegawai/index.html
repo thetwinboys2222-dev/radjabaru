@@ -670,7 +670,7 @@ function _updateProductionTotal(){
   }
 }
 async function _loadProductionMasters(){
-  if (!$('produksiFormCard') || !_prodRole()) return;
+  if (!$('produksiFormCard')) return;
   try {
     const [models, colors, sizes, brands] = await Promise.all([
       invSb.from('model').select('id,nama,brand_nama').order('nama'),
@@ -680,10 +680,15 @@ async function _loadProductionMasters(){
     ]);
     _prodModels = models.data || [];
     const invBrands = (brands.data||[]).map(x=>x.nama).filter(Boolean);
-    if (invBrands.length && _prodRole()) {
+    if (invBrands.length) {
       const current = $('p_brand')?.value;
       resetSelect('p_brand', invBrands, '-- pilih brand --', false);
-      if (current && invBrands.includes(current)) $('p_brand').value = current;
+      if (current && invBrands.includes(current)) {
+        $('p_brand').value = current;
+        onGantiBrand();
+      } else {
+        resetSelect('p_jenis', [], '-- pekerjaan --', true);
+      }
     }
     const warna = (colors.data||[]).map(x=>x.nama).filter(Boolean);
     const sizeNames = [...new Set((sizes.data||[]).map(x=>String(x.nama||'').toUpperCase()).filter(Boolean))];
