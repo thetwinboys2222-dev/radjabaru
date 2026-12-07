@@ -3287,6 +3287,14 @@
           </select>
         </div>
 
+        <div style="margin-top:14px;">
+          <div style="font-size:10px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:5px;">Batch Cutting</div>
+          <select id="inp_batch" disabled onchange="onInpBatch()" style="width:100%;padding:17px 14px;border:1.5px solid var(--muted);border-radius:13px;background:var(--bg2);font-size:14px;font-family:inherit;font-weight:600;color:#7B8DB0;appearance:none;-webkit-appearance:none;outline:none;">
+            <option value="">pilih batch cutting...</option>
+          </select>
+          <div id="inp_batch_hint" style="font-size:10px;color:var(--muted);margin-top:5px;line-height:1.4;">Pekerjaan harus dikaitkan ke batch Cutting agar qty dapat dilacak.</div>
+        </div>
+
         <!-- PEKERJAAN + QTY (2 kolom) -->
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px;">
           <div>
@@ -3304,14 +3312,6 @@
             </div>
           </div>
         </div>
-        <div style="margin-top:14px;">
-          <div style="font-size:10px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:5px;">Batch Cutting</div>
-          <select id="inp_batch" disabled onchange="onInpBatch()" style="width:100%;padding:17px 14px;border:1.5px solid var(--muted);border-radius:13px;background:var(--bg2);font-size:14px;font-family:inherit;font-weight:600;color:#7B8DB0;appearance:none;-webkit-appearance:none;outline:none;">
-            <option value="">pilih batch cutting...</option>
-          </select>
-          <div id="inp_batch_hint" style="font-size:10px;color:var(--muted);margin-top:5px;line-height:1.4;">Pekerjaan harus dikaitkan ke batch Cutting agar qty dapat dilacak.</div>
-        </div>
-
       </div>
 
       <!-- TOMBOL + TAMBAH (di bawah form, sebelum tabel) -->
@@ -4684,7 +4684,7 @@
             if (totals.size) {
               _inventoryCuttingTotals = totals;
               _inventoryCuttingLoaded = true;
-              if ($('inputPage')?.classList.contains('active')) _populateInputBatchSelect();
+              if ($('inputPage')?.classList.contains('active')) { _populateInputBatchSelect(); onInpBatch(); }
               if ($('inputPage')?.classList.contains('active') && $('inp_qty')?.value) onInpQty();
               return _inventoryCuttingTotals;
             }
@@ -4700,7 +4700,7 @@
           });
           _inventoryCuttingTotals = totals;
           _inventoryCuttingLoaded = true;
-          if ($('inputPage')?.classList.contains('active')) _populateInputBatchSelect();
+          if ($('inputPage')?.classList.contains('active')) { _populateInputBatchSelect(); onInpBatch(); }
           if ($('inputPage')?.classList.contains('active') && $('inp_qty')?.value) onInpQty();
         } catch (e) {
           console.warn('Batas Cutting Inventory belum dimuat:', e.message);
@@ -5834,6 +5834,17 @@
     window.onInpBatch = () => {
       const sel = $('inp_batch');
       if (sel) sel.style.color = sel.value ? '#1A2340' : '#7B8DB0';
+      const bagian = _normHargaPart($('inp_bagian').value);
+      const brand = _normHargaPart($('inp_brand').value);
+      const jenis = _normHargaPart($('inp_jenis').value);
+      const wajibBatch = !_bagianMemuat(bagian, 'CUTTING') && _inventoryBatches.length > 0;
+      const trigger = $('inp_qty_trigger');
+      const harga = _hargaUntukInput(brand, jenis, bagian);
+      if (trigger) {
+        const aktif = harga > 0 && (!wajibBatch || !!sel?.value);
+        trigger.style.opacity = aktif ? '1' : '0.4';
+        trigger.style.pointerEvents = aktif ? 'auto' : 'none';
+      }
       onInpQty();
     };
 
@@ -5848,7 +5859,8 @@
       _styleBtnTambah && _styleBtnTambah(false);
       if(brand && jenis) {
         const hargaVal = _hargaUntukInput(brand, jenis, bagian);
-        if(hargaVal) { $('inp_qty_trigger').style.opacity = '1'; $('inp_qty_trigger').style.pointerEvents = 'auto'; }
+        const wajibBatch = !_bagianMemuat(bagian, 'CUTTING') && _inventoryBatches.length > 0;
+        if(hargaVal && (!wajibBatch || $('inp_batch')?.value)) { $('inp_qty_trigger').style.opacity = '1'; $('inp_qty_trigger').style.pointerEvents = 'auto'; }
       }
     };
 
