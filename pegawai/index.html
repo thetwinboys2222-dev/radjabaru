@@ -407,6 +407,7 @@
   .qty-limit-hint.show{display:block}
   .qty-trigger{opacity:.5}
   .qty-trigger.qty-invalid .f-input{background:#fff0ed!important;border-color:#c84a34!important;color:#b54727!important;box-shadow:0 0 0 3px rgba(200,74,52,.14)!important}
+  .linked-return-note{font-size:10px;color:#8b6b52;line-height:1.4;margin-top:7px}
   .card-brand{position:relative}
   .card-brand::before{content:'LANGKAH 2';display:block;color:#a94c2b;font-size:9px;font-weight:900;letter-spacing:.12em;margin-bottom:12px}
   #p_brand_job_row{gap:9px}
@@ -420,6 +421,7 @@
   }
   .card-brand.batch-linked #p_brand_job_row .card-label{color:#8b8b84!important}
   .card-brand .harga-hint{padding-top:3px}
+  .card-brand #prod_linked_limit{color:#607180!important}
   .card-input-locked{background:#fff1eb!important;border-color:#e7b49c!important;color:#7b351f}
   .ringkasan-card{background:#17324d!important;border-color:#17324d!important;color:#fff!important;box-shadow:0 10px 24px rgba(23,50,77,.2)!important}
   .ringkasan-card .ringkasan-label{color:#e9a77f!important;font-size:10px!important}
@@ -547,6 +549,11 @@
       <div id="produksiLinkedFields" style="display:none;margin-bottom:12px;">
         <div class="field-group"><label class="card-label">Batch Cutting</label><select class="f-input" id="prod_batch_linked" onchange="onProductionBatchLinkedChange()"><option value="">-- pilih batch --</option></select></div>
         <div id="prod_linked_limit" style="font-size:10px;color:rgba(255,255,255,.72);line-height:1.45;margin-top:4px;">Pilih batch Cutting untuk melihat sisa yang boleh dikerjakan.</div>
+        <div class="field-row2 field-group" id="prod_linked_qty_fields">
+          <div><label class="card-label" for="prod_linked_baik">Hasil baik</label><input class="f-input" id="prod_linked_baik" type="number" min="0" placeholder="0" oninput="this.value=this.value.replace(/\D/g,'');_updateProductionTotal()" onkeydown="if(['e','E','+','-','.',','].includes(event.key))event.preventDefault()"></div>
+          <div><label class="card-label" for="prod_linked_retur">Retur / cacat</label><input class="f-input" id="prod_linked_retur" type="number" min="0" placeholder="0" oninput="this.value=this.value.replace(/\D/g,'');_updateProductionTotal()" onkeydown="if(['e','E','+','-','.',','].includes(event.key))event.preventDefault()"></div>
+        </div>
+        <div class="field-group" id="prod_linked_retur_reason_field"><label class="card-label" for="prod_linked_retur_reason">Alasan retur <span style="color:#b54727">(wajib jika ada retur)</span></label><input class="f-input" id="prod_linked_retur_reason" placeholder="contoh: bahan cacat / noda / salah ukuran" oninput="_updateProductionTotal()"></div>
       </div>
       <div class="field-row2 field-group" id="p_brand_job_row">
         <div>
@@ -770,7 +777,7 @@ function _updateProductionTotal(){
   else if(role==='jahit' && $('prod_source')?.value==='maklun') total=[...document.querySelectorAll('.prod-maklun-size-qty')].reduce((s,x)=>s+Math.max(0,Number(x.value||0)),0);
   else if(role==='jahit') total=Math.max(0,Number($('prod_jahit_baik')?.value||0))+Math.max(0,Number($('prod_jahit_retur')?.value||0));
   else if(role==='packing') total=[...document.querySelectorAll('.prod-final-qty')].reduce((s,x)=>s+Math.max(0,Number(x.value||0)),0);
-  else if(role==='linked') total=Math.max(0,Number($('p_qty')?.value||0));
+  else if(role==='linked') total=Math.max(0,Number($('prod_linked_baik')?.value||0))+Math.max(0,Number($('prod_linked_retur')?.value||0));
   const el=$('prod_total_qty'), maklunTotal=$('prod_total_qty_maklun'); if(el) el.textContent='QTY: '+fmt(total)+' PCS'; if(maklunTotal) maklunTotal.textContent='QTY: '+fmt(total)+' PCS';
   if(role){
     // Ringkasan utama tetap memakai field qty lama agar modul lama kompatibel,
@@ -786,7 +793,9 @@ function _updateProductionTotal(){
     const warnaMaklun=$('prod_maklun_warna')?.value||'';
     const linkedBatch=_prodBatches.find(b=>Number(b.id)===batch);
     const linkedAvailable=linkedBatch ? Math.max(0,Number(linkedBatch.cutting_total||0)-Number(_prodBatchUsage.get(String(batch))||0)) : 0;
-    const ready=role==='cutting' ? !!(brand&&jenis&&warna&&total>0) : maklun ? !!(batch&&brand&&jenis&&warnaMaklun&&total>0) : role==='linked' ? !!(batch&&total>0&&total<=linkedAvailable) : !!(batch&&total>0);
+    const linkedRetur=Math.max(0,Number($('prod_linked_retur')?.value||0));
+    const linkedReason=String($('prod_linked_retur_reason')?.value||'').trim();
+    const ready=role==='cutting' ? !!(brand&&jenis&&warna&&total>0) : maklun ? !!(batch&&brand&&jenis&&warnaMaklun&&total>0) : role==='linked' ? !!(batch&&total>0&&total<=linkedAvailable&&(linkedRetur===0||linkedReason)) : !!(batch&&total>0);
     const btn=$('btnSimpan');
     if(btn){btn.disabled=!ready;btn.classList.toggle('active',ready);}
   }
@@ -977,12 +986,16 @@ async function _saveProductionData(nama, bagian){
   }
   if(role==='linked'){
     const batchId=Number($('prod_batch_linked')?.value||0);
-    const qty=Math.max(0,Number($('p_qty')?.value||0));
+    const baik=Math.max(0,Number($('prod_linked_baik')?.value||0));
+    const retur=Math.max(0,Number($('prod_linked_retur')?.value||0));
+    const qty=baik+retur;
+    const alasan=String($('prod_linked_retur_reason')?.value||'').trim();
     if(!batchId) throw new Error('Pilih batch Cutting terlebih dahulu.');
     const {data:batch,error:be}=await invSb.from('produksi_batch').select('id,batch_code,brand,model,cutting_total').eq('id',batchId).single(); if(be) throw be;
     const used=Number(_prodBatchUsage.get(String(batchId))||0), available=Math.max(0,Number(batch.cutting_total||0)-used);
-    if(qty<1) throw new Error('Qty minimal 1 pcs.');
+    if(qty<1) throw new Error('Isi hasil baik atau retur terlebih dahulu.');
     if(qty>available) throw new Error(`Qty melebihi sisa batch. Maksimal ${available} pcs.`);
+    if(retur>0&&!alasan) throw new Error('Alasan retur wajib diisi jika ada barang cacat.');
     return `✅ ${bagian} tersimpan pada batch ${batch.batch_code}: ${qty} pcs`;
   }
   const batchId=Number($(role==='jahit'?'prod_batch_jahit':'prod_batch_packing')?.value||0); if(!batchId) throw new Error('Pilih batch produksi.');
@@ -1013,7 +1026,7 @@ function _refreshProductionForm(){
   if(brandCard) brandCard.classList.toggle('batch-linked',role==='linked');
   const brandJobRow=$('p_brand_job_row'), payrollQty=$('p_payroll_qty_field'), priceHint=$('p_hargaHint');
   if(brandJobRow) brandJobRow.style.gridTemplateColumns=role==='linked'?'1fr 1fr':active?'1fr':'';
-  if(payrollQty) payrollQty.style.display=role==='linked'?'':'none';
+  if(payrollQty) payrollQty.style.display=role?'none':'';
   if(priceHint) priceHint.style.display=role==='linked'?'':'none';
   ['p_brand','p_jenis'].forEach(id=>{
     const el=$(id); if(!el) return;
@@ -1563,7 +1576,7 @@ function _resetProductionFields(){
   if($('p_jenis')) $('p_jenis').value='';
   ['prod_model','prod_warna','prod_maklun_warna','prod_batch_jahit','prod_batch_packing','prod_batch_linked'].forEach(id=>{const el=$(id);if(el)el.value='';});
   if($('prod_source')) $('prod_source').value='cutting';
-  ['prod_jahit_baik','prod_jahit_retur','prod_jahit_ket','prod_packing_ket'].forEach(id=>{const el=$(id);if(el)el.value='';});
+  ['prod_jahit_baik','prod_jahit_retur','prod_jahit_ket','prod_packing_ket','prod_linked_baik','prod_linked_retur','prod_linked_retur_reason'].forEach(id=>{const el=$(id);if(el)el.value='';});
   document.querySelectorAll('.prod-size-qty,.prod-maklun-size-qty,.prod-final-qty,.prod-pack-retur').forEach(el=>el.value='');
   const total=$('prod_total_qty'); if(total) total.textContent='QTY: 0 PCS';
   const grid=$('prod_packing_grid'); if(grid) grid.innerHTML='<div style="font-size:10px;color:rgba(255,255,255,.6);">Pilih batch untuk menampilkan rincian ukuran.</div>';
@@ -1689,7 +1702,9 @@ window.simpanData = async () => {
             ? Number($('prod_jahit_baik')?.value||0)+Number($('prod_jahit_retur')?.value||0)
             : role==='packing'
               ? [...document.querySelectorAll('.prod-final-qty')].reduce((s,x)=>s+Number(x.value||0),0)
-              : Number($('p_qty')?.value||0);
+              : role==='linked'
+                ? Number($('prod_linked_baik')?.value||0)+Number($('prod_linked_retur')?.value||0)
+                : Number($('p_qty')?.value||0);
         const tanggalISO=todayISO(), tanggal=String(new Date().getDate()).padStart(2,'0')+'/'+String(new Date().getMonth()+1).padStart(2,'0')+'/'+new Date().getFullYear();
         const brandProduksi=$('p_brand').value, jenisProduksi=$('p_jenis').value;
         const hargaMaster=hargaProduksiFor(brandProduksi,bagian,jenisProduksi);
@@ -1706,9 +1721,10 @@ window.simpanData = async () => {
             : [];
         const productionBatchCode=(productionStage==='cutting'||productionStage==='maklun') ? ((message.match(/(?:CUT|MKL)-[A-Z0-9-]+/)||[])[0]||'') : '';
         const productionBatchId=role==='jahit' ? Number($('prod_batch_jahit')?.value||0) : role==='packing' ? Number($('prod_batch_packing')?.value||0) : role==='linked' ? Number($('prod_batch_linked')?.value||0) : 0;
-        const productionGoodQty=role==='jahit' ? Number($('prod_jahit_baik')?.value||0) : 0;
-        const productionRejectQty=role==='jahit' ? Number($('prod_jahit_retur')?.value||0) : 0;
-        await sbInsertRow(COL.input,{tanggal,tanggalISO,nama,bagian,jenis:'PRODUKSI '+role.toUpperCase(),production_model:jenisProduksi,production_batch_id:productionBatchId,production_batch_code:productionBatchCode,production_items:productionItems,production_good_qty:productionGoodQty,production_reject_qty:productionRejectQty,production_color:productionStage==='maklun'?($('prod_maklun_warna')?.value||''):($('prod_warna')?.value||''),brand:brandProduksi,qty,harga:hargaProduksi,jumlah:hargaProduksi*qty,production_stage:productionStage,waktu:new Date().toISOString()});
+        const productionGoodQty=role==='jahit' ? Number($('prod_jahit_baik')?.value||0) : role==='linked' ? Number($('prod_linked_baik')?.value||0) : 0;
+        const productionRejectQty=role==='jahit' ? Number($('prod_jahit_retur')?.value||0) : role==='linked' ? Number($('prod_linked_retur')?.value||0) : 0;
+        const productionRejectReason=role==='linked' ? String($('prod_linked_retur_reason')?.value||'').trim() : role==='jahit' ? String($('prod_jahit_ket')?.value||'').trim() : '';
+        await sbInsertRow(COL.input,{tanggal,tanggalISO,nama,bagian,jenis:'PRODUKSI '+role.toUpperCase(),production_model:jenisProduksi,production_batch_id:productionBatchId,production_batch_code:productionBatchCode,production_items:productionItems,production_good_qty:productionGoodQty,production_reject_qty:productionRejectQty,production_reject_reason:productionRejectReason,production_color:productionStage==='maklun'?($('prod_maklun_warna')?.value||''):($('prod_warna')?.value||''),brand:brandProduksi,qty,harga:hargaProduksi,jumlah:hargaProduksi*qty,production_stage:productionStage,waktu:new Date().toISOString()});
       } catch(payrollError) { console.warn('Jejak Payroll produksi gagal disimpan:',payrollError); }
       showToast(message, 5000);
       _resetProductionFields();
