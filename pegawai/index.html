@@ -572,6 +572,7 @@
   .hdr-stats{padding:8px!important;margin:16px 0 0!important;border:1px solid rgba(214,231,255,.2);border-radius:21px;background:rgba(6,20,36,.42);box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
   .app-body{position:relative;z-index:1;background:transparent}
   #p_payroll_qty_field{margin-top:18px!important}
+  #prod_packing_note_field{margin-top:18px!important}
   /* Android WebView kadang mengabaikan sticky pada body yang menjadi scroll container. */
   .app-header{position:fixed!important;left:50%;top:0;width:min(100%,520px);transform:translateX(-50%)}
   .app{padding-top:var(--pegawai-header-height,320px)}
@@ -798,7 +799,7 @@
       <div id="produksiPackingFields" style="display:none;">
         <div class="field-group"><label class="card-label">Batch Cutting</label><select class="f-input" id="prod_batch_packing" onchange="onProductionBatchChange()"><option value="">-- pilih batch --</option></select></div>
         <div id="prod_packing_grid" style="display:grid;gap:7px;"></div>
-        <div class="field-group"><label class="card-label">Keterangan koreksi packing</label><input class="f-input" id="prod_packing_ket" placeholder="contoh: cacat jahitan/warna"></div>
+        <div class="field-group" id="prod_packing_note_field"><label class="card-label">Keterangan koreksi packing</label><input class="f-input" id="prod_packing_ket" placeholder="contoh: cacat jahitan/warna"></div>
       </div>
     </div>
 
