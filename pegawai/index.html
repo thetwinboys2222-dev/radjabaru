@@ -665,7 +665,10 @@ function _isBatchLinkedSection(){
   return LINKED_PRODUCTION_SECTIONS.some(x=>bagian.includes(x));
 }
 function _prodSetVisible(id, visible){ const el=$(id); if(el) el.style.display=visible?'':'none'; }
-function _prodBatchLabel(b){ return `${b.batch_code} • ${b.brand} / ${b.model} • ${b.cutting_total} pcs`; }
+function _prodBatchLabel(b){
+  const warna=b.warna && String(b.warna).toUpperCase()!=='SEMUA WARNA' ? `-${b.warna}` : '';
+  return `Cutting-${b.brand}-${b.model}${warna} (${fmt(b.cutting_total)} pcs)`;
+}
 function _updateProductionTotal(){
   const role=_prodRole(); let total=0;
   if(role==='cutting') total=[...document.querySelectorAll('.prod-size-qty')].reduce((s,x)=>s+Math.max(0,Number(x.value||0)),0);

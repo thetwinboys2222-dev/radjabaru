@@ -5824,7 +5824,8 @@
       const batches = _inventoryBatches.filter(b => _normHargaPart(b.brand) === brand && _normHargaPart(b.model) === pekerjaan && b.status !== 'cancelled');
       batches.forEach(b => {
         const sisa = Math.max(0, Number(b.cutting_total) || 0);
-        sel.innerHTML += `<option value="${b.batch_code}">${b.batch_code} · ${b.warna || 'SEMUA WARNA'} · ${fmt(sisa)} pcs tersedia</option>`;
+        const warna = b.warna && String(b.warna).toUpperCase() !== 'SEMUA WARNA' ? `-${b.warna}` : '';
+        sel.innerHTML += `<option value="${b.batch_code}">Cutting-${b.brand}-${b.model}${warna} (${fmt(sisa)} pcs)</option>`;
       });
       sel.disabled = !batches.length;
       if (hint) hint.textContent = batches.length ? 'Pilih batch sumber pekerjaan ini.' : 'Belum ada batch Cutting untuk Brand dan Pekerjaan ini.';
