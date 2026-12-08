@@ -357,6 +357,83 @@
     .card *, .tab-bar *, .hdr-badge *, .hdr-stat *, .riwayat-card *, .rw-stat *, .rw-list *{color:CanvasText!important}
     :focus-visible{outline:2px solid Highlight}
   }
+
+  /* ===== Radja Production — focused operator workspace ===== */
+  :root{
+    --bg:#f3efe7;--bg2:#e7e0d4;--card:#fffdf8;--card2:#f8f4ec;
+    --primary:#17324d;--primary2:#234c6d;--primary3:#17324d;--primaryDim:#e8eef2;--primaryDark:#10283d;
+    --text:#172b3d;--text2:#17324d;--muted:#607180;--border:#d7d0c4;
+    --shadow:0 8px 24px rgba(30,48,61,.08);--shadow2:0 14px 34px rgba(30,48,61,.16);
+    --header-grad:linear-gradient(145deg,#10283d 0%,#173b58 62%,#245b72 100%);
+  }
+  html{background:#10283d}
+  body::before{background-color:#10283d;background-image:linear-gradient(90deg,rgba(16,40,61,.98),rgba(16,40,61,.9)),url('./factory-background.jpg');background-position:center;background-size:cover}
+  .app{max-width:560px}
+  .app-header{padding:calc(18px + var(--safe-top)) 18px 18px;border-radius:0 0 28px 28px;box-shadow:0 10px 30px rgba(11,31,47,.2)}
+  .hdr-icon{width:48px;height:48px}
+  .hdr-title{font-size:17px;letter-spacing:-.025em}
+  .hdr-sub{font-size:10px;color:#d9e4e9}
+  .hdr-badge{background:#f7f1e7;border:0;border-radius:10px;padding:7px 10px;box-shadow:none}
+  .hdr-badge-ver,.hdr-badge-date,.hdr-badge-status{color:#17324d}
+  .hdr-stats{margin-top:18px;gap:10px}
+  .hdr-stat{border-radius:14px;padding:11px 13px}
+  .hdr-stat-a{background:#244e6b;border:1px solid rgba(255,255,255,.18);box-shadow:none}
+  .hdr-stat-b{background:#a94c2b;border:1px solid rgba(255,255,255,.16);box-shadow:none}
+  .hdr-stat-label{font-size:8px;letter-spacing:.08em}
+  .hdr-stat-hint{display:none}
+  .app-body{padding:16px 14px calc(32px + var(--safe-bottom));gap:12px}
+  .tab-bar{background:#e7e0d4!important;border:1px solid rgba(255,255,255,.75)!important;border-radius:14px!important;padding:4px!important;box-shadow:none!important}
+  .tab-btn{min-height:48px!important;border-radius:10px!important;color:#607180!important;font-size:12px!important;font-weight:800!important}
+  .tab-btn.active{background:#17324d!important;color:#fff!important;box-shadow:0 5px 12px rgba(23,50,77,.18)!important}
+  .flow-intro{padding:4px 2px 2px}
+  .flow-kicker{color:#a94c2b;font-size:10px;font-weight:900;letter-spacing:.13em;text-transform:uppercase}
+  .flow-title{color:#fffdf8;font-size:24px;font-weight:900;letter-spacing:-.045em;line-height:1.1;margin-top:4px}
+  .flow-copy{color:#d7e2e7;font-size:11px;line-height:1.55;margin-top:6px;max-width:42ch}
+  .flow-steps{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:13px}
+  .flow-step{display:flex;align-items:center;gap:6px;color:#c4d2d9;font-size:9px;font-weight:800;white-space:nowrap}
+  .flow-step b{display:grid;place-items:center;width:22px;height:22px;border-radius:7px;background:#d5e0e4;color:#17324d;font-size:10px}
+  .flow-step.active b{background:#e27743;color:#fff}
+  .card{background:rgba(255,253,248,.98)!important;border:1px solid #ded7ca!important;border-radius:18px!important;box-shadow:var(--shadow)!important;padding:16px 14px!important}
+  .card-label{font-size:11px!important;letter-spacing:.04em!important;color:#607180!important;margin-bottom:8px!important}
+  .field-group + .field-group{margin-top:12px}
+  .pegawai-row{gap:8px}
+  .f-input,.bagian-chip{background:#f8f4ec!important;border:1px solid #cfc6b8!important;border-radius:11px!important;color:#17324d!important}
+  select.f-input,input.f-input{height:54px;min-height:54px;padding:15px 13px;font-size:14px}
+  .pegawai-row .bagian-chip{min-height:54px;padding:9px 10px;font-size:11px;background:#edf1ef!important;border-color:#cbd5d2!important}
+  select.f-input:focus,input.f-input:focus{border-color:#a94c2b!important;box-shadow:0 0 0 3px rgba(169,76,43,.15)!important}
+  select.f-input:disabled,input.f-input:disabled{background:#eee9df!important;color:#7d8a92!important}
+  .nama-lock-hint{color:#607180!important;font-size:10px!important}
+  .nama-lock-hint i,.nama-lock-hint b{color:#17324d!important}
+  .harga-hint{font-size:11px;color:#607180}.harga-hint b{color:#a94c2b}
+  .harga-hint.warn,.harga-hint.warn b{color:#b45b27}
+  .qty-trigger{opacity:.5}
+  .card-brand{position:relative}
+  .card-brand::before{content:'LANGKAH 2';display:block;color:#a94c2b;font-size:9px;font-weight:900;letter-spacing:.12em;margin-bottom:12px}
+  #p_brand_job_row{gap:9px}
+  #p_brand_job_row>div{min-width:0}
+  .card-brand .harga-hint{padding-top:3px}
+  .card-input-locked{background:#fff1eb!important;border-color:#e7b49c!important;color:#7b351f}
+  .ringkasan-card{background:#17324d!important;border-color:#17324d!important;color:#fff!important;box-shadow:0 10px 24px rgba(23,50,77,.2)!important}
+  .ringkasan-card .ringkasan-label{color:#e9a77f!important;font-size:10px!important}
+  .ringkasan-card .ringkasan-main{color:#fff!important;font-size:16px!important}
+  .ringkasan-card .ringkasan-detail,.ringkasan-card .ringkasan-row{color:#d8e3e7!important}
+  .ringkasan-card .ringkasan-row span:last-child{color:#fff!important}
+  .ringkasan-card .ringkasan-row.total span:first-child,.ringkasan-card .ringkasan-row.total span:last-child{color:#f0a477!important}
+  .ringkasan-card .ringkasan-rows{border-color:rgba(255,255,255,.18)}
+  .ringkasan-cancel-btn{background:rgba(255,255,255,.12);color:#f0a477}
+  .btn-simpan{min-height:56px!important;border-radius:13px!important;padding:16px!important;background:#d5d0c5!important;color:#78828a!important;box-shadow:none!important}
+  .btn-simpan.active{background:#e27743!important;color:#fff!important;box-shadow:0 8px 18px rgba(169,76,43,.24)!important}
+  .btn-simpan.active:active{transform:translateY(1px)}
+  #return-to-main-menu{background:#17324d!important;border-color:rgba(255,255,255,.65)!important;box-shadow:0 6px 16px rgba(0,0,0,.3)!important}
+  @media (max-width:380px){
+    .app-body{padding-inline:10px}
+    .flow-title{font-size:22px}
+    .flow-step{font-size:8px}
+    .pegawai-row{gap:7px}
+    .pegawai-row select.f-input{flex:1.15 1 0}
+    .pegawai-row .bagian-chip{flex:.85 1 0}
+  }
+  @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 </style>
 </head>
 <body>
@@ -429,6 +506,17 @@
     <!-- TAB 1: INPUT DATA -->
     <div class="tab-panel active" id="tabPanel1">
 
+    <section class="flow-intro" aria-labelledby="flowTitle">
+      <div class="flow-kicker">Input kerja harian</div>
+      <h1 class="flow-title" id="flowTitle">Catat hasil kerja kamu</h1>
+      <p class="flow-copy">Ikuti tiga langkah sederhana. Pilih identitas, cek pekerjaan, lalu masukkan hasil yang benar.</p>
+      <div class="flow-steps" aria-label="Langkah input">
+        <div class="flow-step active"><b>1</b><span>Pegawai</span></div>
+        <div class="flow-step"><b>2</b><span>Pekerjaan</span></div>
+        <div class="flow-step"><b>3</b><span>Simpan</span></div>
+      </div>
+    </section>
+
     <!-- KARTU INPUT DITUTUP (tampil kalau admin menutup input dari app Payroll) -->
     <div class="card card-input-locked" id="inputLockedCard" style="display:none;">
       <div class="lil-icon"><i class="fa-solid fa-lock"></i></div>
@@ -440,7 +528,7 @@
     <!-- PILIH PEGAWAI -->
     <div class="card card-pegawai">
       <div class="field-group">
-        <label class="card-label" for="p_nama">Nama Pegawai</label>
+        <label class="card-label" for="p_nama">1 · Siapa yang mengerjakan?</label>
         <div class="pegawai-row">
           <select class="f-input" id="p_nama" onchange="onGantiNama()">
             <option value="" class="f-placeholder">-- pilih nama kamu --</option>
@@ -474,7 +562,7 @@
         </div>
       </div>
       <div class="field-group" id="p_payroll_qty_field">
-        <label class="card-label" for="p_qtyDisplay">Qty</label>
+        <label class="card-label" for="p_qtyDisplay">Jumlah hasil kerja</label>
         <div class="qty-trigger" id="p_qtyTrigger" onclick="bukaNumpad()">
           <input class="f-input f-placeholder" type="text" id="p_qtyDisplay" readonly placeholder="ketuk qty..." inputmode="none">
           <input type="hidden" id="p_qty" value="">
@@ -513,7 +601,7 @@
 
     <div class="card ringkasan-card" id="ringkasanCard">
       <button class="ringkasan-cancel-btn" onclick="cancelTransaksi()" title="Batalkan"><i class="fa-solid fa-xmark"></i></button>
-      <div class="ringkasan-label">Cek dulu sebelum simpan</div>
+      <div class="ringkasan-label">Ringkasan sebelum disimpan</div>
       <div class="ringkasan-main" id="ringkasanMain"></div>
       <div class="ringkasan-detail" id="ringkasanDetail">
         <div class="ringkasan-rows">
@@ -524,7 +612,7 @@
       </div>
     </div>
 
-    <button class="btn-simpan" id="btnSimpan" onclick="simpanData()">Simpan Data</button>
+    <button class="btn-simpan" id="btnSimpan" onclick="simpanData()">Simpan hasil kerja</button>
     <button id="btnSinkronkan" onclick="sinkronkanDataTertunda()" style="display:none;width:100%;margin-top:10px;padding:12px;border:1.5px solid var(--primary);border-radius:12px;background:var(--primaryDim);color:var(--primary3);font-family:inherit;font-size:12px;font-weight:800;cursor:pointer;">
       <i class="fa-solid fa-rotate"></i> Sinkronkan Data <span id="pendingInputCount"></span>
     </button>
