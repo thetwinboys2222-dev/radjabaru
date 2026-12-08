@@ -388,11 +388,6 @@
   .flow-intro{padding:4px 2px 2px}
   .flow-kicker{color:#a94c2b;font-size:10px;font-weight:900;letter-spacing:.13em;text-transform:uppercase}
   .flow-title{color:#fffdf8;font-size:24px;font-weight:900;letter-spacing:-.045em;line-height:1.1;margin-top:4px}
-  .flow-copy{color:#d7e2e7;font-size:11px;line-height:1.55;margin-top:6px;max-width:42ch}
-  .flow-steps{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:13px}
-  .flow-step{display:flex;align-items:center;gap:6px;color:#c4d2d9;font-size:9px;font-weight:800;white-space:nowrap}
-  .flow-step b{display:grid;place-items:center;width:22px;height:22px;border-radius:7px;background:#d5e0e4;color:#17324d;font-size:10px}
-  .flow-step.active b{background:#e27743;color:#fff}
   .card{background:rgba(255,253,248,.98)!important;border:1px solid #ded7ca!important;border-radius:18px!important;box-shadow:var(--shadow)!important;padding:16px 14px!important}
   .card-label{font-size:11px!important;letter-spacing:.04em!important;color:#607180!important;margin-bottom:8px!important}
   .field-group + .field-group{margin-top:12px}
@@ -428,7 +423,6 @@
   @media (max-width:380px){
     .app-body{padding-inline:10px}
     .flow-title{font-size:22px}
-    .flow-step{font-size:8px}
     .pegawai-row{gap:7px}
     .pegawai-row select.f-input{flex:1.15 1 0}
     .pegawai-row .bagian-chip{flex:.85 1 0}
@@ -509,12 +503,6 @@
     <section class="flow-intro" aria-labelledby="flowTitle">
       <div class="flow-kicker">Input kerja harian</div>
       <h1 class="flow-title" id="flowTitle">Catat hasil kerja kamu</h1>
-      <p class="flow-copy">Ikuti tiga langkah sederhana. Pilih identitas, cek pekerjaan, lalu masukkan hasil yang benar.</p>
-      <div class="flow-steps" aria-label="Langkah input">
-        <div class="flow-step active"><b>1</b><span>Pegawai</span></div>
-        <div class="flow-step"><b>2</b><span>Pekerjaan</span></div>
-        <div class="flow-step"><b>3</b><span>Simpan</span></div>
-      </div>
     </section>
 
     <!-- KARTU INPUT DITUTUP (tampil kalau admin menutup input dari app Payroll) -->
