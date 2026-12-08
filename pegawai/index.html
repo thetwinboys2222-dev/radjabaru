@@ -55,11 +55,19 @@
   .loading-retry{display:none;margin-top:6px;padding:10px 22px;border-radius:99px;border:none;background:var(--primary3);color:#fff;font-weight:800;font-size:12px;font-family:inherit;cursor:pointer}
 
   /* TOAST */
-  .toast{position:fixed;top:calc(16px + var(--safe-top));left:50%;transform:translateX(-50%) translateY(-80px);
-    background:linear-gradient(135deg,var(--primary3),var(--primary));color:#fff;padding:11px 22px;border-radius:99px;
-    font-size:13px;font-weight:600;z-index:999999;transition:.35s cubic-bezier(.34,1.56,.64,1);opacity:0;
-    max-width:90vw;text-align:center;pointer-events:none;box-shadow:var(--shadow2)}
-  .toast.show{transform:translateX(-50%) translateY(0);opacity:1}
+  .toast{position:fixed;top:calc(12px + var(--safe-top));left:50%;transform:translateX(-50%) translateY(-18px) scale(.96);
+    display:flex;align-items:center;gap:10px;width:max-content;max-width:min(calc(100vw - 28px),360px);
+    background:rgba(11,35,79,.94);border:1px solid rgba(255,255,255,.2);backdrop-filter:blur(14px);
+    -webkit-backdrop-filter:blur(14px);color:#fff;padding:9px 13px 9px 9px;border-radius:16px;
+    font-size:12px;font-weight:750;line-height:1.35;z-index:999999;transition:.25s cubic-bezier(.34,1.56,.64,1);opacity:0;
+    pointer-events:none;box-shadow:0 8px 24px rgba(5,20,52,.28)}
+  .toast.show{transform:translateX(-50%) translateY(0) scale(1);opacity:1}
+  .toast-icon{width:30px;height:30px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex:0 0 auto;font-size:13px}
+  .toast-copy{min-width:0;max-width:290px;overflow-wrap:anywhere}
+  .toast.success .toast-icon{background:#2fc47b;color:#082c20}
+  .toast.warning .toast-icon{background:#f2c14e;color:#4c3500}
+  .toast.error .toast-icon{background:#ed6b6b;color:#4b1010}
+  .toast.info .toast-icon{background:#70a7ff;color:#09265d}
 
   /* APP SHELL */
   .app{position:relative;z-index:1;width:100%;max-width:520px;margin:0 auto;min-height:100vh;min-height:100dvh;height:auto;display:flex;flex-direction:column}
@@ -855,7 +863,24 @@ const $ = id => document.getElementById(id);
 const fmt = n => Number(n||0).toLocaleString('id-ID');
 const showLoading = t => { $('loadingText').textContent = t || 'MEMUAT DATA...'; $('loadingOverlay').classList.add('active'); };
 const hideLoading = () => $('loadingOverlay').classList.remove('active');
-const showToast = (msg, dur=3000) => { const t=$('toast'); t.textContent=msg; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'), dur); };
+const showToast = (msg, dur=3000) => {
+  const t=$('toast'); if(!t) return;
+  const raw=String(msg||'');
+  const isError=/^(?:❌|error|gagal)/i.test(raw.trim());
+  const isWarning=/^(?:⚠|warning)/i.test(raw.trim());
+  const isInfo=/^(?:🔒|ℹ)/i.test(raw.trim());
+  const type=isError?'error':isWarning?'warning':isInfo?'info':'success';
+  let copy=raw.replace(/^[✅⚠❌🔒ℹ]\s*/,'').trim();
+  // Notifikasi batch cukup menampilkan informasi yang dibutuhkan pegawai;
+  // kode teknis batch tidak perlu memenuhi layar.
+  copy=copy.replace(/^(.+?)\s+tersimpan pada batch\s+[^:]+:\s*(.+?)\s*\(sisa\s+(.+?)\)$/i,'$1 tersimpan · $2 · sisa $3');
+  const icons={success:'fa-check',warning:'fa-triangle-exclamation',error:'fa-xmark',info:'fa-lock'};
+  t.className=`toast ${type}`;
+  t.innerHTML=`<span class="toast-icon"><i class="fa-solid ${icons[type]}"></i></span><span class="toast-copy">${_escProd(copy)}</span>`;
+  t.classList.add('show');
+  clearTimeout(t._hideTimer);
+  t._hideTimer=setTimeout(()=>t.classList.remove('show'), dur);
+};
 
 function todayISO(){
   const d = new Date();
