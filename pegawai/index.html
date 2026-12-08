@@ -830,8 +830,6 @@
 
     <!-- FORM PRODUKSI: hanya muncul untuk bagian Cutting, Jahit, atau Packing -->
     <div class="card" id="produksiFormCard" style="display:none;border:1px solid rgba(255,140,0,.38);background:rgba(255,140,0,.07);">
-      <div class="card-label" style="color:#ffb347;display:flex;align-items:center;gap:7px;"><i class="fa-solid fa-industry"></i> Alur Produksi</div>
-      <div id="produksiFlowHint" style="font-size:10px;color:rgba(255,255,255,.7);line-height:1.45;margin:4px 0 10px;"></div>
       <div id="produksiCuttingFields" style="display:none;">
         <div class="field-group" id="prod_model_field" style="display:none;"><label class="card-label">Model</label><select class="f-input" id="prod_model" onchange="onProductionModelChange()"><option value="">-- pilih model --</option></select></div>
         <div class="field-group"><label class="card-label">Warna</label><select class="f-input" id="prod_warna" onchange="_updateProductionTotal()"><option value="">-- pilih warna --</option></select></div>
@@ -1547,7 +1545,7 @@ function _refreshProductionForm(){
   });
   document.querySelectorAll('#produksiFormCard .field-row2').forEach(row=>row.style.gridTemplateColumns=active?'1fr':'');
   if(!active){ if($('btnSimpan')) $('btnSimpan').disabled=false; return; }
-  $('produksiFlowHint').textContent=role==='cutting'?'Cutting menambah stok awal berdasarkan rincian ukuran.':role==='jahit'?'Jahit mengisi hasil sesuai sisa pekerjaan; retur dicatat hanya di Packing.':role==='linked'?'Pekerjaan ini memakai batch Cutting dan mengurangi sisa pekerjaan.':'Packing melakukan verifikasi final dan mencatat retur.';
+  const flowHint=$('produksiFlowHint'); if(flowHint) flowHint.textContent=role==='cutting'?'Cutting menambah stok awal berdasarkan rincian ukuran.':role==='jahit'?'Jahit mengisi hasil sesuai sisa pekerjaan; retur dicatat hanya di Packing.':role==='linked'?'Pekerjaan ini memakai batch Cutting dan mengurangi sisa pekerjaan.':'Packing melakukan verifikasi final dan mencatat retur.';
   _prodSetVisible('produksiCuttingFields',role==='cutting'); _prodSetVisible('produksiLinkedFields',role==='linked'); _prodSetVisible('produksiLinkedDetails',role==='linked'); _prodSetVisible('produksiJahitFields',role==='jahit'); _prodSetVisible('produksiPackingFields',role==='packing');
   if(role==='jahit') window.onProductionSourceChange();
   _updateProductionTotal();
