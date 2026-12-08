@@ -1037,7 +1037,7 @@ window._syncLinkedReturnFromGood=()=>{
   const good=Math.max(0,Number($('prod_linked_baik')?.value||0));
   const retur=$('prod_linked_retur');
   if(!retur) return;
-  if(!batchId||!batch||good<1){retur.value='';_toggleLinkedReturReason();return;}
+  if(!batchId||!batch){retur.value='';_toggleLinkedReturReason();return;}
   const used=Number(_prodBatchUsage.get(String(batchId))||0);
   const available=Math.max(0,Number(batch.cutting_total||0)-used);
   retur.value=String(Math.max(0,available-good));
@@ -1057,6 +1057,7 @@ window._syncJahitRemainingFromGood=()=>{
 };
 window.onProductionBatchLinkedChange=()=>{
   const id=Number($('prod_batch_linked')?.value||0), batch=_prodBatches.find(b=>Number(b.id)===id);
+  _syncLinkedReturnFromGood();
   if(batch){
     const brand=$('p_brand'), jenis=$('p_jenis');
     if(brand && brand.value!==batch.brand){
