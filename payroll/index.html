@@ -4957,6 +4957,13 @@
         _applyAppLockUI();
         _renderPegawaiInputToggle();
         if($('listPopup').classList.contains('active')) renderListBody();
+        // Listener master dan harga datang secara asynchronous. Jika halaman
+        // Harga sudah terbuka saat master selesai dimuat, render ulang brand
+        // agar dropdown tidak berhenti pada daftar parsial.
+        if($('hargaPage')?.classList.contains('active')) {
+          _populateHrgBrandSelect();
+          _refreshHrgModelSelects();
+        }
       }, err => _showDbError('⚠ Gagal membaca data master.<br>Cek RLS Policy Supabase:<br><b>' + err.code + '</b>'));
 
       sbWatch(sbTable(db, COL.harga), snap => {
@@ -7100,14 +7107,17 @@ window.tutupNumpadBayar = () => {
     function _populateHrgBrandSelect() {
       const sel = $('hrg_brand');
       if(!sel) return;
+      const current = String(sel.value || '').trim().toUpperCase();
       sel.innerHTML = '<option value="">--- PILIH ---</option>';
       const brands = [...new Set([
         ...(MASTER.brands||[]),
         ..._inventoryPayrollBrands,
         ..._inventoryPayrollModels.map(m => m.brand).filter(Boolean)
-      ])].sort();
+      ].map(b => String(b || '').trim().toUpperCase()).filter(Boolean))].sort((a,b) => a.localeCompare(b, 'id'));
       brands.forEach(b => sel.innerHTML += `<option value="${b}">${b}</option>`);
-      sel.value = '';
+      // Jangan menghapus pilihan user ketika listener master/inventory
+      // selesai memuat dan dropdown dirender ulang.
+      sel.value = brands.includes(current) ? current : '';
     }
 
     function _escapeHtmlHarga(value) {
