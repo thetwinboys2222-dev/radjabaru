@@ -35,7 +35,7 @@ body::-webkit-scrollbar{display:none}
 body{font-family:'Plus Jakarta Sans',system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:14px;display:flex;flex-direction:column;min-height:100dvh;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;-moz-user-select:none;user-select:none;-webkit-touch-callout:none;overscroll-behavior-y:contain}
 img{display:block;max-width:100%}
 button{font-family:inherit;cursor:pointer;border:none;background:none;-webkit-tap-highlight-color:transparent}
-button:focus,a:focus,.p-card:focus,.sw:focus{outline:none}
+button:focus-visible,a:focus-visible,.p-card:focus-visible,.sw:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
 input,select,textarea{font-family:inherit;font-size:14px;-webkit-user-select:text;-moz-user-select:text;user-select:text;-webkit-touch-callout:default}
 .container{max-width:1180px;margin:0 auto;padding:0 18px;width:100%}
 #cartWrap{display:flex;flex-direction:column;flex:1}
@@ -663,6 +663,9 @@ body.boot-lock{overflow:hidden}
 </style>
 <!-- Warna kritis sebelum overlay boot selesai dipasang, agar tidak terjadi flash putih saat awal load. -->
 <style>html{background:#080F26}body.boot-lock{background:#080F26}</style>
+<style id="pesanan-ui-ux-polish">
+  :where(button,a,input,select,textarea,[tabindex]):focus-visible{outline:3px solid var(--accent)!important;outline-offset:3px}
+</style>
 </head>
 <body onclick="" class="boot-lock">
 <style>
