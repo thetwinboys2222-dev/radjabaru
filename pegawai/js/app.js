@@ -360,25 +360,61 @@ window.chooseProductionBatch = (id) => {
       ? window.onProductionJahitBatchChange()
       : window.onProductionBatchLinkedChange();
 };
-function _renderEmployeeNamePicker() {
-  const select = $('p_nama');
-  const trigger = $('p_namaPickerTrigger');
-  const value = $('p_namaPickerValue');
+const _choicePickerConfig = {
+  nama: {
+    selectId: 'p_nama',
+    triggerId: 'p_namaPickerTrigger',
+    valueId: 'p_namaPickerValue',
+    placeholder: '-- pilih nama kamu --',
+    title: 'Pilih nama pegawai',
+    searchPlaceholder: 'Cari nama pegawai',
+    onSelect: () => window.onGantiNama(),
+  },
+  brand: {
+    selectId: 'p_brand',
+    triggerId: 'p_brandPickerTrigger',
+    valueId: 'p_brandPickerValue',
+    placeholder: '-- pilih brand --',
+    title: 'Pilih brand',
+    searchPlaceholder: 'Cari brand',
+    onSelect: () => window.onGantiBrand(),
+  },
+  jenis: {
+    selectId: 'p_jenis',
+    triggerId: 'p_jenisPickerTrigger',
+    valueId: 'p_jenisPickerValue',
+    placeholder: '-- pekerjaan --',
+    title: 'Pilih pekerjaan',
+    searchPlaceholder: 'Cari pekerjaan',
+    onSelect: () => window.onGantiJenis(),
+  },
+};
+let _activeChoicePicker = 'nama';
+function _renderChoicePickerTrigger(type) {
+  const config = _choicePickerConfig[type];
+  if (!config) return;
+  const select = $(config.selectId);
+  const trigger = $(config.triggerId);
+  const value = $(config.valueId);
   if (!select) return;
 
   const selected = select.value !== '';
   if (value) {
     value.textContent = selected
       ? select.options[select.selectedIndex]?.textContent || select.value
-      : '-- pilih nama kamu --';
+      : config.placeholder;
     value.classList.toggle('placeholder', !selected);
   }
   if (trigger) trigger.disabled = select.disabled;
 }
-function _renderEmployeePickerOptions() {
-  const select = $('p_nama');
+function _renderEmployeeNamePicker() {
+  _renderChoicePickerTrigger('nama');
+}
+function _renderEmployeePickerOptions(type = _activeChoicePicker) {
+  const config = _choicePickerConfig[type];
+  const select = config && $(config.selectId);
   const list = $('employeePickerList');
-  if (!select || !list) return;
+  if (!config || !select || !list) return;
 
   const query = ($('employeePickerSearch')?.value || '').trim().toLocaleLowerCase('id');
   const options = Array.from(select.options).filter((option) => {
@@ -386,12 +422,16 @@ function _renderEmployeePickerOptions() {
     return option.textContent.toLocaleLowerCase('id').includes(query);
   });
   const subtitle = $('employeePickerSubtitle');
-  const employeeCount = Math.max(0, select.options.length - 1);
+  const choiceCount = Math.max(0, select.options.length - 1);
   if (subtitle) {
     subtitle.textContent = query
-      ? `${options.length} nama ditemukan dari ${employeeCount} pegawai`
-      : `${employeeCount} pegawai terdaftar`;
+      ? `${options.length} pilihan ditemukan`
+      : `${choiceCount} pilihan tersedia`;
   }
+  const title = $('employeePickerTitle');
+  if (title) title.textContent = config.title;
+  const search = $('employeePickerSearch');
+  if (search) search.placeholder = config.searchPlaceholder;
 
   const fragment = document.createDocumentFragment();
   options.forEach((option) => {
@@ -414,7 +454,7 @@ function _renderEmployeePickerOptions() {
     mark.append(check);
 
     button.append(name, mark);
-    button.addEventListener('click', () => window.chooseEmployeeName(option.value));
+    button.addEventListener('click', () => window.chooseEmployeeName(option.value, type));
     fragment.append(button);
   });
 
@@ -426,14 +466,16 @@ function _renderEmployeePickerOptions() {
   }
   list.replaceChildren(fragment);
 }
-window.openEmployeePicker = () => {
-  const trigger = $('p_namaPickerTrigger');
+window.openEmployeePicker = (type = 'nama') => {
+  const config = _choicePickerConfig[type];
+  const trigger = config && $(config.triggerId);
   const overlay = $('employeePickerOverlay');
-  if (!trigger || trigger.disabled || !overlay) return;
+  if (!config || !trigger || trigger.disabled || !overlay) return;
 
+  _activeChoicePicker = type;
   const search = $('employeePickerSearch');
   if (search) search.value = '';
-  _renderEmployeePickerOptions();
+  _renderEmployeePickerOptions(type);
   overlay.classList.add('active');
   ($('employeePickerList')?.querySelector('button') || $('employeePickerClose'))?.focus({
     preventScroll: true,
@@ -441,20 +483,22 @@ window.openEmployeePicker = () => {
 };
 window.closeEmployeePicker = () => {
   $('employeePickerOverlay')?.classList.remove('active');
-  $('p_namaPickerTrigger')?.focus({ preventScroll: true });
+  const config = _choicePickerConfig[_activeChoicePicker];
+  $(config?.triggerId)?.focus({ preventScroll: true });
 };
-window.chooseEmployeeName = (nama) => {
-  const select = $('p_nama');
+window.chooseEmployeeName = (value, type = _activeChoicePicker) => {
+  const config = _choicePickerConfig[type];
+  const select = config && $(config.selectId);
   if (!select || select.disabled) return;
-  const value = String(nama);
-  if (select.value === value) {
+  const selectedValue = String(value);
+  if (select.value === selectedValue) {
     window.closeEmployeePicker();
     return;
   }
-  select.value = value;
-  if (select.value !== value) return;
+  select.value = selectedValue;
+  if (select.value !== selectedValue) return;
   window.closeEmployeePicker();
-  window.onGantiNama();
+  config.onSelect();
 };
 $('employeePickerSearch')?.addEventListener('input', _renderEmployeePickerOptions);
 $('employeePickerOverlay')?.addEventListener('keydown', (event) => {
@@ -1631,6 +1675,10 @@ function resetSelect(id, items, placeholder, disabled = false) {
     items.map((x) => `<option value="${x}">${x}</option>`).join('');
   el.value = '';
   el.disabled = disabled;
+  const pickerType = Object.keys(_choicePickerConfig).find(
+    (type) => _choicePickerConfig[type].selectId === id,
+  );
+  if (pickerType) _renderChoicePickerTrigger(pickerType);
 }
 
 function _tryInit() {
@@ -1841,6 +1889,7 @@ window.onGantiNama = (fromUser = true) => {
 
 window.onGantiBrand = () => {
   const brand = $('p_brand').value;
+  _renderChoicePickerTrigger('brand');
   const bagian = (MASTER.pegawaiData[$('p_nama').value] || {}).bagian || '';
   const pekerjaanList = [
     ...new Set(
@@ -1931,6 +1980,7 @@ function _refreshFormAfterMasterUpdate() {
 window.onGantiJenis = () => {
   const brand = $('p_brand').value;
   const jenis = $('p_jenis').value;
+  _renderChoicePickerTrigger('jenis');
   if (_prodRole() && $('prod_model') && jenis) $('prod_model').value = jenis;
   _resetQty();
   const hint = $('p_hargaHint');
