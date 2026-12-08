@@ -109,7 +109,12 @@
   </main>
 
   <script type="module">
-    import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+    let createClient;
+    try {
+      ({ createClient } = await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm'));
+    } catch {
+      ({ createClient } = await import('https://esm.sh/@supabase/supabase-js@2'));
+    }
     const SUPABASE_URL = 'https://zekapkummftbpgyfcemr.supabase.co';
     const SUPABASE_ANON_KEY = 'sb_publishable_uhI2424t32ar_rVLkAfZ5w_FnsTU_YL';
     const sb = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
@@ -269,7 +274,7 @@
     $('pinDel').addEventListener('click',()=>{ pinValue=pinValue.slice(0,-1); updateDots(); });
     $('pinOk').addEventListener('click', ()=>{ if(pinValue.length>0) tryLogin(); });
     $('logoutBtn').addEventListener('click', async () => { await sb.auth.signOut(); showLogin(); });
-    const moduleMap = { payroll:'https://radjaproduction.github.io/payroll/', pegawai:'https://radjaproduction.github.io/pegawai/', inventory:'https://radjaproduction.github.io/inventory/', pesanan:'https://radjaproduction.github.io/Pesanan/#home' };
+    const moduleMap = { payroll:'../payroll/', pegawai:'../pegawai/', inventory:'../inventory/', pesanan:'../Pesanan/#home' };
     const frameView = $('moduleFrameView'), frame = $('moduleFrame'), moduleExitFab = $('moduleExitFab');
     let activeModuleKey = null;
     let isClosing = false; // flag: animasi close sedang berlangsung

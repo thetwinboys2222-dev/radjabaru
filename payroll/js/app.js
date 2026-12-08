@@ -1,5 +1,10 @@
 // ===== SUPABASE INIT =====
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+let createClient;
+try {
+  ({ createClient } = await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm'));
+} catch {
+  ({ createClient } = await import('https://esm.sh/@supabase/supabase-js@2'));
+}
 
 const SUPABASE_URL = 'https://zekapkummftbpgyfcemr.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_uhI2424t32ar_rVLkAfZ5w_FnsTU_YL';
@@ -7462,6 +7467,7 @@ document.getElementById('pwaSkipBtn')?.addEventListener('click', () => {
 
 // ===== INIT =====
 (function init() {
+  window.__payrollBooted = true;
   const hariIni = new Date();
   const dMinggu = _getMinggu(hariIni);
   const dSabtu = new Date(dMinggu);

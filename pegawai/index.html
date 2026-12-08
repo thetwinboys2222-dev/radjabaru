@@ -943,9 +943,40 @@
   </div>
 </div>
 
+<script>
+  // Watchdog: script module di bawah bergantung pada CDN Supabase. Jika
+  // gagal dimuat, overlay harus memberi tahu pengguna, bukan menggantung.
+  (function () {
+    setTimeout(function () {
+      if (window.__pegawaiBooted) return;
+      var overlay = document.getElementById('loadingOverlay');
+      if (!overlay || !overlay.classList.contains('active')) return;
+      var text = document.getElementById('loadingText');
+      if (text) {
+        text.innerHTML =
+          '⚠ Gagal memuat aplikasi.<br>Periksa koneksi internet, lalu muat ulang halaman ini.';
+        text.style.color = '#EF4444';
+        text.style.fontSize = '11px';
+        text.style.letterSpacing = '0';
+        text.style.textTransform = 'none';
+        text.style.maxWidth = '260px';
+        text.style.lineHeight = '1.5';
+        text.style.textAlign = 'center';
+      }
+      var retry = document.getElementById('loadingRetryBtn');
+      if (retry) retry.style.display = 'block';
+    }, 12000);
+  })();
+</script>
+
 <script type="module">
 // Inline module: js/app.js
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+let createClient;
+try {
+  ({ createClient } = await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm'));
+} catch {
+  ({ createClient } = await import('https://esm.sh/@supabase/supabase-js@2'));
+}
 
 // ===== KONEKSI — sama persis dengan aplikasi utama Payroll Radja =====
 // (tabel & kredensial dipakai bersama supaya data yang diinput di sini
@@ -3890,6 +3921,7 @@ window.bukaDetailPendapatan = async () => {
 
 // ===== INIT =====
 (function init() {
+  window.__pegawaiBooted = true;
   $('hdrTanggal').textContent = todayBadgeLabel();
   _loadPendingInputQueue();
   _initTimeout = setTimeout(() => {
