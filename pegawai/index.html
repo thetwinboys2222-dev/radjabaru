@@ -461,6 +461,7 @@
   .card-brand{position:relative}
   .card-brand::before{content:'LANGKAH 2';display:block;color:#a94c2b;font-size:9px;font-weight:900;letter-spacing:.12em;margin-bottom:12px}
   .card-brand.packing-section::before{display:none}
+  .card-brand.packing-section #p_brand_job_row{display:none!important}
   #p_brand_job_row{gap:9px}
   #p_brand_job_row>div{min-width:0}
   #produksiLinkedDetails{margin-top:16px}
@@ -1204,7 +1205,10 @@ window.onProductionModelChange=()=>{
 };
 async function _loadProductionBatches(){
   const role=_prodRole(); if((!role || role==='cutting') && !_isBatchLinkedSection()) return;
-  const statuses=role==='packing'?['jahit']:_isBatchLinkedSection()?['cutting','jahit']:role==='jahit'?['cutting','jahit']:['cutting'];
+  // Packing tetap perlu melihat batch yang masih berstatus cutting (data lama
+  // dan proses bertahap), selain batch yang sudah selesai di Jahit. Batch yang
+  // sudah berstatus packing tetap otomatis tidak ikut karena sudah final.
+  const statuses=role==='packing'?['cutting','jahit']:_isBatchLinkedSection()?['cutting','jahit']:role==='jahit'?['cutting','jahit']:['cutting'];
   const {data,error}=await invSb.from('produksi_batch').select('id,batch_code,brand,model,warna,status,cutting_total,jahit_baik,jahit_retur,linked_used').in('status',statuses).order('created_at',{ascending:false});
   if(error) throw error; _prodBatches=data||[];
   try {
@@ -1324,7 +1328,31 @@ function _renderPackingRows(){
     _updateProductionTotal();
   });
 }
-window.onProductionBatchChange=()=>{_renderPackingRows();_updateProductionTotal();};
+window.onProductionBatchChange=()=>{
+  const batchId=Number($('prod_batch_packing')?.value||0);
+  const batch=_prodBatches.find(x=>Number(x.id)===batchId);
+  const brand=$('p_brand'), jenis=$('p_jenis');
+  if(!batch){
+    if(brand) brand.value='';
+    if(jenis) jenis.value='';
+    const note=$('prod_packing_ket'); if(note) note.value='';
+    const grid=$('prod_packing_grid'); if(grid) grid.innerHTML='';
+    if(typeof onGantiBrand==='function') onGantiBrand();
+    _updateProductionTotal();
+    return;
+  }
+  if(batch&&brand&&jenis){
+    if(![...brand.options].some(o=>o.value===batch.brand)) brand.add(new Option(batch.brand,batch.brand));
+    brand.value=batch.brand;
+    onGantiBrand();
+    setTimeout(()=>{
+      if(![...jenis.options].some(o=>o.value===batch.model)) jenis.add(new Option(batch.model,batch.model));
+      jenis.value=batch.model;
+      onGantiJenis();
+    },0);
+  }
+  _renderPackingRows();_updateProductionTotal();
+};
 window.onProductionSourceChange=()=>{
   const maklun=$('prod_source')?.value==='maklun';
   _prodSetVisible('prodJahitCuttingFields',!maklun);
