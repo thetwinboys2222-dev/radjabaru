@@ -571,6 +571,9 @@
   .app-header{position:sticky!important;top:0;z-index:80;border-bottom:2px solid rgba(104,230,163,.38);border-radius:0 0 28px 28px;box-shadow:0 14px 34px rgba(0,0,0,.42)!important;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);isolation:isolate}
   .hdr-stats{padding:8px!important;margin:16px 0 0!important;border:1px solid rgba(214,231,255,.2);border-radius:21px;background:rgba(6,20,36,.42);box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
   .app-body{position:relative;z-index:1;background:transparent}
+  /* Android WebView kadang mengabaikan sticky pada body yang menjadi scroll container. */
+  .app-header{position:fixed!important;left:50%;top:0;width:min(100%,520px);transform:translateX(-50%)}
+  .app{padding-top:var(--pegawai-header-height,320px)}
   .hdr-badge{background:rgba(12,25,45,.88)!important;border:1px solid var(--border)!important;box-shadow:none!important}
   .hdr-badge-ver,.hdr-badge-date,.hdr-badge-status{color:var(--text)!important}
   .hdr-sub{color:var(--muted)!important}
@@ -2649,6 +2652,16 @@ window.bukaDetailPendapatan = async () => {
     _showDbError('⚠ Koneksi timeout.<br>Data belum termuat: <b>' + flags.join(', ') + '</b><br><br>Cek koneksi internet, lalu coba lagi.');
   }, 12000);
   initMaster();
+})();
+
+// Header Pegawai fixed: ukur tinggi aktual agar konten selalu mulai tepat di bawahnya.
+(function syncPegawaiHeaderHeight(){
+  const header = document.querySelector('.app-header');
+  if (!header) return;
+  const sync = () => document.documentElement.style.setProperty('--pegawai-header-height', `${Math.ceil(header.getBoundingClientRect().height)}px`);
+  sync();
+  if (window.ResizeObserver) new ResizeObserver(sync).observe(header);
+  window.addEventListener('resize', sync, { passive:true });
 })();
 
 // ===== PWA: registrasi service worker (cache app shell saja, data tetap live dari Supabase) =====
