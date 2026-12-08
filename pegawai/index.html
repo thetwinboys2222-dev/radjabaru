@@ -401,6 +401,10 @@
   .nama-lock-hint i,.nama-lock-hint b{color:#17324d!important}
   .harga-hint{font-size:11px;color:#607180}.harga-hint b{color:#a94c2b}
   .harga-hint.warn,.harga-hint.warn b{color:#b45b27}
+  .qty-meta{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;min-height:18px;margin-top:8px}
+  .qty-meta .harga-hint{margin-top:0;flex:1;min-width:0}
+  .qty-limit-hint{display:none;flex:1;min-width:0;color:#b54727;font-size:10px;font-weight:800;line-height:1.35;text-align:right}
+  .qty-limit-hint.show{display:block}
   .qty-trigger{opacity:.5}
   .card-brand{position:relative}
   .card-brand::before{content:'LANGKAH 2';display:block;color:#a94c2b;font-size:9px;font-weight:900;letter-spacing:.12em;margin-bottom:12px}
@@ -556,7 +560,10 @@
           <input type="hidden" id="p_qty" value="">
         </div>
       </div>
-      <div class="harga-hint show" id="p_hargaHint">Harga satuan: <b>Rp 0</b></div>
+      <div class="qty-meta">
+        <div class="harga-hint show" id="p_hargaHint">Harga satuan: <b>Rp 0</b></div>
+        <div class="qty-limit-hint" id="qtyLimitHint" role="alert" aria-live="polite"></div>
+      </div>
     </div>
 
     <!-- FORM PRODUKSI: hanya muncul untuk bagian Cutting, Jahit, atau Packing -->
@@ -879,6 +886,11 @@ function _renderLinkedBatchLimit(){
   const used=Number(_prodBatchUsage.get(String(id))||0), available=Math.max(0,Number(b.cutting_total||0)-used);
   el.textContent=`Stok Cutting: ${fmt(b.cutting_total)} pcs · Sudah dipakai bagian ini: ${fmt(used)} pcs · Sisa boleh input: ${fmt(available)} pcs`;
 }
+function _setQtyLimitHint(message=''){
+  const el=$('qtyLimitHint'); if(!el) return;
+  el.textContent=message;
+  el.classList.toggle('show',!!message);
+}
 window.onProductionBatchLinkedChange=()=>{
   const id=Number($('prod_batch_linked')?.value||0), batch=_prodBatches.find(b=>Number(b.id)===id);
   if(batch){
@@ -900,6 +912,7 @@ window.onProductionBatchLinkedChange=()=>{
     };
     setTimeout(setJenis, 0);
   }
+  _setQtyLimitHint('');
   _renderLinkedBatchLimit();
   _updateProductionTotal();
 };
@@ -1606,7 +1619,12 @@ window.numpadConfirm = () => {
     const batchId=Number($('prod_batch_linked')?.value||0), batch=_prodBatches.find(b=>Number(b.id)===batchId);
     const used=Number(_prodBatchUsage.get(String(batchId))||0), available=batch ? Math.max(0,Number(batch.cutting_total||0)-used) : 0;
     if (!batch) { showToast('⚠ Pilih batch Cutting terlebih dahulu!'); return; }
-    if (val > available) { val=available; showToast(`⚠ Qty dibatasi maksimal ${fmt(available)} pcs untuk batch ini.`); }
+    if (val > available) {
+      val=available;
+      _setQtyLimitHint(`Maksimal ${fmt(available)} pcs dari sisa batch.`);
+    } else {
+      _setQtyLimitHint('');
+    }
   }
   $('p_qty').value = val || '';
   $('p_qtyDisplay').value = val > 0 ? val : '';
