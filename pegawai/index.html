@@ -821,6 +821,17 @@ const PROD_SIZES = ['XS','S','M','L','XL','XXL'];
 let _prodModels = [];
 let _prodBatches = [];
 let _prodBatchUsage = new Map();
+function _linkedBatchUsed(batchId, batch = null){
+  const payrollUsed=Number(_prodBatchUsage.get(String(batchId))||0);
+  const reservedUsed=Number(batch?.linked_used||0);
+  // linked_used mencakup seluruh klaim batch di Inventory; payrollUsed
+  // mencakup riwayat pekerjaan yang tersimpan di Payroll. Gunakan yang besar
+  // agar catatan lama dan reservasi baru tidak terhitung dua kali.
+  return Math.max(payrollUsed,reservedUsed);
+}
+function _linkedBatchRemaining(batch){
+  return batch ? Math.max(0,Number(batch.cutting_total||0)-_linkedBatchUsed(batch.id,batch)) : 0;
+}
 const LINKED_PRODUCTION_SECTIONS = ['overdek','obras','sablon','bordir','finishing'];
 function _prodRole(){
   const bagian = String((MASTER.pegawaiData[$('p_nama')?.value]||{}).bagian||'').toLowerCase();
@@ -874,7 +885,7 @@ function _updateProductionTotal(){
     const maklun=role==='jahit' && $('prod_source')?.value==='maklun';
     const warnaMaklun=$('prod_maklun_warna')?.value||'';
     const linkedBatch=_prodBatches.find(b=>Number(b.id)===batch);
-    const linkedAvailable=linkedBatch ? Math.max(0,Number(linkedBatch.cutting_total||0)-Number(_prodBatchUsage.get(String(batch))||0)) : 0;
+    const linkedAvailable=_linkedBatchRemaining(linkedBatch);
     const jahitBatch=_prodBatches.find(b=>Number(b.id)===batch);
     const jahitUsed=jahitBatch ? Math.max(0,Number(jahitBatch.jahit_baik||0))+Math.max(0,Number(jahitBatch.jahit_retur||0)) : 0;
     const jahitAvailable=jahitBatch ? Math.max(0,Number(jahitBatch.cutting_total||0)-jahitUsed) : 0;
@@ -975,7 +986,7 @@ window.onProductionModelChange=()=>{
 async function _loadProductionBatches(){
   const role=_prodRole(); if((!role || role==='cutting') && !_isBatchLinkedSection()) return;
   const statuses=role==='packing'?['jahit']:_isBatchLinkedSection()?['cutting','jahit']:role==='jahit'?['cutting','jahit']:['cutting'];
-  const {data,error}=await invSb.from('produksi_batch').select('id,batch_code,brand,model,warna,status,cutting_total,jahit_baik,jahit_retur').in('status',statuses).order('created_at',{ascending:false});
+  const {data,error}=await invSb.from('produksi_batch').select('id,batch_code,brand,model,warna,status,cutting_total,jahit_baik,jahit_retur,linked_used').in('status',statuses).order('created_at',{ascending:false});
   if(error) throw error; _prodBatches=data||[];
   try {
     const payrollRows=await sbGetAllRows(COL.input);
@@ -994,13 +1005,13 @@ async function _loadProductionBatches(){
     const el=$(id); if(!el) return;
     const previous=el.value;
     const availableBatches=id==='prod_batch_linked'
-      ? _prodBatches.filter(b=>Number(b.cutting_total||0)-Number(_prodBatchUsage.get(String(b.id))||0)>0)
+      ? _prodBatches.filter(b=>_linkedBatchRemaining(b)>0)
       : id==='prod_batch_jahit'
         ? _prodBatches.filter(b=>Number(b.cutting_total||0)-Math.max(0,Number(b.jahit_baik||0))-Math.max(0,Number(b.jahit_retur||0))>0)
       : _prodBatches;
     const optionsHtml='<option value="">-- pilih batch --</option>'+availableBatches.map(b=>{
       const remaining=id==='prod_batch_linked'
-        ? Math.max(0,Number(b.cutting_total||0)-Number(_prodBatchUsage.get(String(b.id))||0))
+        ? _linkedBatchRemaining(b)
         : id==='prod_batch_jahit'
           ? Math.max(0,Number(b.cutting_total||0)-Math.max(0,Number(b.jahit_baik||0))-Math.max(0,Number(b.jahit_retur||0)))
           : Number(b.cutting_total||0);
@@ -1038,8 +1049,7 @@ window._syncLinkedReturnFromGood=()=>{
   const retur=$('prod_linked_retur');
   if(!retur) return;
   if(!batchId||!batch){retur.value='';_toggleLinkedReturReason();return;}
-  const used=Number(_prodBatchUsage.get(String(batchId))||0);
-  const available=Math.max(0,Number(batch.cutting_total||0)-used);
+  const available=_linkedBatchRemaining(batch);
   retur.value=String(Math.max(0,available-good));
   _toggleLinkedReturReason();
 };
@@ -1132,7 +1142,7 @@ async function _saveProductionData(nama, bagian){
     const qty=baik;
     if(!batchId) throw new Error('Pilih batch Cutting terlebih dahulu.');
     const {data:batch,error:be}=await invSb.from('produksi_batch').select('id,batch_code,brand,model,cutting_total').eq('id',batchId).single(); if(be) throw be;
-    const used=Number(_prodBatchUsage.get(String(batchId))||0), available=Math.max(0,Number(batch.cutting_total||0)-used);
+    const available=_linkedBatchRemaining(batch);
     if(qty<1) throw new Error('Isi hasil pekerjaan terlebih dahulu.');
     if(qty>available) throw new Error(`Qty melebihi sisa batch. Maksimal ${available} pcs.`);
     return `✅ ${bagian} tersimpan pada batch ${batch.batch_code}: ${qty} pcs (sisa ${available-qty} pcs)`;
@@ -1766,7 +1776,7 @@ function _updateBtnSimpan(){
   let linkedOk=true;
   if(role==='linked'){
     const batchId=Number($('prod_batch_linked')?.value||0), batch=_prodBatches.find(b=>Number(b.id)===batchId);
-    const used=Number(_prodBatchUsage.get(String(batchId))||0), available=batch ? Math.max(0,Number(batch.cutting_total||0)-used) : 0;
+    const available=_linkedBatchRemaining(batch);
     linkedOk=!!batch && qty>0 && qty<=available;
   }
   const ok = nama && brand && jenis && qty > 0 && harga > 0 && linkedOk && !MASTER.inputLocked;
@@ -1817,7 +1827,7 @@ window.numpadConfirm = () => {
   let val = parseInt(_numpadValue) || 0;
   if (_prodRole()==='linked') {
     const batchId=Number($('prod_batch_linked')?.value||0), batch=_prodBatches.find(b=>Number(b.id)===batchId);
-    const used=Number(_prodBatchUsage.get(String(batchId))||0), available=batch ? Math.max(0,Number(batch.cutting_total||0)-used) : 0;
+    const available=_linkedBatchRemaining(batch);
     if (!batch) { showToast('⚠ Pilih batch Cutting terlebih dahulu!'); return; }
     if (val > available) {
       $('p_qty').value = '';
