@@ -1314,7 +1314,7 @@ window.onProductionBatchLinkedChange=()=>{
 };
 function _renderPackingRows(){
   const id=Number($('prod_batch_packing')?.value||0), b=_prodBatches.find(x=>Number(x.id)===id), el=$('prod_packing_grid'); if(!el) return;
-  if(!b){el.innerHTML='<div style="font-size:10px;color:rgba(255,255,255,.6);">Pilih batch untuk menampilkan rincian ukuran.</div>';return;}
+  if(!b){el.innerHTML='';return;}
   invSb.from('produksi_batch_item').select('ukuran,qty_cutting,retur_jahit,qty_final').eq('batch_id',id).order('id').then(({data,error})=>{
     if(error){el.innerHTML='<div style="font-size:10px;color:#ff9b9b;">Gagal memuat ukuran batch.</div>';return;}
     el.innerHTML=(data||[]).map(x=>`<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;align-items:end;"><div style="font-size:10px;color:#fff;font-weight:800;">${_escProd(x.ukuran)}<small style="display:block;color:#a9b5c6;font-weight:500;">Cut ${x.qty_cutting} · Sisa sebelum packing ${x.retur_jahit||0}</small></div><label style="font-size:9px;color:#fff;">Final baik<input class="f-input prod-final-qty" data-size="${_escProd(x.ukuran)}" data-cut="${x.qty_cutting}" data-jahit-retur="${x.retur_jahit||0}" type="number" min="0" placeholder="0" style="margin-top:3px;"></label><label style="font-size:9px;color:#fff;">Retur packing<input class="f-input prod-pack-retur" data-size="${_escProd(x.ukuran)}" type="number" min="0" placeholder="0" style="margin-top:3px;"></label></div>`).join('');
@@ -1979,7 +1979,7 @@ function _resetProductionFields(){
   ['prod_jahit_baik','prod_jahit_retur','prod_jahit_ket','prod_packing_ket','prod_linked_baik','prod_linked_retur','prod_linked_retur_reason'].forEach(id=>{const el=$(id);if(el)el.value='';});
   document.querySelectorAll('.prod-size-qty,.prod-maklun-size-qty,.prod-final-qty,.prod-pack-retur').forEach(el=>el.value='');
   const total=$('prod_total_qty'); if(total) total.textContent='QTY: 0 PCS';
-  const grid=$('prod_packing_grid'); if(grid) grid.innerHTML='<div style="font-size:10px;color:rgba(255,255,255,.6);">Pilih batch untuk menampilkan rincian ukuran.</div>';
+  const grid=$('prod_packing_grid'); if(grid) grid.innerHTML='';
   _updateProductionTotal();
 }
 window.cancelTransaksi = () => {
