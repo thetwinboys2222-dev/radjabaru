@@ -4672,7 +4672,7 @@
         try {
           const headers = { apikey: INVENTORY_ANON_KEY, Authorization:`Bearer ${INVENTORY_ANON_KEY}` };
           const [batchRes, hRes, iRes] = await Promise.all([
-            fetch(`${INVENTORY_URL}/rest/v1/produksi_batch?select=batch_code,brand,model,warna,cutting_total,status&status=neq.cancelled`, { headers }),
+            fetch(`${INVENTORY_URL}/rest/v1/produksi_batch?select=id,batch_code,brand,model,warna,cutting_total,status&status=neq.cancelled`, { headers }),
             fetch(`${INVENTORY_URL}/rest/v1/riwayat_input?select=id,mode,brand,model&mode=eq.masuk`, { headers }),
             fetch(`${INVENTORY_URL}/rest/v1/riwayat_input_item?select=riwayat_input_id,qty`, { headers })
           ]);
@@ -4726,14 +4726,18 @@
       const stages = _bagianStages(bagian);
       return _bagianStages(target).some(stage => stages.includes(stage));
     };
-    const _pemakaianBatchBagian = (brand, pekerjaan, bagian, batch, tambahan=[]) => {
+    const _pemakaianBatchBagian = (brand, pekerjaan, bagian, batch, tambahan=[], batchId='') => {
       const b = _normHargaPart(brand), p = _normHargaPart(pekerjaan);
       const rows = [...(_CACHE.input || []), ...(tambahan || [])];
       return rows.filter(row =>
         _normHargaPart(row.brand) === b &&
-        _normHargaPart(row.jenis) === p &&
+        // Data linked menyimpan nama model di production_model, sedangkan
+        // data input biasa menyimpannya di jenis.
+        _normHargaPart(row.production_model || row.jenis) === p &&
         _bagianMemuat(row.bagian, bagian) &&
-        (!batch || !row.production_batch_code || String(row.production_batch_code) === String(batch))
+        (!batch ||
+          String(row.production_batch_code || '') === String(batch) ||
+          (!!batchId && String(row.production_batch_id || '') === String(batchId)))
       ).reduce((sum, row) => sum + (Number(row.qty) || 0), 0);
     };
     const _cekBatasOverdek = (brand, pekerjaan, bagian, qty, tambahan=[], batch='') => {
@@ -4750,7 +4754,7 @@
       // Penting: penggunaan dihitung berdasarkan proses/bagian canonical.
       // Jangan memakai stok global batch untuk semua bagian: 300 pcs Overdek
       // tidak boleh mengurangi jatah 300 pcs Obras pada batch yang sama.
-      const overdek = _pemakaianBatchBagian(b, p, bagian, batch, tambahan);
+      const overdek = _pemakaianBatchBagian(b, p, bagian, batch, tambahan, batchRow?.id || '');
       const batchCutting = batchRow ? Number(batchRow.cutting_total) || 0 : cutting;
       const sisa = Math.max(0, batchCutting - overdek);
       const inputQty = Number(qty) || 0;
@@ -5887,7 +5891,7 @@
       batches.forEach(b => {
         // Angka sisa harus dihitung per bagian aktif. Pemakaian Overdek tidak
         // boleh mengubah angka yang dilihat oleh Obras, Sablon, dan bagian lain.
-        const dipakaiBagian = _pemakaianBatchBagian(brand, pekerjaan, bagian, b.batch_code, _stagingList);
+        const dipakaiBagian = _pemakaianBatchBagian(brand, pekerjaan, bagian, b.batch_code, _stagingList, b.id || '');
         const sisa = Math.max(0, (Number(b.cutting_total) || 0) - dipakaiBagian);
         const warna = b.warna && String(b.warna).toUpperCase() !== 'SEMUA WARNA' ? `-${b.warna}` : '';
         sel.innerHTML += `<option value="${b.batch_code}">Cutting-${b.brand}-${b.model}${warna} (${fmt(sisa)} pcs)</option>`;
