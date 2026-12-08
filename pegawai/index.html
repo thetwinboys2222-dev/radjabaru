@@ -454,6 +454,17 @@
   #tabPanel2 .rw-item-sub{font-size:12px;color:#52677b;line-height:1.5}
   #tabPanel2 .rw-item-jum{font-size:14px;color:#164c9a}
   #tabPanel2 .rw-empty{color:#52677b;padding:28px 16px}
+  .delete-confirm-overlay{position:fixed;inset:0;z-index:1000000;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(7,20,36,.72);backdrop-filter:blur(5px)}
+  .delete-confirm{width:min(100%,420px);padding:22px;border-radius:20px;background:#fffdf8;color:#17324d;box-shadow:0 24px 70px rgba(0,0,0,.38);border:1px solid rgba(255,255,255,.8)}
+  .delete-confirm-icon{width:48px;height:48px;display:grid;place-items:center;border-radius:15px;background:#fff0e9;color:#bd4829;font-size:20px;margin-bottom:14px}
+  .delete-confirm-title{font-size:19px;font-weight:900;color:#17324d}
+  .delete-confirm-copy{font-size:13px;line-height:1.55;color:#52677b;margin-top:8px}
+  .delete-confirm-item{margin-top:14px;padding:12px;border-radius:12px;background:#edf4fc;border:1px solid #cfdeed;color:#17324d;font-weight:800;font-size:14px;line-height:1.45}
+  .delete-confirm-actions{display:flex;gap:10px;margin-top:20px}
+  .delete-confirm-actions button{min-height:48px;flex:1;border-radius:12px;font:800 14px inherit;cursor:pointer}
+  .delete-confirm-cancel{border:1px solid #cbd5df;background:#fff;color:#52677b}
+  .delete-confirm-submit{border:0;background:#bd4829;color:#fff;box-shadow:0 5px 14px rgba(189,72,41,.22)}
+  .delete-confirm-actions button:active{transform:scale(.98)}
   /* Status visual: field yang sudah terisi diberi tint biru transparan. */
   .f-input.field-filled{
     background:rgba(22,76,154,.13)!important;
@@ -2021,7 +2032,22 @@ window.hapusRiwayatPegawai = async (rowId) => {
   const row=_riwayatRowsCache.get(String(rowId)); if(!row) return;
   const data=row.data||{};
   const total=Number(data.qty||0);
-  if(!confirm(`Hapus riwayat pekerjaan ini?\n\n${data.brand||''} — ${data.jenis||''}\n${total} pcs\n\nData yang dihapus tidak bisa dikembalikan.`)) return;
+  const overlay=document.createElement('div');
+  overlay.className='delete-confirm-overlay'; overlay.setAttribute('role','presentation');
+  overlay.innerHTML=`<section class="delete-confirm" role="alertdialog" aria-modal="true" aria-labelledby="deleteConfirmTitle" aria-describedby="deleteConfirmCopy">
+    <div class="delete-confirm-icon"><i class="fa-regular fa-trash-can" aria-hidden="true"></i></div>
+    <div class="delete-confirm-title" id="deleteConfirmTitle">Hapus riwayat ini?</div>
+    <div class="delete-confirm-copy" id="deleteConfirmCopy">Riwayat ini akan dihapus dan pemakaian batch terkait akan dikoreksi. Tindakan ini tidak dapat dibatalkan.</div>
+    <div class="delete-confirm-item">${_escProd(data.brand||'')} — ${_escProd(data.jenis||'')}<br>${fmt(total)} pcs</div>
+    <div class="delete-confirm-actions"><button class="delete-confirm-cancel" type="button">Batal</button><button class="delete-confirm-submit" type="button">Hapus riwayat</button></div>
+  </section>`;
+  document.body.appendChild(overlay);
+  const cancel=overlay.querySelector('.delete-confirm-cancel'), confirmDelete=overlay.querySelector('.delete-confirm-submit');
+  const close=()=>overlay.remove();
+  cancel.addEventListener('click',close);
+  overlay.addEventListener('click',e=>{if(e.target===overlay)close();});
+  confirmDelete.addEventListener('click',async()=>{
+    close();
   try{
     await _syncProductionHistoryToInventory(data,'delete');
     if(data.production_stage==='linked'&&data.production_batch_id){
@@ -2031,6 +2057,7 @@ window.hapusRiwayatPegawai = async (rowId) => {
     _riwayatRowsCache.delete(String(rowId));
     window.tutupEditRiwayat(); showToast('✅ Riwayat pekerjaan dihapus'); await muatRiwayat(true);
   }catch(e){console.error(e);showToast('❌ Gagal menghapus riwayat: '+(e.message||'unknown error'));}
+  });
 };
 window.muatRiwayat = async (manual) => {
   const nama = $('p_nama').value;
