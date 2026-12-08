@@ -568,7 +568,7 @@
           <div><label class="card-label" for="prod_linked_baik">Hasil baik</label><input class="f-input" id="prod_linked_baik" type="number" min="0" placeholder="0" oninput="this.value=this.value.replace(/\D/g,'');_updateProductionTotal()" onkeydown="if(['e','E','+','-','.',','].includes(event.key))event.preventDefault()"></div>
           <div><label class="card-label" for="prod_linked_retur">Retur / cacat</label><input class="f-input" id="prod_linked_retur" type="number" min="0" placeholder="0" oninput="this.value=this.value.replace(/\D/g,'');_updateProductionTotal()" onkeydown="if(['e','E','+','-','.',','].includes(event.key))event.preventDefault()"></div>
         </div>
-        <div class="field-group" id="prod_linked_retur_reason_field"><label class="card-label" for="prod_linked_retur_reason">Alasan retur <span style="color:#b54727">(wajib jika ada retur)</span></label><input class="f-input" id="prod_linked_retur_reason" placeholder="contoh: bahan cacat / noda / salah ukuran" oninput="_updateProductionTotal()"></div>
+        <div class="field-group" id="prod_linked_retur_reason_field" style="display:none"><label class="card-label" for="prod_linked_retur_reason">Alasan retur <span style="color:#b54727">(wajib jika ada retur)</span></label><input class="f-input" id="prod_linked_retur_reason" placeholder="contoh: bahan cacat / noda / salah ukuran" oninput="_updateProductionTotal()"></div>
       </div>
       <div class="field-group" id="p_payroll_qty_field">
         <label class="card-label" for="p_qtyDisplay">Jumlah hasil kerja</label>
@@ -774,6 +774,9 @@ function _prodBatchLabel(b){
 }
 function _updateProductionTotal(){
   const role=_prodRole(); let total=0;
+  const linkedRetur=Math.max(0,Number($('prod_linked_retur')?.value||0));
+  const reasonField=$('prod_linked_retur_reason_field');
+  if(reasonField) reasonField.style.display=role==='linked' && linkedRetur>0 ? '' : 'none';
   if(role==='cutting') total=[...document.querySelectorAll('.prod-size-qty')].reduce((s,x)=>s+Math.max(0,Number(x.value||0)),0);
   else if(role==='jahit' && $('prod_source')?.value==='maklun') total=[...document.querySelectorAll('.prod-maklun-size-qty')].reduce((s,x)=>s+Math.max(0,Number(x.value||0)),0);
   else if(role==='jahit') total=Math.max(0,Number($('prod_jahit_baik')?.value||0))+Math.max(0,Number($('prod_jahit_retur')?.value||0));
@@ -794,7 +797,6 @@ function _updateProductionTotal(){
     const warnaMaklun=$('prod_maklun_warna')?.value||'';
     const linkedBatch=_prodBatches.find(b=>Number(b.id)===batch);
     const linkedAvailable=linkedBatch ? Math.max(0,Number(linkedBatch.cutting_total||0)-Number(_prodBatchUsage.get(String(batch))||0)) : 0;
-    const linkedRetur=Math.max(0,Number($('prod_linked_retur')?.value||0));
     const linkedReason=String($('prod_linked_retur_reason')?.value||'').trim();
     const ready=role==='cutting' ? !!(brand&&jenis&&warna&&total>0) : maklun ? !!(batch&&brand&&jenis&&warnaMaklun&&total>0) : role==='linked' ? !!(batch&&total>0&&total<=linkedAvailable&&(linkedRetur===0||linkedReason)) : !!(batch&&total>0);
     const btn=$('btnSimpan');
