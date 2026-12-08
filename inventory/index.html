@@ -1462,9 +1462,9 @@ grid-template-columns: repeat(4, 1fr);}
             <div class="rp-input-mode-grid">
                     <div id="input-mode-masuk" class="rp-input-mode-card rp-input-mode-orange rp-input-mode-active">
                     <div class="rp-input-mode-card-icon"><i class="fa-solid fa-box"></i></div>
-                    <div class="rp-input-mode-card-title">CUTTING</div>
+                    <div class="rp-input-mode-card-title">STOK LANGSUNG</div>
                     <div class="rp-input-mode-card-arrow"><i class="fa-solid fa-chevron-right"></i></div>
-                    <button type="button" class="rp-input-mode-card-zone rp-input-mode-card-zone-left" onclick="setInputMode('masuk')" aria-label="Buka form STOK MASUK"></button>
+                    <button type="button" class="rp-input-mode-card-zone rp-input-mode-card-zone-left" onclick="setInputMode('masuk')" aria-label="Buka form STOK LANGSUNG"></button>
                     <button type="button" class="rp-input-mode-card-zone rp-input-mode-card-zone-right" onclick="bukaRiwayatStokMasuk()" aria-label="Lihat riwayat STOK MASUK"></button>
                 </div>
                 <div id="input-mode-beban" class="rp-input-mode-card rp-input-mode-blue">
@@ -7925,7 +7925,7 @@ function updateSSK(tab, rowId) {
             if (banner) { banner.classList.add('hidden'); banner.classList.remove('flex'); }
             if (keteranganWrapper) { keteranganWrapper.classList.add('hidden'); keteranganWrapper.classList.remove('flex'); }
             if (headerTitle) headerTitle.innerHTML = 'Input <span>Data</span>';
-            if (btnText) btnText.textContent = 'SIMPAN DATA CUTTING';
+            if (btnText) btnText.textContent = 'SIMPAN STOK LANGSUNG';
         } else if (mode === 'packing') {
             if (banner) { banner.classList.add('hidden'); banner.classList.remove('flex'); }
             if (keteranganWrapper) { keteranganWrapper.classList.add('hidden'); keteranganWrapper.classList.remove('flex'); }
@@ -9012,7 +9012,7 @@ function updateSSK(tab, rowId) {
         setButtonLoading(btnSimpanInput, true, 'MENYIMPAN...');
         // Notifikasi eksplisit supaya user tahu proses simpan sedang berjalan,
         // selain perubahan tombol jadi spinner "MENYIMPAN...".
-        showToast(inputState.mode === 'retur' ? '⏳ Menyimpan retur...' : inputState.mode === 'packing' ? '⏳ Menyimpan packing...' : '⏳ Menyimpan data cutting...');
+        showToast(inputState.mode === 'retur' ? '⏳ Menyimpan retur...' : inputState.mode === 'packing' ? '⏳ Menyimpan packing...' : '⏳ Menyimpan stok langsung...');
         try {
             const now = new Date();
             const tanggal = now.toLocaleDateString('id-ID', { day:'2-digit', month:'short', year:'numeric' });
@@ -9044,19 +9044,9 @@ function updateSSK(tab, rowId) {
             }
             const itemsWithId = (insertedItems || []).map(i => ({ id: i.id, warna: i.warna, ukuran: i.ukuran, qty: i.qty }));
 
-            if (inputState.mode === 'masuk') {
-                try {
-                    const batchCodes = await _buatBatchCutting(inputState.brandNama, inputState.modelNama, items);
-                    if (batchCodes.length) {
-                        const batchNote = 'CUTTING ' + batchCodes.join(', ');
-                        await dataRepository.writes.update('riwayat_input', { keterangan: batchNote }, 'id', ri.id);
-                        savedKeterangan = batchNote;
-                    }
-                } catch (batchError) {
-                    console.error('Batch Cutting gagal dibuat:', batchError);
-                    showToast('⚠ Cutting tersimpan, tetapi batch belum terbentuk. Hubungi admin untuk sinkronisasi batch.');
-                }
-            }
+            // Input dari Inventory adalah stok langsung. Batch produksi hanya
+            // dibuat oleh alur CUTTING di aplikasi Pegawai, sehingga stok ini
+            // tidak menjadi sumber batch untuk proses Jahit/Packing.
 
             appData.riwayatInput.unshift({ id: ri.id, mode: inputState.mode, brand: inputState.brandNama, model: inputState.modelNama, keterangan: savedKeterangan, tanggal, jam, items: itemsWithId.length ? itemsWithId : items });
             _dedupeRiwayatInputState();
@@ -9071,7 +9061,7 @@ function updateSSK(tab, rowId) {
             // tetap tampil, karena datanya memang sudah aman tersimpan.
             const savedMode = inputState.mode;
             await refreshStockCachesAfterMutation();
-            showToast(savedMode === 'retur' ? '🔄 Retur disimpan!' : savedMode === 'packing' ? '📦 Data packing disimpan!' : '✅ Data cutting disimpan!');
+            showToast(savedMode === 'retur' ? '🔄 Retur disimpan!' : savedMode === 'packing' ? '📦 Data packing disimpan!' : '✅ Stok langsung disimpan!');
             try {
                 inputState.brandId = null; inputState.brandNama = ''; inputState.modelId = null; inputState.modelNama = '';
                 const brandDisplay = document.getElementById('input-brand-display');
@@ -10534,9 +10524,10 @@ function updateSSK(tab, rowId) {
                 if (cardEl) {
                     const isRetur = d.mode === 'retur';
                     const isPacking = d.mode === 'packing';
+                    const isBatchCutting = !isRetur && !isPacking && /(?:CUTTING\s+)?CUT-[A-Z0-9-]+/i.test(String(d.keterangan || ''));
                     const borderClass = isRetur ? 'border-red-500/40' : isPacking ? 'border-blue-500/40' : 'border-borderDark';
                     const badgeClass = isRetur ? 'bg-red-500/20 text-red-400 border-red-500/40' : isPacking ? 'bg-blue-500/20 text-blue-400 border-blue-500/40' : 'bg-green-500/20 text-green-400 border-green-500/40';
-                    const badgeText = isRetur ? '↩ RETUR' : isPacking ? '📦 PACKING' : '↓ CUTTING';
+                    const badgeText = isRetur ? '↩ RETUR' : isPacking ? '📦 PACKING' : isBatchCutting ? '✂ CUTTING' : '↓ STOK LANGSUNG';
                     const totalQty = d.items.reduce((s, i) => s + i.qty, 0);
                     cardEl.className = `flex-1 min-w-0 ${isRetur ? 'rp-card-retur' : 'rp-card-lunas'}`;
                     cardEl.innerHTML = `<div class="rp-card-head flex items-center justify-between">
