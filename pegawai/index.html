@@ -823,6 +823,10 @@ function _updateProductionTotal(){
     _updateBtnSimpan();
   }
 }
+// Dipanggil oleh handler oninput/onchange pada markup form.
+// Karena kode utama memakai script module, fungsi harus diekspos ke window
+// agar browser dapat menjalankannya dari atribut HTML tersebut.
+window._updateProductionTotal = _updateProductionTotal;
 async function _loadProductionMasters(){
   if (!$('produksiFormCard')) return;
   try {
