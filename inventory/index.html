@@ -146,7 +146,9 @@ html, body { background: #ffffff !important; }}</style>
                         pengaturan: () => list('pengaturan', '*', { orderBy: 'key' }),
                     },
                     inventory: {
-                        headers: () => list('riwayat_input', 'id,mode,sumber,brand,model,keterangan,tanggal,jam'),
+                        // Pakai * agar aplikasi tetap kompatibel sebelum migration
+                        // kolom `sumber` dijalankan di Supabase.
+                        headers: () => list('riwayat_input', '*'),
                         items: () => list('riwayat_input_item', 'id,riwayat_input_id,warna,ukuran,qty'),
                     },
                     transactions: {
@@ -6782,8 +6784,8 @@ function updateSSK(tab, rowId) {
         setButtonLoading(btnSimpan, true, 'MENYIMPAN...');
         try {
             const { data: ri, error: riErr } = await dataRepository.writes.insert('riwayat_input', {
-                mode: 'masuk', sumber: 'inventory', brand: brandNama, model: model,
-                keterangan: `KOREKSI STOK (dari ${stokSkrg} → ${stokTarget})`, tanggal, jam
+                mode: 'masuk', brand: brandNama, model: model,
+                keterangan: `STOK LANGSUNG · KOREKSI STOK (dari ${stokSkrg} → ${stokTarget})`, tanggal, jam
             }, true);
             if (riErr) throw riErr;
             const { data: insertedItems, error: itemErr } = await dataRepository.writes.insert('riwayat_input_item', [
@@ -9077,8 +9079,8 @@ function updateSSK(tab, rowId) {
             const tanggal = now.toLocaleDateString('id-ID', { day:'2-digit', month:'short', year:'numeric' });
             const jam = now.toLocaleTimeString('id-ID', { hour:'2-digit', minute:'2-digit' });
             const { data: ri, error: riErr } = await dataRepository.writes.insert('riwayat_input', {
-                mode: inputState.mode, sumber: 'inventory', brand: inputState.brandNama, model: inputState.modelNama,
-                keterangan, tanggal, jam
+                mode: inputState.mode, brand: inputState.brandNama, model: inputState.modelNama,
+                keterangan: keterangan || (inputState.mode === 'masuk' ? 'STOK LANGSUNG' : ''), tanggal, jam
             }, true);
             if (riErr) {
                 // FIX: sebelumnya pesan error generik "Gagal simpan input" tanpa detail,
@@ -9107,7 +9109,7 @@ function updateSSK(tab, rowId) {
             // dibuat oleh alur CUTTING di aplikasi Pegawai, sehingga stok ini
             // tidak menjadi sumber batch untuk proses Jahit/Packing.
 
-            appData.riwayatInput.unshift({ id: ri.id, mode: inputState.mode, sumber: 'inventory', brand: inputState.brandNama, model: inputState.modelNama, keterangan: savedKeterangan, tanggal, jam, items: itemsWithId.length ? itemsWithId : items });
+            appData.riwayatInput.unshift({ id: ri.id, mode: inputState.mode, brand: inputState.brandNama, model: inputState.modelNama, keterangan: savedKeterangan || (inputState.mode === 'masuk' ? 'STOK LANGSUNG' : ''), tanggal, jam, items: itemsWithId.length ? itemsWithId : items });
             _dedupeRiwayatInputState();
 
             // FIX: data sudah SUKSES tersimpan ke Supabase di titik ini. Sebelumnya,

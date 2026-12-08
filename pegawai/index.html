@@ -1086,7 +1086,7 @@ async function _saveProductionData(nama, bagian){
     const code='CUT-'+new Date().toISOString().replace(/\D/g,'').slice(0,14)+'-'+Math.random().toString(36).slice(2,6).toUpperCase();
     const {data:b,error:be}=await invSb.from('produksi_batch').insert({batch_code:code,brand,model,warna,status:'cutting',cutting_total:total,catatan:`Input Cutting oleh ${nama}`}).select().single(); if(be) throw be;
     const {error:ie}=await invSb.from('produksi_batch_item').insert(items.map(x=>({batch_id:b.id,ukuran:x.ukuran,qty_cutting:x.qty}))); if(ie) throw ie;
-    const now=new Date(), {data:ri,error:re}=await invSb.from('riwayat_input').insert({mode:'masuk',sumber:'cutting',brand,model,keterangan:`CUTTING ${code} | ${nama}`,tanggal:now.toLocaleDateString('id-ID'),jam:now.toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'})}).select().single(); if(re) throw re;
+    const now=new Date(), {data:ri,error:re}=await invSb.from('riwayat_input').insert({mode:'masuk',brand,model,keterangan:`CUTTING ${code} | ${nama}`,tanggal:now.toLocaleDateString('id-ID'),jam:now.toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'})}).select().single(); if(re) throw re;
     const {error:rie}=await invSb.from('riwayat_input_item').insert(items.map(x=>({riwayat_input_id:ri.id,warna,ukuran:x.ukuran,qty:x.qty}))); if(rie) throw rie;
     return `✅ Cutting ${code} masuk stok: ${total} pcs`;
   }
@@ -1097,7 +1097,7 @@ async function _saveProductionData(nama, bagian){
     const code='MKL-'+new Date().toISOString().replace(/\D/g,'').slice(0,14)+'-'+Math.random().toString(36).slice(2,6).toUpperCase();
     const {data:b,error:be}=await invSb.from('produksi_batch').insert({batch_code:code,brand,model,warna,status:'jahit',cutting_total:total,jahit_baik:total,catatan:`MAKLUN oleh ${nama}`}).select().single(); if(be) throw be;
     const {error:ie}=await invSb.from('produksi_batch_item').insert(items.map(x=>({batch_id:b.id,ukuran:x.ukuran,qty_cutting:x.qty}))); if(ie) throw ie;
-    const now=new Date(), {data:ri,error:re}=await invSb.from('riwayat_input').insert({mode:'masuk',sumber:'maklun',brand,model,keterangan:`MAKLUN ${code} | ${nama}`,tanggal:now.toLocaleDateString('id-ID'),jam:now.toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'})}).select().single(); if(re) throw re;
+    const now=new Date(), {data:ri,error:re}=await invSb.from('riwayat_input').insert({mode:'masuk',brand,model,keterangan:`MAKLUN ${code} | ${nama}`,tanggal:now.toLocaleDateString('id-ID'),jam:now.toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'})}).select().single(); if(re) throw re;
     const {error:rie}=await invSb.from('riwayat_input_item').insert(items.map(x=>({riwayat_input_id:ri.id,warna,ukuran:x.ukuran,qty:x.qty}))); if(rie) throw rie;
     return `✅ Maklun ${code} masuk stok: ${total} pcs`;
   }
@@ -1126,7 +1126,7 @@ async function _saveProductionData(nama, bagian){
   }
   const finals=[...document.querySelectorAll('.prod-final-qty')], packs=[...document.querySelectorAll('.prod-pack-retur')]; if(!finals.length) throw new Error('Rincian ukuran belum tersedia.');
   let totalFinal=0, totalRetur=0; for(const f of finals){const p=packs.find(x=>x.dataset.size===f.dataset.size), baik=Number(f.value||0), rp=Number(p?.value||0), rj=Number(f.dataset.jahitRetur||0), cut=Number(f.dataset.cut||0); if(baik+rp+rj!==cut) throw new Error(`Ukuran ${f.dataset.size}: final + retur packing + retur jahit harus ${cut} pcs.`); totalFinal+=baik; totalRetur+=rp;}
-    const now=new Date(), {data:ri,error:re}=await invSb.from('riwayat_input').insert({mode:'retur',sumber:'packing',brand:batch.brand,model:batch.model,keterangan:`PACKING batch ${batch.batch_code} | retur jahit ${batch.jahit_retur||0} pcs + retur packing ${totalRetur} pcs | ${$('prod_packing_ket').value.trim()}`,tanggal:now.toLocaleDateString('id-ID'),jam:now.toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'})}).select().single(); if(re) throw re;
+    const now=new Date(), {data:ri,error:re}=await invSb.from('riwayat_input').insert({mode:'retur',brand:batch.brand,model:batch.model,keterangan:`PACKING batch ${batch.batch_code} | retur jahit ${batch.jahit_retur||0} pcs + retur packing ${totalRetur} pcs | ${$('prod_packing_ket').value.trim()}`,tanggal:now.toLocaleDateString('id-ID'),jam:now.toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'})}).select().single(); if(re) throw re;
   const retItems=finals.map(f=>({riwayat_input_id:ri.id,warna:batch.warna,ukuran:f.dataset.size,qty:Number(f.dataset.jahitRetur||0)+Number(packs.find(x=>x.dataset.size===f.dataset.size)?.value||0)})).filter(x=>x.qty>0); if(retItems.length){const {error}=await invSb.from('riwayat_input_item').insert(retItems); if(error) throw error;}
   const {error:up}=await invSb.from('produksi_batch').update({status:'packing',packing_total:totalFinal,updated_at:new Date().toISOString()}).eq('id',batchId); if(up) throw up;
   await invSb.from('produksi_batch_item').upsert(finals.map(f=>({batch_id:batchId,ukuran:f.dataset.size,qty_cutting:Number(f.dataset.cut),qty_final:Number(f.value||0),retur_jahit:Number(f.dataset.jahitRetur||0),retur_packing:Number(packs.find(x=>x.dataset.size===f.dataset.size)?.value||0)})),{onConflict:'batch_id,ukuran'});
