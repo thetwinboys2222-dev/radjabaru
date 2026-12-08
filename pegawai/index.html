@@ -774,6 +774,10 @@ function _prodBatchLabel(b){
 }
 function _updateProductionTotal(){
   const role=_prodRole(); let total=0;
+  const linkedBatchSelected=!!Number($('prod_batch_linked')?.value||0);
+  ['prod_linked_baik','prod_linked_retur','prod_linked_retur_reason'].forEach(id=>{
+    const input=$(id); if(input) input.disabled=role==='linked'&&!linkedBatchSelected;
+  });
   const linkedRetur=Math.max(0,Number($('prod_linked_retur')?.value||0));
   const reasonField=$('prod_linked_retur_reason_field');
   if(reasonField) reasonField.style.display=role==='linked' && linkedRetur>0 ? '' : 'none';
