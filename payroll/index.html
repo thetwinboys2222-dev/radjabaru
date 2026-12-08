@@ -3218,7 +3218,7 @@
     .date-picker-popup{background:rgba(25,57,83,.99)!important;color:#f8fbff!important;border-color:rgba(151,190,219,.38)!important}
   </style>
   <style id="payroll-master-list-theme">
-    /* Dialog master Bagian dan Brand mengikuti tema navy-teal Payroll. */
+    /* Dialog master Bagian, Brand, dan Jenis Pinjaman mengikuti tema Payroll. */
     #listPopup.master-list-theme .list-popup-content{background:rgba(25,57,83,.99)!important;border:1px solid rgba(151,190,219,.38)!important;box-shadow:0 20px 48px rgba(0,0,0,.34)!important}
     #listPopup.master-list-theme .list-popup-title{color:#f8fbff!important}
     #listPopup.master-list-theme #listAddInput{background:rgba(38,82,116,.98)!important;border-color:rgba(151,190,219,.62)!important;color:#f8fbff!important;-webkit-text-fill-color:#f8fbff!important}
@@ -8853,7 +8853,7 @@ const listTitles = {
 };
 window.bukaList = (type) => {
   listType = type;
-  $('listPopup').classList.toggle('master-list-theme', type === 'bagian' || type === 'brand');
+  $('listPopup').classList.toggle('master-list-theme', ['bagian', 'brand', 'jenisPinjaman'].includes(type));
   $('listPopupTitle').textContent = listTitles[type] || type;
   $('listAddInput').value = '';
   const indukEl = $('listSubBagianInduk');
