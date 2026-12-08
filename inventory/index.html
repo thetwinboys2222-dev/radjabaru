@@ -13,7 +13,7 @@ html, body { background: #ffffff !important; }}</style>
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Radja Production - App</title>
 
-    <meta name="theme-color" content="#06142B">
+    <meta name="theme-color" content="#10263C">
     <link rel="manifest" href="./manifest.json">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1152,6 +1152,20 @@ color:#64b5f6!important;}@media (max-width:360px){
         #return-to-main-menu:hover { background: #d43d68; }
         #return-to-main-menu:active { transform: scale(.92); }
         @media print { #return-to-main-menu { display: none !important; } }
+    </style>
+    <style id="comfortable-contrast-theme">
+      /* Inventory mengikuti navy medium aplikasi operasional agar input tidak tenggelam. */
+      :root{--ops-bg:#10263c;--ops-surface:#193953;--ops-input:#265274;--ops-text:#f8fbff;--ops-muted:#c0d2e2;--ops-border:rgba(151,190,219,.48)}
+      html,body,body.bg-light{background-color:var(--ops-bg)!important;color:var(--ops-text)!important}
+      body.bg-light .bg-darkBg,body.bg-light .bg-cardBg{background-color:var(--ops-surface)!important}
+      body.bg-light input,body.bg-light select,body.bg-light textarea:not([readonly]),body.bg-light [contenteditable="true"]{background-color:var(--ops-input)!important;color:var(--ops-text)!important;-webkit-text-fill-color:var(--ops-text)!important;border-color:var(--ops-border)!important}
+      body.bg-light input::placeholder,body.bg-light textarea::placeholder{color:var(--ops-muted)!important;-webkit-text-fill-color:var(--ops-muted)!important}
+      body.bg-light input.text-black,body.bg-light select.text-black,body.bg-light textarea.text-black,body.bg-light .text-black{color:var(--ops-text)!important}
+      body.bg-light input:disabled,body.bg-light select:disabled,body.bg-light textarea:disabled{background-color:#356180!important;color:#e4eff8!important;-webkit-text-fill-color:#e4eff8!important}
+      body.bg-light label,body.bg-light .text-black\/70,body.bg-light .text-black\/60,body.bg-light .text-black\/50{color:#e4eff8!important}
+      body.bg-light .border-borderDark,body.bg-light .border-\[\#7699C9\]{border-color:var(--ops-border)!important}
+      body.bg-light .bg-\[\#ffffff\],body.bg-light .bg-white{background-color:var(--ops-surface)!important;color:var(--ops-text)!important}
+      body.bg-light .text-white{color:#f8fbff!important}
     </style>
     <button id="return-to-main-menu" type="button" aria-label="Kembali ke menu utama" title="Kembali ke menu utama">✕</button>
     <script>

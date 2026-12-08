@@ -639,6 +639,25 @@
   [style*="#14213d"],[style*="#17324d"],[style*="#14284b"]{color:#f7fbff!important}
   select option{background:#10243d!important;color:#f7fbff!important}
 </style>
+<style id="comfortable-contrast-theme">
+  /* Navy medium: tetap satu identitas dengan menu utama, tetapi lebih mudah dipindai. */
+  :root{--bg:#10263c;--bg2:#183952;--card:rgba(25,57,83,.94);--card2:rgba(31,69,99,.96);--text:#f8fbff;--text2:#e4eff8;--muted:#c0d2e2;--border:rgba(151,190,219,.38)}
+  body::before{background-image:linear-gradient(115deg,rgba(8,25,42,.86),rgba(14,43,66,.72) 52%,rgba(12,27,45,.82)),url('./factory-background.jpg')!important}
+  .app-header{background:linear-gradient(145deg,rgba(13,39,61,.98),rgba(27,70,94,.96))!important}
+  .app-body{color:#f8fbff!important}
+  .card,.card-pegawai,.card-brand,.riwayat-card,.rw-stat,.rw-list{background:rgba(25,57,83,.94)!important;border-color:rgba(151,190,219,.34)!important}
+  .f-input,.bagian-chip,.batch-picker-trigger,.packing-size-row .f-input{background:rgba(38,82,116,.96)!important;border-color:rgba(151,190,219,.5)!important;color:#f8fbff!important;-webkit-text-fill-color:#f8fbff!important}
+  .f-input:disabled,.f-input[readonly],select#p_brand:disabled,select#p_jenis:disabled{background:rgba(52,95,128,.96)!important;color:#e4eff8!important;-webkit-text-fill-color:#e4eff8!important;border-color:rgba(174,210,234,.48)!important}
+  .f-input::placeholder,#p_qtyDisplay::placeholder{color:#c0d2e2!important;-webkit-text-fill-color:#c0d2e2!important}
+  .card-label,.card label,.field-group label,.qty-meta label{color:#e4eff8!important}
+  .nama-lock-hint,.harga-hint,.linked-return-note,.linked-total-hint,.batch-picker-trigger-sub,.batch-option-meta,.batch-option-color-name{color:#c0d2e2!important}
+  .batch-picker-sheet,.popup-sheet{background:rgba(25,57,83,.99)!important}
+  .batch-option,.batch-picker-empty{background:rgba(38,82,116,.96)!important;border-color:rgba(151,190,219,.42)!important}
+  .batch-option:active,.batch-option.selected{background:rgba(64,135,145,.5)!important;border-color:#68e6a3!important}
+  .packing-grid-head{color:#c0d2e2!important}.packing-size-row{border-color:rgba(151,190,219,.22)!important}.packing-cut-cell small{color:#c0d2e2!important}
+  .ringkasan-card{background:rgba(24,67,88,.96)!important;border-color:rgba(104,230,163,.4)!important}
+  .btn-simpan{background:rgba(86,126,151,.72)!important;color:#e4eff8!important}.btn-simpan.active{background:#68e6a3!important;color:#092438!important}
+</style>
 </head>
 <body>
 <style>
