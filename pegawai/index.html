@@ -408,6 +408,9 @@
   .qty-trigger{opacity:.5}
   .qty-trigger.qty-invalid .f-input{background:#fff0ed!important;border-color:#c84a34!important;color:#b54727!important;box-shadow:0 0 0 3px rgba(200,74,52,.14)!important}
   .linked-return-note{font-size:10px;color:#8b6b52;line-height:1.4;margin-top:7px}
+  .linked-total-hint{display:none;font-size:10px;font-weight:800;line-height:1.4;margin-top:8px;color:#607180}
+  .linked-total-hint.show{display:block}
+  .linked-total-hint.error{color:#b54727}
   .card-brand{position:relative}
   .card-brand::before{content:'LANGKAH 2';display:block;color:#a94c2b;font-size:9px;font-weight:900;letter-spacing:.12em;margin-bottom:12px}
   #p_brand_job_row{gap:9px}
@@ -568,6 +571,7 @@
           <div><label class="card-label" for="prod_linked_baik">Hasil baik</label><input class="f-input" id="prod_linked_baik" type="number" min="0" placeholder="0" oninput="this.value=this.value.replace(/\D/g,'');_updateProductionTotal()" onkeydown="if(['e','E','+','-','.',','].includes(event.key))event.preventDefault()"></div>
           <div><label class="card-label" for="prod_linked_retur">Retur / cacat</label><input class="f-input" id="prod_linked_retur" type="number" min="0" placeholder="0" oninput="this.value=this.value.replace(/\D/g,'');_toggleLinkedReturReason();_updateProductionTotal()" onkeydown="if(['e','E','+','-','.',','].includes(event.key))event.preventDefault()"></div>
         </div>
+        <div id="prod_linked_total_hint" class="linked-total-hint" aria-live="polite"></div>
         <div class="field-group" id="prod_linked_retur_reason_field" style="display:none"><label class="card-label" for="prod_linked_retur_reason">Alasan retur <span style="color:#b54727">(wajib jika ada retur)</span></label><input class="f-input" id="prod_linked_retur_reason" placeholder="contoh: bahan cacat / noda / salah ukuran" oninput="_updateProductionTotal()"></div>
       </div>
       <div class="field-group" id="p_payroll_qty_field">
@@ -801,6 +805,13 @@ function _updateProductionTotal(){
     const warnaMaklun=$('prod_maklun_warna')?.value||'';
     const linkedBatch=_prodBatches.find(b=>Number(b.id)===batch);
     const linkedAvailable=linkedBatch ? Math.max(0,Number(linkedBatch.cutting_total||0)-Number(_prodBatchUsage.get(String(batch))||0)) : 0;
+    const linkedTotalHint=$('prod_linked_total_hint');
+    if(linkedTotalHint){
+      const over=role==='linked' && !!linkedBatch && total>linkedAvailable;
+      linkedTotalHint.textContent=over ? `Total ${fmt(total)} pcs melebihi sisa batch ${fmt(linkedAvailable)} pcs.` : '';
+      linkedTotalHint.classList.toggle('show',over);
+      linkedTotalHint.classList.toggle('error',over);
+    }
     const linkedReason=String($('prod_linked_retur_reason')?.value||'').trim();
     const ready=role==='cutting' ? !!(brand&&jenis&&warna&&total>0) : maklun ? !!(batch&&brand&&jenis&&warnaMaklun&&total>0) : role==='linked' ? !!(batch&&total>0&&total<=linkedAvailable&&(linkedRetur===0||linkedReason)) : !!(batch&&total>0);
     const btn=$('btnSimpan');
