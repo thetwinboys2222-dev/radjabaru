@@ -4714,7 +4714,18 @@
       })();
       return _inventoryCuttingLoading;
     }
-    const _bagianMemuat = (bagian, target) => _normHargaPart(bagian).split('+').map(x => x.trim()).includes(target);
+    // Nama bagian tidak selalu tersimpan dengan format yang sama.  Data lama
+    // memakai `OVERDEK`, sedangkan data baru bisa memakai `TIM OVERDEK` atau
+    // `OVERDEK + OBRAS`.  Gunakan identitas prosesnya, bukan label mentahnya,
+    // supaya pemakaian batch tiap bagian tetap terpisah.
+    const _bagianStages = bagian => _normHargaPart(bagian)
+      .split('+')
+      .map(x => x.replace(/\bTIM\s+/g, '').replace(/\bBAGIAN\s+/g, '').trim())
+      .filter(Boolean);
+    const _bagianMemuat = (bagian, target) => {
+      const stages = _bagianStages(bagian);
+      return _bagianStages(target).some(stage => stages.includes(stage));
+    };
     const _cekBatasOverdek = (brand, pekerjaan, bagian, qty, tambahan=[], batch='') => {
       if (_bagianMemuat(bagian, 'CUTTING') || _bagianMemuat(bagian, 'PACKING')) return null;
       const b = _normHargaPart(brand), p = _normHargaPart(pekerjaan);
@@ -4727,7 +4738,10 @@
       // penggunaan legacy agar tidak membuka celah qty setelah flow batch aktif.
       const sameBatch = row => !batch || !row.production_batch_code || String(row.production_batch_code) === String(batch);
       const batchRow = _inventoryBatches.find(row => String(row.batch_code) === String(batch));
-      const overdek = rows.filter(row => sama(row) && sameBatch(row) && _normHargaPart(row.bagian) === _normHargaPart(bagian))
+      // Penting: penggunaan dihitung berdasarkan proses/bagian canonical.
+      // Jangan memakai stok global batch untuk semua bagian: 300 pcs Overdek
+      // tidak boleh mengurangi jatah 300 pcs Obras pada batch yang sama.
+      const overdek = rows.filter(row => sama(row) && sameBatch(row) && _bagianMemuat(row.bagian, bagian))
         .reduce((sum, row) => sum + (Number(row.qty) || 0), 0);
       const batchCutting = batchRow ? Number(batchRow.cutting_total) || 0 : cutting;
       const sisa = Math.max(0, batchCutting - overdek);
