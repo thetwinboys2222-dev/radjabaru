@@ -3,9 +3,10 @@
     'use strict';
 
     function create(repository) {
-        if (!repository?.writes) throw new TypeError('Inventory repository membutuhkan data repository.');
+        if (!repository?.writes)
+            throw new TypeError('Inventory repository membutuhkan data repository.');
         return {
-            removeCorruptInputs: async ids => {
+            removeCorruptInputs: async (ids) => {
                 let result = await repository.writes.removeWhere('riwayat_input_item', [
                     { column: 'riwayat_input_id', op: 'in', value: ids },
                 ]);

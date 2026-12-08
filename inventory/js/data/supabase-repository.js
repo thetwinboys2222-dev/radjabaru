@@ -24,14 +24,11 @@
                 let query = client.from(table).insert(payload).select();
                 return single ? query.single() : query;
             },
-            insertRaw: (table, payload) =>
-                client.from(table).insert(payload),
+            insertRaw: (table, payload) => client.from(table).insert(payload),
             update: (table, values, column, value) =>
                 client.from(table).update(values).eq(column, value),
-            remove: (table, column, value) =>
-                client.from(table).delete().eq(column, value),
-            upsert: (table, payload, options) =>
-                client.from(table).upsert(payload, options || {}),
+            remove: (table, column, value) => client.from(table).delete().eq(column, value),
+            upsert: (table, payload, options) => client.from(table).upsert(payload, options || {}),
             updateWhere: (table, values, filters) => {
                 return applyFilters(client.from(table).update(values), filters);
             },
@@ -51,9 +48,7 @@
             const rows = [];
 
             while (true) {
-                let query = client
-                    .from(table)
-                    .select(select || '*');
+                let query = client.from(table).select(select || '*');
                 if (opts.gte) query = query.gte(opts.gte.column, opts.gte.value);
                 if (opts.lte) query = query.lte(opts.lte.column, opts.lte.value);
                 let ordered = query.order(orderBy, { ascending });
@@ -79,7 +74,10 @@
         }
 
         async function probe(table, select) {
-            const result = await client.from(table).select(select || '*').limit(1);
+            const result = await client
+                .from(table)
+                .select(select || '*')
+                .limit(1);
             if (result.error) throw result.error;
             return result.data || [];
         }
@@ -105,26 +103,47 @@
                 pengaturan: () => list('pengaturan', '*', { orderBy: 'key' }),
             },
             inventory: {
-                headers: () => list('riwayat_input', 'id,mode,sumber,brand,model,keterangan,tanggal,jam'),
+                headers: () =>
+                    list('riwayat_input', 'id,mode,sumber,brand,model,keterangan,tanggal,jam'),
                 items: () => list('riwayat_input_item', 'id,riwayat_input_id,warna,ukuran,qty'),
             },
             transactions: {
-                headers: () => list('transaksi', 'id,vendor,brand,model,harga,harga_modal,status,tanggal,jam,order_code'),
+                headers: () =>
+                    list(
+                        'transaksi',
+                        'id,vendor,brand,model,harga,harga_modal,status,tanggal,jam,order_code',
+                    ),
                 items: () => list('transaksi_item', 'id,transaksi_id,warna,ukuran,qty,ssk'),
             },
             payments: {
-                settlements: () => list('pelunasan', 'id,transaksi_id,vendor,jumlah,keterangan,tanggal,jam', { ascending: false }),
-                partial: () => list('bayar_sebagian', 'id,vendor,jumlah_bayar,total_tagihan,sisa,keterangan,tanggal,jam', { ascending: false }),
+                settlements: () =>
+                    list('pelunasan', 'id,transaksi_id,vendor,jumlah,keterangan,tanggal,jam', {
+                        ascending: false,
+                    }),
+                partial: () =>
+                    list(
+                        'bayar_sebagian',
+                        'id,vendor,jumlah_bayar,total_tagihan,sisa,keterangan,tanggal,jam',
+                        { ascending: false },
+                    ),
             },
             expenses: {
-                list: (select, range) => list('beban_operasional', select || 'id,kategori,nominal,tanggal,keterangan,sumber', {
-                    gte: range && range.from ? { column: 'tanggal', value: range.from } : null,
-                    lte: range && range.to ? { column: 'tanggal', value: range.to } : null,
-                    orderBy: 'tanggal',
-                    ascending: false,
-                    thenOrderBy: 'id',
-                    thenAscending: false
-                }),
+                list: (select, range) =>
+                    list(
+                        'beban_operasional',
+                        select || 'id,kategori,nominal,tanggal,keterangan,sumber',
+                        {
+                            gte:
+                                range && range.from
+                                    ? { column: 'tanggal', value: range.from }
+                                    : null,
+                            lte: range && range.to ? { column: 'tanggal', value: range.to } : null,
+                            orderBy: 'tanggal',
+                            ascending: false,
+                            thenOrderBy: 'id',
+                            thenAscending: false,
+                        },
+                    ),
             },
         };
     }

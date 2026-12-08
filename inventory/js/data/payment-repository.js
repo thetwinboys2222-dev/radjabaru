@@ -7,8 +7,8 @@
         return {
             settlements: () => repository.payments.settlements(),
             partial: () => repository.payments.partial(),
-            insertSettlement: payload => repository.writes.insert('pelunasan', payload, true),
-            removeSettlement: id => repository.writes.remove('pelunasan', 'id', id),
+            insertSettlement: (payload) => repository.writes.insert('pelunasan', payload, true),
+            removeSettlement: (id) => repository.writes.remove('pelunasan', 'id', id),
         };
     }
 

@@ -9,18 +9,41 @@
         return {
             pesanan: {
                 setPaymentStatus: (orderCode, status) =>
-                    client.from(pesananTable).update({ status_bayar: status }).eq('order_code', orderCode),
+                    client
+                        .from(pesananTable)
+                        .update({ status_bayar: status })
+                        .eq('order_code', orderCode),
                 confirm: (orderCode) =>
-                    client.from(pesananTable).update({ stage: 1 }).eq('order_code', orderCode).select('id'),
+                    client
+                        .from(pesananTable)
+                        .update({ stage: 1 })
+                        .eq('order_code', orderCode)
+                        .select('id'),
                 markPrepared: (orderCode) =>
-                    client.from(pesananTable).update({ disiapkan_selesai: true }).eq('order_code', orderCode),
+                    client
+                        .from(pesananTable)
+                        .update({ disiapkan_selesai: true })
+                        .eq('order_code', orderCode),
                 listWaiting: () =>
-                    client.from(pesananTable).select('id, order_code, disiapkan_selesai').eq('stage', 0).or('disiapkan_selesai.eq.false,disiapkan_selesai.is.null'),
+                    client
+                        .from(pesananTable)
+                        .select('id, order_code, disiapkan_selesai')
+                        .eq('stage', 0)
+                        .or('disiapkan_selesai.eq.false,disiapkan_selesai.is.null'),
                 listWaitingWithStage: () =>
-                    client.from(pesananTable).select('id, order_code, stage, disiapkan_selesai').eq('stage', 0).or('disiapkan_selesai.eq.false,disiapkan_selesai.is.null'),
+                    client
+                        .from(pesananTable)
+                        .select('id, order_code, stage, disiapkan_selesai')
+                        .eq('stage', 0)
+                        .or('disiapkan_selesai.eq.false,disiapkan_selesai.is.null'),
                 listActiveOrders: () =>
-                    client.from(pesananTable).select('order_code, items, note, stage, created_at, disiapkan_selesai, priority_items')
-                        .eq('stage', 0).order('created_at', { ascending: false }),
+                    client
+                        .from(pesananTable)
+                        .select(
+                            'order_code, items, note, stage, created_at, disiapkan_selesai, priority_items',
+                        )
+                        .eq('stage', 0)
+                        .order('created_at', { ascending: false }),
                 updateItems: (orderCode, items) =>
                     client.from(pesananTable).update({ items }).eq('order_code', orderCode),
             },
@@ -31,9 +54,9 @@
             produksi: {
                 removeBatch: (batchCode) =>
                     client.from('produksi_batch').delete().eq('batch_code', batchCode),
-                upsertProductMetadata: models =>
+                upsertProductMetadata: (models) =>
                     client.from('pesanan_produk_meta').upsert(
-                        models.map(model => ({ model_id: model.id, aktif: false })),
+                        models.map((model) => ({ model_id: model.id, aktif: false })),
                         { onConflict: 'model_id' },
                     ),
             },

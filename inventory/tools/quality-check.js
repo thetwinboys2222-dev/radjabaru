@@ -25,7 +25,9 @@ while ((match = scriptPattern.exec(html))) {
   try {
     new Function(match[2]);
   } catch (error) {
-    throw new Error(`Sintaks inline script ke-${scriptCount} tidak valid: ${error.message}`);
+    throw new Error(`Sintaks inline script ke-${scriptCount} tidak valid: ${error.message}`, {
+      cause: error,
+    });
   }
 }
 

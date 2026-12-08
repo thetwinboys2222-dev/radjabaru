@@ -54,14 +54,11 @@ html, body { background: #ffffff !important; }}</style>
                         let query = client.from(table).insert(payload).select();
                         return single ? query.single() : query;
                     },
-                    insertRaw: (table, payload) =>
-                        client.from(table).insert(payload),
+                    insertRaw: (table, payload) => client.from(table).insert(payload),
                     update: (table, values, column, value) =>
                         client.from(table).update(values).eq(column, value),
-                    remove: (table, column, value) =>
-                        client.from(table).delete().eq(column, value),
-                    upsert: (table, payload, options) =>
-                        client.from(table).upsert(payload, options || {}),
+                    remove: (table, column, value) => client.from(table).delete().eq(column, value),
+                    upsert: (table, payload, options) => client.from(table).upsert(payload, options || {}),
                     updateWhere: (table, values, filters) => {
                         return applyFilters(client.from(table).update(values), filters);
                     },
@@ -81,9 +78,7 @@ html, body { background: #ffffff !important; }}</style>
                     const rows = [];
 
                     while (true) {
-                        let query = client
-                            .from(table)
-                            .select(select || '*');
+                        let query = client.from(table).select(select || '*');
                         if (opts.gte) query = query.gte(opts.gte.column, opts.gte.value);
                         if (opts.lte) query = query.lte(opts.lte.column, opts.lte.value);
                         let ordered = query.order(orderBy, { ascending });
@@ -109,7 +104,10 @@ html, body { background: #ffffff !important; }}</style>
                 }
 
                 async function probe(table, select) {
-                    const result = await client.from(table).select(select || '*').limit(1);
+                    const result = await client
+                        .from(table)
+                        .select(select || '*')
+                        .limit(1);
                     if (result.error) throw result.error;
                     return result.data || [];
                 }
@@ -135,26 +133,47 @@ html, body { background: #ffffff !important; }}</style>
                         pengaturan: () => list('pengaturan', '*', { orderBy: 'key' }),
                     },
                     inventory: {
-                        headers: () => list('riwayat_input', 'id,mode,sumber,brand,model,keterangan,tanggal,jam'),
+                        headers: () =>
+                            list('riwayat_input', 'id,mode,sumber,brand,model,keterangan,tanggal,jam'),
                         items: () => list('riwayat_input_item', 'id,riwayat_input_id,warna,ukuran,qty'),
                     },
                     transactions: {
-                        headers: () => list('transaksi', 'id,vendor,brand,model,harga,harga_modal,status,tanggal,jam,order_code'),
+                        headers: () =>
+                            list(
+                                'transaksi',
+                                'id,vendor,brand,model,harga,harga_modal,status,tanggal,jam,order_code',
+                            ),
                         items: () => list('transaksi_item', 'id,transaksi_id,warna,ukuran,qty,ssk'),
                     },
                     payments: {
-                        settlements: () => list('pelunasan', 'id,transaksi_id,vendor,jumlah,keterangan,tanggal,jam', { ascending: false }),
-                        partial: () => list('bayar_sebagian', 'id,vendor,jumlah_bayar,total_tagihan,sisa,keterangan,tanggal,jam', { ascending: false }),
+                        settlements: () =>
+                            list('pelunasan', 'id,transaksi_id,vendor,jumlah,keterangan,tanggal,jam', {
+                                ascending: false,
+                            }),
+                        partial: () =>
+                            list(
+                                'bayar_sebagian',
+                                'id,vendor,jumlah_bayar,total_tagihan,sisa,keterangan,tanggal,jam',
+                                { ascending: false },
+                            ),
                     },
                     expenses: {
-                        list: (select, range) => list('beban_operasional', select || 'id,kategori,nominal,tanggal,keterangan,sumber', {
-                            gte: range && range.from ? { column: 'tanggal', value: range.from } : null,
-                            lte: range && range.to ? { column: 'tanggal', value: range.to } : null,
-                            orderBy: 'tanggal',
-                            ascending: false,
-                            thenOrderBy: 'id',
-                            thenAscending: false
-                        }),
+                        list: (select, range) =>
+                            list(
+                                'beban_operasional',
+                                select || 'id,kategori,nominal,tanggal,keterangan,sumber',
+                                {
+                                    gte:
+                                        range && range.from
+                                            ? { column: 'tanggal', value: range.from }
+                                            : null,
+                                    lte: range && range.to ? { column: 'tanggal', value: range.to } : null,
+                                    orderBy: 'tanggal',
+                                    ascending: false,
+                                    thenOrderBy: 'id',
+                                    thenAscending: false,
+                                },
+                            ),
                     },
                 };
             }
@@ -169,7 +188,8 @@ html, body { background: #ffffff !important; }}</style>
             'use strict';
 
             function create(repository) {
-                if (!repository?.master) throw new TypeError('Master repository membutuhkan data repository.');
+                if (!repository?.master)
+                    throw new TypeError('Master repository membutuhkan data repository.');
                 return {
                     vendor: () => repository.master.vendor(),
                     brand: () => repository.master.brand(),
@@ -177,18 +197,21 @@ html, body { background: #ffffff !important; }}</style>
                     warna: () => repository.master.warna(),
                     ukuran: () => repository.master.ukuran(),
                     settings: () => repository.master.pengaturan(),
-                    insert: (table, payload, single = false) => repository.writes.insert(table, payload, single),
+                    insert: (table, payload, single = false) =>
+                        repository.writes.insert(table, payload, single),
                     update: (table, values, id) => repository.writes.update(table, values, 'id', id),
                     remove: (table, id) => repository.writes.remove(table, 'id', id),
-                    updateWhere: (table, values, filters) => repository.writes.updateWhere(table, values, filters),
+                    updateWhere: (table, values, filters) =>
+                        repository.writes.updateWhere(table, values, filters),
                     upsert: (table, payload, options) => repository.writes.upsert(table, payload, options),
-                    all: () => Promise.all([
-                        repository.master.vendor(),
-                        repository.master.brand(),
-                        repository.master.model(),
-                        repository.master.warna(),
-                        repository.master.ukuran(),
-                    ]),
+                    all: () =>
+                        Promise.all([
+                            repository.master.vendor(),
+                            repository.master.brand(),
+                            repository.master.model(),
+                            repository.master.warna(),
+                            repository.master.ukuran(),
+                        ]),
                 };
             }
 
@@ -206,12 +229,14 @@ html, body { background: #ffffff !important; }}</style>
 
                 async function stockForVariant(model, brand, warna, ukuran) {
                     const [inputResult, transactionResult] = await Promise.all([
-                        client.from('riwayat_input_item')
+                        client
+                            .from('riwayat_input_item')
                             .select('qty, riwayat_input!inner(mode, model, brand)')
                             .eq('warna', warna)
                             .eq('ukuran', ukuran)
                             .eq('riwayat_input.brand', brand),
-                        client.from('transaksi_item')
+                        client
+                            .from('transaksi_item')
                             .select('qty, transaksi!inner(model, brand)')
                             .eq('warna', warna)
                             .eq('ukuran', ukuran)
@@ -221,11 +246,12 @@ html, body { background: #ffffff !important; }}</style>
                     if (transactionResult.error) throw transactionResult.error;
 
                     let stock = 0;
-                    (inputResult.data || []).forEach(row => {
-                        if (row.riwayat_input?.model !== model || row.riwayat_input?.brand !== brand) return;
+                    (inputResult.data || []).forEach((row) => {
+                        if (row.riwayat_input?.model !== model || row.riwayat_input?.brand !== brand)
+                            return;
                         stock += global.RPInputRules.stockDelta(row.riwayat_input.mode, row.qty);
                     });
-                    (transactionResult.data || []).forEach(row => {
+                    (transactionResult.data || []).forEach((row) => {
                         if (row.transaksi?.model === model && row.transaksi?.brand === brand) {
                             stock -= Number(row.qty) || 0;
                         }
@@ -235,26 +261,43 @@ html, body { background: #ffffff !important; }}</style>
 
                 return {
                     stockForVariant,
-                    listHeadersByOrder: orderCode => client.from('transaksi').select('id,brand,model').eq('order_code', orderCode),
-                    insertOrderHeader: payload => client.from('transaksi').insert(payload).select('id,brand,model').single(),
-                    listItems: transaksiId => client.from('transaksi_item').select('id,warna,ukuran,qty').eq('transaksi_id', transaksiId),
+                    listHeadersByOrder: (orderCode) =>
+                        client.from('transaksi').select('id,brand,model').eq('order_code', orderCode),
+                    insertOrderHeader: (payload) =>
+                        client.from('transaksi').insert(payload).select('id,brand,model').single(),
+                    listItems: (transaksiId) =>
+                        client
+                            .from('transaksi_item')
+                            .select('id,warna,ukuran,qty')
+                            .eq('transaksi_id', transaksiId),
                     updateItem: (id, values) => client.from('transaksi_item').update(values).eq('id', id),
-                    updateItemByVariant: (transaksiId, warna, ukuran, values) => client.from('transaksi_item').update(values)
-                        .eq('transaksi_id', transaksiId).eq('warna', warna).eq('ukuran', ukuran),
-                    insertItem: payload => client.from('transaksi_item').insert(payload),
-                    removeItem: id => client.from('transaksi_item').delete().eq('id', id),
-                    removeItemByVariant: (transaksiId, warna, ukuran) => client.from('transaksi_item').delete()
-                        .eq('transaksi_id', transaksiId).eq('warna', warna).eq('ukuran', ukuran),
-                    removeItems: transaksiId => client.from('transaksi_item').delete().eq('transaksi_id', transaksiId),
-                    removeHeader: id => client.from('transaksi').delete().eq('id', id),
+                    updateItemByVariant: (transaksiId, warna, ukuran, values) =>
+                        client
+                            .from('transaksi_item')
+                            .update(values)
+                            .eq('transaksi_id', transaksiId)
+                            .eq('warna', warna)
+                            .eq('ukuran', ukuran),
+                    insertItem: (payload) => client.from('transaksi_item').insert(payload),
+                    removeItem: (id) => client.from('transaksi_item').delete().eq('id', id),
+                    removeItemByVariant: (transaksiId, warna, ukuran) =>
+                        client
+                            .from('transaksi_item')
+                            .delete()
+                            .eq('transaksi_id', transaksiId)
+                            .eq('warna', warna)
+                            .eq('ukuran', ukuran),
+                    removeItems: (transaksiId) =>
+                        client.from('transaksi_item').delete().eq('transaksi_id', transaksiId),
+                    removeHeader: (id) => client.from('transaksi').delete().eq('id', id),
                     updateStatus: (id, status) => client.from('transaksi').update({ status }).eq('id', id),
-                    removeCorrupt: async ids => {
+                    removeCorrupt: async (ids) => {
                         let result = await client.from('transaksi_item').delete().in('transaksi_id', ids);
                         if (result.error) return result;
                         return client.from('transaksi').delete().in('id', ids);
                     },
-                    insert: payload => client.from('transaksi').insert(payload).select().single(),
-                    insertItems: payload => client.from('transaksi_item').insert(payload).select(),
+                    insert: (payload) => client.from('transaksi').insert(payload).select().single(),
+                    insertItems: (payload) => client.from('transaksi_item').insert(payload).select(),
                 };
             }
 
@@ -268,12 +311,21 @@ html, body { background: #ffffff !important; }}</style>
             'use strict';
 
             const RESTORE_TABLES = [
-                'pelunasan', 'transaksi_item', 'transaksi', 'riwayat_input_item',
-                'riwayat_input', 'model', 'brand', 'vendor', 'warna', 'ukuran',
+                'pelunasan',
+                'transaksi_item',
+                'transaksi',
+                'riwayat_input_item',
+                'riwayat_input',
+                'model',
+                'brand',
+                'vendor',
+                'warna',
+                'ukuran',
             ];
 
             function create(repository) {
-                if (!repository?.writes) throw new TypeError('Maintenance repository membutuhkan data repository.');
+                if (!repository?.writes)
+                    throw new TypeError('Maintenance repository membutuhkan data repository.');
 
                 async function clearForRestore() {
                     for (const table of RESTORE_TABLES) {
@@ -287,7 +339,10 @@ html, body { background: #ffffff !important; }}</style>
                 async function insertBatch(table, rows, chunkSize = 100) {
                     if (!rows?.length) return;
                     for (let index = 0; index < rows.length; index += chunkSize) {
-                        const { error } = await repository.writes.insertRaw(table, rows.slice(index, index + chunkSize));
+                        const { error } = await repository.writes.insertRaw(
+                            table,
+                            rows.slice(index, index + chunkSize),
+                        );
                         if (error) throw new Error(`Gagal insert ${table}: ${error.message}`);
                     }
                 }
@@ -295,7 +350,8 @@ html, body { background: #ffffff !important; }}</style>
                 return {
                     clearForRestore,
                     insertBatch,
-                    upsertSettings: rows => repository.writes.upsert('pengaturan', rows, { onConflict: 'key' }),
+                    upsertSettings: (rows) =>
+                        repository.writes.upsert('pengaturan', rows, { onConflict: 'key' }),
                     syncSequences: () => repository.rpc('fix_id_sequences'),
                 };
             }
@@ -310,9 +366,10 @@ html, body { background: #ffffff !important; }}</style>
             'use strict';
 
             function create(repository) {
-                if (!repository?.writes) throw new TypeError('Inventory repository membutuhkan data repository.');
+                if (!repository?.writes)
+                    throw new TypeError('Inventory repository membutuhkan data repository.');
                 return {
-                    removeCorruptInputs: async ids => {
+                    removeCorruptInputs: async (ids) => {
                         let result = await repository.writes.removeWhere('riwayat_input_item', [
                             { column: 'riwayat_input_id', op: 'in', value: ids },
                         ]);
@@ -334,15 +391,18 @@ html, body { background: #ffffff !important; }}</style>
             'use strict';
 
             function create(repository) {
-                if (!repository?.writes) throw new TypeError('Input repository membutuhkan data repository.');
+                if (!repository?.writes)
+                    throw new TypeError('Input repository membutuhkan data repository.');
                 return {
-                    insertHeader: payload => repository.writes.insert('riwayat_input', payload, true),
-                    insertItems: rows => repository.writes.insert('riwayat_input_item', rows, false),
-                    updateItem: (id, values) => repository.writes.update('riwayat_input_item', values, 'id', id),
-                    removeHeader: id => repository.writes.remove('riwayat_input', 'id', id),
-                    removeHeaderByIds: ids => repository.writes.removeWhere('riwayat_input', [
-                        { column: 'id', op: 'in', value: ids },
-                    ]),
+                    insertHeader: (payload) => repository.writes.insert('riwayat_input', payload, true),
+                    insertItems: (rows) => repository.writes.insert('riwayat_input_item', rows, false),
+                    updateItem: (id, values) =>
+                        repository.writes.update('riwayat_input_item', values, 'id', id),
+                    removeHeader: (id) => repository.writes.remove('riwayat_input', 'id', id),
+                    removeHeaderByIds: (ids) =>
+                        repository.writes.removeWhere('riwayat_input', [
+                            { column: 'id', op: 'in', value: ids },
+                        ]),
                 };
             }
 
@@ -359,9 +419,10 @@ html, body { background: #ffffff !important; }}</style>
                 if (!repository) throw new TypeError('Expense repository membutuhkan data repository.');
                 return {
                     list: (select, range) => repository.expenses.list(select, range),
-                    findPhoto: id => repository.one('beban_operasional', 'foto', [{ column: 'id', value: id }]),
-                    insert: payload => repository.writes.insert('beban_operasional', payload, false),
-                    remove: id => repository.writes.remove('beban_operasional', 'id', id),
+                    findPhoto: (id) =>
+                        repository.one('beban_operasional', 'foto', [{ column: 'id', value: id }]),
+                    insert: (payload) => repository.writes.insert('beban_operasional', payload, false),
+                    remove: (id) => repository.writes.remove('beban_operasional', 'id', id),
                 };
             }
 
@@ -379,8 +440,8 @@ html, body { background: #ffffff !important; }}</style>
                 return {
                     settlements: () => repository.payments.settlements(),
                     partial: () => repository.payments.partial(),
-                    insertSettlement: payload => repository.writes.insert('pelunasan', payload, true),
-                    removeSettlement: id => repository.writes.remove('pelunasan', 'id', id),
+                    insertSettlement: (payload) => repository.writes.insert('pelunasan', payload, true),
+                    removeSettlement: (id) => repository.writes.remove('pelunasan', 'id', id),
                 };
             }
 
@@ -395,25 +456,31 @@ html, body { background: #ffffff !important; }}</style>
 
             function mapMasterData(target, rows) {
                 const source = rows || {};
-                target.vendor = (source.vendor || []).map(x => ({
-                    id: x.id, nama: x.nama, telp: x.telp || ''
+                target.vendor = (source.vendor || []).map((x) => ({
+                    id: x.id,
+                    nama: x.nama,
+                    telp: x.telp || '',
                 }));
-                target.brand = (source.brand || []).map(x => ({
-                    id: x.id, nama: x.nama
+                target.brand = (source.brand || []).map((x) => ({
+                    id: x.id,
+                    nama: x.nama,
                 }));
-                target.model = (source.model || []).map(x => ({
+                target.model = (source.model || []).map((x) => ({
                     id: x.id,
                     brandId: x.brand_id,
                     brandNama: x.brand?.nama || x.brand_nama || '',
                     nama: x.nama,
                     harga: x.harga || 0,
-                    hargaModal: x.harga_modal || 0
+                    hargaModal: x.harga_modal || 0,
                 }));
-                target.warna = (source.warna || []).map(x => ({
-                    id: x.id, nama: x.nama, kode: x.kode
+                target.warna = (source.warna || []).map((x) => ({
+                    id: x.id,
+                    nama: x.nama,
+                    kode: x.kode,
                 }));
-                target.ukuran = (source.ukuran || []).map(x => ({
-                    id: x.id, nama: x.nama
+                target.ukuran = (source.ukuran || []).map((x) => ({
+                    id: x.id,
+                    nama: x.nama,
                 }));
                 return target;
             }
@@ -422,7 +489,7 @@ html, body { background: #ffffff !important; }}</style>
                 const itemsByHeader = groupBy(items, 'riwayat_input_id');
                 return [...(headers || [])]
                     .sort((a, b) => b.id - a.id)
-                    .map(row => ({
+                    .map((row) => ({
                         id: row.id,
                         mode: row.mode,
                         sumber: row.sumber || '',
@@ -431,12 +498,12 @@ html, body { background: #ffffff !important; }}</style>
                         keterangan: row.keterangan || '',
                         tanggal: row.tanggal,
                         jam: row.jam,
-                        items: (itemsByHeader.get(row.id) || []).map(item => ({
+                        items: (itemsByHeader.get(row.id) || []).map((item) => ({
                             id: item.id,
                             warna: item.warna,
                             ukuran: item.ukuran,
-                            qty: item.qty
-                        }))
+                            qty: item.qty,
+                        })),
                     }));
             }
 
@@ -444,7 +511,7 @@ html, body { background: #ffffff !important; }}</style>
                 const itemsByHeader = groupBy(items, 'transaksi_id');
                 return [...(headers || [])]
                     .sort((a, b) => b.id - a.id)
-                    .map(row => ({
+                    .map((row) => ({
                         id: row.id,
                         vendor: row.vendor,
                         brand: row.brand,
@@ -455,39 +522,43 @@ html, body { background: #ffffff !important; }}</style>
                         orderCode: row.order_code || null,
                         tanggal: row.tanggal,
                         jam: row.jam,
-                        items: (itemsByHeader.get(row.id) || []).map(item => ({
+                        items: (itemsByHeader.get(row.id) || []).map((item) => ({
                             id: item.id,
                             warna: item.warna,
                             ukuran: item.ukuran,
                             qty: item.qty,
-                            ssk: item.ssk
-                        }))
+                            ssk: item.ssk,
+                        })),
                     }));
             }
 
             function mapSettlements(rows) {
-                return [...(rows || [])].sort((a, b) => b.id - a.id).map(row => ({
-                    id: row.id,
-                    transaksi_id: row.transaksi_id,
-                    vendor: row.vendor,
-                    jumlah: row.jumlah || 0,
-                    keterangan: row.keterangan || '',
-                    tanggal: row.tanggal,
-                    jam: row.jam
-                }));
+                return [...(rows || [])]
+                    .sort((a, b) => b.id - a.id)
+                    .map((row) => ({
+                        id: row.id,
+                        transaksi_id: row.transaksi_id,
+                        vendor: row.vendor,
+                        jumlah: row.jumlah || 0,
+                        keterangan: row.keterangan || '',
+                        tanggal: row.tanggal,
+                        jam: row.jam,
+                    }));
             }
 
             function mapPartialPayments(rows) {
-                return [...(rows || [])].sort((a, b) => b.id - a.id).map(row => ({
-                    id: row.id,
-                    vendor: row.vendor,
-                    jumlah_bayar: row.jumlah_bayar || 0,
-                    total_tagihan: row.total_tagihan || 0,
-                    sisa: row.sisa || 0,
-                    keterangan: row.keterangan || '',
-                    tanggal: row.tanggal,
-                    jam: row.jam
-                }));
+                return [...(rows || [])]
+                    .sort((a, b) => b.id - a.id)
+                    .map((row) => ({
+                        id: row.id,
+                        vendor: row.vendor,
+                        jumlah_bayar: row.jumlah_bayar || 0,
+                        total_tagihan: row.total_tagihan || 0,
+                        sisa: row.sisa || 0,
+                        keterangan: row.keterangan || '',
+                        tanggal: row.tanggal,
+                        jam: row.jam,
+                    }));
             }
 
             function groupBy(rows, key) {
@@ -504,7 +575,7 @@ html, body { background: #ffffff !important; }}</style>
                 mapInputHistory,
                 mapTransactions,
                 mapSettlements,
-                mapPartialPayments
+                mapPartialPayments,
             };
         })(window);
     </script>
@@ -520,7 +591,9 @@ html, body { background: #ffffff !important; }}</style>
             'use strict';
 
             function normalize(value) {
-                return String(value == null ? '' : value).trim().toUpperCase();
+                return String(value == null ? '' : value)
+                    .trim()
+                    .toUpperCase();
             }
 
             function create(snapshot) {
@@ -529,9 +602,7 @@ html, body { background: #ffffff !important; }}</style>
                 const brands = masterData.brand || [];
                 const inputs = appData.riwayatInput || [];
                 const transactions = appData.riwayatTransaksi || [];
-                const brandNameToId = new Map(
-                    brands.map(brand => [normalize(brand.nama), brand.id])
-                );
+                const brandNameToId = new Map(brands.map((brand) => [normalize(brand.nama), brand.id]));
 
                 function brandMatches(record, brandName, brandId) {
                     if (!brandName && !brandId) return true;
@@ -548,9 +619,9 @@ html, body { background: #ffffff !important; }}</style>
                 }
 
                 function applyRecords(map, records, brandName, brandId, sign) {
-                    records.forEach(record => {
+                    records.forEach((record) => {
                         if (!brandMatches(record, brandName, brandId)) return;
-                        (record.items || []).forEach(item => {
+                        (record.items || []).forEach((item) => {
                             const key = variantKey(record.model, item.warna, item.ukuran);
                             map[key] = (map[key] || 0) + sign(item, record);
                         });
@@ -561,10 +632,16 @@ html, body { background: #ffffff !important; }}</style>
                     const key = variantKey(modelName, warnaName, ukuranName);
                     const result = {};
                     applyRecords(result, inputs, normalize(brandName), brandId, (row, record) =>
-                        (record.mode === 'retur' || record.mode === 'packing') ? -Number(row.qty || 0) : Number(row.qty || 0)
+                        record.mode === 'retur' || record.mode === 'packing'
+                            ? -Number(row.qty || 0)
+                            : Number(row.qty || 0),
                     );
-                    applyRecords(result, transactions, normalize(brandName), brandId, row =>
-                        -Number(row.qty || 0)
+                    applyRecords(
+                        result,
+                        transactions,
+                        normalize(brandName),
+                        brandId,
+                        (row) => -Number(row.qty || 0),
                     );
                     return result[key] || 0;
                 }
@@ -572,11 +649,11 @@ html, body { background: #ffffff !important; }}</style>
                 function brand(brandId) {
                     const result = {};
                     applyRecords(result, inputs, '', brandId, (row, record) =>
-                        (record.mode === 'retur' || record.mode === 'packing') ? -Number(row.qty || 0) : Number(row.qty || 0)
+                        record.mode === 'retur' || record.mode === 'packing'
+                            ? -Number(row.qty || 0)
+                            : Number(row.qty || 0),
                     );
-                    applyRecords(result, transactions, '', brandId, row =>
-                        -Number(row.qty || 0)
-                    );
+                    applyRecords(result, transactions, '', brandId, (row) => -Number(row.qty || 0));
                     return result;
                 }
 
@@ -594,20 +671,27 @@ html, body { background: #ffffff !important; }}</style>
                         }
 
                         const map = stockByBrand.get(brandId);
-                        (record.items || []).forEach(row => {
+                        (record.items || []).forEach((row) => {
                             const key = variantKey(record.model, row.warna, row.ukuran);
                             map[key] = (map[key] || 0) + amount(row, record);
                         });
                     }
 
-                    inputs.forEach(record => addRecord(record, (row, record) =>
-                        (record.mode === 'retur' || record.mode === 'packing') ? -Number(row.qty || 0) : Number(row.qty || 0)
-                    , true));
-                    transactions.forEach(record => addRecord(record, row =>
-                        -Number(row.qty || 0)
-                    , false));
+                    inputs.forEach((record) =>
+                        addRecord(
+                            record,
+                            (row, record) =>
+                                record.mode === 'retur' || record.mode === 'packing'
+                                    ? -Number(row.qty || 0)
+                                    : Number(row.qty || 0),
+                            true,
+                        ),
+                    );
+                    transactions.forEach((record) =>
+                        addRecord(record, (row) => -Number(row.qty || 0), false),
+                    );
 
-                    return brands.map(currentBrand => {
+                    return brands.map((currentBrand) => {
                         const stock = stockByBrand.get(currentBrand.id) || {};
                         return {
                             ...currentBrand,
@@ -642,7 +726,7 @@ html, body { background: #ffffff !important; }}</style>
                 const entry = {
                     name,
                     durationMs: Math.round((performance.now() - startedAt) * 100) / 100,
-                    ...(metadata || {})
+                    ...(metadata || {}),
                 };
                 measures.push(entry);
                 marks.delete(name);
@@ -650,7 +734,7 @@ html, body { background: #ffffff !important; }}</style>
             }
 
             function report() {
-                return measures.map(entry => ({ ...entry }));
+                return measures.map((entry) => ({ ...entry }));
             }
 
             function log(entry) {
@@ -670,7 +754,7 @@ html, body { background: #ffffff !important; }}</style>
             const MASTER_KEYS = ['vendor', 'brand', 'model', 'warna', 'ukuran'];
 
             function create() {
-                const masterData = Object.fromEntries(MASTER_KEYS.map(key => [key, []]));
+                const masterData = Object.fromEntries(MASTER_KEYS.map((key) => [key, []]));
                 const appData = {
                     riwayatInput: [],
                     riwayatTransaksi: [],
@@ -682,8 +766,12 @@ html, body { background: #ffffff !important; }}</style>
                     masterData,
                     appData,
                     reset() {
-                        MASTER_KEYS.forEach(key => { masterData[key].length = 0; });
-                        Object.keys(appData).forEach(key => { appData[key].length = 0; });
+                        MASTER_KEYS.forEach((key) => {
+                            masterData[key].length = 0;
+                        });
+                        Object.keys(appData).forEach((key) => {
+                            appData[key].length = 0;
+                        });
                     },
                 };
             }
@@ -700,7 +788,7 @@ html, body { background: #ffffff !important; }}</style>
             function getStorage() {
                 try {
                     return global.localStorage;
-                } catch (error) {
+                } catch {
                     return null;
                 }
             }
@@ -711,7 +799,7 @@ html, body { background: #ffffff !important; }}</style>
                 try {
                     const value = storage.getItem(key);
                     return value == null ? fallback : value;
-                } catch (error) {
+                } catch {
                     return fallback;
                 }
             }
@@ -722,7 +810,7 @@ html, body { background: #ffffff !important; }}</style>
                 try {
                     storage.setItem(key, String(value));
                     return true;
-                } catch (error) {
+                } catch {
                     return false;
                 }
             }
@@ -731,7 +819,7 @@ html, body { background: #ffffff !important; }}</style>
                 try {
                     const value = get(key, null);
                     return value == null ? fallback : JSON.parse(value);
-                } catch (error) {
+                } catch {
                     return fallback;
                 }
             }
@@ -739,7 +827,7 @@ html, body { background: #ffffff !important; }}</style>
             function setJson(key, value) {
                 try {
                     return set(key, JSON.stringify(value));
-                } catch (error) {
+                } catch {
                     return false;
                 }
             }
@@ -780,7 +868,7 @@ html, body { background: #ffffff !important; }}</style>
             }
 
             function delegate(root, eventName, selector, handler) {
-                return on(root, eventName, event => {
+                return on(root, eventName, (event) => {
                     const target = event.target.closest(selector);
                     if (target && root.contains(target)) handler(event, target);
                 });
@@ -816,7 +904,7 @@ html, body { background: #ffffff !important; }}</style>
 
             function mergeItems(items) {
                 const merged = new Map();
-                (items || []).forEach(item => {
+                (items || []).forEach((item) => {
                     const warna = String(item?.warna || '').trim();
                     const ukuran = String(item?.ukuran || '').trim();
                     const key = `${warna}||${ukuran}`;
@@ -866,17 +954,21 @@ html, body { background: #ffffff !important; }}</style>
 
             function validateName(value, label = 'Nama') {
                 const name = normalizeName(value);
-                return name ? { valid: true, value: name } : {
-                    valid: false,
-                    value: '',
-                    message: `${label} tidak boleh kosong!`,
-                };
+                return name
+                    ? { valid: true, value: name }
+                    : {
+                          valid: false,
+                          value: '',
+                          message: `${label} tidak boleh kosong!`,
+                      };
             }
 
-            function isDuplicate(rows, value, getName = row => row?.nama, ignoreId = null) {
+            function isDuplicate(rows, value, getName = (row) => row?.nama, ignoreId = null) {
                 const target = normalizeName(value).toLocaleUpperCase();
-                return (rows || []).some(row => row?.id !== ignoreId
-                    && normalizeName(getName(row)).toLocaleUpperCase() === target);
+                return (rows || []).some(
+                    (row) =>
+                        row?.id !== ignoreId && normalizeName(getName(row)).toLocaleUpperCase() === target,
+                );
             }
 
             function parseMoney(value) {
@@ -894,7 +986,11 @@ html, body { background: #ffffff !important; }}</style>
             'use strict';
 
             function sourceOf(expense) {
-                return String(expense?.sumber || 'ADMIN').trim().toUpperCase() || 'ADMIN';
+                return (
+                    String(expense?.sumber || 'ADMIN')
+                        .trim()
+                        .toUpperCase() || 'ADMIN'
+                );
             }
 
             function amount(expense) {
@@ -903,19 +999,22 @@ html, body { background: #ffffff !important; }}</style>
             }
 
             function totals(expenses) {
-                return (expenses || []).reduce((summary, expense) => {
-                    const source = sourceOf(expense);
-                    const value = amount(expense);
-                    summary.total += value;
-                    summary[source] = (summary[source] || 0) + value;
-                    return summary;
-                }, { total: 0, ADMIN: 0, OWNER: 0 });
+                return (expenses || []).reduce(
+                    (summary, expense) => {
+                        const source = sourceOf(expense);
+                        const value = amount(expense);
+                        summary.total += value;
+                        summary[source] = (summary[source] || 0) + value;
+                        return summary;
+                    },
+                    { total: 0, ADMIN: 0, OWNER: 0 },
+                );
             }
 
             function filterBySource(expenses, source) {
                 if (!source || source === 'semua') return [...(expenses || [])];
                 const normalized = String(source).toUpperCase();
-                return (expenses || []).filter(expense => sourceOf(expense) === normalized);
+                return (expenses || []).filter((expense) => sourceOf(expense) === normalized);
             }
 
             global.RPExpenseRules = { sourceOf, amount, totals, filterBySource };
@@ -975,9 +1074,11 @@ html, body { background: #ffffff !important; }}</style>
 
             function brandFromServerMap(serverMap, brands, brandId) {
                 if (!serverMap) return null;
-                const brand = (brands || []).find(item => item.id == brandId);
+                const brand = (brands || []).find((item) => item.id == brandId);
                 if (!brand) return {};
-                const brandKey = String(brand.nama || '').trim().toUpperCase();
+                const brandKey = String(brand.nama || '')
+                    .trim()
+                    .toUpperCase();
                 const result = {};
                 serverMap.forEach((quantity, key) => {
                     const parts = key.split('||');
@@ -999,8 +1100,10 @@ html, body { background: #ffffff !important; }}</style>
                         models.get(brand).add(parts[1]);
                     }
                 });
-                return (brands || []).map(brand => {
-                    const key = String(brand.nama || '').trim().toUpperCase();
+                return (brands || []).map((brand) => {
+                    const key = String(brand.nama || '')
+                        .trim()
+                        .toUpperCase();
                     return {
                         ...brand,
                         total: totals.get(key) || 0,
@@ -1027,13 +1130,16 @@ html, body { background: #ffffff !important; }}</style>
                 let keluar = 0;
                 const models = new Set();
 
-                inputs.forEach(record => {
+                inputs.forEach((record) => {
                     if (record.model) models.add(String(record.model).trim().toUpperCase());
-                    const quantity = (record.items || []).reduce((sum, item) => sum + (Number(item.qty) || 0), 0);
+                    const quantity = (record.items || []).reduce(
+                        (sum, item) => sum + (Number(item.qty) || 0),
+                        0,
+                    );
                     if (record.mode === 'retur' || record.mode === 'packing') retur += quantity;
                     else masuk += quantity;
                 });
-                transactions.forEach(record => {
+                transactions.forEach((record) => {
                     keluar += (record.items || []).reduce((sum, item) => sum + (Number(item.qty) || 0), 0);
                 });
                 return { masuk, retur, keluar, modelCount: models.size };
@@ -1055,16 +1161,18 @@ html, body { background: #ffffff !important; }}</style>
 
             function visibleBrands(brands) {
                 return [...(brands || [])]
-                    .filter(brand => Number(brand.total) > 0)
+                    .filter((brand) => Number(brand.total) > 0)
                     .sort((left, right) => {
                         if (right.total !== left.total) return right.total - left.total;
-                        return String(left.nama || '').localeCompare(String(right.nama || ''), 'id', { sensitivity: 'base' });
+                        return String(left.nama || '').localeCompare(String(right.nama || ''), 'id', {
+                            sensitivity: 'base',
+                        });
                     });
             }
 
             function vendorSummary(transactions) {
                 const byVendor = new Map();
-                (transactions || []).forEach(transaction => {
+                (transactions || []).forEach((transaction) => {
                     const vendor = transaction.vendor || '';
                     if (!byVendor.has(vendor)) byVendor.set(vendor, { lunasNominal: 0, credit: 0 });
                     const summary = byVendor.get(vendor);
@@ -1073,7 +1181,9 @@ html, body { background: #ffffff !important; }}</style>
                     else summary.credit += 1;
                 });
                 return [...byVendor.entries()]
-                    .sort(([left], [right]) => String(left).localeCompare(String(right), 'id', { sensitivity: 'base' }))
+                    .sort(([left], [right]) =>
+                        String(left).localeCompare(String(right), 'id', { sensitivity: 'base' }),
+                    )
                     .map(([nama, summary]) => ({ nama, ...summary }));
             }
 
@@ -1099,10 +1209,16 @@ html, body { background: #ffffff !important; }}</style>
                 const rows = transactions || [];
                 return {
                     count: rows.length,
-                    totalNominal: rows.reduce((sum, transaction) => sum + global.RPTransactionRules.total(transaction), 0),
+                    totalNominal: rows.reduce(
+                        (sum, transaction) => sum + global.RPTransactionRules.total(transaction),
+                        0,
+                    ),
                     creditNominal: rows
                         .filter(global.RPTransactionRules.isCredit)
-                        .reduce((sum, transaction) => sum + global.RPTransactionRules.total(transaction), 0),
+                        .reduce(
+                            (sum, transaction) => sum + global.RPTransactionRules.total(transaction),
+                            0,
+                        ),
                     settledCount: rows.filter(global.RPTransactionRules.isSettled).length,
                 };
             }
@@ -1117,16 +1233,34 @@ html, body { background: #ffffff !important; }}</style>
             'use strict';
 
             const tables = [
-                'vendor', 'brand', 'model', 'warna', 'ukuran', 'pengaturan',
-                'riwayat_input', 'riwayat_input_item', 'transaksi', 'transaksi_item',
-                'pelunasan', 'beban_operasional',
+                'vendor',
+                'brand',
+                'model',
+                'warna',
+                'ukuran',
+                'pengaturan',
+                'riwayat_input',
+                'riwayat_input_item',
+                'transaksi',
+                'transaksi_item',
+                'pelunasan',
+                'beban_operasional',
             ];
 
             const groups = {
-                vendor: 'vendor', brand: 'brand', model: 'model', warna: 'warna', ukuran: 'ukuran',
-                pengaturan: 'pengaturan', riwayat_input: 'riwayatInput', riwayat_input_item: 'riwayatInput',
-                transaksi: 'transaksi', transaksi_item: 'transaksi', pelunasan: 'pelunasan',
-                bayar_sebagian: 'bayarSebagian', beban_operasional: 'bebanOperasional',
+                vendor: 'vendor',
+                brand: 'brand',
+                model: 'model',
+                warna: 'warna',
+                ukuran: 'ukuran',
+                pengaturan: 'pengaturan',
+                riwayat_input: 'riwayatInput',
+                riwayat_input_item: 'riwayatInput',
+                transaksi: 'transaksi',
+                transaksi_item: 'transaksi',
+                pelunasan: 'pelunasan',
+                bayar_sebagian: 'bayarSebagian',
+                beban_operasional: 'bebanOperasional',
             };
 
             global.RPRealtimeConfig = { tables, groups };
@@ -1145,18 +1279,41 @@ html, body { background: #ffffff !important; }}</style>
                 return {
                     pesanan: {
                         setPaymentStatus: (orderCode, status) =>
-                            client.from(pesananTable).update({ status_bayar: status }).eq('order_code', orderCode),
+                            client
+                                .from(pesananTable)
+                                .update({ status_bayar: status })
+                                .eq('order_code', orderCode),
                         confirm: (orderCode) =>
-                            client.from(pesananTable).update({ stage: 1 }).eq('order_code', orderCode).select('id'),
+                            client
+                                .from(pesananTable)
+                                .update({ stage: 1 })
+                                .eq('order_code', orderCode)
+                                .select('id'),
                         markPrepared: (orderCode) =>
-                            client.from(pesananTable).update({ disiapkan_selesai: true }).eq('order_code', orderCode),
+                            client
+                                .from(pesananTable)
+                                .update({ disiapkan_selesai: true })
+                                .eq('order_code', orderCode),
                         listWaiting: () =>
-                            client.from(pesananTable).select('id, order_code, disiapkan_selesai').eq('stage', 0).or('disiapkan_selesai.eq.false,disiapkan_selesai.is.null'),
+                            client
+                                .from(pesananTable)
+                                .select('id, order_code, disiapkan_selesai')
+                                .eq('stage', 0)
+                                .or('disiapkan_selesai.eq.false,disiapkan_selesai.is.null'),
                         listWaitingWithStage: () =>
-                            client.from(pesananTable).select('id, order_code, stage, disiapkan_selesai').eq('stage', 0).or('disiapkan_selesai.eq.false,disiapkan_selesai.is.null'),
+                            client
+                                .from(pesananTable)
+                                .select('id, order_code, stage, disiapkan_selesai')
+                                .eq('stage', 0)
+                                .or('disiapkan_selesai.eq.false,disiapkan_selesai.is.null'),
                         listActiveOrders: () =>
-                            client.from(pesananTable).select('order_code, items, note, stage, created_at, disiapkan_selesai, priority_items')
-                                .eq('stage', 0).order('created_at', { ascending: false }),
+                            client
+                                .from(pesananTable)
+                                .select(
+                                    'order_code, items, note, stage, created_at, disiapkan_selesai, priority_items',
+                                )
+                                .eq('stage', 0)
+                                .order('created_at', { ascending: false }),
                         updateItems: (orderCode, items) =>
                             client.from(pesananTable).update({ items }).eq('order_code', orderCode),
                     },
@@ -1167,9 +1324,9 @@ html, body { background: #ffffff !important; }}</style>
                     produksi: {
                         removeBatch: (batchCode) =>
                             client.from('produksi_batch').delete().eq('batch_code', batchCode),
-                        upsertProductMetadata: models =>
+                        upsertProductMetadata: (models) =>
                             client.from('pesanan_produk_meta').upsert(
-                                models.map(model => ({ model_id: model.id, aktif: false })),
+                                models.map((model) => ({ model_id: model.id, aktif: false })),
                                 { onConflict: 'model_id' },
                             ),
                     },

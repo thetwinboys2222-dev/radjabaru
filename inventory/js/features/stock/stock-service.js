@@ -21,9 +21,11 @@
 
     function brandFromServerMap(serverMap, brands, brandId) {
         if (!serverMap) return null;
-        const brand = (brands || []).find(item => item.id == brandId);
+        const brand = (brands || []).find((item) => item.id == brandId);
         if (!brand) return {};
-        const brandKey = String(brand.nama || '').trim().toUpperCase();
+        const brandKey = String(brand.nama || '')
+            .trim()
+            .toUpperCase();
         const result = {};
         serverMap.forEach((quantity, key) => {
             const parts = key.split('||');
@@ -45,8 +47,10 @@
                 models.get(brand).add(parts[1]);
             }
         });
-        return (brands || []).map(brand => {
-            const key = String(brand.nama || '').trim().toUpperCase();
+        return (brands || []).map((brand) => {
+            const key = String(brand.nama || '')
+                .trim()
+                .toUpperCase();
             return {
                 ...brand,
                 total: totals.get(key) || 0,
@@ -73,13 +77,16 @@
         let keluar = 0;
         const models = new Set();
 
-        inputs.forEach(record => {
+        inputs.forEach((record) => {
             if (record.model) models.add(String(record.model).trim().toUpperCase());
-            const quantity = (record.items || []).reduce((sum, item) => sum + (Number(item.qty) || 0), 0);
+            const quantity = (record.items || []).reduce(
+                (sum, item) => sum + (Number(item.qty) || 0),
+                0,
+            );
             if (record.mode === 'retur' || record.mode === 'packing') retur += quantity;
             else masuk += quantity;
         });
-        transactions.forEach(record => {
+        transactions.forEach((record) => {
             keluar += (record.items || []).reduce((sum, item) => sum + (Number(item.qty) || 0), 0);
         });
         return { masuk, retur, keluar, modelCount: models.size };

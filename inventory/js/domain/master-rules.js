@@ -8,17 +8,21 @@
 
     function validateName(value, label = 'Nama') {
         const name = normalizeName(value);
-        return name ? { valid: true, value: name } : {
-            valid: false,
-            value: '',
-            message: `${label} tidak boleh kosong!`,
-        };
+        return name
+            ? { valid: true, value: name }
+            : {
+                  valid: false,
+                  value: '',
+                  message: `${label} tidak boleh kosong!`,
+              };
     }
 
-    function isDuplicate(rows, value, getName = row => row?.nama, ignoreId = null) {
+    function isDuplicate(rows, value, getName = (row) => row?.nama, ignoreId = null) {
         const target = normalizeName(value).toLocaleUpperCase();
-        return (rows || []).some(row => row?.id !== ignoreId
-            && normalizeName(getName(row)).toLocaleUpperCase() === target);
+        return (rows || []).some(
+            (row) =>
+                row?.id !== ignoreId && normalizeName(getName(row)).toLocaleUpperCase() === target,
+        );
     }
 
     function parseMoney(value) {

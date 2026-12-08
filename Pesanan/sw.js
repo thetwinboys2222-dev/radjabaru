@@ -15,15 +15,16 @@ const APP_SHELL = [
   './icon-192.png',
   './icon-256.png',
   './icon-384.png',
-  './icon-512.png'
+  './icon-512.png',
 ];
 
 self.addEventListener('install', (event) => {
   console.log('[SW] Install event — caching app shell');
   event.waitUntil(
-    caches.open(CACHE_VERSION)
+    caches
+      .open(CACHE_VERSION)
       .then((cache) => cache.addAll(APP_SHELL))
-      .catch((err) => console.warn('[SW] Cache fail:', err))
+      .catch((err) => console.warn('[SW] Cache fail:', err)),
   );
   self.skipWaiting(); // Langsung aktif tanpa tunggu tab lama ditutup
 });
@@ -32,7 +33,8 @@ self.addEventListener('activate', (event) => {
   console.log('[SW] Activate event — cleanup old caches');
   event.waitUntil(
     // Hapus SEMUA cache lama (tidak hanya beda versi)
-    caches.keys()
+    caches
+      .keys()
       .then((keys) => {
         const toDelete = keys.filter((k) => k !== CACHE_VERSION && k !== RUNTIME_CACHE);
         console.log('[SW] Deleting old caches:', toDelete);
@@ -42,7 +44,7 @@ self.addEventListener('activate', (event) => {
         // Jangan mengirim notifikasi update dari event activate.
         // activate juga terjadi saat instalasi pertama dan saat SW mengambil alih
         // tab, bukan hanya ketika ada versi aplikasi baru.
-      })
+      }),
   );
   self.clients.claim(); // Langsung kontrol semua client existing
 });
@@ -65,7 +67,7 @@ self.addEventListener('fetch', (event) => {
           }
           return res;
         })
-        .catch(() => caches.match(req) || new Response('{}', { status: 503 }))
+        .catch(() => caches.match(req) || new Response('{}', { status: 503 })),
     );
     return;
   }
@@ -81,10 +83,10 @@ self.addEventListener('fetch', (event) => {
           }
           return res;
         }),
-        new Promise((resolve) => setTimeout(resolve, 5000)) // 5s timeout
+        new Promise((resolve) => setTimeout(resolve, 5000)), // 5s timeout
       ])
         .catch(() => caches.match(req))
-        .then((res) => res || caches.match('./index.html'))
+        .then((res) => res || caches.match('./index.html')),
     );
     return;
   }
@@ -100,6 +102,6 @@ self.addEventListener('fetch', (event) => {
         }
         return res;
       })
-      .catch(() => caches.match(req))
+      .catch(() => caches.match(req)),
   );
 });

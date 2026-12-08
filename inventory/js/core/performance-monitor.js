@@ -15,7 +15,7 @@
         const entry = {
             name,
             durationMs: Math.round((performance.now() - startedAt) * 100) / 100,
-            ...(metadata || {})
+            ...(metadata || {}),
         };
         measures.push(entry);
         marks.delete(name);
@@ -23,7 +23,7 @@
     }
 
     function report() {
-        return measures.map(entry => ({ ...entry }));
+        return measures.map((entry) => ({ ...entry }));
     }
 
     function log(entry) {

@@ -5,7 +5,7 @@
     function getStorage() {
         try {
             return global.localStorage;
-        } catch (error) {
+        } catch {
             return null;
         }
     }
@@ -16,7 +16,7 @@
         try {
             const value = storage.getItem(key);
             return value == null ? fallback : value;
-        } catch (error) {
+        } catch {
             return fallback;
         }
     }
@@ -27,7 +27,7 @@
         try {
             storage.setItem(key, String(value));
             return true;
-        } catch (error) {
+        } catch {
             return false;
         }
     }
@@ -36,7 +36,7 @@
         try {
             const value = get(key, null);
             return value == null ? fallback : JSON.parse(value);
-        } catch (error) {
+        } catch {
             return fallback;
         }
     }
@@ -44,7 +44,7 @@
     function setJson(key, value) {
         try {
             return set(key, JSON.stringify(value));
-        } catch (error) {
+        } catch {
             return false;
         }
     }

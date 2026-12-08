@@ -1,0 +1,25 @@
+{
+  "name": "radjabaru",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Pusat aplikasi operasional Radja Production",
+  "type": "commonjs",
+  "scripts": {
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "format": "prettier --write \"**/*.js\"",
+    "format:check": "prettier --check \"**/*.js\"",
+    "sync": "node tools/sync-inline.js",
+    "sync:pegawai": "node tools/sync-inline.js pegawai",
+    "sync:payroll": "node tools/sync-inline.js payroll",
+    "sync:pesanan": "node tools/sync-inline.js Pesanan",
+    "quality": "node tools/quality-check.js",
+    "check": "npm run quality && npm run lint && npm run format:check"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.0",
+    "eslint": "^10.0.0",
+    "globals": "^16.0.0",
+    "prettier": "^3.0.0"
+  }
+}

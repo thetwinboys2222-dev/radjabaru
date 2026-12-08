@@ -3,16 +3,34 @@
     'use strict';
 
     const tables = [
-        'vendor', 'brand', 'model', 'warna', 'ukuran', 'pengaturan',
-        'riwayat_input', 'riwayat_input_item', 'transaksi', 'transaksi_item',
-        'pelunasan', 'beban_operasional',
+        'vendor',
+        'brand',
+        'model',
+        'warna',
+        'ukuran',
+        'pengaturan',
+        'riwayat_input',
+        'riwayat_input_item',
+        'transaksi',
+        'transaksi_item',
+        'pelunasan',
+        'beban_operasional',
     ];
 
     const groups = {
-        vendor: 'vendor', brand: 'brand', model: 'model', warna: 'warna', ukuran: 'ukuran',
-        pengaturan: 'pengaturan', riwayat_input: 'riwayatInput', riwayat_input_item: 'riwayatInput',
-        transaksi: 'transaksi', transaksi_item: 'transaksi', pelunasan: 'pelunasan',
-        bayar_sebagian: 'bayarSebagian', beban_operasional: 'bebanOperasional',
+        vendor: 'vendor',
+        brand: 'brand',
+        model: 'model',
+        warna: 'warna',
+        ukuran: 'ukuran',
+        pengaturan: 'pengaturan',
+        riwayat_input: 'riwayatInput',
+        riwayat_input_item: 'riwayatInput',
+        transaksi: 'transaksi',
+        transaksi_item: 'transaksi',
+        pelunasan: 'pelunasan',
+        bayar_sebagian: 'bayarSebagian',
+        beban_operasional: 'bebanOperasional',
     };
 
     global.RPRealtimeConfig = { tables, groups };

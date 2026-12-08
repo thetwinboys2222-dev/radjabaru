@@ -6,18 +6,20 @@ const { test } = require('node:test');
 
 function loadBrowserModule(relativePath) {
   const context = { window: {}, performance: { now: () => 0 } };
-  vm.runInNewContext(
-    fs.readFileSync(path.join(__dirname, '..', relativePath), 'utf8'),
-    context,
-    { filename: relativePath },
-  );
+  vm.runInNewContext(fs.readFileSync(path.join(__dirname, '..', relativePath), 'utf8'), context, {
+    filename: relativePath,
+  });
   return context.window;
 }
 
 test('data mappers handle empty input and unsafe group keys', () => {
   const { RPDataMappers } = loadBrowserModule('js/data/data-mappers.js');
   assert.deepEqual(JSON.parse(JSON.stringify(RPDataMappers.mapMasterData({}, null))), {
-    vendor: [], brand: [], model: [], warna: [], ukuran: [],
+    vendor: [],
+    brand: [],
+    model: [],
+    warna: [],
+    ukuran: [],
   });
 
   const result = RPDataMappers.mapInputHistory(
@@ -30,14 +32,15 @@ test('data mappers handle empty input and unsafe group keys', () => {
 
 test('supabase repository paginates rows in safe chunks', async () => {
   const ranges = [];
-  const pages = [
-    [{ id: 1 }, { id: 2 }],
-    [{ id: 3 }],
-  ];
+  const pages = [[{ id: 1 }, { id: 2 }], [{ id: 3 }]];
   const client = {
     from: () => ({
-      select() { return this; },
-      order() { return this; },
+      select() {
+        return this;
+      },
+      order() {
+        return this;
+      },
       range(from, to) {
         ranges.push([from, to]);
         return Promise.resolve({ data: pages[ranges.length - 1] || [], error: null });
@@ -49,7 +52,10 @@ test('supabase repository paginates rows in safe chunks', async () => {
   const rows = await repository.rows('riwayat_input', '*', { pageSize: 2 });
 
   assert.deepEqual(JSON.parse(JSON.stringify(rows)), [{ id: 1 }, { id: 2 }, { id: 3 }]);
-  assert.deepEqual(JSON.parse(JSON.stringify(ranges)), [[0, 1], [2, 3]]);
+  assert.deepEqual(JSON.parse(JSON.stringify(ranges)), [
+    [0, 1],
+    [2, 3],
+  ]);
 });
 
 test('stock calculator applies input, return, packing, and transaction signs', () => {
@@ -58,8 +64,18 @@ test('stock calculator applies input, return, packing, and transaction signs', (
     masterData: { brand: [{ id: 7, nama: 'Radja' }] },
     appData: {
       riwayatInput: [
-        { brand: 'RADJA', model: 'Kaos', mode: 'masuk', items: [{ warna: 'Hitam', ukuran: 'M', qty: 10 }] },
-        { brand: 'Radja', model: 'Kaos', mode: 'retur', items: [{ warna: 'Hitam', ukuran: 'M', qty: 2 }] },
+        {
+          brand: 'RADJA',
+          model: 'Kaos',
+          mode: 'masuk',
+          items: [{ warna: 'Hitam', ukuran: 'M', qty: 10 }],
+        },
+        {
+          brand: 'Radja',
+          model: 'Kaos',
+          mode: 'retur',
+          items: [{ warna: 'Hitam', ukuran: 'M', qty: 2 }],
+        },
       ],
       riwayatTransaksi: [
         { brand: 'radja', model: 'Kaos', items: [{ warna: 'Hitam', ukuran: 'M', qty: 3 }] },
@@ -74,12 +90,14 @@ test('stock calculator applies input, return, packing, and transaction signs', (
 
 test('storage adapter falls back safely and serializes JSON values', () => {
   const values = new Map();
-  const context = { window: {
-    localStorage: {
-      getItem: key => values.has(key) ? values.get(key) : null,
-      setItem: (key, value) => values.set(key, value),
+  const context = {
+    window: {
+      localStorage: {
+        getItem: (key) => (values.has(key) ? values.get(key) : null),
+        setItem: (key, value) => values.set(key, value),
+      },
     },
-  } };
+  };
   vm.runInNewContext(
     fs.readFileSync(path.join(__dirname, '..', 'js/core/storage.js'), 'utf8'),
     context,
@@ -88,7 +106,10 @@ test('storage adapter falls back safely and serializes JSON values', () => {
 
   assert.equal(context.window.RPStorage.get('missing', 'fallback'), 'fallback');
   assert.equal(context.window.RPStorage.setJson('preferences', { compact: true }), true);
-  assert.deepEqual(JSON.parse(JSON.stringify(context.window.RPStorage.getJson('preferences', {}))), { compact: true });
+  assert.deepEqual(
+    JSON.parse(JSON.stringify(context.window.RPStorage.getJson('preferences', {}))),
+    { compact: true },
+  );
 });
 
 test('app state exposes a stable, resettable state boundary', () => {
@@ -100,7 +121,13 @@ test('app state exposes a stable, resettable state boundary', () => {
 
   assert.equal(state.masterData.brand.length, 0);
   assert.equal(state.appData.riwayatTransaksi.length, 0);
-  assert.deepEqual(JSON.parse(JSON.stringify(RPAppState.MASTER_KEYS)), ['vendor', 'brand', 'model', 'warna', 'ukuran']);
+  assert.deepEqual(JSON.parse(JSON.stringify(RPAppState.MASTER_KEYS)), [
+    'vendor',
+    'brand',
+    'model',
+    'warna',
+    'ukuran',
+  ]);
 });
 
 test('DOM helpers tolerate missing elements and update existing nodes', () => {
@@ -109,14 +136,12 @@ test('DOM helpers tolerate missing elements and update existing nodes', () => {
     window: {},
     document: {
       querySelector: () => null,
-      getElementById: id => nodes.get(id) || null,
+      getElementById: (id) => nodes.get(id) || null,
     },
   };
-  vm.runInNewContext(
-    fs.readFileSync(path.join(__dirname, '..', 'js/ui/dom.js'), 'utf8'),
-    context,
-    { filename: 'js/ui/dom.js' },
-  );
+  vm.runInNewContext(fs.readFileSync(path.join(__dirname, '..', 'js/ui/dom.js'), 'utf8'), context, {
+    filename: 'js/ui/dom.js',
+  });
 
   context.window.RPDom.setText('status', 'READY');
   context.window.RPDom.setVisible('status', false);
@@ -153,7 +178,10 @@ test('stock service maps server aggregates by brand', () => {
     ['RADJA||KAOS||PUTIH||M', -1],
     ['LAIN||TOPI||HITAM||L', 8],
   ]);
-  const brands = [{ id: 1, nama: 'Radja' }, { id: 2, nama: 'Lain' }];
+  const brands = [
+    { id: 1, nama: 'Radja' },
+    { id: 2, nama: 'Lain' },
+  ];
   const radja = context.RPStockService.brandFromServerMap(serverMap, brands, 1);
   const totals = context.RPStockService.allBrandsFromServerMap(serverMap, brands);
 
@@ -178,12 +206,23 @@ test('stock service calculates dashboard totals locally and from RPC data', () =
       riwayatTransaksi: [{ items: [{ qty: 2 }] }],
     },
   };
+  assert.deepEqual(JSON.parse(JSON.stringify(context.RPStockService.dashboardTotals(snapshot))), {
+    masuk: 5,
+    retur: 1,
+    keluar: 2,
+    modelCount: 1,
+  });
   assert.deepEqual(
-    JSON.parse(JSON.stringify(context.RPStockService.dashboardTotals(snapshot))),
-    { masuk: 5, retur: 1, keluar: 2, modelCount: 1 },
-  );
-  assert.deepEqual(
-    JSON.parse(JSON.stringify(context.RPStockService.dashboardTotals(snapshot, { masuk: 10, retur: 2, keluar: 4, totalModel: 3 }))),
+    JSON.parse(
+      JSON.stringify(
+        context.RPStockService.dashboardTotals(snapshot, {
+          masuk: 10,
+          retur: 2,
+          keluar: 4,
+          totalModel: 3,
+        }),
+      ),
+    ),
     { masuk: 10, retur: 2, keluar: 4, modelCount: 3 },
   );
 });
@@ -210,8 +249,11 @@ test('stock view builds stable brand and vendor view models', () => {
     { vendor: 'A', status: 'credit', harga: 20, items: [{ qty: 1 }] },
   ]);
 
-  assert.deepEqual(JSON.parse(JSON.stringify(brands.map(brand => brand.nama))), ['Alpha', 'Zeta']);
-  assert.deepEqual(JSON.parse(JSON.stringify(vendors.map(vendor => vendor.nama))), ['A', 'B']);
+  assert.deepEqual(JSON.parse(JSON.stringify(brands.map((brand) => brand.nama))), [
+    'Alpha',
+    'Zeta',
+  ]);
+  assert.deepEqual(JSON.parse(JSON.stringify(vendors.map((vendor) => vendor.nama))), ['A', 'B']);
   assert.equal(vendors[1].lunasNominal, 20);
 });
 
@@ -224,10 +266,14 @@ test('transaction rules normalize quantity and monetary totals', () => {
   assert.equal(RPTransactionRules.isCredit(transaction), true);
   assert.equal(RPTransactionRules.isSettled(transaction), false);
   assert.deepEqual(
-    JSON.parse(JSON.stringify(RPTransactionRules.mergeItems([
-      { warna: 'Hitam', ukuran: 'M', qty: 2 },
-      { warna: ' Hitam ', ukuran: 'M', qty: '3' },
-    ]))),
+    JSON.parse(
+      JSON.stringify(
+        RPTransactionRules.mergeItems([
+          { warna: 'Hitam', ukuran: 'M', qty: 2 },
+          { warna: ' Hitam ', ukuran: 'M', qty: '3' },
+        ]),
+      ),
+    ),
     [{ warna: 'Hitam', ukuran: 'M', qty: 5 }],
   );
 });
@@ -235,7 +281,10 @@ test('transaction rules normalize quantity and monetary totals', () => {
 test('transaction view groups vendors and calculates metrics', () => {
   const context = loadBrowserModule('js/domain/transaction-rules.js');
   vm.runInNewContext(
-    fs.readFileSync(path.join(__dirname, '..', 'js/features/transactions/transaction-view.js'), 'utf8'),
+    fs.readFileSync(
+      path.join(__dirname, '..', 'js/features/transactions/transaction-view.js'),
+      'utf8',
+    ),
     { window: context },
     { filename: 'js/features/transactions/transaction-view.js' },
   );
@@ -273,13 +322,19 @@ test('master rules normalize and validate master-data input', () => {
   const { RPMasterRules } = loadBrowserModule('js/domain/master-rules.js');
   const rows = [{ id: 1, nama: 'Radja' }];
 
-  assert.deepEqual(JSON.parse(JSON.stringify(RPMasterRules.validateName('  Brand Baru  ', 'Brand'))), {
-    valid: true,
-    value: 'Brand Baru',
-  });
+  assert.deepEqual(
+    JSON.parse(JSON.stringify(RPMasterRules.validateName('  Brand Baru  ', 'Brand'))),
+    {
+      valid: true,
+      value: 'Brand Baru',
+    },
+  );
   assert.equal(RPMasterRules.validateName('   ', 'Brand').valid, false);
   assert.equal(RPMasterRules.isDuplicate(rows, ' radja '), true);
-  assert.equal(RPMasterRules.isDuplicate(rows, 'radja', row => row.nama, 1), false);
+  assert.equal(
+    RPMasterRules.isDuplicate(rows, 'radja', (row) => row.nama, 1),
+    false,
+  );
   assert.equal(RPMasterRules.parseMoney('12.9'), 12);
   assert.equal(RPMasterRules.parseMoney('-5'), 0);
 });
@@ -288,12 +343,30 @@ test('master repository facade delegates master queries consistently', async () 
   const calls = [];
   const repository = {
     master: {
-      vendor: async () => { calls.push('vendor'); return []; },
-      brand: async () => { calls.push('brand'); return []; },
-      model: async () => { calls.push('model'); return []; },
-      warna: async () => { calls.push('warna'); return []; },
-      ukuran: async () => { calls.push('ukuran'); return []; },
-      pengaturan: async () => { calls.push('settings'); return []; },
+      vendor: async () => {
+        calls.push('vendor');
+        return [];
+      },
+      brand: async () => {
+        calls.push('brand');
+        return [];
+      },
+      model: async () => {
+        calls.push('model');
+        return [];
+      },
+      warna: async () => {
+        calls.push('warna');
+        return [];
+      },
+      ukuran: async () => {
+        calls.push('ukuran');
+        return [];
+      },
+      pengaturan: async () => {
+        calls.push('settings');
+        return [];
+      },
     },
   };
   const context = loadBrowserModule('js/data/master-repository.js');
@@ -301,7 +374,14 @@ test('master repository facade delegates master queries consistently', async () 
   await facade.all();
   await facade.settings();
 
-  assert.deepEqual(JSON.parse(JSON.stringify(calls)), ['vendor', 'brand', 'model', 'warna', 'ukuran', 'settings']);
+  assert.deepEqual(JSON.parse(JSON.stringify(calls)), [
+    'vendor',
+    'brand',
+    'model',
+    'warna',
+    'ukuran',
+    'settings',
+  ]);
 });
 
 test('expense rules normalize source, amounts, totals, and filters', () => {
@@ -335,16 +415,24 @@ test('input rules normalize modes and calculate stock deltas', () => {
 test('transaction repository verifies stock through centralized data access', async () => {
   const context = loadBrowserModule('js/domain/input-rules.js');
   const rowsByTable = {
-    riwayat_input_item: [{ qty: 10, riwayat_input: { mode: 'masuk', model: 'Kaos', brand: 'Radja' } }],
+    riwayat_input_item: [
+      { qty: 10, riwayat_input: { mode: 'masuk', model: 'Kaos', brand: 'Radja' } },
+    ],
     transaksi_item: [{ qty: 3, transaksi: { model: 'Kaos', brand: 'Radja' } }],
   };
   const client = {
     from(table) {
       const result = { data: rowsByTable[table], error: null };
       return {
-        select() { return this; },
-        eq() { return this; },
-        then(resolve, reject) { return Promise.resolve(result).then(resolve, reject); },
+        select() {
+          return this;
+        },
+        eq() {
+          return this;
+        },
+        then(resolve, reject) {
+          return Promise.resolve(result).then(resolve, reject);
+        },
       };
     },
   };
@@ -362,11 +450,20 @@ test('maintenance repository batches restore data and delegates cleanup', async 
   const calls = [];
   const repository = {
     writes: {
-      removeWhere: async table => { calls.push(`clear:${table}`); return { error: null }; },
-      insertRaw: async (table, rows) => { calls.push(`insert:${table}:${rows.length}`); return { error: null }; },
+      removeWhere: async (table) => {
+        calls.push(`clear:${table}`);
+        return { error: null };
+      },
+      insertRaw: async (table, rows) => {
+        calls.push(`insert:${table}:${rows.length}`);
+        return { error: null };
+      },
       upsert: async () => ({ error: null }),
     },
-    rpc: async name => { calls.push(name); return null; },
+    rpc: async (name) => {
+      calls.push(name);
+      return null;
+    },
   };
   const context = loadBrowserModule('js/data/maintenance-repository.js');
   const maintenance = context.RPMaintenanceRepository.create(repository);
@@ -374,16 +471,21 @@ test('maintenance repository batches restore data and delegates cleanup', async 
   await maintenance.insertBatch('brand', [{ id: 1 }, { id: 2 }], 1);
   await maintenance.syncSequences();
 
-  assert.equal(calls.filter(call => call.startsWith('clear:')).length, 10);
+  assert.equal(calls.filter((call) => call.startsWith('clear:')).length, 10);
   assert.equal(calls.includes('insert:brand:1'), true);
   assert.equal(calls.includes('fix_id_sequences'), true);
 });
 
 test('inventory repository removes corrupt input details before headers', async () => {
   const calls = [];
-  const repository = { writes: {
-    removeWhere: async (table) => { calls.push(table); return { error: null }; },
-  } };
+  const repository = {
+    writes: {
+      removeWhere: async (table) => {
+        calls.push(table);
+        return { error: null };
+      },
+    },
+  };
   const context = loadBrowserModule('js/data/inventory-repository.js');
   const inventory = context.RPInventoryRepository.create(repository);
   await inventory.removeCorruptInputs([1, 2]);
@@ -392,12 +494,26 @@ test('inventory repository removes corrupt input details before headers', async 
 
 test('input repository exposes header, item, update, and rollback operations', async () => {
   const calls = [];
-  const repository = { writes: {
-    insert: async (table, payload, single) => { calls.push(`insert:${table}:${Boolean(single)}`); return { data: { id: 1 }, error: null }; },
-    update: async table => { calls.push(`update:${table}`); return { error: null }; },
-    remove: async table => { calls.push(`remove:${table}`); return { error: null }; },
-    removeWhere: async table => { calls.push(`removeWhere:${table}`); return { error: null }; },
-  } };
+  const repository = {
+    writes: {
+      insert: async (table, payload, single) => {
+        calls.push(`insert:${table}:${Boolean(single)}`);
+        return { data: { id: 1 }, error: null };
+      },
+      update: async (table) => {
+        calls.push(`update:${table}`);
+        return { error: null };
+      },
+      remove: async (table) => {
+        calls.push(`remove:${table}`);
+        return { error: null };
+      },
+      removeWhere: async (table) => {
+        calls.push(`removeWhere:${table}`);
+        return { error: null };
+      },
+    },
+  };
   const context = loadBrowserModule('js/data/input-repository.js');
   const input = context.RPInputRepository.create(repository);
   await input.insertHeader({ mode: 'masuk' });
@@ -416,11 +532,25 @@ test('input repository exposes header, item, update, and rollback operations', a
 test('expense repository centralizes list, photo, insert, and remove operations', async () => {
   const calls = [];
   const repository = {
-    expenses: { list: async () => { calls.push('list'); return []; } },
-    one: async () => { calls.push('photo'); return null; },
+    expenses: {
+      list: async () => {
+        calls.push('list');
+        return [];
+      },
+    },
+    one: async () => {
+      calls.push('photo');
+      return null;
+    },
     writes: {
-      insert: async () => { calls.push('insert'); return { error: null }; },
-      remove: async () => { calls.push('remove'); return { error: null }; },
+      insert: async () => {
+        calls.push('insert');
+        return { error: null };
+      },
+      remove: async () => {
+        calls.push('remove');
+        return { error: null };
+      },
     },
   };
   const context = loadBrowserModule('js/data/expense-repository.js');

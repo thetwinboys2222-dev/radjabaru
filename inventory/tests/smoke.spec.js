@@ -2,7 +2,7 @@ const { test, expect } = require('@playwright/test');
 
 test('aplikasi terbuka tanpa page error dan elemen utama tampil', async ({ page }) => {
   const pageErrors = [];
-  page.on('pageerror', error => pageErrors.push(error.message));
+  page.on('pageerror', (error) => pageErrors.push(error.message));
 
   await page.goto('/inventory/', { waitUntil: 'domcontentloaded' });
   await expect(page.locator('body')).toBeVisible();
@@ -13,7 +13,12 @@ test('aplikasi terbuka tanpa page error dan elemen utama tampil', async ({ page 
 });
 
 test('asset lokal utama dapat dimuat', async ({ request }) => {
-  for (const path of ['/inventory/index.html', '/inventory/manifest.json', '/inventory/service-worker.js', '/inventory/icon-192.png']) {
+  for (const path of [
+    '/inventory/index.html',
+    '/inventory/manifest.json',
+    '/inventory/service-worker.js',
+    '/inventory/icon-192.png',
+  ]) {
     const response = await request.get(path);
     expect(response.ok(), `${path}: ${response.status()}`).toBeTruthy();
   }
@@ -34,7 +39,7 @@ test('validasi stok menolak warna kosong dan placeholder', async ({ page }) => {
 
 test('koneksi database uji dan navigasi utama berjalan', async ({ page }) => {
   const pageErrors = [];
-  page.on('pageerror', error => pageErrors.push(error.message));
+  page.on('pageerror', (error) => pageErrors.push(error.message));
 
   await page.goto('/inventory/', { waitUntil: 'domcontentloaded' });
   await expect(page.locator('#config-screen')).toBeHidden({ timeout: 20_000 });

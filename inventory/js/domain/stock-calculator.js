@@ -8,7 +8,9 @@
     'use strict';
 
     function normalize(value) {
-        return String(value == null ? '' : value).trim().toUpperCase();
+        return String(value == null ? '' : value)
+            .trim()
+            .toUpperCase();
     }
 
     function create(snapshot) {
@@ -17,9 +19,7 @@
         const brands = masterData.brand || [];
         const inputs = appData.riwayatInput || [];
         const transactions = appData.riwayatTransaksi || [];
-        const brandNameToId = new Map(
-            brands.map(brand => [normalize(brand.nama), brand.id])
-        );
+        const brandNameToId = new Map(brands.map((brand) => [normalize(brand.nama), brand.id]));
 
         function brandMatches(record, brandName, brandId) {
             if (!brandName && !brandId) return true;
@@ -36,9 +36,9 @@
         }
 
         function applyRecords(map, records, brandName, brandId, sign) {
-            records.forEach(record => {
+            records.forEach((record) => {
                 if (!brandMatches(record, brandName, brandId)) return;
-                (record.items || []).forEach(item => {
+                (record.items || []).forEach((item) => {
                     const key = variantKey(record.model, item.warna, item.ukuran);
                     map[key] = (map[key] || 0) + sign(item, record);
                 });
@@ -49,10 +49,16 @@
             const key = variantKey(modelName, warnaName, ukuranName);
             const result = {};
             applyRecords(result, inputs, normalize(brandName), brandId, (row, record) =>
-                (record.mode === 'retur' || record.mode === 'packing') ? -Number(row.qty || 0) : Number(row.qty || 0)
+                record.mode === 'retur' || record.mode === 'packing'
+                    ? -Number(row.qty || 0)
+                    : Number(row.qty || 0),
             );
-            applyRecords(result, transactions, normalize(brandName), brandId, row =>
-                -Number(row.qty || 0)
+            applyRecords(
+                result,
+                transactions,
+                normalize(brandName),
+                brandId,
+                (row) => -Number(row.qty || 0),
             );
             return result[key] || 0;
         }
@@ -60,11 +66,11 @@
         function brand(brandId) {
             const result = {};
             applyRecords(result, inputs, '', brandId, (row, record) =>
-                (record.mode === 'retur' || record.mode === 'packing') ? -Number(row.qty || 0) : Number(row.qty || 0)
+                record.mode === 'retur' || record.mode === 'packing'
+                    ? -Number(row.qty || 0)
+                    : Number(row.qty || 0),
             );
-            applyRecords(result, transactions, '', brandId, row =>
-                -Number(row.qty || 0)
-            );
+            applyRecords(result, transactions, '', brandId, (row) => -Number(row.qty || 0));
             return result;
         }
 
@@ -82,20 +88,27 @@
                 }
 
                 const map = stockByBrand.get(brandId);
-                (record.items || []).forEach(row => {
+                (record.items || []).forEach((row) => {
                     const key = variantKey(record.model, row.warna, row.ukuran);
                     map[key] = (map[key] || 0) + amount(row, record);
                 });
             }
 
-            inputs.forEach(record => addRecord(record, (row, record) =>
-                (record.mode === 'retur' || record.mode === 'packing') ? -Number(row.qty || 0) : Number(row.qty || 0)
-            , true));
-            transactions.forEach(record => addRecord(record, row =>
-                -Number(row.qty || 0)
-            , false));
+            inputs.forEach((record) =>
+                addRecord(
+                    record,
+                    (row, record) =>
+                        record.mode === 'retur' || record.mode === 'packing'
+                            ? -Number(row.qty || 0)
+                            : Number(row.qty || 0),
+                    true,
+                ),
+            );
+            transactions.forEach((record) =>
+                addRecord(record, (row) => -Number(row.qty || 0), false),
+            );
 
-            return brands.map(currentBrand => {
+            return brands.map((currentBrand) => {
                 const stock = stockByBrand.get(currentBrand.id) || {};
                 return {
                     ...currentBrand,

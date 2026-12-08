@@ -48,10 +48,11 @@ for (const relativePath of modules) {
   }
 
   const sourcePath = path.join(root, relativePath);
-  const source = fs.readFileSync(sourcePath, 'utf8')
+  const source = fs
+    .readFileSync(sourcePath, 'utf8')
     .replace(/\s+$/, '')
     .split('\n')
-    .map((line) => line ? `        ${line}` : '')
+    .map((line) => (line ? `        ${line}` : ''))
     .join('\n');
 
   html = `${html.slice(0, scriptStart + '<script>'.length)}\n${source}\n    ${html.slice(scriptEnd)}`;

@@ -5,7 +5,7 @@
     const MASTER_KEYS = ['vendor', 'brand', 'model', 'warna', 'ukuran'];
 
     function create() {
-        const masterData = Object.fromEntries(MASTER_KEYS.map(key => [key, []]));
+        const masterData = Object.fromEntries(MASTER_KEYS.map((key) => [key, []]));
         const appData = {
             riwayatInput: [],
             riwayatTransaksi: [],
@@ -17,8 +17,12 @@
             masterData,
             appData,
             reset() {
-                MASTER_KEYS.forEach(key => { masterData[key].length = 0; });
-                Object.keys(appData).forEach(key => { appData[key].length = 0; });
+                MASTER_KEYS.forEach((key) => {
+                    masterData[key].length = 0;
+                });
+                Object.keys(appData).forEach((key) => {
+                    appData[key].length = 0;
+                });
             },
         };
     }

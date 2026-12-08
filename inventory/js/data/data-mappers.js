@@ -4,25 +4,31 @@
 
     function mapMasterData(target, rows) {
         const source = rows || {};
-        target.vendor = (source.vendor || []).map(x => ({
-            id: x.id, nama: x.nama, telp: x.telp || ''
+        target.vendor = (source.vendor || []).map((x) => ({
+            id: x.id,
+            nama: x.nama,
+            telp: x.telp || '',
         }));
-        target.brand = (source.brand || []).map(x => ({
-            id: x.id, nama: x.nama
+        target.brand = (source.brand || []).map((x) => ({
+            id: x.id,
+            nama: x.nama,
         }));
-        target.model = (source.model || []).map(x => ({
+        target.model = (source.model || []).map((x) => ({
             id: x.id,
             brandId: x.brand_id,
             brandNama: x.brand?.nama || x.brand_nama || '',
             nama: x.nama,
             harga: x.harga || 0,
-            hargaModal: x.harga_modal || 0
+            hargaModal: x.harga_modal || 0,
         }));
-        target.warna = (source.warna || []).map(x => ({
-            id: x.id, nama: x.nama, kode: x.kode
+        target.warna = (source.warna || []).map((x) => ({
+            id: x.id,
+            nama: x.nama,
+            kode: x.kode,
         }));
-        target.ukuran = (source.ukuran || []).map(x => ({
-            id: x.id, nama: x.nama
+        target.ukuran = (source.ukuran || []).map((x) => ({
+            id: x.id,
+            nama: x.nama,
         }));
         return target;
     }
@@ -31,7 +37,7 @@
         const itemsByHeader = groupBy(items, 'riwayat_input_id');
         return [...(headers || [])]
             .sort((a, b) => b.id - a.id)
-            .map(row => ({
+            .map((row) => ({
                 id: row.id,
                 mode: row.mode,
                 sumber: row.sumber || '',
@@ -40,12 +46,12 @@
                 keterangan: row.keterangan || '',
                 tanggal: row.tanggal,
                 jam: row.jam,
-                items: (itemsByHeader.get(row.id) || []).map(item => ({
+                items: (itemsByHeader.get(row.id) || []).map((item) => ({
                     id: item.id,
                     warna: item.warna,
                     ukuran: item.ukuran,
-                    qty: item.qty
-                }))
+                    qty: item.qty,
+                })),
             }));
     }
 
@@ -53,7 +59,7 @@
         const itemsByHeader = groupBy(items, 'transaksi_id');
         return [...(headers || [])]
             .sort((a, b) => b.id - a.id)
-            .map(row => ({
+            .map((row) => ({
                 id: row.id,
                 vendor: row.vendor,
                 brand: row.brand,
@@ -64,39 +70,43 @@
                 orderCode: row.order_code || null,
                 tanggal: row.tanggal,
                 jam: row.jam,
-                items: (itemsByHeader.get(row.id) || []).map(item => ({
+                items: (itemsByHeader.get(row.id) || []).map((item) => ({
                     id: item.id,
                     warna: item.warna,
                     ukuran: item.ukuran,
                     qty: item.qty,
-                    ssk: item.ssk
-                }))
+                    ssk: item.ssk,
+                })),
             }));
     }
 
     function mapSettlements(rows) {
-        return [...(rows || [])].sort((a, b) => b.id - a.id).map(row => ({
-            id: row.id,
-            transaksi_id: row.transaksi_id,
-            vendor: row.vendor,
-            jumlah: row.jumlah || 0,
-            keterangan: row.keterangan || '',
-            tanggal: row.tanggal,
-            jam: row.jam
-        }));
+        return [...(rows || [])]
+            .sort((a, b) => b.id - a.id)
+            .map((row) => ({
+                id: row.id,
+                transaksi_id: row.transaksi_id,
+                vendor: row.vendor,
+                jumlah: row.jumlah || 0,
+                keterangan: row.keterangan || '',
+                tanggal: row.tanggal,
+                jam: row.jam,
+            }));
     }
 
     function mapPartialPayments(rows) {
-        return [...(rows || [])].sort((a, b) => b.id - a.id).map(row => ({
-            id: row.id,
-            vendor: row.vendor,
-            jumlah_bayar: row.jumlah_bayar || 0,
-            total_tagihan: row.total_tagihan || 0,
-            sisa: row.sisa || 0,
-            keterangan: row.keterangan || '',
-            tanggal: row.tanggal,
-            jam: row.jam
-        }));
+        return [...(rows || [])]
+            .sort((a, b) => b.id - a.id)
+            .map((row) => ({
+                id: row.id,
+                vendor: row.vendor,
+                jumlah_bayar: row.jumlah_bayar || 0,
+                total_tagihan: row.total_tagihan || 0,
+                sisa: row.sisa || 0,
+                keterangan: row.keterangan || '',
+                tanggal: row.tanggal,
+                jam: row.jam,
+            }));
     }
 
     function groupBy(rows, key) {
@@ -113,6 +123,6 @@
         mapInputHistory,
         mapTransactions,
         mapSettlements,
-        mapPartialPayments
+        mapPartialPayments,
     };
 })(window);

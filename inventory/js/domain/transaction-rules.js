@@ -23,7 +23,7 @@
 
     function mergeItems(items) {
         const merged = new Map();
-        (items || []).forEach(item => {
+        (items || []).forEach((item) => {
             const warna = String(item?.warna || '').trim();
             const ukuran = String(item?.ukuran || '').trim();
             const key = `${warna}||${ukuran}`;
