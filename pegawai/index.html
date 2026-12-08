@@ -783,7 +783,12 @@ async function _loadProductionBatches(){
       if(id) _prodBatchUsage.set(id,(_prodBatchUsage.get(id)||0)+(Number(d.qty)||0));
     });
   } catch(e) { console.warn('Pemakaian batch belum termuat:',e); _prodBatchUsage=new Map(); }
-  ['prod_batch_jahit','prod_batch_packing','prod_batch_linked'].forEach(id=>{const el=$(id); if(el) el.innerHTML='<option value="">-- pilih batch --</option>'+_prodBatches.map(b=>`<option value="${b.id}">${_escProd(_prodBatchLabel(b))}</option>`).join('');});
+  ['prod_batch_jahit','prod_batch_packing','prod_batch_linked'].forEach(id=>{
+    const el=$(id); if(!el) return;
+    const previous=el.value;
+    el.innerHTML='<option value="">-- pilih batch --</option>'+_prodBatches.map(b=>`<option value="${b.id}">${_escProd(_prodBatchLabel(b))}</option>`).join('');
+    if(previous && _prodBatches.some(b=>String(b.id)===String(previous))) el.value=previous;
+  });
   _renderProductionModels();
   _renderPackingRows();
   _renderLinkedBatchLimit();
@@ -795,7 +800,30 @@ function _renderLinkedBatchLimit(){
   const used=Number(_prodBatchUsage.get(String(id))||0), available=Math.max(0,Number(b.cutting_total||0)-used);
   el.textContent=`Stok Cutting: ${fmt(b.cutting_total)} pcs · Sudah dipakai bagian ini: ${fmt(used)} pcs · Sisa boleh input: ${fmt(available)} pcs`;
 }
-window.onProductionBatchLinkedChange=()=>{_renderLinkedBatchLimit();_updateProductionTotal();};
+window.onProductionBatchLinkedChange=()=>{
+  const id=Number($('prod_batch_linked')?.value||0), batch=_prodBatches.find(b=>Number(b.id)===id);
+  if(batch){
+    const brand=$('p_brand'), jenis=$('p_jenis');
+    if(brand && brand.value!==batch.brand){
+      brand.value=batch.brand;
+      onGantiBrand();
+    }
+    const setJenis=()=>{
+      if(!jenis) return;
+      if([...jenis.options].some(o=>o.value===batch.model)){
+        jenis.value=batch.model;
+        onGantiJenis();
+      }
+      const linked=$('prod_batch_linked');
+      if(linked) linked.value=String(batch.id);
+      _renderLinkedBatchLimit();
+      _updateProductionTotal();
+    };
+    setTimeout(setJenis, 0);
+  }
+  _renderLinkedBatchLimit();
+  _updateProductionTotal();
+};
 function _renderPackingRows(){
   const id=Number($('prod_batch_packing')?.value||0), b=_prodBatches.find(x=>Number(x.id)===id), el=$('prod_packing_grid'); if(!el) return;
   if(!b){el.innerHTML='<div style="font-size:10px;color:rgba(255,255,255,.6);">Pilih batch untuk menampilkan rincian ukuran.</div>';return;}
