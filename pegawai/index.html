@@ -435,6 +435,13 @@
   .ringkasan-card .ringkasan-row span:last-child{color:#fff!important}
   .ringkasan-card .ringkasan-row.total span:first-child,.ringkasan-card .ringkasan-row.total span:last-child{color:#f0a477!important}
   .ringkasan-card .ringkasan-rows{border-color:rgba(255,255,255,.18)}
+  /* Status visual: field yang sudah terisi diberi tint biru transparan. */
+  .f-input.field-filled{
+    background:rgba(22,76,154,.13)!important;
+    border-color:rgba(22,76,154,.5)!important;
+    color:var(--text)!important;
+  }
+  .f-input.field-filled::placeholder{color:rgba(20,40,75,.52)!important}
   .ringkasan-cancel-btn{background:rgba(255,255,255,.12);color:#f0a477}
   .btn-simpan{min-height:56px!important;border-radius:13px!important;padding:16px!important;background:#d5d0c5!important;color:#78828a!important;box-shadow:none!important}
   .btn-simpan.active{background:#e27743!important;color:#fff!important;box-shadow:0 8px 18px rgba(169,76,43,.24)!important}
@@ -778,6 +785,15 @@ function _prodBatchLabel(b){
   const warna=b.warna && String(b.warna).toUpperCase()!=='SEMUA WARNA' ? `-${b.warna}` : '';
   return `Cutting-${b.brand}-${b.model}${warna} (${fmt(b.cutting_total)} pcs)`;
 }
+function _updateFilledFieldStates(){
+  document.querySelectorAll('.f-input').forEach(el=>{
+    const filled=String(el.value??'').trim()!=='';
+    el.classList.toggle('field-filled',filled);
+  });
+}
+window._updateFilledFieldStates=_updateFilledFieldStates;
+document.addEventListener('input',_updateFilledFieldStates,true);
+document.addEventListener('change',_updateFilledFieldStates,true);
 function _updateProductionTotal(){
   const role=_prodRole(); let total=0;
   const linkedBatchSelected=!!Number($('prod_batch_linked')?.value||0);
@@ -822,6 +838,7 @@ function _updateProductionTotal(){
     // memperbarui validasi tombol dan kartu ringkasan.
     _updateBtnSimpan();
   }
+  _updateFilledFieldStates();
 }
 // Dipanggil oleh handler oninput/onchange pada markup form.
 // Karena kode utama memakai script module, fungsi harus diekspos ke window
