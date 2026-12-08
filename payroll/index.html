@@ -5844,6 +5844,10 @@
       const brandsForBagian = [...new Set(MASTER.hargaList.filter(h => (!pegawaiBagian || !h.bagian || h.bagian === pegawaiBagian)).map(h => h.brand))].filter(Boolean).sort();
       resetSelect('inp_brand', brandsForBagian, '-- Pilih Brand --', !nama || !brandsForBagian.length);
       resetSelect('inp_jenis', [], '-- Pilih Pekerjaan --', true);
+      // Jangan mempertahankan batch dari bagian/pegawai sebelumnya.
+      // Contoh: batch Overdek tidak boleh masih terlihat saat pindah ke Obras.
+      resetSelect('inp_batch', [], '-- Pilih Batch Cutting --', true);
+      $('inp_batch_hint').textContent = 'Pilih brand dan pekerjaan terlebih dahulu.';
       $('inp_qty').value = ''; $('inp_qty_display').value = ''; $('inp_qty_trigger').style.opacity = '0.4'; $('inp_qty_trigger').style.pointerEvents = 'none';
       setDis('btnTambahInput', true); _styleBtnTambah && _styleBtnTambah(false);
     };
