@@ -309,6 +309,30 @@
   .batch-option-qty-num{display:block;font-size:18px;font-weight:950;color:var(--primary3);line-height:1}
   .batch-option-qty-label{display:block;margin-top:4px;font-size:8px;color:var(--muted);font-weight:800;letter-spacing:.06em;text-transform:uppercase}
   .batch-picker-empty{padding:28px 14px;text-align:center;color:var(--muted);font-size:12px;font-weight:700;background:#f7fbff;border-radius:15px}
+  .employee-picker-trigger{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 15px;text-align:left;cursor:pointer}
+  .employee-picker-trigger:disabled{opacity:.62;cursor:not-allowed}
+  .employee-picker-trigger-value{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .employee-picker-trigger-value.placeholder{color:var(--muted)}
+  .employee-picker-trigger-chevron{flex:0 0 auto;color:var(--muted);font-size:13px}
+  .employee-picker-sheet{display:flex;flex-direction:column;gap:12px;padding:0 14px calc(14px + var(--safe-bottom));max-height:min(86dvh,680px)}
+  .employee-picker-head{display:flex;align-items:center;gap:12px;padding:4px 2px 13px;border-bottom:1px solid rgba(112,146,190,.2)}
+  .employee-picker-head-icon{width:40px;height:40px;border-radius:13px;display:flex;align-items:center;justify-content:center;flex:0 0 auto;background:rgba(22,76,154,.12);color:var(--primary3);font-size:16px}
+  .employee-picker-head-copy{min-width:0;flex:1}
+  .employee-picker-head-title{font-size:16px;font-weight:900;color:var(--text)}
+  .employee-picker-head-sub{margin-top:3px;font-size:10px;font-weight:650;color:var(--muted)}
+  .employee-picker-close{width:36px;height:36px;border:0;border-radius:11px;background:rgba(112,146,190,.12);color:var(--muted);cursor:pointer;font-size:14px}
+  .employee-picker-search-wrap{position:relative;display:flex;align-items:center}
+  .employee-picker-search-icon{position:absolute;left:14px;color:var(--muted);pointer-events:none}
+  .employee-picker-search{width:100%;height:48px;padding:0 14px 0 40px;border:1px solid rgba(112,146,190,.3);border-radius:14px;background:rgba(220,235,250,.72);color:var(--text);font:600 13px 'Plus Jakarta Sans',sans-serif;outline:none}
+  .employee-picker-search:focus{border-color:var(--primary3);box-shadow:0 0 0 3px rgba(22,76,154,.16)}
+  .employee-picker-list{display:grid;gap:7px;overflow-y:auto;overscroll-behavior:contain;padding:1px 2px 4px}
+  .employee-picker-option{display:flex;align-items:center;gap:11px;width:100%;min-height:50px;padding:10px 12px;border:1px solid rgba(112,146,190,.22);border-radius:13px;background:rgba(220,235,250,.48);color:var(--text);font:700 13px 'Plus Jakarta Sans',sans-serif;text-align:left;cursor:pointer;transition:background .16s,border-color .16s,transform .12s}
+  .employee-picker-option:active{transform:scale(.99)}
+  .employee-picker-option.selected{background:rgba(22,76,154,.1);border-color:var(--primary3)}
+  .employee-picker-option-name{min-width:0;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .employee-picker-option-mark{width:23px;height:23px;display:flex;align-items:center;justify-content:center;flex:0 0 auto;border:1.5px solid rgba(112,146,190,.55);border-radius:8px;color:transparent;font-size:11px}
+  .employee-picker-option.selected .employee-picker-option-mark{border-color:var(--primary3);background:var(--primary3);color:#fff}
+  .employee-picker-empty{padding:24px 12px;text-align:center;color:var(--muted);font-size:12px;font-weight:650}
 
   /* UPDATE NOTIF */
   .update-sheet{text-align:center}
@@ -676,6 +700,20 @@
   .dp-summary,.dp-section,.dp-pinjaman{background:rgba(38,82,116,.9)!important;border-color:rgba(151,190,219,.35)!important;color:#f8fbff!important}
   .delete-confirm{background:rgba(25,57,83,.99)!important;border-color:rgba(151,190,219,.38)!important;color:#f8fbff!important}
   .delete-confirm-title,.delete-confirm-item{color:#f8fbff!important}.delete-confirm-copy{color:#c0d2e2!important}.delete-confirm-item{background:rgba(38,82,116,.82)!important;border-color:rgba(151,190,219,.35)!important}
+  .employee-picker-trigger{background:rgba(38,82,116,.96)!important;border-color:rgba(151,190,219,.5)!important;color:#f8fbff!important}
+  .employee-picker-trigger-value.placeholder,.employee-picker-trigger-chevron{color:#c0d2e2!important}
+  .employee-picker-head{border-color:rgba(151,190,219,.28)!important}
+  .employee-picker-head-icon{background:rgba(104,230,163,.16)!important;color:#68e6a3!important}
+  .employee-picker-head-title{color:#f8fbff!important}.employee-picker-head-sub{color:#c0d2e2!important}
+  .employee-picker-close{background:rgba(255,255,255,.08)!important;color:#c0d2e2!important}
+  .employee-picker-search{background:rgba(38,82,116,.96)!important;border-color:rgba(151,190,219,.42)!important;color:#f8fbff!important}
+  .employee-picker-search::placeholder{color:#c0d2e2!important}
+  .employee-picker-search:focus{border-color:#68e6a3!important;box-shadow:0 0 0 3px rgba(104,230,163,.16)!important}
+  .employee-picker-option{background:rgba(38,82,116,.76)!important;border-color:rgba(151,190,219,.3)!important;color:#f8fbff!important}
+  .employee-picker-option.selected{background:rgba(104,230,163,.14)!important;border-color:rgba(104,230,163,.58)!important}
+  .employee-picker-option-mark{border-color:rgba(192,210,226,.58)!important}
+  .employee-picker-option.selected .employee-picker-option-mark{background:#68e6a3!important;border-color:#68e6a3!important;color:#092438!important}
+  .employee-picker-empty{color:#c0d2e2!important}
   .edit-prod-size,#editRiwayatQty,#editRiwayatRetur{background:rgba(38,82,116,.96)!important;border-color:rgba(151,190,219,.5)!important;color:#f8fbff!important;-webkit-text-fill-color:#f8fbff!important}
   #prod_size_grid>label,#prod_maklun_size_grid>label,.prod-size-label{font-size:20px!important;color:#f8fbff!important;line-height:1.25;font-weight:900!important}
 </style>
@@ -768,11 +806,15 @@
     <!-- PILIH PEGAWAI -->
     <div class="card card-pegawai">
       <div class="field-group">
-        <label class="card-label" for="p_nama">1 · Siapa yang mengerjakan?</label>
+        <label class="card-label" id="p_namaLabel" for="p_namaPickerTrigger">1 · Siapa yang mengerjakan?</label>
         <div class="pegawai-row">
-          <select class="f-input" id="p_nama" onchange="onGantiNama()">
+          <select class="f-input" id="p_nama" onchange="onGantiNama()" aria-hidden="true" tabindex="-1" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;">
             <option value="" class="f-placeholder">-- pilih nama kamu --</option>
           </select>
+          <button type="button" class="f-input employee-picker-trigger" id="p_namaPickerTrigger" onclick="openEmployeePicker()" aria-labelledby="p_namaLabel p_namaPickerValue" aria-haspopup="dialog" aria-controls="employeePickerOverlay">
+            <span class="employee-picker-trigger-value placeholder" id="p_namaPickerValue">-- pilih nama kamu --</span>
+            <i class="fa-solid fa-chevron-down employee-picker-trigger-chevron" aria-hidden="true"></i>
+          </button>
           <div id="p_bagianChip" class="bagian-chip empty"><i class="fa-solid fa-layer-group"></i> <span>Bagian belum terpilih</span></div>
         </div>
       </div>
@@ -940,6 +982,24 @@
       <button type="button" class="batch-picker-close" onclick="closeProductionBatchPicker()" aria-label="Tutup pilihan batch"><i class="fa-solid fa-xmark"></i></button>
     </div>
     <div class="batch-picker-list" id="batchPickerList"></div>
+  </div>
+</div>
+
+<div class="popup" id="employeePickerOverlay" role="dialog" aria-modal="true" aria-labelledby="employeePickerTitle" onclick="if(event.target===this)closeEmployeePicker()">
+  <div class="popup-sheet employee-picker-sheet">
+    <div class="employee-picker-head">
+      <div class="employee-picker-head-icon"><i class="fa-solid fa-user-group" aria-hidden="true"></i></div>
+      <div class="employee-picker-head-copy">
+        <div class="employee-picker-head-title" id="employeePickerTitle">Pilih nama pegawai</div>
+        <div class="employee-picker-head-sub" id="employeePickerSubtitle">Cari nama yang terdaftar</div>
+      </div>
+      <button type="button" class="employee-picker-close" onclick="closeEmployeePicker()" aria-label="Tutup pilihan nama"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+    </div>
+    <label class="employee-picker-search-wrap">
+      <i class="fa-solid fa-magnifying-glass employee-picker-search-icon" aria-hidden="true"></i>
+      <input type="search" class="employee-picker-search" id="employeePickerSearch" placeholder="Cari nama pegawai" autocomplete="off" aria-label="Cari nama pegawai">
+    </label>
+    <div class="employee-picker-list" id="employeePickerList"></div>
   </div>
 </div>
 
