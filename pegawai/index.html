@@ -971,14 +971,21 @@ async function _loadProductionBatches(){
       const d=row.data||{};
       if(String(d.production_stage||'').toLowerCase()!=='linked') return;
       const id=String(d.production_batch_id||'');
-      if(id) _prodBatchUsage.set(id,(_prodBatchUsage.get(id)||0)+(Number(d.qty)||0));
+      const usedQty=(d.production_good_qty!==undefined||d.production_reject_qty!==undefined)
+        ? Math.max(0,Number(d.production_good_qty||0))+Math.max(0,Number(d.production_reject_qty||0))
+        : Math.max(0,Number(d.qty||0));
+      if(id) _prodBatchUsage.set(id,(_prodBatchUsage.get(id)||0)+usedQty);
     });
   } catch(e) { console.warn('Pemakaian batch belum termuat:',e); _prodBatchUsage=new Map(); }
   ['prod_batch_jahit','prod_batch_packing','prod_batch_linked'].forEach(id=>{
     const el=$(id); if(!el) return;
     const previous=el.value;
-    el.innerHTML='<option value="">-- pilih batch --</option>'+_prodBatches.map(b=>`<option value="${b.id}">${_escProd(_prodBatchLabel(b))}</option>`).join('');
-    if(previous && _prodBatches.some(b=>String(b.id)===String(previous))) el.value=previous;
+    const availableBatches=id==='prod_batch_linked'
+      ? _prodBatches.filter(b=>Number(b.cutting_total||0)-Number(_prodBatchUsage.get(String(b.id))||0)>0)
+      : _prodBatches;
+    el.innerHTML='<option value="">-- pilih batch --</option>'+availableBatches.map(b=>`<option value="${b.id}">${_escProd(_prodBatchLabel(b))}</option>`).join('');
+    if(previous && availableBatches.some(b=>String(b.id)===String(previous))) el.value=previous;
+    else if(id==='prod_batch_linked'&&previous){el.value='';if($('prod_linked_baik'))$('prod_linked_baik').value='';if($('prod_linked_retur'))$('prod_linked_retur').value='';}
   });
   _renderProductionModels();
   _renderPackingRows();
