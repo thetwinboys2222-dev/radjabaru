@@ -983,7 +983,10 @@ async function _loadProductionBatches(){
     const availableBatches=id==='prod_batch_linked'
       ? _prodBatches.filter(b=>Number(b.cutting_total||0)-Number(_prodBatchUsage.get(String(b.id))||0)>0)
       : _prodBatches;
-    el.innerHTML='<option value="">-- pilih batch --</option>'+availableBatches.map(b=>`<option value="${b.id}">${_escProd(_prodBatchLabel(b))}</option>`).join('');
+    const optionsHtml='<option value="">-- pilih batch --</option>'+availableBatches.map(b=>`<option value="${b.id}">${_escProd(_prodBatchLabel(b))}</option>`).join('');
+    // Hindari mengganti option DOM jika isinya sama: beberapa refresh master
+    // dapat selesai berdekatan dan membuat dropdown native tampak berkedip.
+    if(el.innerHTML!==optionsHtml) el.innerHTML=optionsHtml;
     if(previous && availableBatches.some(b=>String(b.id)===String(previous))) el.value=previous;
     else if(id==='prod_batch_linked'&&previous){el.value='';if($('prod_linked_baik'))$('prod_linked_baik').value='';if($('prod_linked_retur'))$('prod_linked_retur').value='';}
   });
