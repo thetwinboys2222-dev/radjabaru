@@ -410,6 +410,14 @@
   .card-brand::before{content:'LANGKAH 2';display:block;color:#a94c2b;font-size:9px;font-weight:900;letter-spacing:.12em;margin-bottom:12px}
   #p_brand_job_row{gap:9px}
   #p_brand_job_row>div{min-width:0}
+  /* Pada bagian berbasis batch, Brand dan Pekerjaan hanya informasi otomatis. */
+  .card-brand.batch-linked #p_brand,
+  .card-brand.batch-linked #p_jenis{
+    background:#e5e0d7!important;color:#8b8b84!important;border-color:#d1c9bd!important;
+    opacity:1!important;filter:saturate(.25);box-shadow:inset 0 1px 2px rgba(73,62,49,.06)!important;
+    cursor:not-allowed
+  }
+  .card-brand.batch-linked #p_brand_job_row .card-label{color:#8b8b84!important}
   .card-brand .harga-hint{padding-top:3px}
   .card-input-locked{background:#fff1eb!important;border-color:#e7b49c!important;color:#7b351f}
   .ringkasan-card{background:#17324d!important;border-color:#17324d!important;color:#fff!important;box-shadow:0 10px 24px rgba(23,50,77,.2)!important}
@@ -997,6 +1005,8 @@ function _refreshProductionForm(){
   // kosong/duplikat untuk bagian tersebut; detail tetap dipakai untuk Cutting,
   // Jahit, dan Packing.
   _prodSetVisible('produksiFormCard',active && role!=='linked');
+  const brandCard=document.querySelector('.card-brand');
+  if(brandCard) brandCard.classList.toggle('batch-linked',role==='linked');
   const brandJobRow=$('p_brand_job_row'), payrollQty=$('p_payroll_qty_field'), priceHint=$('p_hargaHint');
   if(brandJobRow) brandJobRow.style.gridTemplateColumns=role==='linked'?'1fr 1fr':active?'1fr':'';
   if(payrollQty) payrollQty.style.display=role==='linked'?'':'none';
