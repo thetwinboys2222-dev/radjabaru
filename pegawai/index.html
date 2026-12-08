@@ -1425,7 +1425,7 @@ window.onGantiJenis = () => {
       hint.className = 'harga-hint show'; hint.innerHTML = `Harga satuan: <b>Rp ${fmt(harga)}</b>`;
       // Untuk input borongan biasa, numpad tetap dibuka otomatis.
       // Alur produksi tidak memakai QTY manual; total dihitung dari rincian ukuran.
-      if (!_prodRole() || _prodRole()==='linked') setTimeout(bukaNumpad, 150);
+      if (!_prodRole()) setTimeout(bukaNumpad, 150);
     } else {
       hint.className = 'harga-hint show warn'; hint.innerHTML = `<i class="fa-solid fa-triangle-exclamation"></i> Harga belum diset admin untuk pekerjaan ini`;
     }
