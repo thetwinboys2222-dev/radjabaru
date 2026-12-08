@@ -2106,10 +2106,13 @@ window.muatRiwayat = async (manual) => {
       rwList.innerHTML = rowItems.map(row => {
         const it=row.data;
         const tgl = it.tanggal ? it.tanggal + ' · ' : '';
+        const productionQtyDetail=it.production_stage==='linked'
+          ? `${fmt(it.production_good_qty||0)} baik · ${fmt(it.production_reject_qty||0)} retur`
+          : `${fmt(it.qty||0)}x @ Rp ${fmt(it.harga)}`;
         return `<div class="rw-item" onclick="bukaEditRiwayat('${_escProd(row.id)}')" title="Klik untuk koreksi hasil pekerjaan">
           <div class="rw-item-main">
             <div class="rw-item-title">${it.brand||''} — ${it.jenis||''}</div>
-            <div class="rw-item-sub">${tgl}${it.qty||0}x @ Rp ${fmt(it.harga)}</div>
+            <div class="rw-item-sub">${tgl}${productionQtyDetail}</div>
           </div>
           <div class="rw-item-jum">Rp ${fmt(it.jumlah)}</div>
           <button onclick="event.stopPropagation();hapusRiwayatPegawai('${_escProd(row.id)}')" title="Hapus riwayat" style="width:30px;height:30px;flex-shrink:0;border:1px solid rgba(248,113,113,.5);border-radius:8px;background:rgba(248,113,113,.12);color:#fecaca;cursor:pointer;"><i class="fa-regular fa-trash-can"></i></button>
