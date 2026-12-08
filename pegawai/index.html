@@ -441,6 +441,18 @@
     border-color:rgba(22,76,154,.5)!important;
     color:var(--text)!important;
   }
+  /* Readonly/disabled yang sudah punya nilai tetap menunjukkan status terisi. */
+  .f-input.field-filled:disabled,
+  input.f-input.field-filled[readonly],
+  .card-brand.batch-linked #p_brand.field-filled,
+  .card-brand.batch-linked #p_jenis.field-filled,
+  .card-brand #prod_linked_retur.field-filled[readonly]{
+    background:rgba(22,76,154,.13)!important;
+    border-color:rgba(22,76,154,.5)!important;
+    color:var(--text)!important;
+    opacity:1!important;
+    filter:none!important;
+  }
   .f-input.field-filled::placeholder{color:rgba(20,40,75,.52)!important}
   .ringkasan-cancel-btn{background:rgba(255,255,255,.12);color:#f0a477}
   .btn-simpan{min-height:56px!important;border-radius:13px!important;padding:16px!important;background:#d5d0c5!important;color:#78828a!important;box-shadow:none!important}
