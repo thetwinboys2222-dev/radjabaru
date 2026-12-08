@@ -576,6 +576,14 @@
   .app-body{position:relative;z-index:1;background:transparent}
   #p_payroll_qty_field{margin-top:18px!important}
   #prod_packing_note_field{margin-top:18px!important}
+  .packing-grid-head,.packing-size-row{display:grid;grid-template-columns:minmax(74px,.82fr) minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:end}
+  .packing-grid-head{margin:12px 0 5px;padding:0 2px;color:#aebed2;font-size:9px;font-weight:900;letter-spacing:.08em;text-transform:uppercase}
+  .packing-size-row{padding:8px 0;border-top:1px solid rgba(214,231,255,.1)}
+  .packing-cut-cell{min-width:0;color:#f7fbff;font-size:12px;font-weight:900;line-height:1.2}
+  .packing-cut-cell small{display:block;margin-top:4px;color:#aebed2;font-size:9px;font-weight:600;line-height:1.35}
+  .packing-size-row label{min-width:0;color:#c6d7e8;font-size:9px;font-weight:800;line-height:1.2}
+  .packing-size-row .f-input{margin-top:4px!important;width:100%}
+  .packing-size-row .prod-pack-retur{background:rgba(104,230,163,.12)!important;border-color:rgba(104,230,163,.4)!important;color:#68e6a3!important;-webkit-text-fill-color:#68e6a3!important}
   /* Android WebView kadang mengabaikan sticky pada body yang menjadi scroll container. */
   .app-header{position:fixed!important;left:50%;top:0;width:min(100%,520px);transform:translateX(-50%)}
   .app{padding-top:var(--pegawai-header-height,320px)}
@@ -1324,8 +1332,17 @@ function _renderPackingRows(){
   if(!b){el.innerHTML='';return;}
   invSb.from('produksi_batch_item').select('ukuran,qty_cutting,retur_jahit,qty_final').eq('batch_id',id).order('id').then(({data,error})=>{
     if(error){el.innerHTML='<div style="font-size:10px;color:#ff9b9b;">Gagal memuat ukuran batch.</div>';return;}
-    el.innerHTML=(data||[]).map(x=>`<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;align-items:end;"><div style="font-size:10px;color:#fff;font-weight:800;">${_escProd(x.ukuran)}<small style="display:block;color:#a9b5c6;font-weight:500;">Cut ${x.qty_cutting} · Sisa sebelum packing ${x.retur_jahit||0}</small></div><label style="font-size:9px;color:#fff;">Final baik<input class="f-input prod-final-qty" data-size="${_escProd(x.ukuran)}" data-cut="${x.qty_cutting}" data-jahit-retur="${x.retur_jahit||0}" type="number" min="0" placeholder="0" style="margin-top:3px;"></label><label style="font-size:9px;color:#fff;">Retur packing<input class="f-input prod-pack-retur" data-size="${_escProd(x.ukuran)}" type="number" min="0" placeholder="0" style="margin-top:3px;"></label></div>`).join('');
-    el.querySelectorAll('input').forEach(input=>_bindProductionNumber(input));
+    el.innerHTML='<div class="packing-grid-head"><span>Cutting</span><span>Final baik</span><span>Retur</span></div>'+(data||[]).map(x=>`<div class="packing-size-row"><div class="packing-cut-cell">${_escProd(x.ukuran)}<small>Cutting ${x.qty_cutting} · Retur jahit ${x.retur_jahit||0}</small></div><label>Final baik<input class="f-input prod-final-qty" data-size="${_escProd(x.ukuran)}" data-cut="${x.qty_cutting}" data-jahit-retur="${x.retur_jahit||0}" type="number" min="0" placeholder="0"></label><label>Retur<input class="f-input prod-pack-retur" data-size="${_escProd(x.ukuran)}" type="number" min="0" placeholder="0" readonly></label></div>`).join('');
+    el.querySelectorAll('.prod-final-qty').forEach(input=>{
+      _bindProductionNumber(input);
+      const syncRetur=()=>{
+        const cut=Math.max(0,Number(input.dataset.cut||0)), jahitRetur=Math.max(0,Number(input.dataset.jahitRetur||0)), baik=Math.max(0,Number(input.value||0));
+        const retur=input.closest('.packing-size-row')?.querySelector('.prod-pack-retur');
+        if(retur) retur.value=String(Math.max(0,cut-jahitRetur-baik));
+      };
+      input.addEventListener('input',syncRetur);
+      syncRetur();
+    });
     _updateProductionTotal();
   });
 }
