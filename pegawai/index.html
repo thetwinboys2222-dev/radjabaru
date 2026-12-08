@@ -460,6 +460,7 @@
   #prod_linked_retur_reason_field{margin-top:16px!important}
   .card-brand{position:relative}
   .card-brand::before{content:'LANGKAH 2';display:block;color:#a94c2b;font-size:9px;font-weight:900;letter-spacing:.12em;margin-bottom:12px}
+  .card-brand.packing-section::before{display:none}
   #p_brand_job_row{gap:9px}
   #p_brand_job_row>div{min-width:0}
   #produksiLinkedDetails{margin-top:16px}
@@ -1400,7 +1401,10 @@ function _refreshProductionForm(){
   // Jahit, dan Packing.
   _prodSetVisible('produksiFormCard',active && role!=='linked');
   const brandCard=document.querySelector('.card-brand');
-  if(brandCard) brandCard.classList.toggle('batch-linked',role==='linked');
+  if(brandCard){
+    brandCard.classList.toggle('batch-linked',role==='linked');
+    brandCard.classList.toggle('packing-section',role==='packing');
+  }
   const brandJobRow=$('p_brand_job_row'), payrollQty=$('p_payroll_qty_field'), priceHint=$('p_hargaHint');
   if(brandJobRow) brandJobRow.style.gridTemplateColumns=role==='linked'?'1fr 1fr':active?'1fr':'';
   if(payrollQty) payrollQty.style.display=role?'none':'';
