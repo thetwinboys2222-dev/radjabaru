@@ -2029,13 +2029,22 @@ window.muatRiwayat = async (manual) => {
     // Rentang periode payroll: Minggu s/d Sabtu.
     const mingguISO = _getMingguISO(new Date());
     const sabtuISO = _getSabtuISO(new Date());
+    // Data payroll disimpan dalam kolom JSON. Filter rentang JSON di server
+    // tidak konsisten untuk sebagian row lama, jadi ambil row pegawai dulu
+    // lalu cocokkan nama dan tanggalISO/ tanggal di sisi aplikasi.
     const { data: rows, error } = await sb.from(COL.input)
       .select('id, data')
-      .gte('data->>tanggalISO', mingguISO)
-      .lte('data->>tanggalISO', sabtuISO)
       .eq('data->>nama', nama);
     if (error) throw error;
-    const rowItems = (rows||[]).map(r => ({id:r.id,data:r.data||{}})).sort((a,b) => String(b.data.waktu||'').localeCompare(String(a.data.waktu||'')));
+    const rowItems = (rows||[]).map(r => ({id:r.id,data:r.data||{}})).filter(row=>{
+      const d=row.data;
+      let iso=String(d.tanggalISO||'');
+      if(!/^\d{4}-\d{2}-\d{2}$/.test(iso)){
+        const match=String(d.tanggal||'').match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+        if(match) iso=`${match[3]}-${match[2]}-${match[1]}`;
+      }
+      return String(d.nama||'').trim()===String(nama).trim() && iso>=mingguISO && iso<=sabtuISO;
+    }).sort((a,b) => String(b.data.waktu||'').localeCompare(String(a.data.waktu||'')));
     _riwayatRowsCache = new Map(rowItems.map(r=>[String(r.id),r]));
     const items = rowItems.map(r => r.data);
     const totalMingguIni = items.reduce((s,i)=>s+(i.jumlah||0),0);
