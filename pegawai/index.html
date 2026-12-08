@@ -1406,11 +1406,13 @@ function _renderPackingRows(){
   if(!b){el.innerHTML='';return;}
   invSb.from('produksi_batch_item').select('ukuran,qty_cutting,retur_jahit,qty_final').eq('batch_id',id).order('id').then(({data,error})=>{
     if(error){el.innerHTML='<div style="font-size:10px;color:#ff9b9b;">Gagal memuat ukuran batch.</div>';return;}
-    el.innerHTML='<div class="packing-grid-head"><span>Cutting (pcs)</span><span>Final baik</span><span>Retur</span></div>'+(data||[]).map(x=>`<div class="packing-size-row"><div class="packing-cut-cell"><div class="packing-cut-main"><strong>${x.qty_cutting||0}</strong><em>pcs</em><span class="packing-size-name">${_escProd(x.ukuran)}</span></div><small>Retur jahit ${x.retur_jahit||0}</small></div><label>Final baik<input class="f-input prod-final-qty" data-size="${_escProd(x.ukuran)}" data-cut="${x.qty_cutting}" data-jahit-retur="${x.retur_jahit||0}" type="number" min="0" placeholder="0"></label><label>Retur<input class="f-input prod-pack-retur" data-size="${_escProd(x.ukuran)}" type="number" min="0" placeholder="0" readonly></label></div>`).join('');
+    el.innerHTML='<div class="packing-grid-head"><span>Cutting (pcs)</span><span>Final baik</span><span>Retur</span></div>'+(data||[]).map(x=>`<div class="packing-size-row"><div class="packing-cut-cell"><div class="packing-cut-main"><strong>${x.qty_cutting||0}</strong><em>pcs</em><span class="packing-size-name">${_escProd(x.ukuran)}</span></div><small>Retur jahit ${x.retur_jahit||0}</small></div><label>Final baik<input class="f-input prod-final-qty" data-size="${_escProd(x.ukuran)}" data-cut="${x.qty_cutting}" data-jahit-retur="${x.retur_jahit||0}" type="number" min="0" max="${Math.max(0,Number(x.qty_cutting||0)-Number(x.retur_jahit||0))}" placeholder="0"></label><label>Retur<input class="f-input prod-pack-retur" data-size="${_escProd(x.ukuran)}" type="number" min="0" placeholder="0" readonly></label></div>`).join('');
     el.querySelectorAll('.prod-final-qty').forEach(input=>{
       _bindProductionNumber(input);
       const syncRetur=()=>{
-        const cut=Math.max(0,Number(input.dataset.cut||0)), jahitRetur=Math.max(0,Number(input.dataset.jahitRetur||0)), baik=Math.max(0,Number(input.value||0));
+        const cut=Math.max(0,Number(input.dataset.cut||0)), jahitRetur=Math.max(0,Number(input.dataset.jahitRetur||0)), maxBaik=Math.max(0,cut-jahitRetur);
+        let baik=Math.max(0,Number(input.value||0));
+        if(baik>maxBaik){baik=maxBaik;input.value=String(maxBaik);}
         const retur=input.closest('.packing-size-row')?.querySelector('.prod-pack-retur');
         if(retur) retur.value=String(Math.max(0,cut-jahitRetur-baik));
       };
