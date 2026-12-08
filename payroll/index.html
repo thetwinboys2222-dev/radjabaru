@@ -1658,18 +1658,20 @@
 }
 
 .rekap-amount-main {
-  flex-shrink: 0;
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  gap: 0;
+  flex: 1 1 auto;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: stretch;
 }
+.rekap-summary-row{display:flex;align-items:center;padding:0 16px 14px;gap:12px}
 .rekap-amount-row {
   display: flex;
   flex-direction: column;
   align-items: center;
   text-align: center;
-  padding: 0 12px;
+  min-width: 0;
+  padding: 0 8px;
   border-right: 1px solid var(--border);
 }
 .rekap-amount-row:last-child {
@@ -1695,6 +1697,9 @@
   line-height: 1;
   letter-spacing: -.01em;
   white-space: nowrap;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .rekap-amount-value.bersih {
   font-size: 16px;
@@ -1811,6 +1816,10 @@
   font-weight: 500;
   color: var(--muted);
 }
+.rekap-job-copy{min-width:0;flex:1;padding-right:10px}
+.rekap-job-title{display:block;font-size:12px;font-weight:850;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rekap-job-meta{display:block;margin-top:4px;font-size:10px;font-weight:600;line-height:1.3;color:var(--muted);white-space:normal;overflow-wrap:anywhere}
+.rekap-breakdown-amount{flex:0 0 auto;min-width:84px;text-align:right;font-size:11px;font-weight:850;white-space:nowrap;font-variant-numeric:tabular-nums}
 
 .rekap-breakdown-clickable {
   cursor: pointer;
@@ -1833,6 +1842,14 @@
   margin-top: 4px;
   padding-top: 6px;
   font-weight: 800;
+}
+
+@media (max-width:390px){
+  .rekap-amount-row{padding:0 5px}
+  .rekap-amount-label{font-size:7px}
+  .rekap-amount-value{font-size:11px}
+  .rekap-amount-value.bersih{font-size:14px}
+  .rekap-breakdown-amount{min-width:78px;font-size:10px}
 }
 
 .rekap-breakdown-row .positive { color: var(--green); }
@@ -7857,8 +7874,8 @@ window.tutupNumpadBayar = () => {
         .sort((a, b) => String(a.jenis || '').localeCompare(String(b.jenis || ''), 'id'))
         .map(it =>
         `<div class="rekap-breakdown-row rekap-breakdown-clickable" onclick="event.stopPropagation(); bukaDetailPekerjaan(${idx}, '${q0(it.jenis || '-')}', ${it.harga || 0}, '${q0(it.brand || '')}', '${q0(it.bagian || '')}', '${q0(it.productionStage || '')}')">
-          <span>${it.jenis || '-'} <small style="white-space:nowrap;">${it.brand ? 'Brand: ' + it.brand + ' · ' : ''}${it.bagian ? 'Bagian: ' + it.bagian + ' · ' : ''}(${it.qty || 0} x Rp${fmt(it.harga)})</small></span>
-          <span style="display:flex;align-items:center;">Rp ${fmt(it.jumlah)} <i class="fa-solid fa-chevron-right" style="font-size:12px;color:var(--muted);margin-left:8px;width:22px;height:22px;display:flex;align-items:center;justify-content:center;flex-shrink:0;"></i></span>
+          <span class="rekap-job-copy"><span class="rekap-job-title">${it.jenis || '-'}</span><span class="rekap-job-meta">${it.brand ? 'Brand: ' + it.brand + ' · ' : ''}${it.bagian ? 'Bagian: ' + it.bagian + ' · ' : ''}${it.qty || 0} pcs × Rp ${fmt(it.harga)}</span></span>
+          <span class="rekap-breakdown-amount">Rp ${fmt(it.jumlah)} <i class="fa-solid fa-chevron-right" style="font-size:10px;color:var(--muted);margin-left:5px;"></i></span>
         </div>`
       ).join('');
     }
@@ -7907,9 +7924,9 @@ window.tutupNumpadBayar = () => {
               <span class="rekap-total-qty-value">${fmt(totalQty)}</span>
             </div>
         </div>
-        <div style="display:flex; align-items:center; padding:0 16px 14px; gap:0;">
-          <div class="rekap-amount-main" style="flex:1;">
-            <div class="rekap-amount-row" style="align-items:flex-start; text-align:left; padding-left:0;">
+        <div class="rekap-summary-row">
+          <div class="rekap-amount-main">
+            <div class="rekap-amount-row">
               <div class="rekap-amount-label">Pendapatan Kotor</div>
               <div class="rekap-amount-value">Rp ${fmt(r.total + tamTotal)}</div>
             </div>
@@ -7917,7 +7934,7 @@ window.tutupNumpadBayar = () => {
               <div class="rekap-amount-label">Potongan</div>
               <div class="rekap-amount-value red">${r.potongan > 0 ? '-Rp ' + fmt(r.potongan) : '-'}</div>
             </div>
-            <div class="rekap-amount-row" style="align-items:flex-end; text-align:right; padding-right:0;">
+            <div class="rekap-amount-row">
               <div class="rekap-amount-label">Diterima</div>
               <div class="rekap-amount-value bersih ${bersihFinal < 0 ? 'warning' : ''}">Rp ${amountDisplay}</div>
             </div>
