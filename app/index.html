@@ -381,8 +381,6 @@
             reg.waiting.postMessage('SKIP_WAITING');
           }
 
-          const showBanner = () => banner.classList.remove('hidden');
-
           // SW baru ditemukan saat halaman sudah berjalan
           reg.addEventListener('updatefound', () => {
             const newWorker = reg.installing;

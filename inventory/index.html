@@ -9014,32 +9014,6 @@ function updateSSK(tab, rowId) {
     window.closeQtyCustomNumpad = closeQtyCustomNumpad;
     window.qtyCustomNumpadPress = qtyCustomNumpadPress;
 
-    async function _buatBatchCutting(brand, model, items) {
-        if (!sbClient || !items.length) return [];
-        const byWarna = new Map();
-        items.forEach(item => {
-            const warna = String(item.warna || '').trim().toUpperCase();
-            if (!byWarna.has(warna)) byWarna.set(warna, []);
-            byWarna.get(warna).push(item);
-        });
-        const codes = [];
-        for (const [warna, warnaItems] of byWarna) {
-            const batchCode = `CUT-${new Date().toISOString().replace(/\D/g, '').slice(0, 14)}-${Math.random().toString(36).slice(2, 6).toUpperCase()}`;
-            const total = warnaItems.reduce((sum, item) => sum + (Number(item.qty) || 0), 0);
-            const { data: batch, error: batchError } = await sbClient.from('produksi_batch').insert({
-                batch_code: batchCode, brand, model, warna,
-                status: 'cutting', cutting_total: total, catatan: 'Dibuat dari input CUTTING Inventory'
-            }).select('id').single();
-            if (batchError) throw batchError;
-            const { error: itemError } = await sbClient.from('produksi_batch_item').insert(
-                warnaItems.map(item => ({ batch_id: batch.id, ukuran: item.ukuran, qty_cutting: Number(item.qty) || 0 }))
-            );
-            if (itemError) throw itemError;
-            codes.push(batchCode);
-        }
-        return codes;
-    }
-
     let _inputIsSaving = false;
     async function simpanInputData() {
         if (_inputIsSaving) { showToast('⚠️ Sedang menyimpan, harap tunggu...'); return; }
@@ -11977,17 +11951,6 @@ function updateSSK(tab, rowId) {
         btnsEl.appendChild(btnSimpan);
         }, 30);
     }
-
-    // [v3] syncQtyChangeToPesanan sudah tidak dipakai — sinkron qty/hapus item dari Inventory ke
-    // produksi_orders (app Pesanan) kini sepenuhnya ditangani trigger database:
-    //   • trg_item_sync_pesanan_upd  → UPDATE qty/warna/ukuran transaksi_item
-    //   • trg_item_sync_pesanan_del  → DELETE transaksi_item
-    //   • trg_item_sync_pesanan_ins  → INSERT transaksi_item
-    // Trigger bekerja di server (bukan di browser), jadi tidak ada race condition, tidak
-    // bergantung pada masterData.model yang mungkin belum dimuat, dan guard LUNAS tetap
-    // berlaku karena pesanan.status_bayar='lunas' dikunci di sisi UI app Pesanan.
-    // Fungsi ini dibiarkan sebagai no-op agar tidak ada ReferenceError jika masih dipanggil.
-    function syncQtyChangeToPesanan() { /* digantikan trigger DB – lihat migration v2/v3 */ }
 
     async function simpanEditQtyTrx(trxId) {
         const trx = appData.riwayatTransaksi.find(t => t.id === trxId);

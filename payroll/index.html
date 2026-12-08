@@ -31,15 +31,6 @@
         document.head.appendChild(link);
       }
 
-      function loadScript(url, id) {
-        if (document.querySelector('script[' + id + ']')) return;
-        const script = document.createElement('script');
-        script.src = url;
-        script.async = true;
-        script.setAttribute(id, 'true');
-        document.head.appendChild(script);
-      }
-
       window.ensureFaCss = function () {
         loadStyle('https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css', 'data-fa-css');
       };
@@ -4996,7 +4987,6 @@
       const map = { rekapMulai:'tglMulaiTxt', rekapAkhir:'tglAkhirTxt', printMulai:'printTglMulaiTxt', printAkhir:'printTglAkhirTxt' };
       const el=$(map[key]); if(el) el.textContent = label||'--/--/----';
     };
-    const _getSenin = (d) => { const r=new Date(d); const day=r.getDay()||7; r.setDate(r.getDate()-day+1); r.setHours(0,0,0,0); return r; };
     // Awal minggu versi Minggu-Sabtu (dipakai supaya periode payroll konsisten dengan Laporan Keuangan).
     const _getMinggu = (d) => { const r=new Date(d); r.setDate(r.getDate()-r.getDay()); r.setHours(0,0,0,0); return r; };
     const _saveTambahanToSession = () => { try { sessionStorage.setItem('_rcTambahan', JSON.stringify(_rcTambahan)); } catch(e){} };
@@ -8390,67 +8380,6 @@ window.bukaEditBayar = (nama) => {
   _initKeyboardHandler();
 };
 
-window.hapusSemuaPinjaman = async (nama) => {
-  // Get detail pinjaman untuk confirm
-  const pinjamanData = getRekapPinjamanPerJenisLocal(nama);
-  const totalPinjaman = pinjamanData.reduce((s, p) => s + p.pinjaman, 0);
-  const totalBayar = pinjamanData.reduce((s, p) => s + p.bayar, 0);
-  const totalSisa = pinjamanData.reduce((s, p) => s + p.sisa, 0);
-  
-  bukaConfirm({
-    icon: '<i class="fa-solid fa-triangle-exclamation"></i>',
-    iconBg: '#FEE2E2', 
-    iconColor: '#EF4444',
-    title: 'Hapus Semua Pinjaman?',
-    msg: `<div style="text-align: left; line-height: 1.6;">
-      <b>${nama}</b> akan dihapus dari data pinjaman:<br><br>
-      ${pinjamanData.map(p => `• ${p.jenis}: <b>Rp ${fmt(p.pinjaman)}</b>`).join('<br>')}<br><br>
-      <div style="display: flex; justify-content: space-between; padding: 8px 0; border-top: 1px solid #eee;">
-        <span>Total Pinjaman:</span>
-        <span style="color: #EF4444; font-weight: 800;">Rp ${fmt(totalPinjaman)}</span>
-      </div>
-      <div style="display: flex; justify-content: space-between; padding: 4px 0;">
-        <span>Sudah Dibayar:</span>
-        <span style="color: #10B981; font-weight: 800;">Rp ${fmt(totalBayar)}</span>
-      </div>
-      <div style="display: flex; justify-content: space-between; padding: 4px 0; border-top: 1px solid #eee;">
-        <span>Sisa:</span>
-        <span style="color: #EF4444; font-weight: 800;">Rp ${fmt(totalSisa)}</span>
-      </div>
-      <br><span style="color: #EF4444; font-size: 12px;">⚠ Tindakan ini tidak bisa dibatalkan!</span>
-    </div>`,
-    okLabel: 'Ya, Hapus Semua',
-    okBg: 'linear-gradient(135deg,#DC2626,#EF4444)',
-    callback: async () => {
-      showLoading('Menghapus pinjaman...');
-      try {
-        // Hapus semua pinjaman
-        const pinjamanDocs = _CACHE.pinjaman.filter(p => p.nama === nama);
-        for (const p of pinjamanDocs) {
-          await sbDelete(sbDoc(db, COL.pinjaman, p.id));
-        }
-        
-        // Hapus semua bayar
-        const bayarDocs = _CACHE.bayar.filter(b => b.nama === nama);
-        for (const b of bayarDocs) {
-          await sbDelete(sbDoc(db, COL.bayar, b.id));
-        }
-        
-        showToast('🗑 Pinjaman & pembayaran ' + nama + ' dihapus');
-        tutupPopup('editBayarPopup');
-        setTimeout(() => {
-          muatRekapPinjaman();
-          muatRekapPegawai();
-        }, 300);
-      } catch (e) {
-        showToast('❌ Gagal: ' + e.message);
-      } finally {
-        hideLoading();
-      }
-    }
-  });
-};
-
 // ===== EDIT NOMINAL BAYAR — INLINE POPUP =====
 
 window.bukaEditNominalBayar = (id, currentBayar, sisaSebelumBayar) => {
@@ -8554,52 +8483,6 @@ window.simpanEditNominalBayar = async () => {
     btn.innerHTML = '<i class="fa-solid fa-floppy-disk"></i><span>Simpan Perubahan</span>';
     btn.disabled = false;
   }
-};
-
-// ===== HAPUS BAYAR =====
-
-window.hapusBayar = (id) => {
-  if (!id) {
-    showToast('❌ ID tidak valid');
-    return;
-  }
-  
-  bukaConfirm({
-    icon: '<i class="fa-solid fa-triangle-exclamation"></i>',
-    iconBg: '#FEE2E2', iconColor: '#EF4444',
-    title: 'Hapus Pembayaran?',
-    msg: 'Sisa pinjaman akan bertambah kembali.<br>Tindakan ini tidak bisa dibatalkan.',
-    okLabel: 'Ya, Hapus',
-    okBg: 'linear-gradient(135deg,#DC2626,#EF4444)',
-    callback: async () => {
-      showLoading('Menghapus...');
-      
-      try {
-        await sbDelete(sbDoc(db, COL.bayar, id));
-        
-        showToast('🗑 Pembayaran dihapus');
-        tutupPopup('editNominalBayarPopup');
-        
-        // Refresh list
-        setTimeout(() => {
-          // Cek masih ada bayar?
-          const sisaBayar = _CACHE.bayar.filter(b => b.nama === _editBayarCurrentNama && !b.luarGaji);
-          if (sisaBayar.length === 0) {
-            tutupPopup('editBayarPopup');
-          } else {
-            bukaEditBayar(_editBayarCurrentNama);
-          }
-          muatRekapPinjaman();
-          muatRekapPegawai();
-        }, 300);
-        
-      } catch (e) {
-        showToast('❌ Gagal: ' + e.message);
-      } finally {
-        hideLoading();
-      }
-    }
-  });
 };
 
     window.filterRekap = q => { if(currentTab==='pegawai') renderTabelRekap(q); else renderTabelPinjaman(q); };
@@ -9791,44 +9674,6 @@ function _buatHtmlSlip(nama, bagian, periode, rows, subtot, pinjHTML, total, tam
         if (currentTab === 'pegawai') muatRekapPegawai();
       } catch(e) { showToast('Gagal: ' + e.message); }
       finally { hideLoading(); }
-    };
-
-    // ===== EDIT PINJAMAN =====
-    window.bukaEditPinjaman = nama => {
-      const pinDocs = _CACHE.pinjaman.filter(p => p.nama === nama);
-      if(!pinDocs.length){ showToast('Tidak ada data pinjaman untuk ' + nama); return; }
-      if(pinDocs.length === 1) { _bukaFormEditPinjaman(pinDocs[0]); }
-      else {
-        window._pinEditList = pinDocs;
-        const listHtml = pinDocs.map((p, i) =>
-          `<button onclick="window._bukaFormEditPinjaman(window._pinEditList[${i}])" style="width:100%;text-align:left;background:var(--card2);border:1.5px solid var(--muted);border-radius:12px;padding:13px 16px;margin-bottom:8px;cursor:pointer;font-family:inherit;font-size:14px;font-weight:700;color:var(--text);display:flex;justify-content:space-between;align-items:center;">
-            <span>${p.jenis||'(lainnya)'}</span>
-            <span style="color:var(--primary3);font-weight:900;">${fmt(p.nominal||0)}</span>
-          </button>`
-        ).join('');
-        const overlay = document.createElement('div');
-        overlay.id = 'pilihJenisPinjaman';
-        overlay.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:99999999;display:flex;align-items:flex-end;justify-content:center;padding:16px;';
-        overlay.innerHTML = `<div style="background:var(--card);border-radius:20px;padding:20px;width:100%;max-width:420px;max-height:80vh;overflow-y:auto;">
-          <div style="font-size:13px;font-weight:800;color:var(--muted);letter-spacing:.08em;text-transform:uppercase;margin-bottom:12px;">Pilih Jenis Pinjaman — ${nama}</div>
-          ${listHtml}
-          <button onclick="document.getElementById('pilihJenisPinjaman').remove()" style="width:100%;background:transparent;color:var(--muted);border:1.5px solid var(--muted);border-radius:12px;padding:12px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;margin-top:4px;">Batal</button>
-        </div>`;
-        document.body.appendChild(overlay);
-      }
-    };
-
-    window._bukaFormEditPinjaman = p => {
-      const overlay = document.getElementById('pilihJenisPinjaman');
-      if(overlay) overlay.remove();
-      if(!p || !p.id) { showToast('❌ Data pinjaman tidak valid'); return; }
-      document.getElementById('ep_id').value = p.id;
-      document.getElementById('ep_nama').value = p.nama;
-      document.getElementById('ep_jenis').value = p.jenis || '(lainnya)';
-      const nom = p.nominal || 0;
-      document.getElementById('ep_nominal').value = nom;
-      document.getElementById('ep_nominal_display').value = nom > 0 ? 'Rp ' + fmt(nom) : '';
-      bukaPopup('editPinjamanPopup');
     };
 
     window.simpanEditPinjaman = async () => {

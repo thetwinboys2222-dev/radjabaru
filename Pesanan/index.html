@@ -2934,6 +2934,7 @@ function itemQtyStep(oi,ii,d){
  if(o.statusBayar==='lunas'){toast('🔒 Pesanan sudah LUNAS — item tidak bisa diubah');return}
  if(isLockedHistoricalOrder(o)){toast('🔒 Periode 12–18 September 2026 sudah dikunci');return}
  const newQty=Math.max(1,(+it.qty||1)+d);
+ if(!checkStokCukup(it,newQty))return;
  it.qty=newQty;
  saveOrderItems(o);
 }
@@ -2942,6 +2943,7 @@ function itemQtySet(oi,ii,val){
  if(o.statusBayar==='lunas'){toast('🔒 Pesanan sudah LUNAS — item tidak bisa diubah');renderAdmin();return}
  if(isLockedHistoricalOrder(o)){toast('🔒 Periode 12–18 September 2026 sudah dikunci');renderAdmin();return}
  const v=Math.max(1,parseInt(val)||1);
+ if(!checkStokCukup(it,v)){renderAdmin();return;}
  it.qty=v;
  saveOrderItems(o);
 }
@@ -3000,6 +3002,8 @@ function confirmAddItem(oi){
  const p=P(s.pid);if(!p){toast('⚠️ Produk tidak ditemukan');return}
  if(!s.color||!s.size){toast('⚠️ Pilih warna & ukuran dulu');return}
  const qty=Math.max(1,parseInt(s.qty)||1);
+ const stokTersedia=stokFor(p,s.color,s.size);
+ if(qty>stokTersedia){toast('⚠️ STOK TIDAK CUKUP — Stok tersedia hanya '+stokTersedia+' pcs');return}
  const newItem={pid:s.pid,brand:p.brand||'',name:p.name,color:s.color,size:s.size,qty,est:p.est||[0,0]};
  o.items.push(newItem);
  state.addItemFor=null;
