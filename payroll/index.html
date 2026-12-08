@@ -12155,6 +12155,15 @@ document.getElementById('pwaSkipBtn')?.addEventListener('click', () => {
         swReg.waiting.postMessage({ type: 'SKIP_WAITING' });
       }
 
+      function isSafeToApplyUpdate() {
+        return document.visibilityState === 'visible' &&
+          !document.querySelector('.page.active, .list-popup.active, .popup.active, .confirm-overlay.active, .date-picker-popup.active');
+      }
+
+      function activateWaitingUpdate(worker) {
+        if (worker && isSafeToApplyUpdate()) worker.postMessage({ type: 'SKIP_WAITING' });
+      }
+
       // Begitu SW baru selesai ambil alih kontrol -> reload sekali otomatis
       navigator.serviceWorker.addEventListener('controllerchange', () => {
         if (refreshing) return;
@@ -12164,7 +12173,10 @@ document.getElementById('pwaSkipBtn')?.addEventListener('click', () => {
 
       function watchForUpdate(reg) {
         // Kalau saat register ternyata sudah ada SW yang nunggu (dari load sebelumnya)
-        if (reg.waiting) showUpdateBanner();
+        if (reg.waiting) {
+          showUpdateBanner();
+          activateWaitingUpdate(reg.waiting);
+        }
 
         reg.addEventListener('updatefound', () => {
           const newWorker = reg.installing;
@@ -12173,6 +12185,7 @@ document.getElementById('pwaSkipBtn')?.addEventListener('click', () => {
             // 'installed' + sudah ada controller aktif = ini update, bukan install pertama kali
             if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
               showUpdateBanner();
+              activateWaitingUpdate(newWorker);
             }
           });
         });
@@ -12197,14 +12210,15 @@ document.getElementById('pwaSkipBtn')?.addEventListener('click', () => {
             reg.update().catch(() => {});
             // Jika update sudah selesai menunggu saat halaman di-refresh,
             // aktifkan sekarang agar versi terbaru langsung dipakai.
-            if (reg.waiting && navigator.serviceWorker.controller) {
-              reg.waiting.postMessage({ type: 'SKIP_WAITING' });
+            if (reg.waiting && navigator.serviceWorker.controller && isSafeToApplyUpdate()) {
+              activateWaitingUpdate(reg.waiting);
             }
 
             // Cek update setiap kali admin BUKA/BALIK ke aplikasi (tab jadi visible lagi)
             document.addEventListener('visibilitychange', () => {
               if (document.visibilityState === 'visible' && swReg) {
                 swReg.update().catch(() => {});
+                activateWaitingUpdate(swReg.waiting);
               }
             });
 
