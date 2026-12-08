@@ -566,7 +566,7 @@
       <div id="produksiLinkedDetails" style="display:none;">
         <div class="field-row2 field-group" id="prod_linked_qty_fields">
           <div><label class="card-label" for="prod_linked_baik">Hasil baik</label><input class="f-input" id="prod_linked_baik" type="number" min="0" placeholder="0" oninput="this.value=this.value.replace(/\D/g,'');_updateProductionTotal()" onkeydown="if(['e','E','+','-','.',','].includes(event.key))event.preventDefault()"></div>
-          <div><label class="card-label" for="prod_linked_retur">Retur / cacat</label><input class="f-input" id="prod_linked_retur" type="number" min="0" placeholder="0" oninput="this.value=this.value.replace(/\D/g,'');_updateProductionTotal()" onkeydown="if(['e','E','+','-','.',','].includes(event.key))event.preventDefault()"></div>
+          <div><label class="card-label" for="prod_linked_retur">Retur / cacat</label><input class="f-input" id="prod_linked_retur" type="number" min="0" placeholder="0" oninput="this.value=this.value.replace(/\D/g,'');_toggleLinkedReturReason();_updateProductionTotal()" onkeydown="if(['e','E','+','-','.',','].includes(event.key))event.preventDefault()"></div>
         </div>
         <div class="field-group" id="prod_linked_retur_reason_field" style="display:none"><label class="card-label" for="prod_linked_retur_reason">Alasan retur <span style="color:#b54727">(wajib jika ada retur)</span></label><input class="f-input" id="prod_linked_retur_reason" placeholder="contoh: bahan cacat / noda / salah ukuran" oninput="_updateProductionTotal()"></div>
       </div>
@@ -911,6 +911,10 @@ function _setQtyLimitHint(message=''){
 function _setQtyInvalid(invalid){
   const el=$('p_qtyTrigger'); if(el) el.classList.toggle('qty-invalid',!!invalid);
 }
+window._toggleLinkedReturReason=()=>{
+  const field=$('prod_linked_retur_reason_field');
+  if(field) field.style.display=Number($('prod_linked_retur')?.value||0)>0?'':'none';
+};
 window.onProductionBatchLinkedChange=()=>{
   const id=Number($('prod_batch_linked')?.value||0), batch=_prodBatches.find(b=>Number(b.id)===id);
   if(batch){
