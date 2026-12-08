@@ -272,7 +272,8 @@
   .batch-picker-trigger:disabled{opacity:.55;cursor:not-allowed}
   .batch-picker-trigger-icon{width:36px;height:36px;border-radius:11px;display:flex;align-items:center;justify-content:center;background:#dceafa;color:var(--primary3);flex:0 0 auto}
   .batch-picker-trigger-copy{min-width:0;flex:1}
-  .batch-picker-trigger-title{display:block;font-size:12px;font-weight:850;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .batch-picker-trigger-title{display:flex;align-items:center;gap:7px;font-size:12px;font-weight:850;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .batch-picker-trigger-color{width:12px;height:12px;border-radius:50%;border:1px solid rgba(20,33,61,.2);flex:0 0 auto}
   .batch-picker-trigger-sub{display:block;margin-top:3px;font-size:10px;color:var(--muted);font-weight:650}
   .batch-picker-trigger-chevron{color:var(--muted);font-size:12px}
   .batch-picker-sheet{padding:0 14px calc(14px + var(--safe-bottom));max-height:min(86dvh,680px)}
@@ -288,7 +289,8 @@
   .batch-option-mark{width:10px;height:10px;border-radius:50%;background:#91a4b8;flex:0 0 auto;box-shadow:0 0 0 4px #e7eef7}
   .batch-option.selected .batch-option-mark{background:#2d7df6;box-shadow:0 0 0 4px #d4e6ff}
   .batch-option-copy{min-width:0;flex:1}
-  .batch-option-title{font-size:12px;font-weight:900;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .batch-option-title{display:flex;align-items:center;gap:7px;font-size:12px;font-weight:900;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .batch-option-color{width:13px;height:13px;border-radius:50%;border:1px solid rgba(20,33,61,.2);box-shadow:0 0 0 3px rgba(255,255,255,.8);flex:0 0 auto}
   .batch-option-meta{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:5px;font-size:10px;color:var(--muted);font-weight:650}
   .batch-option-chip{padding:3px 7px;border-radius:6px;background:#e8f0fa;color:#52677a;font-size:9px;font-weight:800;letter-spacing:.02em}
   .batch-option-qty{text-align:right;flex:0 0 auto}
@@ -905,6 +907,18 @@ function _prodBatchLabel(b, qty = b.cutting_total){
   const warna=b.warna && String(b.warna).toUpperCase()!=='SEMUA WARNA' ? `-${b.warna}` : '';
   return `Cutting-${b.brand}-${b.model}${warna} (${fmt(qty)} pcs)`;
 }
+function _prodColorHex(value){
+  const key=String(value||'').trim().toUpperCase();
+  const colors={
+    'ARMY':'#66734F','ALMON':'#D6B48A','ABU TUA':'#59636B','ABU-ABU':'#8B9298','ABU':'#9299A0',
+    'HITAM':'#171B20','PUTIH':'#F8FAFC','MERAH':'#C94444','BIRU':'#3E78B5','BIRU MUDA':'#84B7D8',
+    'NAVY':'#1D3557','HIJAU':'#4D8A63','KUNING':'#E2B93B','COKLAT':'#8A5A3B','PINK':'#D8849C',
+    'ORANYE':'#D97A32','UNGU':'#8267A8','CREAM':'#E7D7B6','BEIGE':'#C9B18A'
+  };
+  if(colors[key]) return colors[key];
+  let hash=0; for(let i=0;i<key.length;i++) hash=(hash*31+key.charCodeAt(i))>>>0;
+  return `hsl(${hash%360} 34% 56%)`;
+}
 function _renderLinkedBatchTrigger(){
   const trigger=$('prod_batch_linked_trigger'), select=$('prod_batch_linked');
   if(!trigger||!select) return;
@@ -914,7 +928,7 @@ function _renderLinkedBatchTrigger(){
   trigger.disabled=!_prodBatches.length;
   if(selected){
     const warna=selected.warna && String(selected.warna).toUpperCase()!=='SEMUA WARNA' ? ` • ${selected.warna}` : '';
-    if(title) title.textContent=`${selected.brand} · ${selected.model}${warna}`;
+    if(title) title.innerHTML=`<span class="batch-picker-trigger-color" style="background:${_prodColorHex(selected.warna)}"></span><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${_escProd(selected.brand)} · ${_escProd(selected.model)}${_escProd(warna)}</span>`;
     if(sub) sub.textContent=`Sisa ${fmt(_linkedBatchRemaining(selected))} pcs · batch siap dipilih`;
   }else{
     if(title) title.textContent='Pilih batch Cutting';
@@ -936,7 +950,7 @@ function _renderProductionBatchPicker(){
     const sisa=_linkedBatchRemaining(b);
     return `<button type="button" class="batch-option${String(b.id)===selected?' selected':''}" onclick="chooseProductionBatch(${Number(b.id)})">
       <span class="batch-option-mark"></span>
-      <span class="batch-option-copy"><span class="batch-option-title">${_escProd(b.brand)} · ${_escProd(b.model)}</span><span class="batch-option-meta"><span class="batch-option-chip">${_escProd(warna)}</span><span>Batch #${_escProd(b.batch_code)}</span></span></span>
+      <span class="batch-option-copy"><span class="batch-option-title"><span class="batch-option-color" style="background:${_prodColorHex(warna)}"></span><span style="overflow:hidden;text-overflow:ellipsis;">${_escProd(b.brand)} · ${_escProd(b.model)}</span><span class="batch-option-chip">${_escProd(warna)}</span></span><span class="batch-option-meta">Sumber Cutting · siap dikerjakan</span></span>
       <span class="batch-option-qty"><span class="batch-option-qty-num">${fmt(sisa)}</span><span class="batch-option-qty-label">pcs tersedia</span></span>
     </button>`;
   }).join('');
