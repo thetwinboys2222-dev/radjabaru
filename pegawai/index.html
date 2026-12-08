@@ -924,13 +924,14 @@ async function _loadProductionMasters(){
     const warna = (colors.data||[]).map(x=>x.nama).filter(Boolean);
     const sizeNames = [...new Set((sizes.data||[]).map(x=>String(x.nama||'').toUpperCase()).filter(Boolean))];
     const usedSizes = sizeNames.length ? sizeNames : PROD_SIZES;
+    const cuttingSizes = usedSizes.filter(s => !['ROLL', 'KG', 'PCS'].includes(String(s).toUpperCase()));
     const warnaOptions=['','UMUM',...warna.filter(x=>x!=='UMUM')].map(x=>`<option value="${_escProd(x)}">${x?'Pilih warna: '+_escProd(x):'-- pilih warna --'}</option>`).join('');
     const ws = $('prod_warna'), mw=$('prod_maklun_warna');
     if(ws) ws.innerHTML=warnaOptions;
     if(mw) mw.innerHTML=warnaOptions;
     const grid = $('prod_size_grid'), maklunGrid = $('prod_maklun_size_grid');
     if(grid) {
-      grid.innerHTML = usedSizes.map(s=>`<label style="font-size:10px;color:#52617a;font-weight:800;">${_escProd(s)}<input class="f-input prod-size-qty" data-size="${_escProd(s)}" type="number" min="0" placeholder="0" style="margin-top:3px;"></label>`).join('');
+      grid.innerHTML = cuttingSizes.map(s=>`<label style="font-size:10px;color:#52617a;font-weight:800;">${_escProd(s)}<input class="f-input prod-size-qty" data-size="${_escProd(s)}" type="number" min="0" placeholder="0" style="margin-top:3px;"></label>`).join('');
       grid.querySelectorAll('input').forEach(input=>_bindProductionNumber(input));
     }
     if(maklunGrid) {
