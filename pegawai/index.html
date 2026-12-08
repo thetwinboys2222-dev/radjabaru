@@ -406,6 +406,7 @@
   .qty-limit-hint{display:none;flex:1;min-width:0;color:#b54727;font-size:10px;font-weight:800;line-height:1.35;text-align:right}
   .qty-limit-hint.show{display:block}
   .qty-trigger{opacity:.5}
+  .qty-trigger.qty-invalid .f-input{background:#fff0ed!important;border-color:#c84a34!important;color:#b54727!important;box-shadow:0 0 0 3px rgba(200,74,52,.14)!important}
   .card-brand{position:relative}
   .card-brand::before{content:'LANGKAH 2';display:block;color:#a94c2b;font-size:9px;font-weight:900;letter-spacing:.12em;margin-bottom:12px}
   #p_brand_job_row{gap:9px}
@@ -898,6 +899,9 @@ function _setQtyLimitHint(message=''){
   const el=$('qtyLimitHint'); if(!el) return;
   el.textContent=message;
   el.classList.toggle('show',!!message);
+}
+function _setQtyInvalid(invalid){
+  const el=$('p_qtyTrigger'); if(el) el.classList.toggle('qty-invalid',!!invalid);
 }
 window.onProductionBatchLinkedChange=()=>{
   const id=Number($('prod_batch_linked')?.value||0), batch=_prodBatches.find(b=>Number(b.id)===id);
@@ -1553,6 +1557,7 @@ function _resetQty(){
   $('p_qty').value = ''; $('p_qtyDisplay').value = '';
   $('p_qtyDisplay').classList.add('f-placeholder');
   $('p_qtyTrigger').style.opacity = '0.4'; $('p_qtyTrigger').style.pointerEvents = 'none';
+  _setQtyInvalid(false); _setQtyLimitHint('');
 }
 function _resetProductionFields(){
   if($('p_jenis')) $('p_jenis').value='';
@@ -1617,12 +1622,13 @@ window.bukaNumpad = () => {
 };
 window.tutupNumpad = () => { $('numpadOverlay').classList.remove('active'); _numpadValue = ''; };
 window.numpadInput = (d) => {
+  _setQtyInvalid(false); _setQtyLimitHint('');
   if (_numpadValue.length >= 6) return;
   if (_numpadValue === '0') _numpadValue = '';
   _numpadValue += d;
   $('numpadDisplay').textContent = _numpadValue || '0';
 };
-window.numpadBackspace = () => { _numpadValue = _numpadValue.slice(0,-1); $('numpadDisplay').textContent = _numpadValue || '0'; };
+window.numpadBackspace = () => { _setQtyInvalid(false); _setQtyLimitHint(''); _numpadValue = _numpadValue.slice(0,-1); $('numpadDisplay').textContent = _numpadValue || '0'; };
 window.numpadConfirm = () => {
   let val = parseInt(_numpadValue) || 0;
   if (_prodRole()==='linked') {
@@ -1630,9 +1636,16 @@ window.numpadConfirm = () => {
     const used=Number(_prodBatchUsage.get(String(batchId))||0), available=batch ? Math.max(0,Number(batch.cutting_total||0)-used) : 0;
     if (!batch) { showToast('⚠ Pilih batch Cutting terlebih dahulu!'); return; }
     if (val > available) {
-      val=available;
+      $('p_qty').value = '';
+      $('p_qtyDisplay').value = '';
+      $('p_qtyDisplay').classList.add('f-placeholder');
+      _setQtyInvalid(true);
       _setQtyLimitHint(`Maksimal ${fmt(available)} pcs dari sisa batch.`);
+      tutupNumpad();
+      _updateBtnSimpan();
+      return;
     } else {
+      _setQtyInvalid(false);
       _setQtyLimitHint('');
     }
   }
