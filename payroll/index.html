@@ -5636,8 +5636,13 @@ function initDataListeners() {
 }
 
 let _initTimeout;
+let _initialUiReady = false;
 function _tryInit() {
-  if (Object.values(_initFlags).every(Boolean)) {
+  // Master dan harga adalah data inti untuk menampilkan menu dan membuka
+  // halaman Payroll. Data transaksi tetap dimuat oleh listener masing-masing
+  // di latar belakang agar tabel besar tidak menahan seluruh aplikasi.
+  if (!_initialUiReady && _initFlags.master && _initFlags.harga) {
+    _initialUiReady = true;
     clearTimeout(_initTimeout);
     hideLoading();
     window.loadDashboardDana();
