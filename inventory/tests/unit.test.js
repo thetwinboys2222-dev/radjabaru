@@ -28,6 +28,30 @@ test('data mappers handle empty input and unsafe group keys', () => {
   assert.equal(result[0].items[0].qty, 2);
 });
 
+test('supabase repository paginates rows in safe chunks', async () => {
+  const ranges = [];
+  const pages = [
+    [{ id: 1 }, { id: 2 }],
+    [{ id: 3 }],
+  ];
+  const client = {
+    from: () => ({
+      select() { return this; },
+      order() { return this; },
+      range(from, to) {
+        ranges.push([from, to]);
+        return Promise.resolve({ data: pages[ranges.length - 1] || [], error: null });
+      },
+    }),
+  };
+  const { RPDataRepository } = loadBrowserModule('js/data/supabase-repository.js');
+  const repository = RPDataRepository.create(client);
+  const rows = await repository.rows('riwayat_input', '*', { pageSize: 2 });
+
+  assert.deepEqual(JSON.parse(JSON.stringify(rows)), [{ id: 1 }, { id: 2 }, { id: 3 }]);
+  assert.deepEqual(JSON.parse(JSON.stringify(ranges)), [[0, 1], [2, 3]]);
+});
+
 test('stock calculator applies input, return, packing, and transaction signs', () => {
   const { RPStockCalculator } = loadBrowserModule('js/domain/stock-calculator.js');
   const calculator = RPStockCalculator.create({
@@ -332,4 +356,85 @@ test('transaction repository verifies stock through centralized data access', as
 
   const repository = context.RPTransactionRepository.create(client);
   assert.equal(await repository.stockForVariant('Kaos', 'Radja', 'Hitam', 'M'), 7);
+});
+
+test('maintenance repository batches restore data and delegates cleanup', async () => {
+  const calls = [];
+  const repository = {
+    writes: {
+      removeWhere: async table => { calls.push(`clear:${table}`); return { error: null }; },
+      insertRaw: async (table, rows) => { calls.push(`insert:${table}:${rows.length}`); return { error: null }; },
+      upsert: async () => ({ error: null }),
+    },
+    rpc: async name => { calls.push(name); return null; },
+  };
+  const context = loadBrowserModule('js/data/maintenance-repository.js');
+  const maintenance = context.RPMaintenanceRepository.create(repository);
+  await maintenance.clearForRestore();
+  await maintenance.insertBatch('brand', [{ id: 1 }, { id: 2 }], 1);
+  await maintenance.syncSequences();
+
+  assert.equal(calls.filter(call => call.startsWith('clear:')).length, 10);
+  assert.equal(calls.includes('insert:brand:1'), true);
+  assert.equal(calls.includes('fix_id_sequences'), true);
+});
+
+test('inventory repository removes corrupt input details before headers', async () => {
+  const calls = [];
+  const repository = { writes: {
+    removeWhere: async (table) => { calls.push(table); return { error: null }; },
+  } };
+  const context = loadBrowserModule('js/data/inventory-repository.js');
+  const inventory = context.RPInventoryRepository.create(repository);
+  await inventory.removeCorruptInputs([1, 2]);
+  assert.deepEqual(JSON.parse(JSON.stringify(calls)), ['riwayat_input_item', 'riwayat_input']);
+});
+
+test('input repository exposes header, item, update, and rollback operations', async () => {
+  const calls = [];
+  const repository = { writes: {
+    insert: async (table, payload, single) => { calls.push(`insert:${table}:${Boolean(single)}`); return { data: { id: 1 }, error: null }; },
+    update: async table => { calls.push(`update:${table}`); return { error: null }; },
+    remove: async table => { calls.push(`remove:${table}`); return { error: null }; },
+    removeWhere: async table => { calls.push(`removeWhere:${table}`); return { error: null }; },
+  } };
+  const context = loadBrowserModule('js/data/input-repository.js');
+  const input = context.RPInputRepository.create(repository);
+  await input.insertHeader({ mode: 'masuk' });
+  await input.insertItems([{ qty: 1 }]);
+  await input.updateItem(1, { qty: 2 });
+  await input.removeHeader(1);
+
+  assert.deepEqual(JSON.parse(JSON.stringify(calls)), [
+    'insert:riwayat_input:true',
+    'insert:riwayat_input_item:false',
+    'update:riwayat_input_item',
+    'remove:riwayat_input',
+  ]);
+});
+
+test('expense repository centralizes list, photo, insert, and remove operations', async () => {
+  const calls = [];
+  const repository = {
+    expenses: { list: async () => { calls.push('list'); return []; } },
+    one: async () => { calls.push('photo'); return null; },
+    writes: {
+      insert: async () => { calls.push('insert'); return { error: null }; },
+      remove: async () => { calls.push('remove'); return { error: null }; },
+    },
+  };
+  const context = loadBrowserModule('js/data/expense-repository.js');
+  const expense = context.RPExpenseRepository.create(repository);
+  await expense.list('*');
+  await expense.findPhoto(1);
+  await expense.insert({ nominal: 10 });
+  await expense.remove(1);
+  assert.deepEqual(JSON.parse(JSON.stringify(calls)), ['list', 'photo', 'insert', 'remove']);
+});
+
+test('realtime config keeps tables and data groups aligned', () => {
+  const { RPRealtimeConfig } = loadBrowserModule('js/integrations/realtime-config.js');
+  assert.equal(RPRealtimeConfig.tables.includes('transaksi_item'), true);
+  assert.equal(RPRealtimeConfig.groups.transaksi_item, 'transaksi');
+  assert.equal(RPRealtimeConfig.groups.riwayat_input_item, 'riwayatInput');
 });

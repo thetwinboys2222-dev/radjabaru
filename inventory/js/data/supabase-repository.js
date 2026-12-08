@@ -42,7 +42,7 @@
 
         async function list(table, select, options) {
             const opts = options || {};
-            const pageSize = opts.pageSize || 1000;
+            const pageSize = Math.max(1, Number(opts.pageSize) || 1000);
             const orderBy = opts.orderBy || 'id';
             const ascending = opts.ascending !== false;
             const thenOrderBy = opts.thenOrderBy || null;

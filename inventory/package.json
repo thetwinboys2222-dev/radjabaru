@@ -7,7 +7,9 @@
     "build:css": "tailwindcss -i ./styles/tailwind.css -o ./styles/app.css --minify",
     "test": "npm run test:unit && playwright test",
     "test:unit": "node --test tests/unit.test.js",
-    "sync:modules": "node tools/sync-inline-modules.js"
+    "sync:modules": "node tools/sync-inline-modules.js",
+    "check:quality": "node tools/quality-check.js",
+    "check": "npm run sync:modules && npm run check:quality && npm run test:unit"
   },
   "repository": {
     "type": "git",

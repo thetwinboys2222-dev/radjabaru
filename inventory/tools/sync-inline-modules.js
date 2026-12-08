@@ -10,6 +10,11 @@ const modules = [
   'js/data/data-mappers.js',
   'js/data/master-repository.js',
   'js/data/transaction-repository.js',
+  'js/data/maintenance-repository.js',
+  'js/data/inventory-repository.js',
+  'js/data/input-repository.js',
+  'js/data/expense-repository.js',
+  'js/data/payment-repository.js',
   'js/domain/stock-calculator.js',
   'js/domain/transaction-rules.js',
   'js/domain/payment-rules.js',
@@ -24,6 +29,7 @@ const modules = [
   'js/features/stock/stock-view.js',
   'js/features/transactions/transaction-view.js',
   'js/integrations/external-repository.js',
+  'js/integrations/realtime-config.js',
 ];
 
 let html = fs.readFileSync(indexPath, 'utf8');

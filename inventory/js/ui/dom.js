@@ -28,5 +28,12 @@
         return element;
     }
 
-    global.RPDom = { $, byId, setText, setVisible, on };
+    function delegate(root, eventName, selector, handler) {
+        return on(root, eventName, event => {
+            const target = event.target.closest(selector);
+            if (target && root.contains(target)) handler(event, target);
+        });
+    }
+
+    global.RPDom = { $, byId, setText, setVisible, on, delegate };
 })(window);

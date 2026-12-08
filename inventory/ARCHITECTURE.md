@@ -172,4 +172,55 @@ ui/
 - [x] Mode input stok, normalisasi quantity, dan stock delta dipusatkan di input rules.
 - [x] Penggabungan variasi transaksi dan normalisasi quantity memakai domain transaction rules.
 - [x] Verifikasi stok transaksi dipindahkan dari handler UI ke transaction repository.
-- [ ] Query riwayat besar diubah menjadi pagination sesuai kebutuhan layar.
+- [x] Query CRUD sinkronisasi transaksi dan penghapusan batch produksi dipindahkan dari UI ke repository.
+- [x] Insert transaksi dan item transaksi baru dipindahkan ke transaction repository.
+- [x] Edit qty, hapus item, hapus header, dan update status transaksi memakai transaction repository.
+- [x] Cleanup dan restore backup dipindahkan ke maintenance repository.
+- [x] Cleanup data input/transaksi korup dipindahkan ke repository inventory/transaksi.
+- [x] Insert, update, dan rollback input stok dipindahkan ke input repository.
+- [x] Seluruh CRUD master data dipindahkan dari UI ke master repository.
+- [x] Query dan CRUD beban operasional dipindahkan ke expense repository.
+- [x] Query dan CRUD pelunasan dipindahkan ke payment repository.
+- [x] Konfigurasi tabel dan grouping realtime dipindahkan ke integration module.
+- [x] Event delegation mulai diterapkan pada aksi hapus daftar vendor dan brand.
+- [x] Event delegation diperluas ke aksi hapus daftar warna dan ukuran.
+- [x] Event delegation diterapkan pada aksi edit dan hapus daftar model.
+- [x] Event delegation diterapkan pada tombol hapus baris master dinamis.
+- [x] Sinkronisasi metadata produk pesanan dipindahkan ke external repository.
+- [x] Navigasi tab, sub-tab riwayat, mode input, dan filter status memakai event delegation.
+- [x] Kontrol accordion/pengaturan memakai event delegation.
+- [x] Filter sumber beban dan sub-panel laba-rugi memakai event delegation.
+- [x] Status pembayaran dan toggle pengaturan notifikasi memakai event delegation.
+- [x] Filter stok, filter tanggal, dan filter warna memakai event delegation.
+- [x] Input tanggal dan perubahan filter tanggal memakai event delegation.
+- [x] Preview dan penyimpanan warna master memakai event delegation.
+- [x] Handler input retur, beban, owner, dan restore memakai event delegation.
+- [x] Tombol update, cetak, download, setup database, dan konfigurasi memakai event delegation.
+- [x] Kontrol input stok, histori input, foto beban, reset filter, dan aksi simpan memakai event delegation.
+- [x] Numpad quantity dan penutupan overlay memakai event delegation.
+- [x] Selector dan aksi utama input transaksi memakai event delegation.
+- [x] Filter riwayat, aksi transaksi terpilih, reload beban, dan select SQL memakai event delegation.
+- [x] Filter laba-rugi, input beban owner, dan aksi simpan master memakai event delegation.
+- [x] Tombol tambah baris master, backup/restore, pengaturan, dan navigasi riwayat memakai event delegation.
+- [x] Popup filter tanggal dan modal SQL memakai event delegation.
+- [x] Popup transaksi vendor dan koreksi stok memakai event delegation.
+- [x] Kartu detail brand dan chip filter stok dinamis memakai event delegation.
+- [x] Aksi simpan/batal edit master dinamis memakai event delegation.
+- [x] Baris variasi input dan transaksi memakai event delegation untuk hapus, warna, ukuran, dan quantity.
+- [x] Maintenance data korup dan toggle riwayat transaksi lama memakai event delegation.
+- [x] Aksi foto/hapus riwayat beban, input masuk, dan retur memakai event delegation.
+- [x] Kontrol pagination riwayat memakai event delegation dengan action map terbatas.
+- [x] Popup pesanan, lightbox foto, dan PIN laba memakai event delegation.
+- [x] Kontrol pembayaran sebagian dan pelunasan terpilih memakai event delegation.
+- [x] Penghapusan item pesanan dan koreksi stok dinamis memakai event delegation.
+- [x] Kontrol naik/turun quantity pada edit transaksi memakai event delegation.
+- [x] Aksi pilih vendor, detail kartu, edit, hapus, dan kembalikan transaksi memakai event delegation.
+- [x] Aksi pelunasan individual/vendor, hapus pembayaran, dan pembayaran sebagian memakai event delegation.
+- [x] Seluruh inline event handler pada `index.html` sudah dipindahkan ke event delegation.
+- [x] Query daftar pesanan aktif dipindahkan ke external repository; query khusus validasi stok dan Payroll tetap ditandai sebagai boundary integrasi.
+- [x] Sinkronisasi source module ke `index.html` diverifikasi idempotent.
+- [x] Seluruh 27 blok JavaScript inline lolos pemeriksaan sintaks statis.
+- [x] Test suite penuh menjalankan 23 unit test; smoke browser tertahan oleh pembatasan sandbox pada binding port.
+- [x] Quality check otomatis dibuat untuk memastikan 0 inline handler dan validasi sintaks inline script.
+- [x] Quality check diperluas untuk semua atribut event inline, termasuk fallback gambar dan penutupan popup.
+- [x] Query riwayat besar memakai chunked range di repository dan pagination di UI; page size divalidasi agar aman.

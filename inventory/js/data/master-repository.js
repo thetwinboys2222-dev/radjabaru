@@ -11,6 +11,11 @@
             warna: () => repository.master.warna(),
             ukuran: () => repository.master.ukuran(),
             settings: () => repository.master.pengaturan(),
+            insert: (table, payload, single = false) => repository.writes.insert(table, payload, single),
+            update: (table, values, id) => repository.writes.update(table, values, 'id', id),
+            remove: (table, id) => repository.writes.remove(table, 'id', id),
+            updateWhere: (table, values, filters) => repository.writes.updateWhere(table, values, filters),
+            upsert: (table, payload, options) => repository.writes.upsert(table, payload, options),
             all: () => Promise.all([
                 repository.master.vendor(),
                 repository.master.brand(),
