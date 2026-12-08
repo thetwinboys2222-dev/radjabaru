@@ -15,7 +15,7 @@ create or replace function public.rp_reserve_linked_batch(
   p_batch_id bigint,
   p_qty integer,
   p_known_used integer default 0,
-  p_production_stage text default 'UNKNOWN'
+  p_production_stage text default null
 )
 returns table(accepted boolean, remaining integer)
 language plpgsql
@@ -29,7 +29,7 @@ declare
   v_stage text := upper(trim(coalesce(p_production_stage, 'UNKNOWN')));
   v_used integer;
 begin
-  if coalesce(p_request_id, '') = '' or p_qty <= 0 then
+  if coalesce(p_request_id, '') = '' or p_qty <= 0 or v_stage = 'UNKNOWN' then
     raise exception 'INVALID_BATCH_RESERVATION';
   end if;
 
