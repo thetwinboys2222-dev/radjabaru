@@ -1,6 +1,6 @@
 /* RADJA Production — Service Worker (Robust Multi-Tab Update Handler) */
-const CACHE_VERSION = 'radja-pwa-v9.6';
-const RUNTIME_CACHE = 'radja-runtime-v9.6'; // Cache untuk dynamic content
+const CACHE_VERSION = 'radja-pwa-v9.7';
+const RUNTIME_CACHE = 'radja-runtime-v9.7'; // Cache untuk dynamic content
 const APP_SHELL = [
   './index.html',
   './manifest.json',
@@ -89,23 +89,17 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Aset statis: cache-first, update di background
+  // Aset aplikasi: network-first agar file terbaru langsung dipakai saat refresh.
+  // Cache tetap menjadi fallback ketika perangkat offline.
   event.respondWith(
-    caches.match(req).then((cached) => {
-      const fetchPromise = fetch(req, { cache: 'no-store' })
-        .then((res) => {
-          if (res.ok) {
-            const clone = res.clone();
-            caches.open(CACHE_VERSION).then((cache) => cache.put(req, clone));
-          }
-          return res;
-        })
-        .catch((err) => {
-          console.warn('[SW] Fetch failed for', url.pathname, err);
-          return cached;
-        });
-      
-      return cached || fetchPromise;
-    })
+    fetch(req, { cache: 'no-store' })
+      .then((res) => {
+        if (res.ok) {
+          const clone = res.clone();
+          caches.open(CACHE_VERSION).then((cache) => cache.put(req, clone));
+        }
+        return res;
+      })
+      .catch(() => caches.match(req))
   );
 });

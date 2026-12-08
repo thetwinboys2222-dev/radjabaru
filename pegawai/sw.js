@@ -3,7 +3,7 @@
 // walau sinyal jelek. Data (Supabase) TETAP butuh koneksi internet karena
 // selalu diambil realtime, sengaja TIDAK dicache di sini.
 
-const CACHE_NAME = 'input-radja-shell-v4';
+const CACHE_NAME = 'input-radja-shell-v5';
 const SHELL_FILES = [
   './index.html',
   './manifest.json',
@@ -40,7 +40,7 @@ self.addEventListener('fetch', (event) => {
   // begitu ada versi baru; fallback ke cache kalau lagi offline.
   if (req.mode === 'navigate' || req.url.includes('index.html')) {
     event.respondWith(
-      fetch(req)
+      fetch(new Request(req, { cache: 'no-store' }))
         .then((res) => {
           const resClone = res.clone();
           caches.open(CACHE_NAME).then((cache) => cache.put(req, resClone));
@@ -53,6 +53,14 @@ self.addEventListener('fetch', (event) => {
 
   // Cache-first untuk asset statis lain (ikon, manifest).
   event.respondWith(
-    caches.match(req).then((cached) => cached || fetch(req))
+    fetch(new Request(req, { cache: 'no-store' }))
+      .then((res) => {
+        if (res.ok) {
+          const copy = res.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));
+        }
+        return res;
+      })
+      .catch(() => caches.match(req))
   );
 });

@@ -3779,9 +3779,13 @@ let updateNotified = false; // Track jika user sudah diberi notif
 
 if('serviceWorker' in navigator){
   window.addEventListener('load', ()=>{
-    navigator.serviceWorker.register('sw.js')
+    navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' })
       .then((reg) => {
         swController = navigator.serviceWorker.controller;
+        reg.update().catch(() => {});
+        if (reg.waiting && navigator.serviceWorker.controller) {
+          reg.waiting.postMessage({ type: 'SKIP_WAITING' });
+        }
         
         // Detect update instalasi (SW baru tersedia)
         reg.addEventListener('updatefound', () => {

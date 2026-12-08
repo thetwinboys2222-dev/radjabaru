@@ -41,7 +41,11 @@
     <footer class="footer"><span>Radja Production · Workspace</span><span>Versi operasional 2026</span></footer>
   </main>
   <script>
-    if('serviceWorker' in navigator) window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(console.warn));
+    if('serviceWorker' in navigator) window.addEventListener('load',()=>{
+      navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then(reg=>{
+        reg.update().catch(()=>{});
+      }).catch(console.warn);
+    });
     let deferredInstall;const installBtn=document.getElementById('installBtn');window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();deferredInstall=event;installBtn.style.display='inline-flex';installBtn.style.alignItems='center'});installBtn.addEventListener('click',async()=>{if(!deferredInstall)return;deferredInstall.prompt();await deferredInstall.userChoice;deferredInstall=null;installBtn.style.display='none'});
   </script>
 </body>

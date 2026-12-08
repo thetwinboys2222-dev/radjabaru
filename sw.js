@@ -1,4 +1,4 @@
-const CACHE_NAME = 'radjabaru-shell-v1';
+const CACHE_NAME = 'radjabaru-shell-v2';
 const SHELL = ['./', './index.html', './manifest.json', './pegawai/icon-192.png', './pegawai/icon-512.png', './pegawai/icon-512-maskable.png'];
 
 self.addEventListener('install', event => {
@@ -13,7 +13,7 @@ self.addEventListener('activate', event => {
 self.addEventListener('fetch', event => {
   if (event.request.method !== 'GET' || new URL(event.request.url).origin !== self.location.origin) return;
   if (event.request.mode === 'navigate') {
-    event.respondWith(fetch(event.request).catch(() => caches.match('./index.html')));
+    event.respondWith(fetch(new Request(event.request, { cache: 'no-store' })).catch(() => caches.match('./index.html')));
     return;
   }
   event.respondWith(caches.match(event.request).then(cached => cached || fetch(event.request)));

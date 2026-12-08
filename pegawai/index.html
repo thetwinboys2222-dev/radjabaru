@@ -2055,7 +2055,12 @@ window.bukaDetailPendapatan = async () => {
 // ===== PWA: registrasi service worker (cache app shell saja, data tetap live dari Supabase) =====
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('sw.js').catch((e) => console.warn('SW gagal register:', e));
+    navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then((reg) => {
+      reg.update().catch(() => {});
+      if (reg.waiting && navigator.serviceWorker.controller) {
+        reg.waiting.postMessage('SKIP_WAITING');
+      }
+    }).catch((e) => console.warn('SW gagal register:', e));
   });
 }
 </script>

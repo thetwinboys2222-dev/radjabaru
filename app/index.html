@@ -371,8 +371,15 @@
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', async () => {
         try {
-          const reg = await navigator.serviceWorker.register('./sw.js');
+          const reg = await navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' });
           const banner = $('updateBanner');
+
+          // Refresh harus selalu mengecek worker terbaru dan langsung memakai
+          // versi yang sudah menunggu, tanpa perlu hapus cache manual.
+          await reg.update().catch(() => {});
+          if (reg.waiting && navigator.serviceWorker.controller) {
+            reg.waiting.postMessage('SKIP_WAITING');
+          }
 
           const showBanner = () => banner.classList.remove('hidden');
 
@@ -381,7 +388,7 @@
             const newWorker = reg.installing;
             newWorker.addEventListener('statechange', () => {
               if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
-                showBanner();
+                newWorker.postMessage('SKIP_WAITING');
               }
             });
           });

@@ -10423,6 +10423,11 @@ function _buatHtmlSlip(nama, bagian, periode, rows, subtot, pinjHTML, total, tam
             // visibilitychange/interval pertama), supaya kalau ada versi
             // baru, banner langsung muncul tanpa jeda.
             reg.update().catch(() => {});
+            // Jika update sudah selesai menunggu saat halaman di-refresh,
+            // aktifkan sekarang agar versi terbaru langsung dipakai.
+            if (reg.waiting && navigator.serviceWorker.controller) {
+              reg.waiting.postMessage({ type: 'SKIP_WAITING' });
+            }
 
             // Cek update setiap kali admin BUKA/BALIK ke aplikasi (tab jadi visible lagi)
             document.addEventListener('visibilitychange', () => {
