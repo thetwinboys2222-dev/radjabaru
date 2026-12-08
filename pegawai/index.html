@@ -1996,6 +1996,13 @@ window._syncEditProductionQty=()=>{
   const total=[...document.querySelectorAll('.edit-prod-size')].reduce((s,x)=>s+Math.max(0,Number(x.value||0)),0);
   const qty=$('editRiwayatQty'); if(qty) qty.value=total;
 };
+window._syncLinkedHistoryEdit=()=>{
+  const input=$('editRiwayatQty'), retur=$('editRiwayatRetur');
+  if(!input||!retur)return;
+  const allocated=Math.max(0,Number(input.dataset.allocated||0));
+  const good=Math.max(0,Number(input.value||0));
+  retur.value=String(Math.max(0,allocated-good));
+};
 window.bukaEditRiwayat = (rowId) => {
   const row=_riwayatRowsCache.get(String(rowId)); if(!row) return;
   const data=row.data||{};
@@ -2005,8 +2012,9 @@ window.bukaEditRiwayat = (rowId) => {
     <button onclick="window.tutupEditRiwayat()" style="float:right;border:0;background:rgba(20,33,61,.1);border-radius:50%;width:32px;height:32px;font-size:18px;cursor:pointer;">×</button>
     <div style="font-size:17px;font-weight:900;margin:4px 0 3px;">Koreksi Hasil Pekerjaan</div>
     <div style="font-size:11px;color:#52617a;margin-bottom:16px;">${_escProd(data.brand||'')} — ${_escProd(data.jenis||'')}<br>${_escProd(data.tanggal||'')}</div>
-    <label style="display:block;font-size:11px;font-weight:800;margin-bottom:5px;">QTY HASIL PEKERJAAN</label>
-    <input id="editRiwayatQty" class="f-input" style="color:#14213d;background:#eef4fc;border-color:#b6cbe5;" type="number" min="0" step="1" value="${Math.max(0,Number(data.qty||0))}" onkeydown="if(['e','E','+','-','.',','].includes(event.key))event.preventDefault()" oninput="this.value=this.value.replace(/\\D/g,'')">
+    <label style="display:block;font-size:11px;font-weight:800;margin-bottom:5px;">${data.production_stage==='linked'?'HASIL BAIK':'QTY HASIL PEKERJAAN'}</label>
+    <input id="editRiwayatQty" class="f-input" style="color:#14213d;background:#eef4fc;border-color:#b6cbe5;" type="number" min="0" step="1" value="${Math.max(0,Number(data.production_stage==='linked'?(data.production_good_qty??data.qty):data.qty)||0)}" ${data.production_stage==='linked'?`data-allocated="${Math.max(0,Number(data.production_good_qty||0)+Number(data.production_reject_qty||0))}" oninput="this.value=this.value.replace(/\\D/g,'');_syncLinkedHistoryEdit()"`:''} onkeydown="if(['e','E','+','-','.',','].includes(event.key))event.preventDefault()" ${data.production_stage==='linked'?'':'oninput="this.value=this.value.replace(/\\D/g,\'\')"'}>
+    ${data.production_stage==='linked'?`<div style="margin-top:10px;"><label style="display:block;font-size:11px;font-weight:800;margin-bottom:5px;">RETUR / CACAT (OTOMATIS)</label><input id="editRiwayatRetur" class="f-input" style="color:#52677a;background:#e8eef2;border-color:#cbd5df;" readonly value="${Math.max(0,Number(data.production_reject_qty||0))}"><label style="display:block;font-size:11px;font-weight:800;margin:10px 0 5px;">ALASAN RETUR${Number(data.production_reject_qty||0)>0?' (WAJIB)':''}</label><input id="editRiwayatReason" class="f-input" value="${_escProd(data.production_reject_reason||'')}" placeholder="Alasan retur" oninput="this.value=this.value"></div>`:''}
     <div style="font-size:10px;color:#63718a;margin-top:8px;">Harga satuan: <b>Rp ${fmt(data.harga||0)}</b> · Jumlah akan dihitung ulang otomatis.</div>
     ${_historyProductionDetail(data)}
     ${data.production_stage?`<div style="margin-top:12px;padding:9px 10px;border-radius:9px;background:#fff7e8;color:#8a5a00;font-size:10px;line-height:1.45;">${(data.production_batch_id||data.production_batch_code)?'Koreksi akan disinkronkan ke Inventory berdasarkan batch produksi.':'Data lama belum memiliki penghubung batch; koreksi hanya memperbarui Riwayat Payroll.'}</div>`:''}
@@ -2017,6 +2025,16 @@ window.bukaEditRiwayat = (rowId) => {
 window.simpanEditRiwayat = async (rowId) => {
   const row=_riwayatRowsCache.get(String(rowId)), input=$('editRiwayatQty'); if(!row||!input) return;
   const qty=Math.max(0,parseInt(input.value,10)||0), data={...(row.data||{})};
+  if(data.production_stage==='linked'){
+    const allocated=Math.max(0,Number(input.dataset.allocated||0));
+    const retur=Math.max(0,allocated-qty);
+    if(qty<1||qty+retur!==allocated){showToast('⚠ Hasil baik tidak valid untuk batch ini');return;}
+    const reason=String($('editRiwayatReason')?.value||'').trim();
+    if(retur>0&&!reason){showToast('⚠ Alasan retur wajib diisi');return;}
+    data.production_good_qty=qty;
+    data.production_reject_qty=retur;
+    data.production_reject_reason=reason;
+  }
   if(data.production_stage==='cutting' && document.querySelectorAll('.edit-prod-size').length){
     data.production_items=[...document.querySelectorAll('.edit-prod-size')].map(x=>({ukuran:x.dataset.size,qty:Math.max(0,parseInt(x.value,10)||0)})).filter(x=>x.qty>0);
     data.qty=data.production_items.reduce((s,x)=>s+x.qty,0);
