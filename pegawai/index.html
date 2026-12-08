@@ -821,18 +821,23 @@ const PROD_SIZES = ['XS','S','M','L','XL','XXL'];
 let _prodModels = [];
 let _prodBatches = [];
 let _prodBatchUsage = new Map();
+const LINKED_PRODUCTION_SECTIONS = ['overdek','obras','sablon','bordir','finishing'];
+function _prodStageKey(value){
+  const parts=String(value||'').toLowerCase().split('+').map(x=>x.replace(/\btim\s+/g,'').replace(/\bbagian\s+/g,'').trim());
+  return LINKED_PRODUCTION_SECTIONS.find(stage=>parts.includes(stage)) || '';
+}
+function _currentLinkedStage(){
+  return _prodStageKey((MASTER.pegawaiData[$('p_nama')?.value]||{}).bagian||'');
+}
 function _linkedBatchUsed(batchId, batch = null){
-  const payrollUsed=Number(_prodBatchUsage.get(String(batchId))||0);
-  const reservedUsed=Number(batch?.linked_used||0);
-  // linked_used mencakup seluruh klaim batch di Inventory; payrollUsed
-  // mencakup riwayat pekerjaan yang tersimpan di Payroll. Gunakan yang besar
-  // agar catatan lama dan reservasi baru tidak terhitung dua kali.
-  return Math.max(payrollUsed,reservedUsed);
+  // linked_used adalah counter legacy global dan tidak boleh dipakai untuk
+  // membatasi Obras berdasarkan pekerjaan Overdek (atau sebaliknya).
+  const stage=_currentLinkedStage();
+  return Number(_prodBatchUsage.get(`${String(batchId)}|${stage}`)||0);
 }
 function _linkedBatchRemaining(batch){
   return batch ? Math.max(0,Number(batch.cutting_total||0)-_linkedBatchUsed(batch.id,batch)) : 0;
 }
-const LINKED_PRODUCTION_SECTIONS = ['overdek','obras','sablon','bordir','finishing'];
 function _prodRole(){
   const bagian = String((MASTER.pegawaiData[$('p_nama')?.value]||{}).bagian||'').toLowerCase();
   if (bagian.includes('cut')) return 'cutting';
@@ -995,10 +1000,14 @@ async function _loadProductionBatches(){
       const d=row.data||{};
       if(String(d.production_stage||'').toLowerCase()!=='linked') return;
       const id=String(d.production_batch_id||'');
+      const stage=_prodStageKey(d.bagian||'');
       const usedQty=(d.production_good_qty!==undefined||d.production_reject_qty!==undefined)
         ? Math.max(0,Number(d.production_good_qty||0))+Math.max(0,Number(d.production_reject_qty||0))
         : Math.max(0,Number(d.qty||0));
-      if(id) _prodBatchUsage.set(id,(_prodBatchUsage.get(id)||0)+usedQty);
+      if(id && stage){
+        const key=`${id}|${stage}`;
+        _prodBatchUsage.set(key,(_prodBatchUsage.get(key)||0)+usedQty);
+      }
     });
   } catch(e) { console.warn('Pemakaian batch belum termuat:',e); _prodBatchUsage=new Map(); }
   ['prod_batch_jahit','prod_batch_packing','prod_batch_linked'].forEach(id=>{
@@ -1248,12 +1257,13 @@ async function sbDeleteRow(table, id){
   const { error } = await sb.from(table).delete().eq('id', id);
   if (error) throw error;
 }
-async function _reserveLinkedBatchAtomic(requestId, batchId, qty, knownUsed){
+async function _reserveLinkedBatchAtomic(requestId, batchId, qty, knownUsed, productionStage){
   const {data,error}=await invSb.rpc('rp_reserve_linked_batch',{
     p_request_id:String(requestId),
     p_batch_id:Number(batchId),
     p_qty:Number(qty),
-    p_known_used:Number(knownUsed||0)
+    p_known_used:Number(knownUsed||0),
+    p_production_stage:String(productionStage||'').toUpperCase()
   });
   if(error){
     const message=String(error.message||'');
@@ -1910,7 +1920,8 @@ window.simpanData = async () => {
         const payrollRow=await sbInsertRow(COL.input,{tanggal,tanggalISO,nama,bagian,jenis:'PRODUKSI '+role.toUpperCase(),production_model:jenisProduksi,production_batch_id:productionBatchId,production_batch_code:productionBatchCode,production_items:productionItems,production_good_qty:productionGoodQty,production_reject_qty:productionRejectQty,production_reject_reason:productionRejectReason,production_color:productionStage==='maklun'?($('prod_maklun_warna')?.value||''):($('prod_warna')?.value||''),brand:brandProduksi,qty,harga:hargaProduksi,jumlah:hargaProduksi*qty,production_stage:productionStage,waktu:new Date().toISOString()});
         if(role==='linked'){
           try {
-            await _reserveLinkedBatchAtomic(payrollRow.id,productionBatchId,qty,Number(_prodBatchUsage.get(String(productionBatchId))||0));
+            const stage=_currentLinkedStage();
+            await _reserveLinkedBatchAtomic(payrollRow.id,productionBatchId,qty,Number(_prodBatchUsage.get(`${String(productionBatchId)}|${stage}`)||0),stage);
           } catch(reservationError) {
             try { await sbDeleteRow(COL.input,payrollRow.id); } catch(cleanupError) { console.warn('Gagal membersihkan input batch yang ditolak:',cleanupError); }
             throw reservationError;
