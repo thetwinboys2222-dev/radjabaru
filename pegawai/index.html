@@ -1121,6 +1121,29 @@ async function sbDeleteRow(table, id){
   const { error } = await sb.from(table).delete().eq('id', id);
   if (error) throw error;
 }
+async function _reserveLinkedBatchAtomic(requestId, batchId, qty, knownUsed){
+  const {data,error}=await invSb.rpc('rp_reserve_linked_batch',{
+    p_request_id:String(requestId),
+    p_batch_id:Number(batchId),
+    p_qty:Number(qty),
+    p_known_used:Number(knownUsed||0)
+  });
+  if(error){
+    const message=String(error.message||'');
+    if(message.includes('BATCH_QTY_EXCEEDED')){
+      const parts=message.split(':');
+      throw new Error(`Batch sudah dipakai pegawai lain. Sisa terbaru ${fmt(Number(parts[1])||0)} pcs. Muat ulang batch lalu coba lagi.`);
+    }
+    if(message.includes('BATCH_NOT_FOUND')) throw new Error('Batch Cutting tidak ditemukan atau sudah ditutup.');
+    throw error;
+  }
+  return data?.[0]||data;
+}
+async function _releaseLinkedBatchAtomic(requestId, batchId){
+  if(!requestId||!batchId) return;
+  const {error}=await invSb.rpc('rp_release_linked_batch',{p_request_id:String(requestId),p_batch_id:Number(batchId)});
+  if(error) throw error;
+}
 
 // ===== STATE =====
 let MASTER = { pegawai:[], pegawaiData:{}, hargaList:[], harga:{}, deviceLockNama:'', deviceLockId:'', inputLocked:false, inputLockNote:'' };
@@ -1750,8 +1773,19 @@ window.simpanData = async () => {
         const productionGoodQty=role==='jahit' ? Number($('prod_jahit_baik')?.value||0) : role==='linked' ? Number($('prod_linked_baik')?.value||0) : 0;
         const productionRejectQty=role==='jahit' ? Number($('prod_jahit_retur')?.value||0) : role==='linked' ? Number($('prod_linked_retur')?.value||0) : 0;
         const productionRejectReason=role==='linked' ? String($('prod_linked_retur_reason')?.value||'').trim() : role==='jahit' ? String($('prod_jahit_ket')?.value||'').trim() : '';
-        await sbInsertRow(COL.input,{tanggal,tanggalISO,nama,bagian,jenis:'PRODUKSI '+role.toUpperCase(),production_model:jenisProduksi,production_batch_id:productionBatchId,production_batch_code:productionBatchCode,production_items:productionItems,production_good_qty:productionGoodQty,production_reject_qty:productionRejectQty,production_reject_reason:productionRejectReason,production_color:productionStage==='maklun'?($('prod_maklun_warna')?.value||''):($('prod_warna')?.value||''),brand:brandProduksi,qty,harga:hargaProduksi,jumlah:hargaProduksi*qty,production_stage:productionStage,waktu:new Date().toISOString()});
-      } catch(payrollError) { console.warn('Jejak Payroll produksi gagal disimpan:',payrollError); }
+        const payrollRow=await sbInsertRow(COL.input,{tanggal,tanggalISO,nama,bagian,jenis:'PRODUKSI '+role.toUpperCase(),production_model:jenisProduksi,production_batch_id:productionBatchId,production_batch_code:productionBatchCode,production_items:productionItems,production_good_qty:productionGoodQty,production_reject_qty:productionRejectQty,production_reject_reason:productionRejectReason,production_color:productionStage==='maklun'?($('prod_maklun_warna')?.value||''):($('prod_warna')?.value||''),brand:brandProduksi,qty,harga:hargaProduksi,jumlah:hargaProduksi*qty,production_stage:productionStage,waktu:new Date().toISOString()});
+        if(role==='linked'){
+          try {
+            await _reserveLinkedBatchAtomic(payrollRow.id,productionBatchId,qty,Number(_prodBatchUsage.get(String(productionBatchId))||0));
+          } catch(reservationError) {
+            try { await sbDeleteRow(COL.input,payrollRow.id); } catch(cleanupError) { console.warn('Gagal membersihkan input batch yang ditolak:',cleanupError); }
+            throw reservationError;
+          }
+        }
+      } catch(payrollError) {
+        console.warn('Jejak Payroll produksi gagal disimpan:',payrollError);
+        if(_prodRole()==='linked') throw payrollError;
+      }
       showToast(message, 5000);
       _resetProductionFields();
       await _loadProductionBatches();
@@ -1927,6 +1961,9 @@ window.hapusRiwayatPegawai = async (rowId) => {
   if(!confirm(`Hapus riwayat pekerjaan ini?\n\n${data.brand||''} — ${data.jenis||''}\n${total} pcs\n\nData yang dihapus tidak bisa dikembalikan.`)) return;
   try{
     await _syncProductionHistoryToInventory(data,'delete');
+    if(data.production_stage==='linked'&&data.production_batch_id){
+      await _releaseLinkedBatchAtomic(row.id,data.production_batch_id);
+    }
     const {error}=await sb.from(COL.input).delete().eq('id',row.id); if(error) throw error;
     _riwayatRowsCache.delete(String(rowId));
     window.tutupEditRiwayat(); showToast('✅ Riwayat pekerjaan dihapus'); await muatRiwayat(true);
