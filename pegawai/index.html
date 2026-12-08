@@ -800,7 +800,7 @@
       <div id="produksiJahitFields" style="display:none;">
         <div class="field-group"><label class="card-label">Sumber pekerjaan</label><select class="f-input" id="prod_source" onchange="onProductionSourceChange()"><option value="cutting">Dari Cutting</option><option value="maklun">Maklun / Non-Cutting</option></select></div>
         <div id="prodJahitCuttingFields">
-        <div class="field-group"><label class="card-label">Batch Cutting</label><select class="f-input" id="prod_batch_jahit" onchange="_syncJahitRemainingFromGood();_updateProductionTotal()"><option value="">-- pilih batch --</option></select></div>
+        <div class="field-group"><label class="card-label">Batch Cutting</label><select class="f-input" id="prod_batch_jahit" onchange="onProductionJahitBatchChange()" aria-hidden="true" tabindex="-1" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;"><option value="">-- pilih batch --</option></select><button type="button" class="batch-picker-trigger" id="prod_batch_jahit_trigger" onclick="openProductionBatchPicker('jahit')" disabled aria-haspopup="dialog" aria-controls="batchPickerOverlay"><span class="batch-picker-trigger-icon"><i class="fa-solid fa-scissors"></i></span><span class="batch-picker-trigger-copy"><span class="batch-picker-trigger-title">Pilih batch Cutting</span><span class="batch-picker-trigger-sub">Tentukan batch untuk proses Jahit</span></span><i class="fa-solid fa-chevron-right batch-picker-trigger-chevron"></i></button></div>
         <div class="field-row2 field-group"><div><label class="card-label">Hasil jahit</label><input class="f-input" id="prod_jahit_baik" oninput="this.value=this.value.replace(/\D/g,'');_syncJahitRemainingFromGood();_updateProductionTotal()" onkeydown="if(['e','E','+','-','.',','].includes(event.key))event.preventDefault()" type="number" min="0" placeholder="0"></div><div><label class="card-label" for="prod_jahit_retur">Sisa pekerjaan <span style="color:#607180">(otomatis)</span></label><input class="f-input" id="prod_jahit_retur" type="number" min="0" placeholder="0" readonly onkeydown="event.preventDefault()"></div></div>
         <div class="field-group"><label class="card-label">Keterangan pekerjaan</label><input class="f-input" id="prod_jahit_ket" placeholder="opsional"></div>
         </div>
@@ -810,7 +810,7 @@
         </div>
       </div>
       <div id="produksiPackingFields" style="display:none;">
-        <div class="field-group"><label class="card-label">Batch Cutting</label><select class="f-input" id="prod_batch_packing" onchange="onProductionBatchChange()"><option value="">-- pilih batch --</option></select></div>
+        <div class="field-group"><label class="card-label">Batch Cutting</label><select class="f-input" id="prod_batch_packing" onchange="onProductionBatchChange()" aria-hidden="true" tabindex="-1" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;"><option value="">-- pilih batch --</option></select><button type="button" class="batch-picker-trigger" id="prod_batch_packing_trigger" onclick="openProductionBatchPicker('packing')" disabled aria-haspopup="dialog" aria-controls="batchPickerOverlay"><span class="batch-picker-trigger-icon"><i class="fa-solid fa-scissors"></i></span><span class="batch-picker-trigger-copy"><span class="batch-picker-trigger-title">Pilih batch Cutting</span><span class="batch-picker-trigger-sub">Tentukan batch untuk proses Packing</span></span><i class="fa-solid fa-chevron-right batch-picker-trigger-chevron"></i></button></div>
         <div id="prod_packing_grid" style="display:grid;gap:7px;"></div>
         <div class="field-group" id="prod_packing_note_field"><label class="card-label">Keterangan koreksi packing</label><input class="f-input" id="prod_packing_ket" placeholder="contoh: cacat jahitan/warna"></div>
       </div>
@@ -1049,37 +1049,69 @@ function _renderLinkedBatchTrigger(){
     if(sub) sub.textContent=_prodBatches.length?'Pilih sumber pekerjaan terlebih dahulu':'Batch Cutting belum tersedia';
   }
 }
+function _renderPackingBatchTrigger(){
+  const trigger=$('prod_batch_packing_trigger'), select=$('prod_batch_packing');
+  if(!trigger||!select) return;
+  const selected=_prodBatches.find(b=>String(b.id)===String(select.value||''));
+  trigger.disabled=!_prodBatches.length;
+  const title=trigger.querySelector('.batch-picker-trigger-title'), sub=trigger.querySelector('.batch-picker-trigger-sub');
+  if(selected){
+    if(title) title.innerHTML=`<span class="batch-picker-trigger-color" style="background:${_prodColorHex(selected.warna)}"></span><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${_escProd(selected.brand)} · ${_escProd(selected.model)}</span>`;
+    if(sub) sub.textContent=`${fmt(Math.max(0,Number(selected.cutting_total||0)))} pcs · batch siap dipacking`;
+  }else{
+    if(title) title.textContent='Pilih batch Cutting';
+    if(sub) sub.textContent=_prodBatches.length?'Pilih batch untuk proses Packing':'Batch Cutting belum tersedia';
+  }
+}
+function _renderJahitBatchTrigger(){
+  const trigger=$('prod_batch_jahit_trigger'), select=$('prod_batch_jahit');
+  if(!trigger||!select) return;
+  const selected=_prodBatches.find(b=>String(b.id)===String(select.value||''));
+  trigger.disabled=!_prodBatches.some(b=>Number(b.cutting_total||0)-Math.max(0,Number(b.jahit_baik||0))-Math.max(0,Number(b.jahit_retur||0))>0);
+  const title=trigger.querySelector('.batch-picker-trigger-title'), sub=trigger.querySelector('.batch-picker-trigger-sub');
+  if(selected){
+    if(title) title.innerHTML=`<span class="batch-picker-trigger-color" style="background:${_prodColorHex(selected.warna)}"></span><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${_escProd(selected.brand)} · ${_escProd(selected.model)}</span>`;
+    if(sub) sub.textContent=`${fmt(Math.max(0,Number(selected.cutting_total||0)-Number(selected.jahit_baik||0)-Number(selected.jahit_retur||0)))} pcs · batch siap dijahit`;
+  }else{
+    if(title) title.textContent='Pilih batch Cutting';
+    if(sub) sub.textContent='Tentukan batch untuk proses Jahit';
+  }
+}
 function _renderProductionBatchPicker(){
   const list=$('batchPickerList'), subtitle=$('batchPickerSubtitle');
   if(!list) return;
-  const available=_prodBatches.filter(b=>_linkedBatchRemaining(b)>0);
+  const mode=window._batchPickerMode||'linked';
+  const available=mode==='packing' ? _prodBatches : mode==='jahit' ? _prodBatches.filter(b=>Number(b.cutting_total||0)-Math.max(0,Number(b.jahit_baik||0))-Math.max(0,Number(b.jahit_retur||0))>0) : _prodBatches.filter(b=>_linkedBatchRemaining(b)>0);
   if(subtitle) subtitle.textContent=available.length?`${available.length} batch tersedia untuk bagian ini`:'Tidak ada batch dengan sisa pekerjaan';
   if(!available.length){
     list.innerHTML='<div class="batch-picker-empty"><i class="fa-solid fa-box-open" style="font-size:22px;display:block;margin-bottom:8px;"></i>Belum ada batch Cutting yang tersedia.</div>';
     return;
   }
-  const selected=String($('prod_batch_linked')?.value||'');
+  const selected=String($(mode==='packing'?'prod_batch_packing':'prod_batch_linked')?.value||'');
   list.innerHTML=available.map(b=>{
     const warna=b.warna && String(b.warna).toUpperCase()!=='SEMUA WARNA' ? b.warna : 'Semua warna';
-    const sisa=_linkedBatchRemaining(b);
+    const sisa=mode==='packing' ? Math.max(0,Number(b.cutting_total||0)) : mode==='jahit' ? Math.max(0,Number(b.cutting_total||0)-Number(b.jahit_baik||0)-Number(b.jahit_retur||0)) : _linkedBatchRemaining(b);
     return `<button type="button" class="batch-option${String(b.id)===selected?' selected':''}" onclick="chooseProductionBatch(${Number(b.id)})">
       <span class="batch-option-mark"></span>
-      <span class="batch-option-copy"><span class="batch-option-title"><span class="batch-option-name">${_escProd(b.brand)} · ${_escProd(b.model)}</span><span class="batch-option-color-name"><span class="batch-option-color" style="background:${_prodColorHex(warna)}"></span><span class="batch-option-color-label">${_escProd(warna)}</span></span></span><span class="batch-option-meta">Sumber Cutting · siap dikerjakan</span></span>
+      <span class="batch-option-copy"><span class="batch-option-title"><span class="batch-option-name">${_escProd(b.brand)} · ${_escProd(b.model)}</span><span class="batch-option-color-name"><span class="batch-option-color" style="background:${_prodColorHex(warna)}"></span><span class="batch-option-color-label">${_escProd(warna)}</span></span></span><span class="batch-option-meta">${mode==='packing'?'Batch Cutting · siap dipacking':mode==='jahit'?'Batch Cutting · siap dijahit':'Sumber Cutting · siap dikerjakan'}</span></span>
       <span class="batch-option-qty"><span class="batch-option-qty-num">${fmt(sisa)}</span><span class="batch-option-qty-label">pcs tersedia</span></span>
     </button>`;
   }).join('');
 }
-window.openProductionBatchPicker=()=>{
-  if($('prod_batch_linked_trigger')?.disabled) return;
+window.openProductionBatchPicker=(mode='linked')=>{
+  window._batchPickerMode=mode;
+  const trigger=$(mode==='packing'?'prod_batch_packing_trigger':mode==='jahit'?'prod_batch_jahit_trigger':'prod_batch_linked_trigger');
+  if(trigger?.disabled) return;
   _renderProductionBatchPicker();
   $('batchPickerOverlay')?.classList.add('active');
 };
 window.closeProductionBatchPicker=()=> $('batchPickerOverlay')?.classList.remove('active');
 window.chooseProductionBatch=id=>{
-  const select=$('prod_batch_linked'); if(!select) return;
+  const mode=window._batchPickerMode||'linked';
+  const select=$(mode==='packing'?'prod_batch_packing':mode==='jahit'?'prod_batch_jahit':'prod_batch_linked'); if(!select) return;
   select.value=String(id);
   closeProductionBatchPicker();
-  onProductionBatchLinkedChange();
+  mode==='packing'?onProductionBatchChange():mode==='jahit'?onProductionJahitBatchChange():onProductionBatchLinkedChange();
 };
 function _updateFilledFieldStates(){
   document.querySelectorAll('.f-input').forEach(el=>{
@@ -1262,6 +1294,8 @@ async function _loadProductionBatches(){
     else if(id==='prod_batch_linked'&&previous){el.value='';if($('prod_linked_baik'))$('prod_linked_baik').value='';if($('prod_linked_retur'))$('prod_linked_retur').value='';}
   });
   _renderLinkedBatchTrigger();
+  _renderPackingBatchTrigger();
+  _renderJahitBatchTrigger();
   _renderProductionModels();
   _renderPackingRows();
   _syncJahitRemainingFromGood();
@@ -1358,6 +1392,7 @@ window.onProductionBatchChange=()=>{
     const note=$('prod_packing_ket'); if(note) note.value='';
     const grid=$('prod_packing_grid'); if(grid) grid.innerHTML='';
     if(typeof onGantiBrand==='function') onGantiBrand();
+    _renderPackingBatchTrigger();
     _updateProductionTotal();
     return;
   }
@@ -1372,6 +1407,12 @@ window.onProductionBatchChange=()=>{
     },0);
   }
   _renderPackingRows();_updateProductionTotal();
+  _renderPackingBatchTrigger();
+};
+window.onProductionJahitBatchChange=()=>{
+  _syncJahitRemainingFromGood();
+  _updateProductionTotal();
+  _renderJahitBatchTrigger();
 };
 window.onProductionSourceChange=()=>{
   const maklun=$('prod_source')?.value==='maklun';
