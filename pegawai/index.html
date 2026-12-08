@@ -818,6 +818,9 @@ function _updateProductionTotal(){
     const ready=role==='cutting' ? !!(brand&&jenis&&warna&&total>0) : maklun ? !!(batch&&brand&&jenis&&warnaMaklun&&total>0) : role==='linked' ? !!(batch&&total>0&&total<=linkedAvailable&&(linkedRetur===0||linkedReason)) : !!(batch&&total>0);
     const btn=$('btnSimpan');
     if(btn){btn.disabled=!ready;btn.classList.toggle('active',ready);}
+    // Semua perubahan rincian (termasuk alasan retur) harus langsung
+    // memperbarui validasi tombol dan kartu ringkasan.
+    _updateBtnSimpan();
   }
 }
 async function _loadProductionMasters(){
