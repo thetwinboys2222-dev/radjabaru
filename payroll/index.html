@@ -5185,7 +5185,21 @@
     function getRincianLocal(nama, dari, sampai) {
       const items = getInputDataLocal(dari, sampai).filter(r => r.nama===nama);
       let subtotal = 0;
-      const rows = items.map(r => { subtotal += (r.jumlah||0); return { id:r.id, jenis:r.jenis, qty:r.qty, harga:r.harga, jumlah:r.jumlah, tanggalISO:r.tanggalISO||'' }; });
+      // Input dari alur produksi menyimpan label teknis di `jenis`
+      // (contoh: "PRODUKSI LINKED"), sedangkan nama pekerjaan/model yang
+      // dipilih user disimpan di `production_model`. Rekap dan slip harus
+      // menampilkan nama pekerjaan yang sebenarnya, bukan label tahapnya.
+      const rows = items.map(r => {
+        subtotal += (r.jumlah||0);
+        return {
+          id:r.id,
+          jenis:r.production_model || r.jenis,
+          qty:r.qty,
+          harga:r.harga,
+          jumlah:r.jumlah,
+          tanggalISO:r.tanggalISO||''
+        };
+      });
       const bayarItems = _CACHE.bayar.filter(b => { if(b.nama!==nama) return false; if(dari && b.tanggalISO < dari) return false; if(sampai && b.tanggalISO > sampai) return false; if(b.luarGaji) return false; return true; });
       const potongan = bayarItems.reduce((s,b) => s+(b.bayar||0), 0);
       const bagian = items.length>0 ? (items[0].bagian||'-') : '-';
@@ -7692,7 +7706,7 @@ window.tutupNumpadBayar = () => {
   const rows = (query ? rekapRows.filter(r => {
     if (r.nama.toLocaleLowerCase('id').includes(query)) return true;
     return inputPeriode.some(item => item.nama === r.nama &&
-      [item.jenis, item.bagian, item.brand].some(value =>
+      [item.production_model, item.jenis, item.bagian, item.brand].some(value =>
         String(value || '').toLocaleLowerCase('id').includes(query)
       )
     );
