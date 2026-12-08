@@ -5194,6 +5194,9 @@
         return {
           id:r.id,
           jenis:r.production_model || r.jenis,
+          brand:r.brand || '',
+          bagian:r.bagian || '',
+          productionStage:r.production_stage || '',
           qty:r.qty,
           harga:r.harga,
           jumlah:r.jumlah,
@@ -5966,8 +5969,8 @@
       // Jika popup Koreksi Qty sudah terbuka (user mengetuk field lagi),
       // cukup tutup numpad dan tetap di popup Koreksi Qty.
       if (target === 'edit' && !editPopupSudahTampil && window._lastDetailCtx) {
-        const { idx, jenis, harga } = window._lastDetailCtx;
-        bukaDetailPekerjaan(idx, jenis, harga);
+        const { idx, jenis, harga, brand, bagian, productionStage } = window._lastDetailCtx;
+        bukaDetailPekerjaan(idx, jenis, harga, brand, bagian, productionStage);
       }
     };
 
@@ -7779,16 +7782,16 @@ window.tutupNumpadBayar = () => {
     if (_dataRincian.items.length > 0) {
       const _merged = {};
       _dataRincian.items.forEach(it => {
-        const key = (it.jenis || '-') + '||' + (it.harga || 0);
-        if (!_merged[key]) _merged[key] = { jenis: it.jenis, harga: it.harga, qty: 0, jumlah: 0 };
+        const key = (it.bagian || '-') + '||' + (it.productionStage || '-') + '||' + (it.brand || '-') + '||' + (it.jenis || '-') + '||' + (it.harga || 0);
+        if (!_merged[key]) _merged[key] = { bagian: it.bagian, productionStage: it.productionStage, brand: it.brand, jenis: it.jenis, harga: it.harga, qty: 0, jumlah: 0 };
         _merged[key].qty += (it.qty || 0);
         _merged[key].jumlah += (it.jumlah || 0);
       });
       pekerjaanHTML = Object.values(_merged)
         .sort((a, b) => String(a.jenis || '').localeCompare(String(b.jenis || ''), 'id'))
         .map(it =>
-        `<div class="rekap-breakdown-row rekap-breakdown-clickable" onclick="event.stopPropagation(); bukaDetailPekerjaan(${idx}, '${q0(it.jenis || '-')}', ${it.harga || 0})">
-          <span>${it.jenis || '-'} <small>(${it.qty || 0} x Rp${fmt(it.harga)})</small></span>
+        `<div class="rekap-breakdown-row rekap-breakdown-clickable" onclick="event.stopPropagation(); bukaDetailPekerjaan(${idx}, '${q0(it.jenis || '-')}', ${it.harga || 0}, '${q0(it.brand || '')}', '${q0(it.bagian || '')}', '${q0(it.productionStage || '')}')">
+          <span>${it.jenis || '-'} <small style="white-space:nowrap;">${it.brand ? 'Brand: ' + it.brand + ' · ' : ''}${it.bagian ? 'Bagian: ' + it.bagian + ' · ' : ''}(${it.qty || 0} x Rp${fmt(it.harga)})</small></span>
           <span style="display:flex;align-items:center;">Rp ${fmt(it.jumlah)} <i class="fa-solid fa-chevron-right" style="font-size:12px;color:var(--muted);margin-left:8px;width:22px;height:22px;display:flex;align-items:center;justify-content:center;flex-shrink:0;"></i></span>
         </div>`
       ).join('');
@@ -7921,11 +7924,11 @@ function _isPeriodeLewat(tanggalISO) {
   return tanggalISO < mingguIni;
 }
 
-window.bukaDetailPekerjaan = (idx, jenis, harga) => {
-  window._lastDetailCtx = { idx, jenis, harga };
+window.bukaDetailPekerjaan = (idx, jenis, harga, brand = '', bagian = '', productionStage = '') => {
+  window._lastDetailCtx = { idx, jenis, harga, brand, bagian, productionStage };
   const raw = (window._rekapPekerjaanRaw && window._rekapPekerjaanRaw[idx]) || [];
   const list = raw
-    .filter(it => (it.jenis || '-') === jenis && (it.harga || 0) === harga)
+    .filter(it => (it.jenis || '-') === jenis && (it.harga || 0) === harga && (it.brand || '') === brand && (it.bagian || '') === bagian && (it.productionStage || '') === productionStage)
     .sort((a, b) => (b.tanggalISO || '').localeCompare(a.tanggalISO || ''));
   if (!list.length) { showToast('Data tidak ditemukan'); return; }
 
@@ -7937,6 +7940,7 @@ window.bukaDetailPekerjaan = (idx, jenis, harga) => {
         <div style="font-size:11px;font-weight:700;color:var(--muted);"><i class="fa-solid fa-calendar-day" style="margin-right:4px;"></i>${tglLabel}</div>
         <div style="font-size:13px;font-weight:800;color:var(--text);">${it.qty || 0} x Rp${fmt(harga)} = Rp ${fmt(it.jumlah || 0)}</div>
       </div>
+      ${(it.brand || it.bagian) ? `<div style="font-size:10px;color:var(--muted);margin-bottom:8px;">${it.brand ? 'Brand: ' + it.brand : ''}${it.brand && it.bagian ? ' · ' : ''}${it.bagian ? 'Bagian: ' + it.bagian : ''}</div>` : ''}
       <div style="display:flex;gap:8px;">
         <button ${lewat ? 'disabled' : ''} onclick="window.tutupDetailPekerjaan(); bukaEditQty('${it.id}', ${it.qty || 0}, ${harga})"
           style="flex:1;padding:9px;border-radius:10px;border:1.5px solid ${lewat ? 'var(--muted)' : 'var(--primary)'};background:${lewat ? 'var(--bg2)' : 'var(--primaryDim)'};color:${lewat ? 'var(--muted)' : 'var(--primary3)'};font-size:12px;font-weight:700;font-family:inherit;cursor:${lewat ? 'not-allowed' : 'pointer'};">
@@ -8671,8 +8675,8 @@ window.hapusBayar = (id) => {
     // Merge same jenis+harga
     const merged = {};
     data.items.forEach(r => {
-      const key = (r.jenis || '-') + '||' + (r.harga || 0);
-      if (!merged[key]) merged[key] = { jenis: r.jenis, harga: r.harga, qty: 0, jumlah: 0, tanggals: [] };
+      const key = (r.bagian || '-') + '||' + (r.productionStage || '-') + '||' + (r.brand || '-') + '||' + (r.jenis || '-') + '||' + (r.harga || 0);
+      if (!merged[key]) merged[key] = { bagian: r.bagian, productionStage: r.productionStage, brand: r.brand, jenis: r.jenis, harga: r.harga, qty: 0, jumlah: 0, tanggals: [] };
       merged[key].qty += (r.qty || 0);
       merged[key].jumlah += (r.jumlah || 0);
       if (r.tanggalISO) merged[key].tanggals.push(r.tanggalISO);
@@ -8686,7 +8690,7 @@ window.hapusBayar = (id) => {
       row.innerHTML = `
         <div class="slip-item-left">
           <div class="slip-item-name">${p.jenis || '-'}</div>
-          <div class="slip-item-meta">${p.qty} pcs × Rp ${fmt(p.harga)}${tgl ? ' • ' + tgl : ''}</div>
+          <div class="slip-item-meta">${p.brand ? 'Brand: ' + p.brand + ' • ' : ''}${p.bagian ? 'Bagian: ' + p.bagian + ' • ' : ''}${p.qty} pcs × Rp ${fmt(p.harga)}${tgl ? ' • ' + tgl : ''}</div>
         </div>
         <div class="slip-item-right">
           <div class="slip-item-amt">Rp ${fmt(p.jumlah)}</div>
@@ -8902,13 +8906,13 @@ window.hapusBayar = (id) => {
     if(data.items.length > 0) {
       const merged = {};
       data.items.forEach(r => {
-        const key = (r.jenis || '-') + '||' + (r.harga || 0);
-        if(!merged[key]) merged[key] = { jenis: r.jenis, harga: r.harga, qty: 0, jumlah: 0 };
+        const key = (r.bagian || '-') + '||' + (r.productionStage || '-') + '||' + (r.brand || '-') + '||' + (r.jenis || '-') + '||' + (r.harga || 0);
+        if(!merged[key]) merged[key] = { bagian: r.bagian, productionStage: r.productionStage, brand: r.brand, jenis: r.jenis, harga: r.harga, qty: 0, jumlah: 0 };
         merged[key].qty += (r.qty || 0);
         merged[key].jumlah += (r.jumlah || 0);
       });
       rowsHTML = Object.values(merged).map(r => 
-        `<tr><td style="text-align:left;padding-left:4px;">${r.jenis||'-'}</td><td>${r.qty||0}</td><td>${fmt(r.harga)}</td><td>${fmt(r.jumlah)}</td></tr>`
+        `<tr><td style="text-align:left;padding-left:4px;">${r.brand ? '<small style="color:#607180;">' + r.brand + '</small><br>' : ''}${r.bagian ? '<small style="color:#607180;">' + r.bagian + '</small><br>' : ''}${r.jenis||'-'}</td><td>${r.qty||0}</td><td>${fmt(r.harga)}</td><td>${fmt(r.jumlah)}</td></tr>`
       ).join('');
     }
     
@@ -10020,8 +10024,12 @@ function _buatHtmlSlip(nama, bagian, periode, rows, subtot, pinjHTML, total, tam
       if (data.items?.length > 0) {
         out += BOLD_ON + '>> PEKERJAAN' + BOLD_OFF + LF;
         data.items.forEach(item => {
+          const brand = _cleanText(item.brand || '').substring(0, PAPER_WIDTH);
+          const bagian = _cleanText(item.bagian || '').substring(0, PAPER_WIDTH);
           const jenis = _cleanText(item.jenis || '-').substring(0, PAPER_WIDTH);
           const rincian = (item.qty || 0) + ' x Rp ' + fmt(item.harga || 0);
+          if (brand) out += ' [' + brand + ']' + LF;
+          if (bagian) out += ' (' + bagian + ')' + LF;
           out += ' ' + jenis + LF;
           out += _row2('   ' + rincian, 'Rp ' + fmt(item.jumlah || 0)) + LF;
         });
@@ -10094,8 +10102,8 @@ function _buatHtmlSlip(nama, bagian, periode, rows, subtot, pinjHTML, total, tam
       if (data.items?.length > 0) {
         const mergedPekerjaan = {};
         data.items.forEach(r => {
-          const key = (r.jenis || '-') + '||' + (r.harga || 0);
-          if (!mergedPekerjaan[key]) mergedPekerjaan[key] = { jenis: r.jenis, harga: r.harga, qty: 0, jumlah: 0 };
+          const key = (r.bagian || '-') + '||' + (r.productionStage || '-') + '||' + (r.brand || '-') + '||' + (r.jenis || '-') + '||' + (r.harga || 0);
+          if (!mergedPekerjaan[key]) mergedPekerjaan[key] = { bagian: r.bagian, productionStage: r.productionStage, brand: r.brand, jenis: r.jenis, harga: r.harga, qty: 0, jumlah: 0 };
           mergedPekerjaan[key].qty += (r.qty || 0);
           mergedPekerjaan[key].jumlah += (r.jumlah || 0);
         });
