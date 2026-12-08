@@ -4728,13 +4728,22 @@
     };
     const _pemakaianBatchBagian = (brand, pekerjaan, bagian, batch, tambahan=[], batchId='') => {
       const b = _normHargaPart(brand), p = _normHargaPart(pekerjaan);
+      const targetStages = _bagianStages(bagian);
+      // Untuk stok per bagian, hanya baris dengan satu bagian yang sama yang
+      // boleh mengurangi batch ini. Baris gabungan seperti OBRAS+OVERDEK
+      // sengaja tidak dimasukkan agar pemakaian Overdek tidak pernah bocor ke
+      // kuota Obras (dan sebaliknya).
+      const isExactStage = row => {
+        const rowStages = _bagianStages(row.bagian);
+        return rowStages.length === 1 && targetStages.length === 1 && rowStages[0] === targetStages[0];
+      };
       const rows = [...(_CACHE.input || []), ...(tambahan || [])];
       return rows.filter(row =>
         _normHargaPart(row.brand) === b &&
         // Data linked menyimpan nama model di production_model, sedangkan
         // data input biasa menyimpannya di jenis.
         _normHargaPart(row.production_model || row.jenis) === p &&
-        _bagianMemuat(row.bagian, bagian) &&
+        isExactStage(row) &&
         (!batch ||
           String(row.production_batch_code || '') === String(batch) ||
           (!!batchId && String(row.production_batch_id || '') === String(batchId)))
