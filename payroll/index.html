@@ -4656,6 +4656,9 @@
     let _inventoryPayrollBrands = [], _inventoryPayrollModels = [], _inventoryPayrollModelsLoaded = false;
     const _normHargaPart = value => String(value == null ? '' : value).trim().toUpperCase();
     const _hargaKey = (brand, pekerjaan) => _normHargaPart(brand) + '|' + _normHargaPart(pekerjaan);
+    // ID lookup untuk dokumen harga harus membedakan bagian juga. Brand + model
+    // saja tidak cukup karena satu model dapat memiliki tarif berbeda per bagian.
+    const _hargaDocKey = (brand, bagian, pekerjaan) => _normHargaPart(brand) + '|' + _normHargaPart(bagian) + '|' + _normHargaPart(pekerjaan);
     const _hargaUntukInput = (brand, pekerjaan, bagian) => {
       const b = _normHargaPart(brand), p = _normHargaPart(pekerjaan), bag = _normHargaPart(bagian);
       const item = MASTER.hargaList.find(h => h.brand === b && h.pekerjaan === p && (!bag || !h.bagian || h.bagian === bag));
@@ -4978,8 +4981,8 @@
             const brand = _normHargaPart(data.brand);
             const model = _normHargaPart(data.model || data.pekerjaan || '');
             const bagian = _normHargaPart(data.bagian || '');
-            const key = model ? _hargaKey(brand, model) : brand;
-            MASTER.harga[key] = data.harga;
+            const key = model ? _hargaDocKey(brand, bagian, model) : brand;
+            MASTER.harga[model ? _hargaKey(brand, model) : brand] = data.harga;
             _hargaDocIds[key] = d.id;
             MASTER.hargaList.push({ id:d.id, brand, bagian, model, pekerjaan:model, legacyPekerjaan:data.model ? '' : _normHargaPart(data.pekerjaan), harga:data.harga });
           }
@@ -7219,7 +7222,7 @@ window.tutupNumpadBayar = () => {
       showLoading('Menyimpan harga...');
       try {
         for(const r of rows) {
-          const key = brand + '|' + r.pekerjaan;
+          const key = _hargaDocKey(brand, bagian, r.pekerjaan);
           if(_hargaDocIds[key]) {
             await sbUpdate(sbDoc(db, COL.harga, _hargaDocIds[key]), { brand, bagian, model:r.pekerjaan, pekerjaan:r.pekerjaan, harga:r.harga });
             // Update MASTER.hargaList in-place
@@ -7231,7 +7234,7 @@ window.tutupNumpadBayar = () => {
             _hargaDocIds[key] = res.id;
             MASTER.hargaList.push({ id:res.id, brand, bagian, model:r.pekerjaan, pekerjaan:r.pekerjaan, harga:r.harga });
           }
-          MASTER.harga[key] = r.harga;
+          MASTER.harga[_hargaKey(brand, r.pekerjaan)] = r.harga;
         }
         showToast('✅ Semua harga disimpan!');
         $('hrg_brand').value = '';
@@ -7321,13 +7324,15 @@ window.tutupNumpadBayar = () => {
         const updateData = item.model ? { model:newNama, pekerjaan:newNama, harga:newHarga } : { pekerjaan:newNama, harga:newHarga };
         await sbUpdate(sbDoc(db, COL.harga, id), updateData);
         // Update MASTER in-place
-        const oldKey = item.brand + '|' + item.pekerjaan;
-        const newKey = item.brand + '|' + newNama;
+        const oldKey = _hargaDocKey(item.brand, item.bagian, item.pekerjaan);
+        const newKey = _hargaDocKey(item.brand, item.bagian, newNama);
+        const oldHargaKey = _hargaKey(item.brand, item.pekerjaan);
+        const newHargaKey = _hargaKey(item.brand, newNama);
         item.pekerjaan = newNama;
         if(item.model) item.model = newNama;
         item.harga = newHarga;
-        delete MASTER.harga[oldKey];
-        MASTER.harga[newKey] = newHarga;
+        delete MASTER.harga[oldHargaKey];
+        MASTER.harga[newHargaKey] = newHarga;
         if(_hargaDocIds[oldKey]) { delete _hargaDocIds[oldKey]; _hargaDocIds[newKey] = id; }
         showToast('✅ Harga berhasil diupdate!');
         renderDaftarHarga();
