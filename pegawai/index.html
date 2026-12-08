@@ -265,6 +265,37 @@
   .numpad-cancel{background:var(--bg2);color:var(--muted)}
   .numpad-confirm{background:linear-gradient(135deg,var(--primary3),var(--primary));color:#fff}
 
+  /* Batch picker — dibuat khusus untuk layar HP agar informasi batch tidak
+     tampil seperti dropdown native yang padat dan sulit dipindai. */
+  .batch-picker-trigger{width:100%;display:flex;align-items:center;gap:12px;text-align:left;padding:13px 14px;border:1px solid rgba(112,146,190,.35);border-radius:14px;background:#f7fbff;color:var(--text);font:inherit;cursor:pointer;transition:.2s ease}
+  .batch-picker-trigger:active{transform:scale(.985);background:#edf5ff}
+  .batch-picker-trigger:disabled{opacity:.55;cursor:not-allowed}
+  .batch-picker-trigger-icon{width:36px;height:36px;border-radius:11px;display:flex;align-items:center;justify-content:center;background:#dceafa;color:var(--primary3);flex:0 0 auto}
+  .batch-picker-trigger-copy{min-width:0;flex:1}
+  .batch-picker-trigger-title{display:block;font-size:12px;font-weight:850;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .batch-picker-trigger-sub{display:block;margin-top:3px;font-size:10px;color:var(--muted);font-weight:650}
+  .batch-picker-trigger-chevron{color:var(--muted);font-size:12px}
+  .batch-picker-sheet{padding:0 14px calc(14px + var(--safe-bottom));max-height:min(86dvh,680px)}
+  .batch-picker-head{display:flex;align-items:center;gap:12px;padding:4px 2px 15px;border-bottom:1px solid rgba(112,146,190,.2)}
+  .batch-picker-head-icon{width:40px;height:40px;border-radius:13px;background:#dceafa;color:var(--primary3);display:flex;align-items:center;justify-content:center;font-size:16px}
+  .batch-picker-head-copy{flex:1;min-width:0}
+  .batch-picker-head-title{font-size:16px;font-weight:900;color:var(--text)}
+  .batch-picker-head-sub{font-size:10px;color:var(--muted);font-weight:650;margin-top:3px}
+  .batch-picker-close{width:34px;height:34px;border:0;border-radius:11px;background:#e7eef7;color:var(--muted);cursor:pointer;font-size:13px}
+  .batch-picker-list{display:grid;gap:9px;padding-top:14px;overflow-y:auto}
+  .batch-option{width:100%;display:flex;align-items:center;gap:11px;padding:12px;border:1px solid rgba(112,146,190,.25);border-radius:15px;background:#f8fbff;color:var(--text);text-align:left;cursor:pointer;transition:.2s ease}
+  .batch-option:active,.batch-option.selected{border-color:var(--primary3);background:#edf5ff}
+  .batch-option-mark{width:10px;height:10px;border-radius:50%;background:#91a4b8;flex:0 0 auto;box-shadow:0 0 0 4px #e7eef7}
+  .batch-option.selected .batch-option-mark{background:#2d7df6;box-shadow:0 0 0 4px #d4e6ff}
+  .batch-option-copy{min-width:0;flex:1}
+  .batch-option-title{font-size:12px;font-weight:900;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .batch-option-meta{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:5px;font-size:10px;color:var(--muted);font-weight:650}
+  .batch-option-chip{padding:3px 7px;border-radius:6px;background:#e8f0fa;color:#52677a;font-size:9px;font-weight:800;letter-spacing:.02em}
+  .batch-option-qty{text-align:right;flex:0 0 auto}
+  .batch-option-qty-num{display:block;font-size:18px;font-weight:950;color:var(--primary3);line-height:1}
+  .batch-option-qty-label{display:block;margin-top:4px;font-size:8px;color:var(--muted);font-weight:800;letter-spacing:.06em;text-transform:uppercase}
+  .batch-picker-empty{padding:28px 14px;text-align:center;color:var(--muted);font-size:12px;font-weight:700;background:#f7fbff;border-radius:15px}
+
   /* UPDATE NOTIF */
   .update-sheet{text-align:center}
   .update-icon{width:56px;height:56px;border-radius:16px;background:var(--primaryDim);color:var(--primary3);
@@ -614,7 +645,15 @@
     <!-- FORM PEKERJAAN -->
     <div class="card card-brand">
       <div id="produksiLinkedFields" style="display:none;margin-bottom:12px;">
-        <div class="field-group"><label class="card-label">Batch Cutting</label><select class="f-input" id="prod_batch_linked" onchange="onProductionBatchLinkedChange()"><option value="">-- pilih batch --</option></select></div>
+        <div class="field-group">
+          <label class="card-label">Batch Cutting</label>
+          <select class="f-input" id="prod_batch_linked" onchange="onProductionBatchLinkedChange()" aria-hidden="true" tabindex="-1" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;"><option value="">-- pilih batch --</option></select>
+          <button type="button" class="batch-picker-trigger" id="prod_batch_linked_trigger" onclick="openProductionBatchPicker()" disabled aria-haspopup="dialog" aria-controls="batchPickerOverlay">
+            <span class="batch-picker-trigger-icon"><i class="fa-solid fa-scissors"></i></span>
+            <span class="batch-picker-trigger-copy"><span class="batch-picker-trigger-title">Pilih batch Cutting</span><span class="batch-picker-trigger-sub">Tentukan sumber pekerjaan terlebih dahulu</span></span>
+            <i class="fa-solid fa-chevron-right batch-picker-trigger-chevron"></i>
+          </button>
+        </div>
       </div>
       <div class="field-row2 field-group" id="p_brand_job_row">
         <div>
@@ -756,6 +795,17 @@
   </div>
 </div>
 
+<div class="popup" id="batchPickerOverlay" role="dialog" aria-modal="true" aria-labelledby="batchPickerTitle" onclick="if(event.target===this)closeProductionBatchPicker()">
+  <div class="popup-sheet batch-picker-sheet">
+    <div class="batch-picker-head">
+      <div class="batch-picker-head-icon"><i class="fa-solid fa-scissors"></i></div>
+      <div class="batch-picker-head-copy"><div class="batch-picker-head-title" id="batchPickerTitle">Pilih batch Cutting</div><div class="batch-picker-head-sub" id="batchPickerSubtitle">Pilih sumber pekerjaan yang sesuai</div></div>
+      <button type="button" class="batch-picker-close" onclick="closeProductionBatchPicker()" aria-label="Tutup pilihan batch"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="batch-picker-list" id="batchPickerList"></div>
+  </div>
+</div>
+
 <script type="module">
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
@@ -855,6 +905,54 @@ function _prodBatchLabel(b, qty = b.cutting_total){
   const warna=b.warna && String(b.warna).toUpperCase()!=='SEMUA WARNA' ? `-${b.warna}` : '';
   return `Cutting-${b.brand}-${b.model}${warna} (${fmt(qty)} pcs)`;
 }
+function _renderLinkedBatchTrigger(){
+  const trigger=$('prod_batch_linked_trigger'), select=$('prod_batch_linked');
+  if(!trigger||!select) return;
+  const selected=_prodBatches.find(b=>String(b.id)===String(select.value||''));
+  const title=trigger.querySelector('.batch-picker-trigger-title');
+  const sub=trigger.querySelector('.batch-picker-trigger-sub');
+  trigger.disabled=!_prodBatches.length;
+  if(selected){
+    const warna=selected.warna && String(selected.warna).toUpperCase()!=='SEMUA WARNA' ? ` • ${selected.warna}` : '';
+    if(title) title.textContent=`${selected.brand} · ${selected.model}${warna}`;
+    if(sub) sub.textContent=`Sisa ${fmt(_linkedBatchRemaining(selected))} pcs · batch siap dipilih`;
+  }else{
+    if(title) title.textContent='Pilih batch Cutting';
+    if(sub) sub.textContent=_prodBatches.length?'Pilih sumber pekerjaan terlebih dahulu':'Batch Cutting belum tersedia';
+  }
+}
+function _renderProductionBatchPicker(){
+  const list=$('batchPickerList'), subtitle=$('batchPickerSubtitle');
+  if(!list) return;
+  const available=_prodBatches.filter(b=>_linkedBatchRemaining(b)>0);
+  if(subtitle) subtitle.textContent=available.length?`${available.length} batch tersedia untuk bagian ini`:'Tidak ada batch dengan sisa pekerjaan';
+  if(!available.length){
+    list.innerHTML='<div class="batch-picker-empty"><i class="fa-solid fa-box-open" style="font-size:22px;display:block;margin-bottom:8px;"></i>Belum ada batch Cutting yang tersedia.</div>';
+    return;
+  }
+  const selected=String($('prod_batch_linked')?.value||'');
+  list.innerHTML=available.map(b=>{
+    const warna=b.warna && String(b.warna).toUpperCase()!=='SEMUA WARNA' ? b.warna : 'Semua warna';
+    const sisa=_linkedBatchRemaining(b);
+    return `<button type="button" class="batch-option${String(b.id)===selected?' selected':''}" onclick="chooseProductionBatch(${Number(b.id)})">
+      <span class="batch-option-mark"></span>
+      <span class="batch-option-copy"><span class="batch-option-title">${_escProd(b.brand)} · ${_escProd(b.model)}</span><span class="batch-option-meta"><span class="batch-option-chip">${_escProd(warna)}</span><span>Batch #${_escProd(b.batch_code)}</span></span></span>
+      <span class="batch-option-qty"><span class="batch-option-qty-num">${fmt(sisa)}</span><span class="batch-option-qty-label">pcs tersedia</span></span>
+    </button>`;
+  }).join('');
+}
+window.openProductionBatchPicker=()=>{
+  if($('prod_batch_linked_trigger')?.disabled) return;
+  _renderProductionBatchPicker();
+  $('batchPickerOverlay')?.classList.add('active');
+};
+window.closeProductionBatchPicker=()=> $('batchPickerOverlay')?.classList.remove('active');
+window.chooseProductionBatch=id=>{
+  const select=$('prod_batch_linked'); if(!select) return;
+  select.value=String(id);
+  closeProductionBatchPicker();
+  onProductionBatchLinkedChange();
+};
 function _updateFilledFieldStates(){
   document.querySelectorAll('.f-input').forEach(el=>{
     const filled=String(el.value??'').trim()!=='';
@@ -1032,6 +1130,7 @@ async function _loadProductionBatches(){
     if(previous && availableBatches.some(b=>String(b.id)===String(previous))) el.value=previous;
     else if(id==='prod_batch_linked'&&previous){el.value='';if($('prod_linked_baik'))$('prod_linked_baik').value='';if($('prod_linked_retur'))$('prod_linked_retur').value='';}
   });
+  _renderLinkedBatchTrigger();
   _renderProductionModels();
   _renderPackingRows();
   _syncJahitRemainingFromGood();
@@ -1076,6 +1175,7 @@ window._syncJahitRemainingFromGood=()=>{
 };
 window.onProductionBatchLinkedChange=()=>{
   const id=Number($('prod_batch_linked')?.value||0), batch=_prodBatches.find(b=>Number(b.id)===id);
+  _renderLinkedBatchTrigger();
   _syncLinkedReturnFromGood();
   if(batch){
     const brand=$('p_brand'), jenis=$('p_jenis');
