@@ -309,12 +309,14 @@
   .batch-option-qty-num{display:block;font-size:18px;font-weight:950;color:var(--primary3);line-height:1}
   .batch-option-qty-label{display:block;margin-top:4px;font-size:8px;color:var(--muted);font-weight:800;letter-spacing:.06em;text-transform:uppercase}
   .batch-picker-empty{padding:28px 14px;text-align:center;color:var(--muted);font-size:12px;font-weight:700;background:#f7fbff;border-radius:15px}
-  .employee-picker-trigger{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 15px;text-align:left;cursor:pointer}
+  .employee-picker-trigger{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;height:58px;min-height:58px;box-sizing:border-box;padding:0 15px;border:1.5px solid rgba(112,146,190,.48);border-radius:14px;background:var(--card2);color:var(--text);font:600 16px 'Plus Jakarta Sans',sans-serif;text-align:left;cursor:pointer;transition:border-color .15s,box-shadow .15s}
+  .employee-picker-trigger:focus-visible{border-color:var(--primary3);box-shadow:0 0 0 3px rgba(22,76,154,.2)}
+  .pegawai-row .employee-picker-trigger{flex:1 1 0;min-width:0}
   .employee-picker-trigger:disabled{opacity:.62;cursor:not-allowed}
   .employee-picker-trigger-value{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .employee-picker-trigger-value.placeholder{color:var(--muted)}
   .employee-picker-trigger-chevron{flex:0 0 auto;color:var(--muted);font-size:13px}
-  .employee-picker-sheet{display:flex;flex-direction:column;gap:12px;padding:0 14px calc(14px + var(--safe-bottom));max-height:min(86dvh,680px)}
+  .employee-picker-sheet{display:flex;flex-direction:column;gap:12px;padding:0 14px calc(14px + var(--safe-bottom));max-height:min(86dvh,680px);overflow:hidden}
   .employee-picker-head{display:flex;align-items:center;gap:12px;padding:4px 2px 13px;border-bottom:1px solid rgba(112,146,190,.2)}
   .employee-picker-head-icon{width:40px;height:40px;border-radius:13px;display:flex;align-items:center;justify-content:center;flex:0 0 auto;background:rgba(22,76,154,.12);color:var(--primary3);font-size:16px}
   .employee-picker-head-copy{min-width:0;flex:1}
@@ -325,7 +327,7 @@
   .employee-picker-search-icon{position:absolute;left:14px;color:var(--muted);pointer-events:none}
   .employee-picker-search{width:100%;height:48px;padding:0 14px 0 40px;border:1px solid rgba(112,146,190,.3);border-radius:14px;background:rgba(220,235,250,.72);color:var(--text);font:600 13px 'Plus Jakarta Sans',sans-serif;outline:none}
   .employee-picker-search:focus{border-color:var(--primary3);box-shadow:0 0 0 3px rgba(22,76,154,.16)}
-  .employee-picker-list{display:grid;gap:7px;overflow-y:auto;overscroll-behavior:contain;padding:1px 2px 4px}
+  .employee-picker-list{display:grid;flex:1;min-height:0;gap:7px;overflow-y:auto;overscroll-behavior:contain;padding:1px 2px 4px}
   .employee-picker-option{display:flex;align-items:center;gap:11px;width:100%;min-height:50px;padding:10px 12px;border:1px solid rgba(112,146,190,.22);border-radius:13px;background:rgba(220,235,250,.48);color:var(--text);font:700 13px 'Plus Jakarta Sans',sans-serif;text-align:left;cursor:pointer;transition:background .16s,border-color .16s,transform .12s}
   .employee-picker-option:active{transform:scale(.99)}
   .employee-picker-option.selected{background:rgba(22,76,154,.1);border-color:var(--primary3)}
@@ -578,7 +580,7 @@
     .app-body{padding-inline:10px}
     .flow-title{font-size:22px}
     .pegawai-row{gap:7px}
-    .pegawai-row select.f-input{flex:1.15 1 0}
+    .pegawai-row .employee-picker-trigger{flex:1.15 1 0}
     .pegawai-row .bagian-chip{flex:.85 1 0}
   }
   @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
@@ -993,7 +995,7 @@
         <div class="employee-picker-head-title" id="employeePickerTitle">Pilih nama pegawai</div>
         <div class="employee-picker-head-sub" id="employeePickerSubtitle">Cari nama yang terdaftar</div>
       </div>
-      <button type="button" class="employee-picker-close" onclick="closeEmployeePicker()" aria-label="Tutup pilihan nama"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+      <button type="button" class="employee-picker-close" id="employeePickerClose" onclick="closeEmployeePicker()" aria-label="Tutup pilihan nama"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
     </div>
     <label class="employee-picker-search-wrap">
       <i class="fa-solid fa-magnifying-glass employee-picker-search-icon" aria-hidden="true"></i>
@@ -1393,6 +1395,106 @@ window.chooseProductionBatch = (id) => {
       ? window.onProductionJahitBatchChange()
       : window.onProductionBatchLinkedChange();
 };
+function _renderEmployeeNamePicker() {
+  const select = $('p_nama');
+  const trigger = $('p_namaPickerTrigger');
+  const value = $('p_namaPickerValue');
+  if (!select) return;
+
+  const selected = select.value !== '';
+  if (value) {
+    value.textContent = selected
+      ? select.options[select.selectedIndex]?.textContent || select.value
+      : '-- pilih nama kamu --';
+    value.classList.toggle('placeholder', !selected);
+  }
+  if (trigger) trigger.disabled = select.disabled;
+}
+function _renderEmployeePickerOptions() {
+  const select = $('p_nama');
+  const list = $('employeePickerList');
+  if (!select || !list) return;
+
+  const query = ($('employeePickerSearch')?.value || '').trim().toLocaleLowerCase('id');
+  const options = Array.from(select.options).filter((option) => {
+    if (!option.value) return !query;
+    return option.textContent.toLocaleLowerCase('id').includes(query);
+  });
+  const subtitle = $('employeePickerSubtitle');
+  const employeeCount = Math.max(0, select.options.length - 1);
+  if (subtitle) {
+    subtitle.textContent = query
+      ? `${options.length} nama ditemukan dari ${employeeCount} pegawai`
+      : `${employeeCount} pegawai terdaftar`;
+  }
+
+  const fragment = document.createDocumentFragment();
+  options.forEach((option) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'employee-picker-option';
+    const selected = option.value === select.value;
+    button.classList.toggle('selected', selected);
+    button.setAttribute('aria-pressed', String(selected));
+
+    const name = document.createElement('span');
+    name.className = 'employee-picker-option-name';
+    name.textContent = option.textContent;
+
+    const mark = document.createElement('span');
+    mark.className = 'employee-picker-option-mark';
+    const check = document.createElement('i');
+    check.className = 'fa-solid fa-check';
+    check.setAttribute('aria-hidden', 'true');
+    mark.append(check);
+
+    button.append(name, mark);
+    button.addEventListener('click', () => window.chooseEmployeeName(option.value));
+    fragment.append(button);
+  });
+
+  if (!options.length) {
+    const empty = document.createElement('div');
+    empty.className = 'employee-picker-empty';
+    empty.textContent = 'Nama tidak ditemukan. Coba kata kunci lain.';
+    fragment.append(empty);
+  }
+  list.replaceChildren(fragment);
+}
+window.openEmployeePicker = () => {
+  const trigger = $('p_namaPickerTrigger');
+  const overlay = $('employeePickerOverlay');
+  if (!trigger || trigger.disabled || !overlay) return;
+
+  const search = $('employeePickerSearch');
+  if (search) search.value = '';
+  _renderEmployeePickerOptions();
+  overlay.classList.add('active');
+  ($('employeePickerList')?.querySelector('button') || $('employeePickerClose'))?.focus({
+    preventScroll: true,
+  });
+};
+window.closeEmployeePicker = () => {
+  $('employeePickerOverlay')?.classList.remove('active');
+  $('p_namaPickerTrigger')?.focus({ preventScroll: true });
+};
+window.chooseEmployeeName = (nama) => {
+  const select = $('p_nama');
+  if (!select || select.disabled) return;
+  const value = String(nama);
+  if (select.value === value) {
+    window.closeEmployeePicker();
+    return;
+  }
+  select.value = value;
+  if (select.value !== value) return;
+  window.closeEmployeePicker();
+  window.onGantiNama();
+};
+$('employeePickerSearch')?.addEventListener('input', _renderEmployeePickerOptions);
+$('employeePickerOverlay')?.addEventListener('keydown', (event) => {
+  if (event.key === 'Escape') window.closeEmployeePicker();
+});
 function _updateFilledFieldStates() {
   document.querySelectorAll('.f-input').forEach((el) => {
     const filled = String(el.value ?? '').trim() !== '';
@@ -2450,6 +2552,7 @@ function _setNamaLockUI(locked, nama) {
   const sel = $('p_nama');
   const hint = $('p_namaLockHint');
   if (sel) sel.disabled = !!locked;
+  _renderEmployeeNamePicker();
   if (hint) hint.classList.toggle('is-visible', !!locked);
   const namaEl = $('p_namaLockNama');
   if (namaEl) namaEl.textContent = locked ? nama || $('p_nama').value || '' : '';
@@ -2732,6 +2835,7 @@ function initMaster() {
 // ===== FORM PEGAWAI =====
 window.onGantiNama = (fromUser = true) => {
   const nama = $('p_nama').value;
+  _renderEmployeeNamePicker();
   const peg = MASTER.pegawaiData[nama] || { bagian: '' };
   const chip = $('p_bagianChip');
   if (peg.bagian) {

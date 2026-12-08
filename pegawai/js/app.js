@@ -360,6 +360,106 @@ window.chooseProductionBatch = (id) => {
       ? window.onProductionJahitBatchChange()
       : window.onProductionBatchLinkedChange();
 };
+function _renderEmployeeNamePicker() {
+  const select = $('p_nama');
+  const trigger = $('p_namaPickerTrigger');
+  const value = $('p_namaPickerValue');
+  if (!select) return;
+
+  const selected = select.value !== '';
+  if (value) {
+    value.textContent = selected
+      ? select.options[select.selectedIndex]?.textContent || select.value
+      : '-- pilih nama kamu --';
+    value.classList.toggle('placeholder', !selected);
+  }
+  if (trigger) trigger.disabled = select.disabled;
+}
+function _renderEmployeePickerOptions() {
+  const select = $('p_nama');
+  const list = $('employeePickerList');
+  if (!select || !list) return;
+
+  const query = ($('employeePickerSearch')?.value || '').trim().toLocaleLowerCase('id');
+  const options = Array.from(select.options).filter((option) => {
+    if (!option.value) return !query;
+    return option.textContent.toLocaleLowerCase('id').includes(query);
+  });
+  const subtitle = $('employeePickerSubtitle');
+  const employeeCount = Math.max(0, select.options.length - 1);
+  if (subtitle) {
+    subtitle.textContent = query
+      ? `${options.length} nama ditemukan dari ${employeeCount} pegawai`
+      : `${employeeCount} pegawai terdaftar`;
+  }
+
+  const fragment = document.createDocumentFragment();
+  options.forEach((option) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'employee-picker-option';
+    const selected = option.value === select.value;
+    button.classList.toggle('selected', selected);
+    button.setAttribute('aria-pressed', String(selected));
+
+    const name = document.createElement('span');
+    name.className = 'employee-picker-option-name';
+    name.textContent = option.textContent;
+
+    const mark = document.createElement('span');
+    mark.className = 'employee-picker-option-mark';
+    const check = document.createElement('i');
+    check.className = 'fa-solid fa-check';
+    check.setAttribute('aria-hidden', 'true');
+    mark.append(check);
+
+    button.append(name, mark);
+    button.addEventListener('click', () => window.chooseEmployeeName(option.value));
+    fragment.append(button);
+  });
+
+  if (!options.length) {
+    const empty = document.createElement('div');
+    empty.className = 'employee-picker-empty';
+    empty.textContent = 'Nama tidak ditemukan. Coba kata kunci lain.';
+    fragment.append(empty);
+  }
+  list.replaceChildren(fragment);
+}
+window.openEmployeePicker = () => {
+  const trigger = $('p_namaPickerTrigger');
+  const overlay = $('employeePickerOverlay');
+  if (!trigger || trigger.disabled || !overlay) return;
+
+  const search = $('employeePickerSearch');
+  if (search) search.value = '';
+  _renderEmployeePickerOptions();
+  overlay.classList.add('active');
+  ($('employeePickerList')?.querySelector('button') || $('employeePickerClose'))?.focus({
+    preventScroll: true,
+  });
+};
+window.closeEmployeePicker = () => {
+  $('employeePickerOverlay')?.classList.remove('active');
+  $('p_namaPickerTrigger')?.focus({ preventScroll: true });
+};
+window.chooseEmployeeName = (nama) => {
+  const select = $('p_nama');
+  if (!select || select.disabled) return;
+  const value = String(nama);
+  if (select.value === value) {
+    window.closeEmployeePicker();
+    return;
+  }
+  select.value = value;
+  if (select.value !== value) return;
+  window.closeEmployeePicker();
+  window.onGantiNama();
+};
+$('employeePickerSearch')?.addEventListener('input', _renderEmployeePickerOptions);
+$('employeePickerOverlay')?.addEventListener('keydown', (event) => {
+  if (event.key === 'Escape') window.closeEmployeePicker();
+});
 function _updateFilledFieldStates() {
   document.querySelectorAll('.f-input').forEach((el) => {
     const filled = String(el.value ?? '').trim() !== '';
@@ -1417,6 +1517,7 @@ function _setNamaLockUI(locked, nama) {
   const sel = $('p_nama');
   const hint = $('p_namaLockHint');
   if (sel) sel.disabled = !!locked;
+  _renderEmployeeNamePicker();
   if (hint) hint.classList.toggle('is-visible', !!locked);
   const namaEl = $('p_namaLockNama');
   if (namaEl) namaEl.textContent = locked ? nama || $('p_nama').value || '' : '';
@@ -1699,6 +1800,7 @@ function initMaster() {
 // ===== FORM PEGAWAI =====
 window.onGantiNama = (fromUser = true) => {
   const nama = $('p_nama').value;
+  _renderEmployeeNamePicker();
   const peg = MASTER.pegawaiData[nama] || { bagian: '' };
   const chip = $('p_bagianChip');
   if (peg.bagian) {
