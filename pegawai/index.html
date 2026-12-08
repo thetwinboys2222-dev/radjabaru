@@ -1094,7 +1094,8 @@ function _renderPackingBatchTrigger(){
   trigger.disabled=!_prodBatches.length;
   const title=trigger.querySelector('.batch-picker-trigger-title'), sub=trigger.querySelector('.batch-picker-trigger-sub');
   if(selected){
-    if(title) title.innerHTML=`<span class="batch-picker-trigger-color" style="background:${_prodColorHex(selected.warna)}"></span><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${_escProd(selected.brand)} · ${_escProd(selected.model)}</span>`;
+    const warna=selected.warna && String(selected.warna).toUpperCase()!=='SEMUA WARNA' ? ` · ${selected.warna}` : '';
+    if(title) title.innerHTML=`<span class="batch-picker-trigger-color" style="background:${_prodColorHex(selected.warna)}"></span><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${_escProd(selected.brand)} · ${_escProd(selected.model)}${_escProd(warna)}</span>`;
     if(sub) sub.textContent=`${fmt(Math.max(0,Number(selected.cutting_total||0)))} pcs · batch siap dipacking`;
   }else{
     if(title) title.textContent='Pilih batch Cutting';
@@ -1108,7 +1109,8 @@ function _renderJahitBatchTrigger(){
   trigger.disabled=!_prodBatches.some(b=>Number(b.cutting_total||0)-Math.max(0,Number(b.jahit_baik||0))-Math.max(0,Number(b.jahit_retur||0))>0);
   const title=trigger.querySelector('.batch-picker-trigger-title'), sub=trigger.querySelector('.batch-picker-trigger-sub');
   if(selected){
-    if(title) title.innerHTML=`<span class="batch-picker-trigger-color" style="background:${_prodColorHex(selected.warna)}"></span><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${_escProd(selected.brand)} · ${_escProd(selected.model)}</span>`;
+    const warna=selected.warna && String(selected.warna).toUpperCase()!=='SEMUA WARNA' ? ` · ${selected.warna}` : '';
+    if(title) title.innerHTML=`<span class="batch-picker-trigger-color" style="background:${_prodColorHex(selected.warna)}"></span><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${_escProd(selected.brand)} · ${_escProd(selected.model)}${_escProd(warna)}</span>`;
     if(sub) sub.textContent=`${fmt(Math.max(0,Number(selected.cutting_total||0)-Number(selected.jahit_baik||0)-Number(selected.jahit_retur||0)))} pcs · batch siap dijahit`;
   }else{
     if(title) title.textContent='Pilih batch Cutting';
