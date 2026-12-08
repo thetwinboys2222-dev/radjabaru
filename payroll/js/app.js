@@ -208,7 +208,6 @@ function sbWatch(collRef, onNext, onError, queryModifier) {
   // (_CACHE.pinjaman, _CACHE.bayar, dst) bisa berubah-ubah walau datanya
   // sendiri tidak berubah.
   const PAGE_SIZE = 1000;
-  const PAGE_BATCH_SIZE = 3;
   function _buildQuery(from, to) {
     let q = sb.from(table).select('id, data').order('id', { ascending: true });
     if (queryModifier) q = queryModifier(q);
@@ -216,36 +215,18 @@ function sbWatch(collRef, onNext, onError, queryModifier) {
     return q;
   }
 
-  // Ambil beberapa halaman sekaligus supaya tabel besar tidak menambah
-  // waktu tunggu satu round-trip jaringan untuk setiap 1000 baris.
+  // Ambil semua baris dengan mem-paging per PAGE_SIZE sampai halaman
+  // terakhir (jumlah baris yang balik < PAGE_SIZE).
   async function _fetchAllRows(mySeq) {
     const allRows = [];
-    const { data: firstPage, error: firstPageError } = await _buildQuery(0, PAGE_SIZE - 1);
-    if (mySeq !== _seq) return null;
-    if (firstPageError) throw firstPageError;
-    allRows.push(...(firstPage || []));
-    if (!firstPage || firstPage.length < PAGE_SIZE) return allRows;
-
-    let from = PAGE_SIZE;
+    let from = 0;
     while (true) {
-      const pages = await Promise.all(
-        Array.from({ length: PAGE_BATCH_SIZE }, (_, index) => {
-          const pageFrom = from + index * PAGE_SIZE;
-          return _buildQuery(pageFrom, pageFrom + PAGE_SIZE - 1);
-        }),
-      );
+      const { data: rows, error } = await _buildQuery(from, from + PAGE_SIZE - 1);
       if (mySeq !== _seq) return null;
-      let isLastPage = false;
-      for (const { data: rows, error } of pages) {
-        if (error) throw error;
-        allRows.push(...(rows || []));
-        if (!rows || rows.length < PAGE_SIZE) {
-          isLastPage = true;
-          break;
-        }
-      }
-      if (isLastPage) break;
-      from += PAGE_SIZE * PAGE_BATCH_SIZE;
+      if (error) throw error;
+      allRows.push(...(rows || []));
+      if (!rows || rows.length < PAGE_SIZE) break;
+      from += PAGE_SIZE;
     }
     return allRows;
   }
