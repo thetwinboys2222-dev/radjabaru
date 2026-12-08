@@ -4726,6 +4726,16 @@
       const stages = _bagianStages(bagian);
       return _bagianStages(target).some(stage => stages.includes(stage));
     };
+    const _pemakaianBatchBagian = (brand, pekerjaan, bagian, batch, tambahan=[]) => {
+      const b = _normHargaPart(brand), p = _normHargaPart(pekerjaan);
+      const rows = [...(_CACHE.input || []), ...(tambahan || [])];
+      return rows.filter(row =>
+        _normHargaPart(row.brand) === b &&
+        _normHargaPart(row.jenis) === p &&
+        _bagianMemuat(row.bagian, bagian) &&
+        (!batch || !row.production_batch_code || String(row.production_batch_code) === String(batch))
+      ).reduce((sum, row) => sum + (Number(row.qty) || 0), 0);
+    };
     const _cekBatasOverdek = (brand, pekerjaan, bagian, qty, tambahan=[], batch='') => {
       if (_bagianMemuat(bagian, 'CUTTING') || _bagianMemuat(bagian, 'PACKING')) return null;
       const b = _normHargaPart(brand), p = _normHargaPart(pekerjaan);
@@ -4736,13 +4746,11 @@
       const cutting = _inventoryCuttingTotals.get(_hargaKey(b, p)) ?? payrollCutting;
       // Riwayat lama belum memiliki production_batch_code. Perlakukan sebagai
       // penggunaan legacy agar tidak membuka celah qty setelah flow batch aktif.
-      const sameBatch = row => !batch || !row.production_batch_code || String(row.production_batch_code) === String(batch);
       const batchRow = _inventoryBatches.find(row => String(row.batch_code) === String(batch));
       // Penting: penggunaan dihitung berdasarkan proses/bagian canonical.
       // Jangan memakai stok global batch untuk semua bagian: 300 pcs Overdek
       // tidak boleh mengurangi jatah 300 pcs Obras pada batch yang sama.
-      const overdek = rows.filter(row => sama(row) && sameBatch(row) && _bagianMemuat(row.bagian, bagian))
-        .reduce((sum, row) => sum + (Number(row.qty) || 0), 0);
+      const overdek = _pemakaianBatchBagian(b, p, bagian, batch, tambahan);
       const batchCutting = batchRow ? Number(batchRow.cutting_total) || 0 : cutting;
       const sisa = Math.max(0, batchCutting - overdek);
       const inputQty = Number(qty) || 0;
@@ -5864,7 +5872,10 @@
       }
       const batches = _inventoryBatches.filter(b => _normHargaPart(b.brand) === brand && _normHargaPart(b.model) === pekerjaan && b.status !== 'cancelled');
       batches.forEach(b => {
-        const sisa = Math.max(0, Number(b.cutting_total) || 0);
+        // Angka sisa harus dihitung per bagian aktif. Pemakaian Overdek tidak
+        // boleh mengubah angka yang dilihat oleh Obras, Sablon, dan bagian lain.
+        const dipakaiBagian = _pemakaianBatchBagian(brand, pekerjaan, bagian, b.batch_code, _stagingList);
+        const sisa = Math.max(0, (Number(b.cutting_total) || 0) - dipakaiBagian);
         const warna = b.warna && String(b.warna).toUpperCase() !== 'SEMUA WARNA' ? `-${b.warna}` : '';
         sel.innerHTML += `<option value="${b.batch_code}">Cutting-${b.brand}-${b.model}${warna} (${fmt(sisa)} pcs)</option>`;
       });
