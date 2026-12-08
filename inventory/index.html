@@ -40,6 +40,15 @@ html, body { background: #ffffff !important; }}</style>
             function create(client) {
                 if (!client) throw new Error('Supabase client belum tersedia.');
 
+                function applyFilters(query, filters) {
+                    return (filters || []).reduce((current, filter) => {
+                        if (!filter || !filter.column) return current;
+                        if (filter.op === 'in') return current.in(filter.column, filter.value);
+                        if (filter.op === 'neq') return current.neq(filter.column, filter.value);
+                        return current.eq(filter.column, filter.value);
+                    }, query);
+                }
+
                 const writes = {
                     insert: (table, payload, single) => {
                         let query = client.from(table).insert(payload).select();
@@ -54,26 +63,10 @@ html, body { background: #ffffff !important; }}</style>
                     upsert: (table, payload, options) =>
                         client.from(table).upsert(payload, options || {}),
                     updateWhere: (table, values, filters) => {
-                        let query = client.from(table).update(values);
-                        (filters || []).forEach(filter => {
-                            query = filter.op === 'in'
-                                ? query.in(filter.column, filter.value)
-                                : filter.op === 'neq'
-                                    ? query.neq(filter.column, filter.value)
-                                    : query.eq(filter.column, filter.value);
-                        });
-                        return query;
+                        return applyFilters(client.from(table).update(values), filters);
                     },
                     removeWhere: (table, filters) => {
-                        let query = client.from(table).delete();
-                        (filters || []).forEach(filter => {
-                            query = filter.op === 'in'
-                                ? query.in(filter.column, filter.value)
-                                : filter.op === 'neq'
-                                    ? query.neq(filter.column, filter.value)
-                                    : query.eq(filter.column, filter.value);
-                        });
-                        return query;
+                        return applyFilters(client.from(table).delete(), filters);
                     },
                 };
 
@@ -90,7 +83,7 @@ html, body { background: #ffffff !important; }}</style>
                     while (true) {
                         let query = client
                             .from(table)
-                            .select(select || '*')
+                            .select(select || '*');
                         if (opts.gte) query = query.gte(opts.gte.column, opts.gte.value);
                         if (opts.lte) query = query.lte(opts.lte.column, opts.lte.value);
                         let ordered = query.order(orderBy, { ascending });
@@ -109,11 +102,7 @@ html, body { background: #ffffff !important; }}</style>
 
                 async function one(table, select, filters) {
                     let query = client.from(table).select(select || '*');
-                    (filters || []).forEach(filter => {
-                        query = filter.op === 'in'
-                            ? query.in(filter.column, filter.value)
-                            : query.eq(filter.column, filter.value);
-                    });
+                    query = applyFilters(query, filters);
                     const result = await query.maybeSingle();
                     if (result.error) throw result.error;
                     return result.data || null;
@@ -146,9 +135,7 @@ html, body { background: #ffffff !important; }}</style>
                         pengaturan: () => list('pengaturan', '*', { orderBy: 'key' }),
                     },
                     inventory: {
-                        // Pakai * agar aplikasi tetap kompatibel sebelum migration
-                        // kolom `sumber` dijalankan di Supabase.
-                        headers: () => list('riwayat_input', '*'),
+                        headers: () => list('riwayat_input', 'id,mode,sumber,brand,model,keterangan,tanggal,jam'),
                         items: () => list('riwayat_input_item', 'id,riwayat_input_id,warna,ukuran,qty'),
                     },
                     transactions: {
@@ -175,6 +162,78 @@ html, body { background: #ffffff !important; }}</style>
             global.RPDataRepository = { create };
         })(window);
     </script>
+    <!-- Inline module: js/data/master-repository.js -->
+    <script>
+        /* Radja Production - master-data repository facade */
+        (function (global) {
+            'use strict';
+
+            function create(repository) {
+                if (!repository?.master) throw new TypeError('Master repository membutuhkan data repository.');
+                return {
+                    vendor: () => repository.master.vendor(),
+                    brand: () => repository.master.brand(),
+                    model: () => repository.master.model(),
+                    warna: () => repository.master.warna(),
+                    ukuran: () => repository.master.ukuran(),
+                    settings: () => repository.master.pengaturan(),
+                    all: () => Promise.all([
+                        repository.master.vendor(),
+                        repository.master.brand(),
+                        repository.master.model(),
+                        repository.master.warna(),
+                        repository.master.ukuran(),
+                    ]),
+                };
+            }
+
+            global.RPMasterRepository = { create };
+        })(window);
+    </script>
+    <!-- Inline module: js/data/transaction-repository.js -->
+    <script>
+        /* Radja Production - transaction-specific data access */
+        (function (global) {
+            'use strict';
+
+            function create(client) {
+                if (!client) throw new TypeError('Transaction repository membutuhkan Supabase client.');
+
+                async function stockForVariant(model, brand, warna, ukuran) {
+                    const [inputResult, transactionResult] = await Promise.all([
+                        client.from('riwayat_input_item')
+                            .select('qty, riwayat_input!inner(mode, model, brand)')
+                            .eq('warna', warna)
+                            .eq('ukuran', ukuran)
+                            .eq('riwayat_input.brand', brand),
+                        client.from('transaksi_item')
+                            .select('qty, transaksi!inner(model, brand)')
+                            .eq('warna', warna)
+                            .eq('ukuran', ukuran)
+                            .eq('transaksi.brand', brand),
+                    ]);
+                    if (inputResult.error) throw inputResult.error;
+                    if (transactionResult.error) throw transactionResult.error;
+
+                    let stock = 0;
+                    (inputResult.data || []).forEach(row => {
+                        if (row.riwayat_input?.model !== model || row.riwayat_input?.brand !== brand) return;
+                        stock += global.RPInputRules.stockDelta(row.riwayat_input.mode, row.qty);
+                    });
+                    (transactionResult.data || []).forEach(row => {
+                        if (row.transaksi?.model === model && row.transaksi?.brand === brand) {
+                            stock -= Number(row.qty) || 0;
+                        }
+                    });
+                    return stock;
+                }
+
+                return { stockForVariant };
+            }
+
+            global.RPTransactionRepository = { create };
+        })(window);
+    </script>
     <!-- Inline module: js/data/data-mappers.js -->
     <script>
         /* Radja Production - database row -> application state mappers */
@@ -182,13 +241,14 @@ html, body { background: #ffffff !important; }}</style>
             'use strict';
 
             function mapMasterData(target, rows) {
-                target.vendor = (rows.vendor || []).map(x => ({
+                const source = rows || {};
+                target.vendor = (source.vendor || []).map(x => ({
                     id: x.id, nama: x.nama, telp: x.telp || ''
                 }));
-                target.brand = (rows.brand || []).map(x => ({
+                target.brand = (source.brand || []).map(x => ({
                     id: x.id, nama: x.nama
                 }));
-                target.model = (rows.model || []).map(x => ({
+                target.model = (source.model || []).map(x => ({
                     id: x.id,
                     brandId: x.brand_id,
                     brandNama: x.brand?.nama || x.brand_nama || '',
@@ -196,10 +256,10 @@ html, body { background: #ffffff !important; }}</style>
                     harga: x.harga || 0,
                     hargaModal: x.harga_modal || 0
                 }));
-                target.warna = (rows.warna || []).map(x => ({
+                target.warna = (source.warna || []).map(x => ({
                     id: x.id, nama: x.nama, kode: x.kode
                 }));
-                target.ukuran = (rows.ukuran || []).map(x => ({
+                target.ukuran = (source.ukuran || []).map(x => ({
                     id: x.id, nama: x.nama
                 }));
                 return target;
@@ -218,7 +278,7 @@ html, body { background: #ffffff !important; }}</style>
                         keterangan: row.keterangan || '',
                         tanggal: row.tanggal,
                         jam: row.jam,
-                        items: (itemsByHeader[row.id] || []).map(item => ({
+                        items: (itemsByHeader.get(row.id) || []).map(item => ({
                             id: item.id,
                             warna: item.warna,
                             ukuran: item.ukuran,
@@ -242,7 +302,7 @@ html, body { background: #ffffff !important; }}</style>
                         orderCode: row.order_code || null,
                         tanggal: row.tanggal,
                         jam: row.jam,
-                        items: (itemsByHeader[row.id] || []).map(item => ({
+                        items: (itemsByHeader.get(row.id) || []).map(item => ({
                             id: item.id,
                             warna: item.warna,
                             ukuran: item.ukuran,
@@ -279,10 +339,11 @@ html, body { background: #ffffff !important; }}</style>
 
             function groupBy(rows, key) {
                 return (rows || []).reduce((groups, row) => {
-                    const group = groups[row[key]] || (groups[row[key]] = []);
-                    group.push(row);
+                    const groupKey = row && row[key];
+                    if (!groups.has(groupKey)) groups.set(groupKey, []);
+                    groups.get(groupKey).push(row);
                     return groups;
-                }, {});
+                }, new Map());
             }
 
             global.RPDataMappers = {
@@ -347,7 +408,7 @@ html, body { background: #ffffff !important; }}</style>
                     const key = variantKey(modelName, warnaName, ukuranName);
                     const result = {};
                     applyRecords(result, inputs, normalize(brandName), brandId, (row, record) =>
-                    (record.mode === 'retur' || record.mode === 'packing') ? -Number(row.qty || 0) : Number(row.qty || 0)
+                        (record.mode === 'retur' || record.mode === 'packing') ? -Number(row.qty || 0) : Number(row.qty || 0)
                     );
                     applyRecords(result, transactions, normalize(brandName), brandId, row =>
                         -Number(row.qty || 0)
@@ -358,7 +419,7 @@ html, body { background: #ffffff !important; }}</style>
                 function brand(brandId) {
                     const result = {};
                     applyRecords(result, inputs, '', brandId, (row, record) =>
-                    (record.mode === 'retur' || record.mode === 'packing') ? -Number(row.qty || 0) : Number(row.qty || 0)
+                        (record.mode === 'retur' || record.mode === 'packing') ? -Number(row.qty || 0) : Number(row.qty || 0)
                     );
                     applyRecords(result, transactions, '', brandId, row =>
                         -Number(row.qty || 0)
@@ -447,6 +508,448 @@ html, body { background: #ffffff !important; }}</style>
             global.RPPerformance = { start, end, report, log };
         })(window);
     </script>
+    <!-- Inline module: js/core/app-state.js -->
+    <script>
+        /* Radja Production - shared application state boundary */
+        (function (global) {
+            'use strict';
+
+            const MASTER_KEYS = ['vendor', 'brand', 'model', 'warna', 'ukuran'];
+
+            function create() {
+                const masterData = Object.fromEntries(MASTER_KEYS.map(key => [key, []]));
+                const appData = {
+                    riwayatInput: [],
+                    riwayatTransaksi: [],
+                    pelunasan: [],
+                    bayarSebagian: [],
+                };
+
+                return {
+                    masterData,
+                    appData,
+                    reset() {
+                        MASTER_KEYS.forEach(key => { masterData[key].length = 0; });
+                        Object.keys(appData).forEach(key => { appData[key].length = 0; });
+                    },
+                };
+            }
+
+            global.RPAppState = { create, MASTER_KEYS: [...MASTER_KEYS] };
+        })(window);
+    </script>
+    <!-- Inline module: js/core/storage.js -->
+    <script>
+        /* Radja Production - safe browser storage adapter */
+        (function (global) {
+            'use strict';
+
+            function getStorage() {
+                try {
+                    return global.localStorage;
+                } catch (error) {
+                    return null;
+                }
+            }
+
+            function get(key, fallback) {
+                const storage = getStorage();
+                if (!storage) return fallback;
+                try {
+                    const value = storage.getItem(key);
+                    return value == null ? fallback : value;
+                } catch (error) {
+                    return fallback;
+                }
+            }
+
+            function set(key, value) {
+                const storage = getStorage();
+                if (!storage) return false;
+                try {
+                    storage.setItem(key, String(value));
+                    return true;
+                } catch (error) {
+                    return false;
+                }
+            }
+
+            function getJson(key, fallback) {
+                try {
+                    const value = get(key, null);
+                    return value == null ? fallback : JSON.parse(value);
+                } catch (error) {
+                    return fallback;
+                }
+            }
+
+            function setJson(key, value) {
+                try {
+                    return set(key, JSON.stringify(value));
+                } catch (error) {
+                    return false;
+                }
+            }
+
+            global.RPStorage = { get, set, getJson, setJson };
+        })(window);
+    </script>
+    <!-- Inline module: js/ui/dom.js -->
+    <script>
+        /* Radja Production - small DOM helpers used by feature modules */
+        (function (global) {
+            'use strict';
+
+            function $(selector, root) {
+                return (root || document).querySelector(selector);
+            }
+
+            function byId(id) {
+                return document.getElementById(id);
+            }
+
+            function setText(elementOrId, value) {
+                const element = typeof elementOrId === 'string' ? byId(elementOrId) : elementOrId;
+                if (element) element.textContent = value == null ? '' : String(value);
+                return element;
+            }
+
+            function setVisible(elementOrId, visible, display = '') {
+                const element = typeof elementOrId === 'string' ? byId(elementOrId) : elementOrId;
+                if (element) element.style.display = visible ? display : 'none';
+                return element;
+            }
+
+            function on(elementOrId, eventName, handler, options) {
+                const element = typeof elementOrId === 'string' ? byId(elementOrId) : elementOrId;
+                if (element) element.addEventListener(eventName, handler, options);
+                return element;
+            }
+
+            global.RPDom = { $, byId, setText, setVisible, on };
+        })(window);
+    </script>
+    <!-- Inline module: js/domain/transaction-rules.js -->
+    <script>
+        /* Radja Production - pure transaction calculations */
+        (function (global) {
+            'use strict';
+
+            function quantity(transaction) {
+                return (transaction?.items || []).reduce(
+                    (total, item) => total + (Number(item?.qty) || 0),
+                    0,
+                );
+            }
+
+            function total(transaction, priceKey = 'harga') {
+                return quantity(transaction) * (Number(transaction?.[priceKey]) || 0);
+            }
+
+            function isSettled(transaction) {
+                return transaction?.status === 'lunas';
+            }
+
+            function isCredit(transaction) {
+                return transaction?.status === 'credit';
+            }
+
+            function mergeItems(items) {
+                const merged = new Map();
+                (items || []).forEach(item => {
+                    const warna = String(item?.warna || '').trim();
+                    const ukuran = String(item?.ukuran || '').trim();
+                    const key = `${warna}||${ukuran}`;
+                    const quantityValue = Math.max(0, Number(item?.qty) || 0);
+                    if (!merged.has(key)) merged.set(key, { ...item, warna, ukuran, qty: quantityValue });
+                    else merged.get(key).qty += quantityValue;
+                });
+                return [...merged.values()];
+            }
+
+            global.RPTransactionRules = { quantity, total, isSettled, isCredit, mergeItems };
+        })(window);
+    </script>
+    <!-- Inline module: js/domain/payment-rules.js -->
+    <script>
+        /* Radja Production - pure payment and outstanding-balance rules */
+        (function (global) {
+            'use strict';
+
+            function paidAmount(payments) {
+                return (payments || []).reduce((sum, payment) => sum + (Number(payment?.jumlah) || 0), 0);
+            }
+
+            function outstanding(transaction, payments) {
+                const total = global.RPTransactionRules.total(transaction);
+                return Math.max(0, total - paidAmount(payments));
+            }
+
+            function progress(transaction, payments) {
+                const total = global.RPTransactionRules.total(transaction);
+                if (total <= 0) return 0;
+                return Math.min(100, Math.round((paidAmount(payments) / total) * 100));
+            }
+
+            global.RPPaymentRules = { paidAmount, outstanding, progress };
+        })(window);
+    </script>
+    <!-- Inline module: js/domain/master-rules.js -->
+    <script>
+        /* Radja Production - pure master-data validation rules */
+        (function (global) {
+            'use strict';
+
+            function normalizeName(value) {
+                return String(value == null ? '' : value).trim();
+            }
+
+            function validateName(value, label = 'Nama') {
+                const name = normalizeName(value);
+                return name ? { valid: true, value: name } : {
+                    valid: false,
+                    value: '',
+                    message: `${label} tidak boleh kosong!`,
+                };
+            }
+
+            function isDuplicate(rows, value, getName = row => row?.nama, ignoreId = null) {
+                const target = normalizeName(value).toLocaleUpperCase();
+                return (rows || []).some(row => row?.id !== ignoreId
+                    && normalizeName(getName(row)).toLocaleUpperCase() === target);
+            }
+
+            function parseMoney(value) {
+                const amount = Number(value);
+                return Number.isFinite(amount) && amount > 0 ? Math.trunc(amount) : 0;
+            }
+
+            global.RPMasterRules = { normalizeName, validateName, isDuplicate, parseMoney };
+        })(window);
+    </script>
+    <!-- Inline module: js/domain/expense-rules.js -->
+    <script>
+        /* Radja Production - pure operational-expense rules */
+        (function (global) {
+            'use strict';
+
+            function sourceOf(expense) {
+                return String(expense?.sumber || 'ADMIN').trim().toUpperCase() || 'ADMIN';
+            }
+
+            function amount(expense) {
+                const value = Number(expense?.nominal);
+                return Number.isFinite(value) ? value : 0;
+            }
+
+            function totals(expenses) {
+                return (expenses || []).reduce((summary, expense) => {
+                    const source = sourceOf(expense);
+                    const value = amount(expense);
+                    summary.total += value;
+                    summary[source] = (summary[source] || 0) + value;
+                    return summary;
+                }, { total: 0, ADMIN: 0, OWNER: 0 });
+            }
+
+            function filterBySource(expenses, source) {
+                if (!source || source === 'semua') return [...(expenses || [])];
+                const normalized = String(source).toUpperCase();
+                return (expenses || []).filter(expense => sourceOf(expense) === normalized);
+            }
+
+            global.RPExpenseRules = { sourceOf, amount, totals, filterBySource };
+        })(window);
+    </script>
+    <!-- Inline module: js/domain/input-rules.js -->
+    <script>
+        /* Radja Production - stock-input rules */
+        (function (global) {
+            'use strict';
+
+            const MODES = new Set(['masuk', 'retur', 'packing']);
+
+            function normalizeMode(mode) {
+                return MODES.has(mode) ? mode : 'masuk';
+            }
+
+            function quantity(value) {
+                const parsed = Number.parseInt(value, 10);
+                return Number.isFinite(parsed) ? Math.max(0, parsed) : 0;
+            }
+
+            function affectsStock(mode) {
+                return normalizeMode(mode) !== 'masuk';
+            }
+
+            function stockDelta(mode, value) {
+                const qty = quantity(value);
+                return affectsStock(mode) ? -qty : qty;
+            }
+
+            global.RPInputRules = { normalizeMode, quantity, affectsStock, stockDelta };
+        })(window);
+    </script>
+    <!-- Inline module: js/features/stock/stock-service.js -->
+    <script>
+        /* Radja Production - stock feature boundary */
+        (function (global) {
+            'use strict';
+
+            function create(snapshotProvider) {
+                if (typeof snapshotProvider !== 'function') {
+                    throw new TypeError('Stock service membutuhkan snapshot provider.');
+                }
+
+                function calculator() {
+                    return global.RPStockCalculator.create(snapshotProvider());
+                }
+
+                return {
+                    calculator,
+                    item: (...args) => calculator().item(...args),
+                    brand: (...args) => calculator().brand(...args),
+                    allBrands: (...args) => calculator().allBrands(...args),
+                };
+            }
+
+            function brandFromServerMap(serverMap, brands, brandId) {
+                if (!serverMap) return null;
+                const brand = (brands || []).find(item => item.id == brandId);
+                if (!brand) return {};
+                const brandKey = String(brand.nama || '').trim().toUpperCase();
+                const result = {};
+                serverMap.forEach((quantity, key) => {
+                    const parts = key.split('||');
+                    if (parts[0] === brandKey) result[parts.slice(1).join('||')] = quantity;
+                });
+                return result;
+            }
+
+            function allBrandsFromServerMap(serverMap, brands) {
+                if (!serverMap) return null;
+                const totals = new Map();
+                const models = new Map();
+                serverMap.forEach((quantity, key) => {
+                    const parts = key.split('||');
+                    const brand = parts[0];
+                    totals.set(brand, (totals.get(brand) || 0) + (Number(quantity) || 0));
+                    if ((Number(quantity) || 0) > 0 && parts[1]) {
+                        if (!models.has(brand)) models.set(brand, new Set());
+                        models.get(brand).add(parts[1]);
+                    }
+                });
+                return (brands || []).map(brand => {
+                    const key = String(brand.nama || '').trim().toUpperCase();
+                    return {
+                        ...brand,
+                        total: totals.get(key) || 0,
+                        modelCount: (models.get(key) || new Set()).size,
+                    };
+                });
+            }
+
+            function dashboardTotals(snapshot, serverTotals) {
+                if (serverTotals) {
+                    return {
+                        masuk: Number(serverTotals.masuk) || 0,
+                        retur: Number(serverTotals.retur) || 0,
+                        keluar: Number(serverTotals.keluar) || 0,
+                        modelCount: Number(serverTotals.totalModel) || 0,
+                    };
+                }
+
+                const appData = snapshot?.appData || {};
+                const inputs = appData.riwayatInput || [];
+                const transactions = appData.riwayatTransaksi || [];
+                let masuk = 0;
+                let retur = 0;
+                let keluar = 0;
+                const models = new Set();
+
+                inputs.forEach(record => {
+                    if (record.model) models.add(String(record.model).trim().toUpperCase());
+                    const quantity = (record.items || []).reduce((sum, item) => sum + (Number(item.qty) || 0), 0);
+                    if (record.mode === 'retur' || record.mode === 'packing') retur += quantity;
+                    else masuk += quantity;
+                });
+                transactions.forEach(record => {
+                    keluar += (record.items || []).reduce((sum, item) => sum + (Number(item.qty) || 0), 0);
+                });
+                return { masuk, retur, keluar, modelCount: models.size };
+            }
+
+            global.RPStockService = {
+                create,
+                brandFromServerMap,
+                allBrandsFromServerMap,
+                dashboardTotals,
+            };
+        })(window);
+    </script>
+    <!-- Inline module: js/features/stock/stock-view.js -->
+    <script>
+        /* Radja Production - pure view models for the stock dashboard */
+        (function (global) {
+            'use strict';
+
+            function visibleBrands(brands) {
+                return [...(brands || [])]
+                    .filter(brand => Number(brand.total) > 0)
+                    .sort((left, right) => {
+                        if (right.total !== left.total) return right.total - left.total;
+                        return String(left.nama || '').localeCompare(String(right.nama || ''), 'id', { sensitivity: 'base' });
+                    });
+            }
+
+            function vendorSummary(transactions) {
+                const byVendor = new Map();
+                (transactions || []).forEach(transaction => {
+                    const vendor = transaction.vendor || '';
+                    if (!byVendor.has(vendor)) byVendor.set(vendor, { lunasNominal: 0, credit: 0 });
+                    const summary = byVendor.get(vendor);
+                    const nominal = global.RPTransactionRules.total(transaction);
+                    if (global.RPTransactionRules.isSettled(transaction)) summary.lunasNominal += nominal;
+                    else summary.credit += 1;
+                });
+                return [...byVendor.entries()]
+                    .sort(([left], [right]) => String(left).localeCompare(String(right), 'id', { sensitivity: 'base' }))
+                    .map(([nama, summary]) => ({ nama, ...summary }));
+            }
+
+            global.RPStockView = { visibleBrands, vendorSummary };
+        })(window);
+    </script>
+    <!-- Inline module: js/features/transactions/transaction-view.js -->
+    <script>
+        /* Radja Production - pure view models for transaction screens */
+        (function (global) {
+            'use strict';
+
+            function groupByVendor(transactions) {
+                return (transactions || []).reduce((groups, transaction) => {
+                    const vendor = transaction?.vendor || '';
+                    if (!groups[vendor]) groups[vendor] = [];
+                    groups[vendor].push(transaction);
+                    return groups;
+                }, Object.create(null));
+            }
+
+            function metrics(transactions) {
+                const rows = transactions || [];
+                return {
+                    count: rows.length,
+                    totalNominal: rows.reduce((sum, transaction) => sum + global.RPTransactionRules.total(transaction), 0),
+                    creditNominal: rows
+                        .filter(global.RPTransactionRules.isCredit)
+                        .reduce((sum, transaction) => sum + global.RPTransactionRules.total(transaction), 0),
+                    settledCount: rows.filter(global.RPTransactionRules.isSettled).length,
+                };
+            }
+
+            global.RPTransactionView = { groupByVendor, metrics };
+        })(window);
+    </script>
     <!-- Inline module: js/integrations/external-repository.js -->
     <script>
         /* Radja Production - repositories for external integrations */
@@ -466,9 +969,9 @@ html, body { background: #ffffff !important; }}</style>
                         markPrepared: (orderCode) =>
                             client.from(pesananTable).update({ disiapkan_selesai: true }).eq('order_code', orderCode),
                         listWaiting: () =>
-                            client.from(pesananTable).select('id, order_code').eq('stage', 0),
+                            client.from(pesananTable).select('id, order_code, disiapkan_selesai').eq('stage', 0).or('disiapkan_selesai.eq.false,disiapkan_selesai.is.null'),
                         listWaitingWithStage: () =>
-                            client.from(pesananTable).select('id, order_code, stage').eq('stage', 0),
+                            client.from(pesananTable).select('id, order_code, stage, disiapkan_selesai').eq('stage', 0).or('disiapkan_selesai.eq.false,disiapkan_selesai.is.null'),
                         updateItems: (orderCode, items) =>
                             client.from(pesananTable).update({ items }).eq('order_code', orderCode),
                     },
@@ -2640,10 +3143,10 @@ END $$;</textarea>
     // Toggle tampilan tombol BACK ↔ RIWAYAT.
     // Dipanggil setiap kali tab atau state brand detail berubah.
     function _updateBackBtnMode() {
-        const backBtn = document.getElementById('rp-back-toggle');
+        const backBtn = RPDom.byId('rp-back-toggle');
         if (!backBtn) return;
         const stokActive = document.body.getAttribute('data-active-tab') === 'stok';
-        const detailOpen = !document.getElementById('stok-detail-view')?.classList.contains('hidden');
+        const detailOpen = !RPDom.byId('stok-detail-view')?.classList.contains('hidden');
         const isRiwayat = stokActive && !detailOpen;
         backBtn.classList.toggle('rp-back-is-riwayat', isRiwayat);
         // Ganti ikon sesuai mode
@@ -2672,9 +3175,19 @@ END $$;</textarea>
     let sbPay = null;
     try { sbPay = window.supabase.createClient(PAY_URL, PAY_KEY); } catch (e) { console.warn('⚠️ sbPay init gagal:', e); }
 
+    const repositoryCache = new WeakMap();
+
+    function repositoryFor(client) {
+        if (!client) throw new Error('Client Supabase belum tersedia.');
+        if (!repositoryCache.has(client)) {
+            repositoryCache.set(client, RPDataRepository.create(client));
+        }
+        return repositoryCache.get(client);
+    }
+
     async function fetchAllRowsFrom(client, table, selectStr = '*') {
         try {
-            return await RPDataRepository.create(client).rows(table, selectStr);
+            return await repositoryFor(client).rows(table, selectStr);
         } catch (e) {
             console.warn('fetchAllRowsFrom gagal:', table, e.message);
             return [];
@@ -2683,6 +3196,8 @@ END $$;</textarea>
 
     let sbClient = null;
     let dataRepository = null;
+    let masterRepository = null;
+    let transactionRepository = null;
     let externalRepository = null;
 
     // ==================== TOTAL DASHBOARD VIA SQL AGGREGATE (SERVER-SIDE) ====================
@@ -2777,35 +3292,8 @@ END $$;</textarea>
     // untuk menjamin urutan yang konsisten saat melakukan paginasi, mencegah data
     // terlewat (race condition) jika ada data baru masuk saat proses fetch berjalan.
     async function fetchAllRows(table, selectStr = '*') {
-        // Adapter kompatibilitas: pagination terpusat di repository.
-        return await dataRepository.rows(table, selectStr);
-        /*
-        const PAGE = 1000;
-        let from = 0;
-        let all = [];
-        while (true) {
-            // Selalu order by id ASC untuk paginasi yang stabil
-            const { data, error } = await sbClient
-                .from(table)
-                .select(selectStr)
-                .order('id', { ascending: true })
-                .range(from, from + PAGE - 1);
-            if (error) {
-                console.warn('fetchAllRows gagal:', table, error.message);
-                // Kalau ini halaman PERTAMA, berarti query-nya gagal total (RLS/permission/
-                // tabel belum ada dsb) — bukan cuma "kehabisan data di tengah paginasi".
-                // Lempar error supaya pemanggil (muatSemuaData) tahu dan bisa memberi tahu
-                // user, alih-alih diam-diam mengembalikan array kosong seolah tabelnya
-                // memang tidak punya data.
-                if (from === 0) throw new Error(`Gagal memuat tabel "${table}": ${error.message}`);
-                break;
-            }
-            all = all.concat(data || []);
-            if (!data || data.length < PAGE) break;
-            from += PAGE;
-        }
-        return all;
-        */
+        if (!dataRepository) throw new Error('Repository data belum terhubung.');
+        return dataRepository.rows(table, selectStr);
     }
 
     // =========================================================
@@ -2848,13 +3336,12 @@ END $$;</textarea>
     window._appLoadingHideRequested = false;
 
     function setLoadingStatus(text, percent) {
-        const el = document.getElementById('loading-status');
-        if (el) el.textContent = text;
+        RPDom.setText('loading-status', text);
         if (typeof percent === 'number') setLoadingProgress(percent);
     }
 
     function setLoadingProgress(percent) {
-        const bar = document.getElementById('loading-progress');
+        const bar = RPDom.byId('loading-progress');
         if (bar) bar.style.setProperty('--rp-progress', Math.max(0, Math.min(100, percent)) + '%');
     }
 
@@ -2953,8 +3440,8 @@ END $$;</textarea>
 
     // ==================== INISIALISASI APP ====================
     async function initApp() {
-        let url = SUPABASE_URL || localStorage.getItem('sb_url');
-        let key = SUPABASE_KEY || localStorage.getItem('sb_key');
+        let url = SUPABASE_URL || RPStorage.get('sb_url', '');
+        let key = SUPABASE_KEY || RPStorage.get('sb_key', '');
 
         if (!url || !key) {
             setLoadingStatus('MENYIAPKAN KONFIGURASI...');
@@ -2970,8 +3457,8 @@ END $$;</textarea>
         const url = document.getElementById('cfg-url').value.trim();
         const key = document.getElementById('cfg-key').value.trim();
         if (!url || !key) { showAlert('Isi URL dan Key terlebih dahulu!'); return; }
-        localStorage.setItem('sb_url', url);
-        localStorage.setItem('sb_key', key);
+        RPStorage.set('sb_url', url);
+        RPStorage.set('sb_key', key);
         document.getElementById('config-screen').style.display = 'none';
 
         // Mulai siklus loading baru saat konfigurasi pertama kali disimpan.
@@ -3027,7 +3514,9 @@ END $$;</textarea>
                     },
                 },
             });
-            dataRepository = RPDataRepository.create(sbClient);
+            dataRepository = repositoryFor(sbClient);
+            masterRepository = RPMasterRepository.create(dataRepository);
+            transactionRepository = RPTransactionRepository.create(sbClient);
             externalRepository = RPExternalRepository.create(sbClient);
 
             // Tes koneksi dengan timeout 15 detik
@@ -3273,7 +3762,7 @@ END $$;`;
 
         const projectRef = fromConfig
             ? (document.getElementById('cfg-url')?.value || '').replace('https://','').split('.')[0]
-            : (localStorage.getItem('sb_url') || '').replace('https://','').split('.')[0];
+            : (RPStorage.get('sb_url', '') || '').replace('https://','').split('.')[0];
         const sqlEditorUrl = projectRef
             ? `https://supabase.com/dashboard/project/${projectRef}/sql/new`
             : 'https://supabase.com/dashboard';
@@ -3327,8 +3816,8 @@ END $$;`;
     }
 
     // ==================== STATE IN-MEMORY ====================
-    const masterData = { vendor: [], brand: [], model: [], warna: [], ukuran: [] };
-    const appData    = { riwayatInput: [], riwayatTransaksi: [], pelunasan: [] };
+    const appState = RPAppState.create();
+    const { masterData, appData } = appState;
     // Transaksi menyimpan snapshot harga; tampilan dan perhitungan memakai harga master terbaru.
     function syncTransactionPricesToMaster() {
         if (!masterData.model.length || !appData.riwayatTransaksi.length) return;
@@ -3349,6 +3838,7 @@ END $$;`;
     // Expose ke window agar RadjaBot Live & devtools bisa membaca state
     window.masterData = masterData;
     window.appData    = appData;
+    window.appState   = appState;
 
     // ==================== CACHE STOK: watcher auto-invalidate ====================
     // Cache ini otomatis dikosongkan kapanpun appData.riwayatInput / appData.riwayatTransaksi
@@ -3482,28 +3972,28 @@ END $$;`;
     // Masing-masing fungsi ini HANYA menarik & mengubah bagian masterData/appData miliknya sendiri,
     // supaya saat realtime sync tidak perlu menarik ulang SEMUA 11 tabel tiap ada 1 perubahan.
     async function fetchVendorData() {
-        const data = await dataRepository.master.vendor();
+        const data = await masterRepository.vendor();
         masterData.vendor = (data || []).map(x => ({ id: x.id, nama: x.nama, telp: x.telp || '' }));
     }
     async function fetchBrandData() {
-        const data = await dataRepository.master.brand();
+        const data = await masterRepository.brand();
         masterData.brand = (data || []).map(x => ({ id: x.id, nama: x.nama }));
     }
     async function fetchModelData() {
-        const data = await dataRepository.master.model();
+        const data = await masterRepository.model();
         masterData.model = (data || []).map(x => ({ id: x.id, brandId: x.brand_id, brandNama: x.brand?.nama || x.brand_nama || '', nama: x.nama, harga: x.harga || 0, hargaModal: x.harga_modal || 0 }));
         syncTransactionPricesToMaster();
     }
     async function fetchWarnaData() {
-        const data = await dataRepository.master.warna();
+        const data = await masterRepository.warna();
         masterData.warna = (data || []).map(x => ({ id: x.id, nama: x.nama, kode: x.kode }));
     }
     async function fetchUkuranData() {
-        const data = await dataRepository.master.ukuran();
+        const data = await masterRepository.ukuran();
         masterData.ukuran = (data || []).map(x => ({ id: x.id, nama: x.nama }));
     }
     async function fetchPengaturanData() {
-        const data = await dataRepository.master.pengaturan();
+        const data = await masterRepository.settings();
         const pengArr = data || [];
         const pMain = pengArr.find(p => p.key === 'theme_main');
         const pSec  = pengArr.find(p => p.key === 'theme_secondary');
@@ -3639,13 +4129,12 @@ async function fetchBayarSebagianData() {
     const _pesananAlarmAcknowledgedCodes = new Set();
     const PESANAN_DRAFT_STORAGE_KEY = 'inventory_pesanan_draft_codes_v1';
     function _getPesananDraftCodes() {
-        try { return new Set(JSON.parse(localStorage.getItem(PESANAN_DRAFT_STORAGE_KEY) || '[]')); }
-        catch (e) { return new Set(); }
+        return new Set(RPStorage.getJson(PESANAN_DRAFT_STORAGE_KEY, []));
     }
     function _setPesananDraft(orderCode, isDraft) {
         const codes = _getPesananDraftCodes();
         if (isDraft) codes.add(String(orderCode)); else codes.delete(String(orderCode));
-        try { localStorage.setItem(PESANAN_DRAFT_STORAGE_KEY, JSON.stringify([...codes])); } catch (e) {}
+        RPStorage.setJson(PESANAN_DRAFT_STORAGE_KEY, [...codes]);
     }
     function _hasPesananDraft(orderCode) { return _getPesananDraftCodes().has(String(orderCode)); }
     let _audioCtxPesanan = null;
@@ -5225,7 +5714,7 @@ async function fetchBayarSebagianData() {
         if (totalBar) { totalBar.classList.add('hidden'); totalBar.classList.remove('flex'); }
         _updateRiwayatBottomSpacer();
         // Load saved logo
-        const savedLogo = localStorage.getItem('app_logo');
+        const savedLogo = RPStorage.get('app_logo', '');
         if (savedLogo) applyLogo(savedLogo);
         // Load saved pelunasan history limit setting
         loadSavedPelunasanLimit();
@@ -5533,49 +6022,15 @@ function hitungStokItem(modelNama, warnaNama, ukuranNama, brandNama, brandId) {
 
 // Adapter sementara: seluruh perhitungan stok sekarang melewati domain module.
 // Fungsi global dipertahankan agar renderer dan form lama belum perlu diubah sekaligus.
-const _rpStockSnapshot = () => RPStockCalculator.create({ masterData, appData });
+const _stockService = RPStockService.create(() => ({ masterData, appData }));
+const _rpStockSnapshot = () => _stockService.calculator();
 
 function _serverStockBrandMap(brandId) {
-    if (!_stockVariantServer) return null;
-    const brand = masterData.brand.find(b => b.id == brandId);
-    if (!brand) return {};
-    const brandKey = String(brand.nama || '').trim().toUpperCase();
-    const result = {};
-    _stockVariantServer.forEach((qty, key) => {
-        const parts = key.split('||');
-        if (parts[0] !== brandKey) return;
-        result[parts.slice(1).join('||')] = qty;
-    });
-    return result;
+    return RPStockService.brandFromServerMap(_stockVariantServer, masterData.brand, brandId);
 }
 
 function _serverStockAllBrands() {
-    if (!_stockVariantServer) return null;
-    // Hitung total stok per brand dari RPC varian
-    const byBrand = new Map();
-    _stockVariantServer.forEach((qty, key) => {
-        const parts = key.split('||');
-        const brand = parts.shift();
-        if (!byBrand.has(brand)) byBrand.set(brand, 0);
-        byBrand.set(brand, byBrand.get(brand) + (Number(qty) || 0));
-    });
-    // Hitung jumlah model per brand hanya yang stok > 0 (dari _stockVariantServer)
-    const modelSetByBrand = new Map(); // brandNamaUpper -> Set(modelNamaUpper)
-    _stockVariantServer.forEach((qty, key) => {
-        if ((Number(qty) || 0) <= 0) return;
-        const parts = key.split('||');
-        const brand = parts[0];
-        const model = parts[1];
-        if (!model) return;
-        if (!modelSetByBrand.has(brand)) modelSetByBrand.set(brand, new Set());
-        modelSetByBrand.get(brand).add(model);
-    });
-    return masterData.brand.map(brand => {
-        const brandKey = String(brand.nama || '').trim().toUpperCase();
-        const total = byBrand.has(brandKey) ? byBrand.get(brandKey) : 0;
-        const modelCount = modelSetByBrand.has(brandKey) ? modelSetByBrand.get(brandKey).size : 0;
-        return { ...brand, total, modelCount };
-    });
+    return RPStockService.allBrandsFromServerMap(_stockVariantServer, masterData.brand);
 }
 
 // Recreate calculator per call supaya selalu membaca snapshot state terbaru.
@@ -5758,39 +6213,20 @@ function updateSSK(tab, rowId) {
     function renderStokDashboard() {
         _dedupeRiwayatInputState();
         _dedupeTransaksiState();
-        let totalMasuk = 0, totalRetur = 0, totalKeluar = 0;
-        if (_dashboardTotalsServer) {
-            // Sumber cepat: hasil SUM yang sudah dihitung di database (lihat
-            // fetchDashboardTotalsServer() & rp_get_dashboard_totals di Supabase).
-            // Tidak perlu loop lagi atas seluruh riwayatInput/riwayatTransaksi di sini.
-            totalMasuk  = _dashboardTotalsServer.masuk;
-            totalRetur  = _dashboardTotalsServer.retur;
-            totalKeluar = _dashboardTotalsServer.keluar;
-        } else {
-            // Fallback: fungsi SQL belum dibuat di Supabase atau RPC sempat gagal.
-            // Tetap hitung dari data lokal seperti sebelumnya supaya dashboard tidak blank.
-            appData.riwayatInput.forEach(d => {
-                const qty = d.items.reduce((s, i) => s + i.qty, 0);
-                if (d.mode === 'retur' || d.mode === 'packing') totalRetur += qty; else totalMasuk += qty;
-            });
-            appData.riwayatTransaksi.forEach(d => {
-                const qty = d.items.reduce((s, i) => s + i.qty, 0);
-                totalKeluar += qty;
-            });
-        }
+        const dashboardTotals = RPStockService.dashboardTotals(
+            { appData },
+            _dashboardTotalsServer,
+        );
+        const totalMasuk = dashboardTotals.masuk;
+        const totalRetur = dashboardTotals.retur;
+        const totalKeluar = dashboardTotals.keluar;
         const stokAktif = totalMasuk - totalRetur - totalKeluar;
         const elProduk = document.getElementById('kpi-total-produk');
         const elStok = document.getElementById('kpi-total-stok');
         const elKeluar = document.getElementById('kpi-total-brand');
         if (elProduk) {
             let jumlahModel = 0;
-            if (_dashboardTotalsServer && _dashboardTotalsServer.totalModel) {
-                jumlahModel = _dashboardTotalsServer.totalModel;
-            } else {
-                const uniqueModels = new Set();
-                appData.riwayatInput.forEach(d => { if (d.model) uniqueModels.add(String(d.model).trim().toUpperCase()); });
-                jumlahModel = uniqueModels.size;
-            }
+            jumlahModel = dashboardTotals.modelCount;
             animateDashboardKpi(elProduk, jumlahModel);
         }
         // KPI Total Stok = jumlah stok brand yang tampil (total > 0), dihitung setelah brandStok tersedia di bawah.
@@ -5809,16 +6245,7 @@ function updateSSK(tab, rowId) {
                 // PERF: dulu masterData.brand.map(b => hitungStokBrand(b.id) + full scan
                 // riwayatInput lagi per brand) — sekarang 1x hitung untuk semua brand sekaligus,
                 // hasil angkanya identik (lihat catatan di hitungStokSemuaBrandDanModel()).
-                const brandStok = hitungStokSemuaBrandDanModel()
-                // Hanya tampilkan brand yang benar-benar masih memiliki stok.
-                // Brand dengan stok 0 otomatis disembunyikan dari grid.
-                .filter(b => b.total > 0)
-                // Urutkan dari stok terbanyak ke paling sedikit.
-                // Jika jumlah stok sama, gunakan nama brand sebagai urutan kedua.
-                .sort((a, b) => {
-                    if (b.total !== a.total) return b.total - a.total;
-                    return a.nama.localeCompare(b.nama, 'id', { sensitivity: 'base' });
-                });
+                const brandStok = RPStockView.visibleBrands(hitungStokSemuaBrandDanModel());
                 const kpiTotalStokEl = document.getElementById('kpi-total-stok');
                 const kpiTotalBrandEl = document.getElementById('kpi-total-brand');
                 // KPI Total Stok = jumlah stok brand yang benar-benar tampil (total > 0).
@@ -5870,16 +6297,9 @@ function updateSSK(tab, rowId) {
                 vendorListEl.innerHTML = '<div class="text-center text-black text-[11px] py-8 flex flex-col items-center gap-2"><i class="fa-solid fa-inbox text-2xl opacity-40"></i>Belum ada transaksi vendor.</div>';
                 if (kpiVendorAktifEl) { kpiVendorAktifEl.textContent = '0'; kpiVendorAktifEl.classList.remove('kpi-skel'); }
             } else {
-                const vendorMap = {};
-                appData.riwayatTransaksi.forEach(d => {
-                    if (!vendorMap[d.vendor]) vendorMap[d.vendor] = { lunasNominal: 0, credit: 0 };
-                    const qty = d.items.reduce((s, i) => s + i.qty, 0);
-                    const nominal = qty * (d.harga || 0);
-                    if (d.status === 'lunas') vendorMap[d.vendor].lunasNominal += nominal;
-                    else vendorMap[d.vendor].credit++;
-                });
-                if (kpiVendorAktifEl) { kpiVendorAktifEl.textContent = Object.keys(vendorMap).length.toLocaleString('id-ID'); kpiVendorAktifEl.classList.remove('kpi-skel'); }
-                vendorListEl.innerHTML = Object.entries(vendorMap).sort(([a], [b]) => a.localeCompare(b, 'id', { sensitivity: 'base' })).map(([nama, stat]) => `
+                const vendorRows = RPStockView.vendorSummary(appData.riwayatTransaksi);
+                if (kpiVendorAktifEl) { kpiVendorAktifEl.textContent = vendorRows.length.toLocaleString('id-ID'); kpiVendorAktifEl.classList.remove('kpi-skel'); }
+                vendorListEl.innerHTML = vendorRows.map(({ nama, lunasNominal, credit }) => `
                     <div class="rounded-xl overflow-hidden transition-all border-2 border-borderDark" style="background:#06142B;">
                         <div class="flex items-center justify-between px-3 py-2.5">
                             <div class="flex items-center gap-2.5">
@@ -5889,8 +6309,8 @@ function updateSSK(tab, rowId) {
                                 <span class="text-[11px] font-black text-black uppercase tracking-wide">${nama}</span>
                             </div>
                             <div class="flex gap-1.5">
-                                <span class="text-[9px] px-2 py-1 rounded-lg border-2 font-bold" style="background:rgba(255,140,0,0.2);color:var(--brand-main);border-color:rgba(255,140,0,0.3);">✓ Rp ${stat.lunasNominal.toLocaleString('id-ID')}</span>
-                                <span class="text-[9px] px-2 py-1 rounded-lg font-black bg-red-500/20 text-red-400 border-2 border-red-500/30">CREDIT: ${stat.credit}</span>
+                                <span class="text-[9px] px-2 py-1 rounded-lg border-2 font-bold" style="background:rgba(255,140,0,0.2);color:var(--brand-main);border-color:rgba(255,140,0,0.3);">✓ Rp ${lunasNominal.toLocaleString('id-ID')}</span>
+                                <span class="text-[9px] px-2 py-1 rounded-lg font-black bg-red-500/20 text-red-400 border-2 border-red-500/30">CREDIT: ${credit}</span>
                             </div>
                         </div>
                     </div>`).join('');
@@ -6007,7 +6427,7 @@ function updateSSK(tab, rowId) {
     let _pinLabaOnSuccess = null;
 
     function _getLabaPin() {
-        const saved = localStorage.getItem(LABA_PIN_STORAGE_KEY);
+        const saved = RPStorage.get(LABA_PIN_STORAGE_KEY, '');
         return (saved && /^\d{4}$/.test(saved)) ? saved : LABA_PIN_DEFAULT;
     }
 
@@ -6131,7 +6551,7 @@ function updateSSK(tab, rowId) {
             _renderPinLabaDots();
         } else if (_pinLabaState === 'change-confirm') {
             if (_pinLabaBuffer === _pinLabaNewValue) {
-                localStorage.setItem(LABA_PIN_STORAGE_KEY, _pinLabaNewValue);
+                RPStorage.set(LABA_PIN_STORAGE_KEY, _pinLabaNewValue);
                 tutupPinLaba();
                 showToast('✅ PIN berhasil diubah.');
             } else {
@@ -7031,12 +7451,12 @@ function updateSSK(tab, rowId) {
             if (knob) knob.style.transform = 'translateX(0)';
             if (label) label.textContent = 'Aktif: Maks 2 minggu terakhir';
         }
-        localStorage.setItem('pelunasan_show_all', showAll ? '1' : '0');
+        RPStorage.set('pelunasan_show_all', showAll ? '1' : '0');
         // Re-render kalau lagi buka tab riwayat pelunasan
         if (typeof renderPelunasanView === 'function') renderPelunasanView();
     }
     function loadSavedPelunasanLimit() {
-        const saved = localStorage.getItem('pelunasan_show_all') === '1';
+        const saved = RPStorage.get('pelunasan_show_all', '') === '1';
         setPelunasanLimit(saved);
     }
     window.togglePelunasanLimit = togglePelunasanLimit;
@@ -7072,10 +7492,10 @@ function updateSSK(tab, rowId) {
             if (headerIcon) headerIcon.className = 'fa-solid fa-bell-slash';
             if (headerBtn) { headerBtn.style.color = '#eef3fb'; headerBtn.style.borderColor = 'rgba(255,255,255,.2)'; headerBtn.setAttribute('aria-label', 'Suara notifikasi mati, tap untuk mengaktifkan'); }
         }
-        localStorage.setItem('pesanan_notif_muted', muted ? '1' : '0');
+        RPStorage.set('pesanan_notif_muted', muted ? '1' : '0');
     }
     function loadSavedPesananNotifMute() {
-        setPesananNotifMuted(localStorage.getItem('pesanan_notif_muted') === '1');
+        setPesananNotifMuted(RPStorage.get('pesanan_notif_muted', '') === '1');
     }
     window.togglePesananNotifMute = togglePesananNotifMute;
 
@@ -7115,11 +7535,12 @@ function updateSSK(tab, rowId) {
 
     // ==================== MASTER DATA: VENDOR ====================
     async function simpanVendor() {
-        const nama = document.getElementById('input-vendor-nama').value.trim();
-        if (!nama) { showAlert('Nama vendor tidak boleh kosong!', {type:'warning'}); return; }
-        const telp = document.getElementById('input-vendor-telp').value.trim();
+        const namaResult = RPMasterRules.validateName(document.getElementById('input-vendor-nama').value, 'Nama vendor');
+        if (!namaResult.valid) { showAlert(namaResult.message, {type:'warning'}); return; }
+        const nama = namaResult.value;
+        const telp = RPMasterRules.normalizeName(document.getElementById('input-vendor-telp').value);
         // Cek duplikat
-        const isDuplikat = masterData.vendor.some(v => v.nama.toUpperCase() === nama.toUpperCase());
+        const isDuplikat = RPMasterRules.isDuplicate(masterData.vendor, nama);
         if (isDuplikat) { showToast('⚠️ Vendor "' + nama.toUpperCase() + '" sudah ada!'); return; }
         const btnSimpanVendor = document.getElementById('btn-simpan-vendor');
         setButtonLoading(btnSimpanVendor, true, 'MENYIMPAN...');
@@ -7170,10 +7591,11 @@ function updateSSK(tab, rowId) {
 
     // ==================== MASTER DATA: BRAND ====================
     async function simpanBrand() {
-        const nama = document.getElementById('input-brand-nama').value.trim();
-        if (!nama) { showAlert('Nama brand tidak boleh kosong!', {type:'warning'}); return; }
+        const namaResult = RPMasterRules.validateName(document.getElementById('input-brand-nama').value, 'Nama brand');
+        if (!namaResult.valid) { showAlert(namaResult.message, {type:'warning'}); return; }
+        const nama = namaResult.value;
         // Cek duplikat
-        const isDuplikat = masterData.brand.some(b => b.nama.toUpperCase() === nama.toUpperCase());
+        const isDuplikat = RPMasterRules.isDuplicate(masterData.brand, nama);
         if (isDuplikat) { showToast('⚠️ Brand "' + nama.toUpperCase() + '" sudah ada!'); return; }
         const btnSimpanBrand = document.getElementById('btn-simpan-brand');
         setButtonLoading(btnSimpanBrand, true, 'MENYIMPAN...');
@@ -7263,18 +7685,18 @@ function updateSSK(tab, rowId) {
         const toInsert = [];
         const duplikatList = [];
         rows.forEach(row => {
-            const nama = row.querySelector('.model-nama').value.trim();
+            const nama = RPMasterRules.normalizeName(row.querySelector('.model-nama').value);
             const harga = row.querySelector('.model-harga').value;
             const hargaModal = row.querySelector('.model-modal').value;
             if (nama) {
                 // Cek duplikat: nama sama dalam brand yang sama
-                const isDuplikat = masterData.model.some(m => m.brandId == brandId && m.nama.toUpperCase() === nama.toUpperCase());
+                const isDuplikat = RPMasterRules.isDuplicate(masterData.model, nama, m => m.brandId == brandId ? m.nama : '', null);
                 // Cek duplikat dalam batch input sendiri
-                const isInBatch = toInsert.some(x => x.nama.toUpperCase() === nama.toUpperCase());
+                const isInBatch = RPMasterRules.isDuplicate(toInsert, nama);
                 if (isDuplikat || isInBatch) {
                     duplikatList.push(nama.toUpperCase());
                 } else {
-                    toInsert.push({ brand_id: brandId, brand_nama: brand.nama, nama, harga: harga ? parseInt(harga) : 0, harga_modal: hargaModal ? parseInt(hargaModal) : 0 });
+                    toInsert.push({ brand_id: brandId, brand_nama: brand.nama, nama, harga: RPMasterRules.parseMoney(harga), harga_modal: RPMasterRules.parseMoney(hargaModal) });
                 }
             }
         });
@@ -7554,11 +7976,11 @@ function updateSSK(tab, rowId) {
         const toInsert = [];
         const duplikatList = [];
         rows.forEach(row => {
-            const nama = row.querySelector('.warna-nama').value.trim();
+            const nama = RPMasterRules.normalizeName(row.querySelector('.warna-nama').value);
             const kode = row.querySelector('.warna-kode').value;
             if (nama) {
-                const isDuplikat = masterData.warna.some(w => w.nama.toUpperCase() === nama.toUpperCase());
-                const isInBatch = toInsert.some(x => x.nama.toUpperCase() === nama.toUpperCase());
+                const isDuplikat = RPMasterRules.isDuplicate(masterData.warna, nama);
+                const isInBatch = RPMasterRules.isDuplicate(toInsert, nama);
                 if (isDuplikat || isInBatch) {
                     duplikatList.push(nama.toUpperCase());
                 } else {
@@ -7675,10 +8097,10 @@ function updateSSK(tab, rowId) {
         const toInsert = [];
         const duplikatList = [];
         rows.forEach(row => {
-            const nama = row.querySelector('.ukuran-nama').value.trim().toUpperCase();
+            const nama = RPMasterRules.normalizeName(row.querySelector('.ukuran-nama').value).toUpperCase();
             if (nama) {
-                const isDuplikat = masterData.ukuran.some(u => u.nama.toUpperCase() === nama);
-                const isInBatch = toInsert.some(x => x.nama === nama);
+                const isDuplikat = RPMasterRules.isDuplicate(masterData.ukuran, nama);
+                const isInBatch = RPMasterRules.isDuplicate(toInsert, nama);
                 if (isDuplikat || isInBatch) {
                     duplikatList.push(nama);
                 } else {
@@ -8231,8 +8653,9 @@ function updateSSK(tab, rowId) {
         // biar list yang sedang dilihat user tidak "berkedip"/tampil ulang tanpa ada perubahan apapun.
         if (silent && JSON.stringify(_cacheRiwayatBeban) === snapshotSebelum) return;
 
-        const totalAdmin = _cacheRiwayatBeban.reduce((s, r) => s + ((r.sumber || 'ADMIN') === 'ADMIN' ? (r.nominal || 0) : 0), 0);
-        const totalOwner = _cacheRiwayatBeban.reduce((s, r) => s + (r.sumber === 'OWNER' ? (r.nominal || 0) : 0), 0);
+        const expenseTotals = RPExpenseRules.totals(_cacheRiwayatBeban);
+        const totalAdmin = expenseTotals.ADMIN;
+        const totalOwner = expenseTotals.OWNER;
         const elAdmin = document.getElementById('beban-total-admin');
         const elOwner = document.getElementById('beban-total-owner');
         if (elAdmin) elAdmin.textContent = 'Rp ' + totalAdmin.toLocaleString('id-ID');
@@ -8248,7 +8671,7 @@ function updateSSK(tab, rowId) {
         if (!listEl) return;
         if (_riwayatBebanTableMissing) { listEl.innerHTML = ''; return; }
 
-        const dataTampil = _bebanSumberFilterInput === 'semua' ? _cacheRiwayatBeban : _cacheRiwayatBeban.filter(r => (r.sumber || 'ADMIN') === _bebanSumberFilterInput);
+        const dataTampil = RPExpenseRules.filterBySource(_cacheRiwayatBeban, _bebanSumberFilterInput);
 
         if (dataTampil.length === 0) {
             listEl.innerHTML = '<div class="text-center text-[10px] text-white/50 font-bold py-6">Belum ada catatan biaya' + (_bebanSumberFilterInput === 'semua' ? ' di periode ini.' : ' dari ' + _bebanSumberFilterInput + ' di periode ini.') + '</div>';
@@ -9040,12 +9463,12 @@ function updateSSK(tab, rowId) {
             const idNum = row.id.replace('input-row-', '');
             const warna = document.getElementById('input-warna-label-' + idNum)?.textContent;
             const ukuran = document.getElementById('input-ukuran-label-' + idNum)?.textContent;
-            const qty = parseInt(document.getElementById('input-qty-' + idNum)?.value) || 0;
+            const qty = RPInputRules.quantity(document.getElementById('input-qty-' + idNum)?.value);
             if (!_isValidStockColor(warna)) { showAlert('Pilih warna!', {type:'warning'}); valid = false; return; }
             if (_isInputPlaceholder(ukuran)) { showAlert('Pilih ukuran!', {type:'warning'}); valid = false; return; }
             if (qty <= 0) { showAlert('Qty tidak boleh 0!', {type:'warning'}); valid = false; return; }
             // Validasi retur: qty retur tidak boleh melebihi stok tersedia
-            if (inputState.mode === 'retur' || inputState.mode === 'packing') {
+            if (RPInputRules.affectsStock(inputState.mode)) {
                 const stokTersedia = hitungStokItem(inputState.modelNama, warna, ukuran, inputState.brandNama, inputState.brandId);
                 if (qty > stokTersedia) {
                     showAlert(
@@ -9749,7 +10172,7 @@ function updateSSK(tab, rowId) {
             const idNum = row.id.replace('trx-row-', '');
             const warna = document.getElementById('trx-warna-label-' + idNum)?.textContent?.trim();
             const ukuran = document.getElementById('trx-ukuran-label-' + idNum)?.textContent?.trim();
-            const qty = parseInt(document.getElementById('trx-qty-' + idNum)?.value) || 0;
+            const qty = RPInputRules.quantity(document.getElementById('trx-qty-' + idNum)?.value);
             if (!_isValidStockColor(warna) || !ukuran || ukuran === 'Pilih') return;
             const k = warna + '||' + ukuran;
             qtyAggr[k] = (qtyAggr[k] || 0) + qty;
@@ -9759,7 +10182,7 @@ function updateSSK(tab, rowId) {
             const idNum = row.id.replace('trx-row-', '');
             const warna = document.getElementById('trx-warna-label-' + idNum)?.textContent?.trim();
             const ukuran = document.getElementById('trx-ukuran-label-' + idNum)?.textContent?.trim();
-            const qty = parseInt(document.getElementById('trx-qty-' + idNum)?.value) || 0;
+            const qty = RPInputRules.quantity(document.getElementById('trx-qty-' + idNum)?.value);
             const ssk = document.getElementById('trx-ssk-' + idNum)?.value;
             if (!_isValidStockColor(warna)) { showAlert('Pilih warna!', {type:'warning'}); valid = false; return; }
             if (!ukuran || ukuran === 'Pilih') { showAlert('Pilih ukuran!', {type:'warning'}); valid = false; return; }
@@ -9784,14 +10207,7 @@ function updateSSK(tab, rowId) {
         // punya id (misal edit/hapus qty langsung setelah simpan, sebelum realtime sync selesai),
         // pencocokan fallback "transaksi_id + warna + ukuran" bisa kena 2 baris sekaligus dan
         // bikin qty yang tampil di riwayat jadi salah/kosong.
-        const mergedMap = {};
-        const mergedOrder = [];
-        items.forEach(i => {
-            const k = i.warna + '||' + i.ukuran;
-            if (!mergedMap[k]) { mergedMap[k] = { ...i }; mergedOrder.push(k); }
-            else mergedMap[k].qty += i.qty;
-        });
-        items = mergedOrder.map(k => mergedMap[k]);
+        items = RPTransactionRules.mergeItems(items);
 
         const snapVendorNama = trxState.vendorNama;
         const snapBrandNama = trxState.brandNama;
@@ -9807,29 +10223,12 @@ function updateSSK(tab, rowId) {
             const modelNama = snapModelNama;
             for (const item of items) {
                 // Ambil riwayat input terbaru dari DB untuk item ini — filter by brand + model
-                const brandNamaFilter = snapBrandNama;
-                const { data: inputRows } = await sbClient
-                    .from('riwayat_input_item')
-                    .select('qty, riwayat_input!inner(mode, model, brand)')
-                    .eq('warna', item.warna)
-                    .eq('ukuran', item.ukuran)
-                    .eq('riwayat_input.brand', brandNamaFilter);
-                const { data: trxRows } = await sbClient
-                    .from('transaksi_item')
-                    .select('qty, transaksi!inner(model, brand)')
-                    .eq('warna', item.warna)
-                    .eq('ukuran', item.ukuran)
-                    .eq('transaksi.brand', brandNamaFilter);
-
-                let stokDB = 0;
-                (inputRows || []).forEach(r => {
-                    if (r.riwayat_input?.model === modelNama && r.riwayat_input?.brand === brandNamaFilter) {
-                        stokDB += (r.riwayat_input.mode === 'retur' || r.riwayat_input.mode === 'packing') ? -r.qty : r.qty;
-                    }
-                });
-                (trxRows || []).forEach(r => {
-                    if (r.transaksi?.model === modelNama && r.transaksi?.brand === brandNamaFilter) stokDB -= r.qty;
-                });
+                const stokDB = await transactionRepository.stockForVariant(
+                    modelNama,
+                    snapBrandNama,
+                    item.warna,
+                    item.ukuran,
+                );
 
                 if (stokDB <= 0) {
                     showAlert(
@@ -11057,9 +11456,9 @@ function updateSSK(tab, rowId) {
         const trxList = (_vendorGroupCache[vendorNama] || []);
         if (trxList.length > 0) {
             const maxId = Math.max(...trxList.map(t => t.id));
-            const stored = JSON.parse(localStorage.getItem('trx_seen_vendor') || '{}');
+            const stored = RPStorage.getJson('trx_seen_vendor', {});
             stored[vendorNama] = maxId;
-            localStorage.setItem('trx_seen_vendor', JSON.stringify(stored));
+            RPStorage.setJson('trx_seen_vendor', stored);
         }
     }
 
@@ -11225,11 +11624,7 @@ function updateSSK(tab, rowId) {
                 </button>
             </div>` : '';
 
-        const vendorGroups = {};
-        filteredTrx.forEach(d => {
-            if (!vendorGroups[d.vendor]) vendorGroups[d.vendor] = [];
-            vendorGroups[d.vendor].push(d);
-        });
+        const vendorGroups = RPTransactionView.groupByVendor(filteredTrx);
 
         _vendorGroupCache = vendorGroups; // PENTING: cache tetap berisi SEMUA vendor & transaksinya (tidak dipotong halaman),
                                            // supaya "✓ Semua" per vendor & cetak/lunasi tetap benar walau vendor itu ada di halaman lain.
@@ -11249,7 +11644,7 @@ function updateSSK(tab, rowId) {
         // ini dipanggil ulang di dalam .map() untuk SETIAP vendor (localStorage +
         // JSON.parse yang sama diulang berkali-kali per render), ikut nyumbang ke
         // delay yang terasa tiap buka tab ini.
-        const _seenVendorData = JSON.parse(localStorage.getItem('trx_seen_vendor') || '{}');
+        const _seenVendorData = RPStorage.getJson('trx_seen_vendor', {});
         // Indeks pembayaran sekali per render. Tanpa ini, setiap transaksi melakukan
         // filter penuh ke appData.pelunasan saat menghitung sisa tagihan vendor.
         const _paidByTrxId = new Map();
@@ -11273,7 +11668,8 @@ function updateSSK(tab, rowId) {
             const vendorKey = (vendorLabel || 'vendor_tidak_diketahui').replace(/\s+/g,'_');
             const trxList = vendorGroups[vendor] || [];
             const trxCount = trxList.length;
-            const totalNominalVendor = trxList.reduce((s, d) => s + d.items.reduce((si, i) => si + i.qty, 0) * d.harga, 0);
+            const vendorMetrics = RPTransactionView.metrics(trxList);
+            const totalNominalVendor = vendorMetrics.totalNominal;
             const lastSeenId = _seenVendorData[vendor] || 0;
             const newCount = trxList.filter(t => t.id > lastSeenId).length;
             const hasBayarSebagianTrx = _partialVendors.has(vendor);
@@ -11281,7 +11677,7 @@ function updateSSK(tab, rowId) {
             // Badge CICIL cuma relevan kalau masih ada tagihan berjalan, bukan riwayat lama yang sudah lunas.
             let sisaHutangVendorCicil = 0;
             if (hasBayarSebagianTrx) {
-                const totalCreditVendor = trxList.filter(t => t.status === 'credit').reduce((s, t) => s + t.items.reduce((si, i) => si + i.qty, 0) * t.harga, 0);
+                const totalCreditVendor = vendorMetrics.creditNominal;
                 const sudahBayarPerTrxVendor = trxList.reduce((s, t) => s + (_paidByTrxId.get(Number(t.id)) || 0), 0);
                 const sudahBayarSebagianVendorCicil = _partialByVendor.get(vendor) || 0;
                 sisaHutangVendorCicil = Math.max(0, totalCreditVendor - sudahBayarPerTrxVendor - sudahBayarSebagianVendorCicil);
@@ -11607,7 +12003,7 @@ function updateSSK(tab, rowId) {
 
         const vendor = selected[0].vendor;
         const brandName = document.querySelector('.display-brand-name')?.textContent?.trim() || 'RADJA PRODUCTION';
-        const logoSrc = localStorage.getItem('app_logo') || '';
+        const logoSrc = RPStorage.get('app_logo', '');
         const brandMain = getComputedStyle(document.documentElement).getPropertyValue('--brand-main').trim() || '#ff8c00';
         const now = new Date();
         // PERBAIKAN: sebelumnya noTagihan di-generate ACAK setiap kali tombol ditekan
@@ -11800,7 +12196,7 @@ function updateSSK(tab, rowId) {
         }
         const vendor = selected[0].vendor;
         const brandName = document.querySelector('.display-brand-name')?.textContent?.trim() || 'RADJA PRODUCTION';
-        const logoSrc = localStorage.getItem('app_logo') || '';
+        const logoSrc = RPStorage.get('app_logo', '');
         const brandMain = getComputedStyle(document.documentElement).getPropertyValue('--brand-main').trim() || '#ff8c00';
         const now = new Date();
         const tanggalCetak = now.toLocaleDateString('id-ID', { weekday:'long', day:'2-digit', month:'long', year:'numeric' });
@@ -12366,8 +12762,8 @@ function updateSSK(tab, rowId) {
 
         const gabungan = appData.riwayatTransaksi.filter(t => {
             if (t.status === 'lunas') return false;
-            const totalQty = t.items.reduce((s, i) => s + i.qty, 0);
-            const totalNominal = totalQty * t.harga;
+            const totalQty = RPTransactionRules.quantity(t);
+            const totalNominal = RPTransactionRules.total(t);
             if (!tanggalDalamRange(t.tanggal, dari, sampai)) return false;
             const totalBayar = pelunasanByTrxId.get(Number(t.id)) || 0;
             return totalBayar < totalNominal;
@@ -12388,7 +12784,7 @@ function updateSSK(tab, rowId) {
             vendorGroups[t.vendor].push(t);
         });
 
-        const pelSeenData = JSON.parse(localStorage.getItem('pel_seen_vendor') || '{}');
+        const pelSeenData = RPStorage.getJson('pel_seen_vendor', {});
 
         // PAGINATION: sortedVendorEntries berisi SEMUA vendor (untuk hitung total halaman).
         // Yang dipotong per halaman cuma pageEntries (buat di-render ke DOM).
@@ -12404,8 +12800,7 @@ function updateSSK(tab, rowId) {
             const vendorKey = 'pel_' + vendor.replace(/\s+/g,'_');
             // Hitung total nominal semua transaksi credit vendor ini
             const calculatedNominalVendor = trxList.filter(t => t.status === 'credit').reduce((sum, t) => {
-                const totalQty = t.items.reduce((s, i) => s + i.qty, 0);
-                return sum + (totalQty * t.harga);
+                return sum + RPTransactionRules.total(t);
             }, 0);
             // Hitung sudah bayar: per-transaksi (lookup O(1) dari Map) + bayar sebagian level vendor
             const sudahBayarPerTrx = trxList.reduce((sum, t) => sum + (pelunasanByTrxId.get(Number(t.id)) || 0), 0);
@@ -12426,9 +12821,9 @@ function updateSSK(tab, rowId) {
                 const totalNominal = totalQty * t.harga;
                 const riwayatBayar = appData.pelunasan.filter(p => Number(p.transaksi_id) === Number(t.id));
                 const riwayatBayarTampil = riwayatBayar.filter(isPelunasanDalamLimit);
-                const sudahBayar = riwayatBayar.reduce((s, p) => s + p.jumlah, 0);
-                const sisaHutang = Math.max(0, totalNominal - sudahBayar);
-                const persen = totalNominal > 0 ? Math.min(100, Math.round(sudahBayar / totalNominal * 100)) : 0;
+            const sudahBayar = RPPaymentRules.paidAmount(riwayatBayar);
+            const sisaHutang = RPPaymentRules.outstanding(t, riwayatBayar);
+            const persen = RPPaymentRules.progress(t, riwayatBayar);
                 const isLunas = t.status === 'lunas';
                 const uid = 'pel-' + t.id; // Unique ID untuk elemen DOM
                 const noUrut = idx + 1;
@@ -12511,7 +12906,7 @@ function updateSSK(tab, rowId) {
             const pelVendor = appData.pelunasan.filter(p => trxIdsVendor.includes(Number(p.transaksi_id)));
             const lastSeenPelId = pelSeenData[vendor] || 0;
             const pelNewCount = pelVendor.filter(p => p.id > lastSeenPelId).length;
-            const lastSeenTrxId = (JSON.parse(localStorage.getItem('pel_trx_seen_vendor') || '{}'))[vendor] || 0;
+            const lastSeenTrxId = RPStorage.getJson('pel_trx_seen_vendor', {})[vendor] || 0;
             const trxNewCount = trxList.filter(t => t.id > lastSeenTrxId).length;
             const totalNewCount = pelNewCount + trxNewCount;
             const badgeHtml = totalNewCount > 0
@@ -12606,21 +13001,21 @@ function updateSSK(tab, rowId) {
     // "sudah dilihat" ditandai langsung saat render — bukan lagi menunggu klik buka grup.
     function _markPelunasanVendorSeen(vendor) {
         if (!vendor) return;
-        const pelSeen = JSON.parse(localStorage.getItem('pel_seen_vendor') || '{}');
+        const pelSeen = RPStorage.getJson('pel_seen_vendor', {});
         const pelVendor = appData.pelunasan.filter(p => {
             const t = appData.riwayatTransaksi.find(t => t.id === Number(p.transaksi_id));
             return t && t.vendor === vendor;
         });
         if (pelVendor.length > 0) {
             pelSeen[vendor] = Math.max(...pelVendor.map(p => p.id));
-            localStorage.setItem('pel_seen_vendor', JSON.stringify(pelSeen));
+            RPStorage.setJson('pel_seen_vendor', pelSeen);
         }
 
-        const trxSeen = JSON.parse(localStorage.getItem('pel_trx_seen_vendor') || '{}');
+        const trxSeen = RPStorage.getJson('pel_trx_seen_vendor', {});
         const trxVendor = appData.riwayatTransaksi.filter(t => t.vendor === vendor);
         if (trxVendor.length > 0) {
             trxSeen[vendor] = Math.max(...trxVendor.map(t => t.id));
-            localStorage.setItem('pel_trx_seen_vendor', JSON.stringify(trxSeen));
+            RPStorage.setJson('pel_trx_seen_vendor', trxSeen);
         }
     }
 
@@ -13426,8 +13821,8 @@ function updateSSK(tab, rowId) {
 
     async function cetakTagihanSebagian(vendorEncoded) {
         const vendor = decodeURIComponent(vendorEncoded);
-        const logoSrc = localStorage.getItem('app_logo') || '';
-        const brandName = localStorage.getItem('app_brand_name') || 'RADJA PRODUCTION';
+        const logoSrc = RPStorage.get('app_logo', '');
+        const brandName = RPStorage.get('app_brand_name', 'RADJA PRODUCTION');
         const brandMain = '#ff8c00';
 
         const now = new Date();

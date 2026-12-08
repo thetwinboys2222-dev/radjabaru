@@ -155,4 +155,21 @@ ui/
 - [x] Modul repository/domain di-inline ke `index.html` agar kegagalan path file lokal tidak
   dapat menghentikan startup runtime.
 - [x] Script sinkronisasi source modular ke blok inline dibuat dan diuji idempotent.
+- [x] Adapter storage browser dan boundary app state dibuat serta diuji dengan unit test.
+- [x] Cache repository client dibuat sekali per instance Supabase.
+- [x] Helper DOM bersama mulai dipakai pada lifecycle loading dan navigasi.
+- [x] Boundary fitur stok dibuat dan dipakai sebagai adapter kalkulator stok lama.
+- [x] Pemetaan aggregate stok dari RPC dipindahkan ke service stok dan diuji.
+- [x] Perhitungan KPI dashboard stok dipindahkan ke service stok dengan fallback lokal.
+- [x] View model kartu brand dan ringkasan vendor stok dipindahkan ke modul UI stok.
+- [x] Aturan perhitungan qty, nominal, dan status transaksi dipusatkan di domain module.
+- [x] Grouping vendor dan metrik riwayat transaksi dipindahkan ke view module transaksi.
+- [x] Aturan pembayaran dan saldo hutang dipusatkan di domain payment rules.
+- [x] Validasi dan normalisasi input master data dipusatkan di domain master rules.
+- [x] Validasi model, warna, dan ukuran memakai aturan master data yang sama.
+- [x] Query master data dipanggil melalui facade repository khusus.
+- [x] Agregasi dan filter beban operasional dipusatkan di expense rules.
+- [x] Mode input stok, normalisasi quantity, dan stock delta dipusatkan di input rules.
+- [x] Penggabungan variasi transaksi dan normalisasi quantity memakai domain transaction rules.
+- [x] Verifikasi stok transaksi dipindahkan dari handler UI ke transaction repository.
 - [ ] Query riwayat besar diubah menjadi pagination sesuai kebutuhan layar.

@@ -10,6 +10,15 @@
     function create(client) {
         if (!client) throw new Error('Supabase client belum tersedia.');
 
+        function applyFilters(query, filters) {
+            return (filters || []).reduce((current, filter) => {
+                if (!filter || !filter.column) return current;
+                if (filter.op === 'in') return current.in(filter.column, filter.value);
+                if (filter.op === 'neq') return current.neq(filter.column, filter.value);
+                return current.eq(filter.column, filter.value);
+            }, query);
+        }
+
         const writes = {
             insert: (table, payload, single) => {
                 let query = client.from(table).insert(payload).select();
@@ -24,26 +33,10 @@
             upsert: (table, payload, options) =>
                 client.from(table).upsert(payload, options || {}),
             updateWhere: (table, values, filters) => {
-                let query = client.from(table).update(values);
-                (filters || []).forEach(filter => {
-                    query = filter.op === 'in'
-                        ? query.in(filter.column, filter.value)
-                        : filter.op === 'neq'
-                            ? query.neq(filter.column, filter.value)
-                            : query.eq(filter.column, filter.value);
-                });
-                return query;
+                return applyFilters(client.from(table).update(values), filters);
             },
             removeWhere: (table, filters) => {
-                let query = client.from(table).delete();
-                (filters || []).forEach(filter => {
-                    query = filter.op === 'in'
-                        ? query.in(filter.column, filter.value)
-                        : filter.op === 'neq'
-                            ? query.neq(filter.column, filter.value)
-                            : query.eq(filter.column, filter.value);
-                });
-                return query;
+                return applyFilters(client.from(table).delete(), filters);
             },
         };
 
@@ -60,7 +53,7 @@
             while (true) {
                 let query = client
                     .from(table)
-                    .select(select || '*')
+                    .select(select || '*');
                 if (opts.gte) query = query.gte(opts.gte.column, opts.gte.value);
                 if (opts.lte) query = query.lte(opts.lte.column, opts.lte.value);
                 let ordered = query.order(orderBy, { ascending });
@@ -79,11 +72,7 @@
 
         async function one(table, select, filters) {
             let query = client.from(table).select(select || '*');
-            (filters || []).forEach(filter => {
-                query = filter.op === 'in'
-                    ? query.in(filter.column, filter.value)
-                    : query.eq(filter.column, filter.value);
-            });
+            query = applyFilters(query, filters);
             const result = await query.maybeSingle();
             if (result.error) throw result.error;
             return result.data || null;
@@ -116,7 +105,7 @@
                 pengaturan: () => list('pengaturan', '*', { orderBy: 'key' }),
             },
             inventory: {
-                headers: () => list('riwayat_input', 'id,mode,brand,model,keterangan,tanggal,jam'),
+                headers: () => list('riwayat_input', 'id,mode,sumber,brand,model,keterangan,tanggal,jam'),
                 items: () => list('riwayat_input_item', 'id,riwayat_input_id,warna,ukuran,qty'),
             },
             transactions: {

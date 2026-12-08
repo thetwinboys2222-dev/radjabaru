@@ -8,8 +8,21 @@ const indexPath = path.join(root, 'index.html');
 const modules = [
   'js/data/supabase-repository.js',
   'js/data/data-mappers.js',
+  'js/data/master-repository.js',
+  'js/data/transaction-repository.js',
   'js/domain/stock-calculator.js',
+  'js/domain/transaction-rules.js',
+  'js/domain/payment-rules.js',
+  'js/domain/master-rules.js',
+  'js/domain/expense-rules.js',
+  'js/domain/input-rules.js',
   'js/core/performance-monitor.js',
+  'js/core/app-state.js',
+  'js/core/storage.js',
+  'js/ui/dom.js',
+  'js/features/stock/stock-service.js',
+  'js/features/stock/stock-view.js',
+  'js/features/transactions/transaction-view.js',
   'js/integrations/external-repository.js',
 ];
 

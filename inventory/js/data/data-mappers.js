@@ -3,13 +3,14 @@
     'use strict';
 
     function mapMasterData(target, rows) {
-        target.vendor = (rows.vendor || []).map(x => ({
+        const source = rows || {};
+        target.vendor = (source.vendor || []).map(x => ({
             id: x.id, nama: x.nama, telp: x.telp || ''
         }));
-        target.brand = (rows.brand || []).map(x => ({
+        target.brand = (source.brand || []).map(x => ({
             id: x.id, nama: x.nama
         }));
-        target.model = (rows.model || []).map(x => ({
+        target.model = (source.model || []).map(x => ({
             id: x.id,
             brandId: x.brand_id,
             brandNama: x.brand?.nama || x.brand_nama || '',
@@ -17,10 +18,10 @@
             harga: x.harga || 0,
             hargaModal: x.harga_modal || 0
         }));
-        target.warna = (rows.warna || []).map(x => ({
+        target.warna = (source.warna || []).map(x => ({
             id: x.id, nama: x.nama, kode: x.kode
         }));
-        target.ukuran = (rows.ukuran || []).map(x => ({
+        target.ukuran = (source.ukuran || []).map(x => ({
             id: x.id, nama: x.nama
         }));
         return target;
@@ -39,7 +40,7 @@
                 keterangan: row.keterangan || '',
                 tanggal: row.tanggal,
                 jam: row.jam,
-                items: (itemsByHeader[row.id] || []).map(item => ({
+                items: (itemsByHeader.get(row.id) || []).map(item => ({
                     id: item.id,
                     warna: item.warna,
                     ukuran: item.ukuran,
@@ -63,7 +64,7 @@
                 orderCode: row.order_code || null,
                 tanggal: row.tanggal,
                 jam: row.jam,
-                items: (itemsByHeader[row.id] || []).map(item => ({
+                items: (itemsByHeader.get(row.id) || []).map(item => ({
                     id: item.id,
                     warna: item.warna,
                     ukuran: item.ukuran,
@@ -100,10 +101,11 @@
 
     function groupBy(rows, key) {
         return (rows || []).reduce((groups, row) => {
-            const group = groups[row[key]] || (groups[row[key]] = []);
-            group.push(row);
+            const groupKey = row && row[key];
+            if (!groups.has(groupKey)) groups.set(groupKey, []);
+            groups.get(groupKey).push(row);
             return groups;
-        }, {});
+        }, new Map());
     }
 
     global.RPDataMappers = {

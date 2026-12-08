@@ -5,7 +5,9 @@
   "main": "service-worker.js",
   "scripts": {
     "build:css": "tailwindcss -i ./styles/tailwind.css -o ./styles/app.css --minify",
-    "test": "playwright test"
+    "test": "npm run test:unit && playwright test",
+    "test:unit": "node --test tests/unit.test.js",
+    "sync:modules": "node tools/sync-inline-modules.js"
   },
   "repository": {
     "type": "git",
