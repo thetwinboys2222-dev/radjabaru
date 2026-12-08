@@ -411,6 +411,7 @@
   .linked-total-hint{display:none;font-size:10px;font-weight:800;line-height:1.4;margin-top:8px;color:#607180}
   .linked-total-hint.show{display:block}
   .linked-total-hint.error{color:#b54727}
+  .card-brand #prod_linked_retur[readonly]{background:#e5e0d7!important;color:#8b8b84!important;border-color:#d1c9bd!important;cursor:not-allowed}
   .card-brand{position:relative}
   .card-brand::before{content:'LANGKAH 2';display:block;color:#a94c2b;font-size:9px;font-weight:900;letter-spacing:.12em;margin-bottom:12px}
   #p_brand_job_row{gap:9px}
@@ -568,8 +569,8 @@
       </div>
       <div id="produksiLinkedDetails" style="display:none;">
         <div class="field-row2 field-group" id="prod_linked_qty_fields">
-          <div><label class="card-label" for="prod_linked_baik">Hasil baik</label><input class="f-input" id="prod_linked_baik" type="number" min="0" placeholder="0" oninput="this.value=this.value.replace(/\D/g,'');_updateProductionTotal()" onkeydown="if(['e','E','+','-','.',','].includes(event.key))event.preventDefault()"></div>
-          <div><label class="card-label" for="prod_linked_retur">Retur / cacat</label><input class="f-input" id="prod_linked_retur" type="number" min="0" placeholder="0" oninput="this.value=this.value.replace(/\D/g,'');_toggleLinkedReturReason();_updateProductionTotal()" onkeydown="if(['e','E','+','-','.',','].includes(event.key))event.preventDefault()"></div>
+          <div><label class="card-label" for="prod_linked_baik">Hasil baik</label><input class="f-input" id="prod_linked_baik" type="number" min="0" placeholder="0" oninput="this.value=this.value.replace(/\D/g,'');_syncLinkedReturnFromGood();_updateProductionTotal()" onkeydown="if(['e','E','+','-','.',','].includes(event.key))event.preventDefault()"></div>
+          <div><label class="card-label" for="prod_linked_retur">Retur / cacat <span style="color:#607180">(otomatis)</span></label><input class="f-input" id="prod_linked_retur" type="number" min="0" placeholder="0" readonly onkeydown="event.preventDefault()"></div>
         </div>
         <div id="prod_linked_total_hint" class="linked-total-hint" aria-live="polite"></div>
         <div class="field-group" id="prod_linked_retur_reason_field" style="display:none"><label class="card-label" for="prod_linked_retur_reason">Alasan retur <span style="color:#b54727">(wajib jika ada retur)</span></label><input class="f-input" id="prod_linked_retur_reason" placeholder="contoh: bahan cacat / noda / salah ukuran" oninput="_updateProductionTotal()"></div>
@@ -925,6 +926,19 @@ function _setQtyInvalid(invalid){
 window._toggleLinkedReturReason=()=>{
   const field=$('prod_linked_retur_reason_field');
   if(field) field.style.display=Number($('prod_linked_retur')?.value||0)>0?'':'none';
+};
+window._syncLinkedReturnFromGood=()=>{
+  if(_prodRole()!=='linked') return;
+  const batchId=Number($('prod_batch_linked')?.value||0);
+  const batch=_prodBatches.find(b=>Number(b.id)===batchId);
+  const good=Math.max(0,Number($('prod_linked_baik')?.value||0));
+  const retur=$('prod_linked_retur');
+  if(!retur) return;
+  if(!batchId||!batch||good<1){retur.value='';_toggleLinkedReturReason();return;}
+  const used=Number(_prodBatchUsage.get(String(batchId))||0);
+  const available=Math.max(0,Number(batch.cutting_total||0)-used);
+  retur.value=String(Math.max(0,available-good));
+  _toggleLinkedReturReason();
 };
 window.onProductionBatchLinkedChange=()=>{
   const id=Number($('prod_batch_linked')?.value||0), batch=_prodBatches.find(b=>Number(b.id)===id);
