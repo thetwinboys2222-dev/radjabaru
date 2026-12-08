@@ -5869,6 +5869,15 @@
       const brand = _normHargaPart($('inp_brand').value);
       const pekerjaan = _normHargaPart($('inp_jenis').value);
       sel.innerHTML = '<option value="">-- Pilih Batch Cutting --</option>';
+      // Batch tidak boleh tampil/terpilih ketika brand atau pekerjaan belum
+      // dipilih. Ini mencegah batch dari bagian sebelumnya terbawa saat
+      // pengguna berpindah dari Overdek ke Obras.
+      if (!brand || !pekerjaan) {
+        sel.value = '';
+        sel.disabled = true;
+        if (hint) hint.textContent = 'Pilih brand dan pekerjaan terlebih dahulu.';
+        return;
+      }
       if (_bagianMemuat(bagian, 'CUTTING')) {
         sel.disabled = true;
         if (hint) hint.textContent = 'Bagian Cutting memasukkan detail warna/size melalui aplikasi Inventory.';
