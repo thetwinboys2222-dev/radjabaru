@@ -675,7 +675,7 @@
   .delete-confirm{background:rgba(25,57,83,.99)!important;border-color:rgba(151,190,219,.38)!important;color:#f8fbff!important}
   .delete-confirm-title,.delete-confirm-item{color:#f8fbff!important}.delete-confirm-copy{color:#c0d2e2!important}.delete-confirm-item{background:rgba(38,82,116,.82)!important;border-color:rgba(151,190,219,.35)!important}
   .edit-prod-size,#editRiwayatQty,#editRiwayatRetur{background:rgba(38,82,116,.96)!important;border-color:rgba(151,190,219,.5)!important;color:#f8fbff!important;-webkit-text-fill-color:#f8fbff!important}
-  #prod_size_grid>label,#prod_maklun_size_grid>label{font-size:16px!important;color:#f8fbff!important;line-height:1.25;font-weight:900!important}
+  #prod_size_grid>label,#prod_maklun_size_grid>label,.prod-size-label{font-size:20px!important;color:#f8fbff!important;line-height:1.25;font-weight:900!important}
 </style>
 </head>
 <body>
@@ -1242,11 +1242,11 @@ async function _loadProductionMasters(){
     if(mw) mw.innerHTML=warnaOptions;
     const grid = $('prod_size_grid'), maklunGrid = $('prod_maklun_size_grid');
     if(grid) {
-      grid.innerHTML = cuttingSizes.map(s=>`<label style="font-size:16px;color:#f8fbff;font-weight:900;line-height:1.25;">${_escProd(s)}<input class="f-input prod-size-qty" data-size="${_escProd(s)}" type="number" min="0" placeholder="0" style="margin-top:3px;"></label>`).join('');
+      grid.innerHTML = cuttingSizes.map(s=>`<label class="prod-size-label" style="font-size:20px;color:#f8fbff;font-weight:900;line-height:1.25;">${_escProd(s)}<input class="f-input prod-size-qty" data-size="${_escProd(s)}" type="number" min="0" placeholder="0" style="margin-top:3px;"></label>`).join('');
       grid.querySelectorAll('input').forEach(input=>_bindProductionNumber(input));
     }
     if(maklunGrid) {
-      maklunGrid.innerHTML = usedSizes.map(s=>`<label style="font-size:16px;color:#f8fbff;font-weight:900;line-height:1.25;">${_escProd(s)}<input class="f-input prod-maklun-size-qty" data-size="${_escProd(s)}" type="number" min="0" placeholder="0" style="margin-top:3px;"></label>`).join('');
+      maklunGrid.innerHTML = usedSizes.map(s=>`<label class="prod-size-label" style="font-size:20px;color:#f8fbff;font-weight:900;line-height:1.25;">${_escProd(s)}<input class="f-input prod-maklun-size-qty" data-size="${_escProd(s)}" type="number" min="0" placeholder="0" style="margin-top:3px;"></label>`).join('');
       maklunGrid.querySelectorAll('input').forEach(input=>_bindProductionNumber(input));
     }
     _renderProductionModels();
