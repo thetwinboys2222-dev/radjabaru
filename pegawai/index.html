@@ -901,9 +901,16 @@ async function _saveProductionData(nama, bagian){
 function _refreshProductionForm(){
   const role=_prodRole(), active=!!role; _prodSetVisible('produksiFormCard',active);
   const brandJobRow=$('p_brand_job_row'), payrollQty=$('p_payroll_qty_field'), priceHint=$('p_hargaHint');
-  if(brandJobRow) brandJobRow.style.gridTemplateColumns=active?'1fr':'';
+  if(brandJobRow) brandJobRow.style.gridTemplateColumns=role==='linked'?'1fr 1fr':active?'1fr':'';
   if(payrollQty) payrollQty.style.display=role==='linked'?'':'none';
   if(priceHint) priceHint.style.display=role==='linked'?'':'none';
+  ['p_brand','p_jenis'].forEach(id=>{
+    const el=$(id); if(!el) return;
+    el.disabled=role==='linked';
+    el.style.pointerEvents=role==='linked'?'none':'';
+    el.style.opacity=role==='linked'?'0.78':'';
+    el.setAttribute('aria-readonly',role==='linked'?'true':'false');
+  });
   document.querySelectorAll('#produksiFormCard .field-row2').forEach(row=>row.style.gridTemplateColumns=active?'1fr':'');
   if(!active){ if($('btnSimpan')) $('btnSimpan').disabled=false; return; }
   $('produksiFlowHint').textContent=role==='cutting'?'Cutting menambah stok awal berdasarkan rincian ukuran.':role==='jahit'?'Jahit wajib menyelesaikan total sesuai Cutting; stok belum berkurang.':role==='linked'?'Pekerjaan ini wajib memakai batch Cutting dan tidak boleh melebihi sisa batch.':'Packing melakukan verifikasi final dan koreksi stok.';
