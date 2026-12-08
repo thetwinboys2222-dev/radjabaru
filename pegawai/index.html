@@ -990,7 +990,12 @@ async function _saveProductionData(nama, bagian){
   return `✅ Packing selesai. Stok final: ${totalFinal} pcs.`;
 }
 function _refreshProductionForm(){
-  const role=_prodRole(), active=!!role; _prodSetVisible('produksiFormCard',active);
+  const role=_prodRole(), active=!!role;
+  // Bagian lanjutan (Overdek, Obras, Sablon, Bordir, Finishing) sudah memilih
+  // batch pada kartu pekerjaan di atas. Jangan tampilkan kartu Alur Produksi
+  // kosong/duplikat untuk bagian tersebut; detail tetap dipakai untuk Cutting,
+  // Jahit, dan Packing.
+  _prodSetVisible('produksiFormCard',active && role!=='linked');
   const brandJobRow=$('p_brand_job_row'), payrollQty=$('p_payroll_qty_field'), priceHint=$('p_hargaHint');
   if(brandJobRow) brandJobRow.style.gridTemplateColumns=role==='linked'?'1fr 1fr':active?'1fr':'';
   if(payrollQty) payrollQty.style.display=role==='linked'?'':'none';
