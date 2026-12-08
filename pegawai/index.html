@@ -556,6 +556,55 @@
   }
   @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 </style>
+<style id="main-menu-theme-override">
+  /* Tema aplikasi mengikuti menu utama: navy gelap, glass panel, aksen hijau pegawai. */
+  :root{
+    --bg:#09111f;--bg2:#10243d;--card:rgba(12,25,45,.82);--card2:rgba(16,31,54,.92);
+    --text:#f7fbff;--text2:#d7e5f5;--muted:#aebed2;--border:rgba(214,231,255,.18);
+    --primary:#68e6a3;--primary2:#35c984;--primary3:#68e6a3;--primaryDim:rgba(104,230,163,.14);--primaryDark:#10283a;
+    --shadow:0 18px 46px rgba(0,0,0,.24);--shadow2:0 24px 64px rgba(0,0,0,.34);
+  }
+  html{background:#09111f!important}
+  html,body{background:transparent!important;color:var(--text)!important}
+  body::before{background-color:#09111f!important;background-image:linear-gradient(115deg,rgba(4,12,25,.96),rgba(7,20,37,.78) 52%,rgba(8,12,27,.92)),url('./factory-background.jpg')!important;background-position:center;background-size:cover}
+  .app-header{background:linear-gradient(145deg,rgba(9,24,43,.98),rgba(16,45,63,.94))!important;box-shadow:0 14px 34px rgba(0,0,0,.28)!important}
+  .hdr-badge{background:rgba(12,25,45,.88)!important;border:1px solid var(--border)!important;box-shadow:none!important}
+  .hdr-badge-ver,.hdr-badge-date,.hdr-badge-status{color:var(--text)!important}
+  .hdr-sub{color:var(--muted)!important}
+  .tab-bar{background:rgba(12,25,45,.76)!important;border-color:var(--border)!important;box-shadow:0 12px 28px rgba(0,0,0,.18)!important}
+  .tab-btn{color:var(--muted)!important}
+  .tab-btn.active{background:rgba(104,230,163,.18)!important;color:#f7fbff!important;box-shadow:0 6px 18px rgba(0,0,0,.2),inset 0 0 0 1px rgba(104,230,163,.28)!important}
+  .flow-kicker,.card-brand::before{color:#68e6a3!important}
+  .flow-title{color:#f7fbff!important}
+  .card,.card-pegawai,.card-brand,.riwayat-card,.rw-stat,.rw-list,.f-input,.bagian-chip{background:rgba(12,25,45,.82)!important;color:var(--text)!important;border-color:var(--border)!important;box-shadow:var(--shadow)!important}
+  .card-label,.nama-lock-hint,.harga-hint,.linked-return-note,.linked-total-hint{color:var(--muted)!important}
+  .nama-lock-hint i,.nama-lock-hint b,.harga-hint b{color:#68e6a3!important}
+  .f-input,.bagian-chip{color:#f7fbff!important}
+  .f-input::placeholder{color:#8fa6bf!important}
+  .f-input:disabled,.f-input[readonly],.card-brand.batch-linked #p_brand,.card-brand.batch-linked #p_jenis,.card-brand #prod_linked_retur[readonly]{background:rgba(16,31,54,.92)!important;color:#aebed2!important;border-color:rgba(214,231,255,.14)!important;filter:none!important}
+  .f-input.field-filled{background:rgba(104,230,163,.12)!important;border-color:rgba(104,230,163,.5)!important;color:#f7fbff!important}
+  select.f-input:focus,input.f-input:focus{border-color:#68e6a3!important;box-shadow:0 0 0 3px rgba(104,230,163,.2)!important}
+  .batch-picker-trigger{background:rgba(16,31,54,.92)!important;border-color:var(--border)!important;color:#f7fbff!important}
+  .batch-picker-trigger:active{background:rgba(104,230,163,.14)!important}
+  .batch-picker-trigger-icon,.batch-picker-head-icon{background:rgba(104,230,163,.16)!important;color:#68e6a3!important}
+  .batch-picker-trigger-color{box-shadow:0 0 0 2px rgba(255,255,255,.18)!important;border-color:rgba(255,255,255,.35)!important}
+  .batch-picker-sheet,.popup-sheet{background:rgba(12,25,45,.98)!important;color:#f7fbff!important;border-color:var(--border)!important}
+  .batch-picker-head{border-color:var(--border)!important}
+  .batch-picker-head-title,.batch-option-title{color:#f7fbff!important}
+  .batch-picker-head-sub,.batch-picker-trigger-sub,.batch-option-meta,.batch-option-color-name{color:var(--muted)!important}
+  .batch-picker-close{background:rgba(255,255,255,.08)!important;color:var(--muted)!important}
+  .batch-option,.batch-picker-empty{background:rgba(16,31,54,.8)!important;border-color:var(--border)!important;color:#f7fbff!important}
+  .batch-option:active,.batch-option.selected{background:rgba(104,230,163,.14)!important;border-color:rgba(104,230,163,.5)!important}
+  .ringkasan-card{background:rgba(16,45,63,.92)!important;border-color:rgba(104,230,163,.22)!important}
+  .ringkasan-card .ringkasan-label{color:#68e6a3!important}
+  .ringkasan-card .ringkasan-detail,.ringkasan-card .ringkasan-row{color:#c6d7e8!important}
+  .ringkasan-card .ringkasan-row.total span:first-child,.ringkasan-card .ringkasan-row.total span:last-child{color:#68e6a3!important}
+  .btn-simpan{background:rgba(255,255,255,.12)!important;color:#91a5ba!important}
+  .btn-simpan.active{background:#68e6a3!important;color:#071b22!important;box-shadow:0 8px 22px rgba(104,230,163,.24)!important}
+  #return-to-main-menu{background:rgba(12,25,45,.94)!important;border-color:var(--border)!important;color:#f7fbff!important}
+  .delete-confirm{background:rgba(12,25,45,.98)!important;color:#f7fbff!important;border-color:var(--border)!important}
+  .delete-confirm-title,.delete-confirm-item{color:#f7fbff!important}.delete-confirm-copy{color:var(--muted)!important}.delete-confirm-item{background:rgba(16,31,54,.88)!important;border-color:var(--border)!important}
+</style>
 </head>
 <body>
 <style>

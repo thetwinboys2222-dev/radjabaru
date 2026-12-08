@@ -3063,6 +3063,42 @@
 
     .rc-bagian { background:rgba(255,255,255,.18); }
   </style>
+  <style id="main-menu-theme-override">
+    /* Tema payroll mengikuti menu utama: navy gelap, panel glass, aksen cyan. */
+    :root{
+      --bg:#09111f;--bg2:#10243d;--card:rgba(12,25,45,.82);--card2:rgba(16,31,54,.92);
+      --text:#f7fbff;--text2:#d7e5f5;--muted:#aebed2;--border:rgba(214,231,255,.18);
+      --primary:#52d7ff;--primary2:#247bff;--primary3:#52d7ff;--primaryDim:rgba(82,215,255,.14);--primaryDark:#10283a;
+      --shadow:0 18px 46px rgba(0,0,0,.24);--shadow2:0 24px 64px rgba(0,0,0,.34);
+    }
+    html{background:#09111f!important}
+    html,body{background:transparent!important;color:var(--text)!important}
+    body{background-image:linear-gradient(115deg,rgba(4,12,25,.96),rgba(7,20,37,.78) 52%,rgba(8,12,27,.92)),url('../pegawai/factory-background.jpg')!important;background-position:center;background-size:cover;background-attachment:fixed}
+    .app-header,.home-header,.page-header{background:linear-gradient(145deg,rgba(9,24,43,.98),rgba(16,45,63,.94))!important;box-shadow:0 14px 34px rgba(0,0,0,.28)!important}
+    .card,.rc-card,.rekap-card,.menu-card,.menu-card-sm,.stat-card,.filter-card,.list-card,.panel,.section-card{background:rgba(12,25,45,.82)!important;color:var(--text)!important;border-color:var(--border)!important;box-shadow:var(--shadow)!important}
+    .popup-sheet,#pwaInstallSheet,.list-popup,.modal-sheet{background:rgba(12,25,45,.98)!important;color:var(--text)!important;border-color:var(--border)!important}
+    .popup,.modal,.overlay{background-color:rgba(4,12,25,.78)!important}
+    input,select,textarea,.form-control,.field,.input-field{background:rgba(16,31,54,.92)!important;color:#f7fbff!important;border-color:var(--border)!important}
+    input::placeholder,textarea::placeholder{color:#8fa6bf!important}
+    label,.muted,.subtext,.caption,.helper,.form-hint{color:var(--muted)!important}
+    h1,h2,h3,h4,h5,h6,.title,.name,.label,.value{color:#f7fbff!important}
+    .menu-card .m-label,.menu-card .m-watermark{color:#52d7ff!important}
+    .menu-card.card-pinjaman .m-label,.menu-card.card-pinjaman .m-watermark{color:#68e6a3!important}
+    .menu-card.card-bayar .m-label,.menu-card.card-bayar .m-watermark{color:#ffb347!important}
+    .menu-card.card-rekap .m-label,.menu-card.card-rekap .m-watermark{color:#b49aff!important}
+    .menu-card .m-arrow,.menu-card-sm .m-arrow-sm{background:rgba(82,215,255,.14)!important;color:#52d7ff!important}
+    .tab-bar,.tabs,.filter-tabs{background:rgba(12,25,45,.76)!important;border-color:var(--border)!important}
+    .tab-btn,.tab,.filter-tab{color:var(--muted)!important}
+    .tab-btn.active,.tab.active,.filter-tab.active{background:rgba(82,215,255,.18)!important;color:#f7fbff!important}
+    button.primary,.btn-primary,.btn-simpan,.save-btn{background:#52d7ff!important;color:#071b22!important;box-shadow:0 8px 22px rgba(82,215,255,.22)!important}
+    button.secondary,.btn-secondary{background:rgba(255,255,255,.1)!important;color:#f7fbff!important;border-color:var(--border)!important}
+    .rekap-card-body,.rc-body,.slip-body{background:rgba(16,31,54,.72)!important;color:#f7fbff!important}
+    .rc-bagian{background:rgba(82,215,255,.12)!important;color:#d7e5f5!important}
+    .rekap-badge.lunas{background:rgba(104,230,163,.16)!important;color:#68e6a3!important}
+    .rekap-badge.pinjaman{background:rgba(255,100,120,.16)!important;color:#ff9cae!important}
+    #return-to-main-menu{background:rgba(12,25,45,.94)!important;border-color:var(--border)!important;color:#f7fbff!important}
+    #pwaInstallSheet{box-shadow:0 -12px 36px rgba(0,0,0,.35)!important}
+  </style>
 </head>
 <body>
     <style>
