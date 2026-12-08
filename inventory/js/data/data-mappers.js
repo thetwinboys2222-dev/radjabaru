@@ -33,6 +33,7 @@
             .map(row => ({
                 id: row.id,
                 mode: row.mode,
+                sumber: row.sumber || '',
                 brand: row.brand,
                 model: row.model,
                 keterangan: row.keterangan || '',
