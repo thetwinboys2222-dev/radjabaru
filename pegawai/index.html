@@ -854,11 +854,12 @@ function _updateProductionTotal(){
   if(role){
     // Ringkasan utama tetap memakai field qty lama agar modul lama kompatibel,
     // tetapi nilainya sekarang berasal dari total rincian produksi.
-    $('p_qty').value=total>0?String(total):'';
+    const paidQty=role==='linked'?Math.max(0,Number($('prod_linked_baik')?.value||0)):total;
+    $('p_qty').value=paidQty>0?String(paidQty):'';
     const brand=$('p_brand')?.value||'', jenis=$('p_jenis')?.value||'';
     const bagian=(MASTER.pegawaiData[$('p_nama')?.value]||{}).bagian||'';
     const harga=hargaProduksiFor(brand,bagian,jenis);
-    _updateRingkasan(!!(brand&&jenis&&total>0),brand,jenis,total,harga);
+    _updateRingkasan(!!(brand&&jenis&&paidQty>0),brand,jenis,paidQty,harga);
     const warna=$('prod_warna')?.value||'';
     const batch=Number($(role==='jahit'?'prod_batch_jahit':role==='packing'?'prod_batch_packing':'prod_batch_linked')?.value||0);
     const maklun=role==='jahit' && $('prod_source')?.value==='maklun';
@@ -1709,7 +1710,7 @@ function _updateBtnSimpan(){
   // Pada alur batch, Qty bukan input manual. Gunakan total rincian produksi
   // agar kartu ringkasan tidak kembali kosong saat validasi tombol berjalan.
   const qty = role==='linked'
-    ? Math.max(0,Number($('prod_linked_baik')?.value||0)) + Math.max(0,Number($('prod_linked_retur')?.value||0))
+    ? Math.max(0,Number($('prod_linked_baik')?.value||0))
     : parseInt($('p_qty').value) || 0;
   if(role && $('p_qty')) $('p_qty').value = qty > 0 ? String(qty) : '';
   const harga = hargaProduksiFor(brand, (MASTER.pegawaiData[nama]||{}).bagian, jenis);
@@ -1719,7 +1720,8 @@ function _updateBtnSimpan(){
     const used=Number(_prodBatchUsage.get(String(batchId))||0), available=batch ? Math.max(0,Number(batch.cutting_total||0)-used) : 0;
     const retur=Math.max(0,Number($('prod_linked_retur')?.value||0));
     const reason=String($('prod_linked_retur_reason')?.value||'').trim();
-    linkedOk=!!batch && qty>0 && qty<=available && (retur===0 || !!reason);
+    const batchTotal=qty+retur;
+    linkedOk=!!batch && qty>0 && batchTotal<=available && (retur===0 || !!reason);
   }
   const ok = nama && brand && jenis && qty > 0 && harga > 0 && linkedOk && !MASTER.inputLocked;
   $('btnSimpan').classList.toggle('active', !!ok);
@@ -1826,7 +1828,7 @@ window.simpanData = async () => {
             : role==='packing'
               ? [...document.querySelectorAll('.prod-final-qty')].reduce((s,x)=>s+Number(x.value||0),0)
               : role==='linked'
-                ? Number($('prod_linked_baik')?.value||0)+Number($('prod_linked_retur')?.value||0)
+                ? Number($('prod_linked_baik')?.value||0)
                 : Number($('p_qty')?.value||0);
         const tanggalISO=todayISO(), tanggal=String(new Date().getDate()).padStart(2,'0')+'/'+String(new Date().getMonth()+1).padStart(2,'0')+'/'+new Date().getFullYear();
         const brandProduksi=$('p_brand').value, jenisProduksi=$('p_jenis').value;
