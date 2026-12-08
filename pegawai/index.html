@@ -716,6 +716,9 @@
   .employee-picker-option-mark{border-color:rgba(192,210,226,.58)!important}
   .employee-picker-option.selected .employee-picker-option-mark{background:#68e6a3!important;border-color:#68e6a3!important;color:#092438!important}
   .employee-picker-empty{color:#c0d2e2!important}
+  /* Select native tetap dipakai sebagai sumber nilai, tetapi tidak boleh terlihat
+     di balik tombol picker custom (aturan tema sebelumnya memaksa opacity:1). */
+  select#p_brand[aria-hidden="true"],select#p_jenis[aria-hidden="true"]{opacity:0!important;visibility:hidden!important;pointer-events:none!important}
   .edit-prod-size,#editRiwayatQty,#editRiwayatRetur{background:rgba(38,82,116,.96)!important;border-color:rgba(151,190,219,.5)!important;color:#f8fbff!important;-webkit-text-fill-color:#f8fbff!important}
   #prod_size_grid>label,#prod_maklun_size_grid>label,.prod-size-label{font-size:20px!important;color:#f8fbff!important;line-height:1.25;font-weight:900!important}
 </style>
