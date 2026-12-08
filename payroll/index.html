@@ -3197,6 +3197,25 @@
     #settingPage [style*="color:var(--text)"],#settingPage [style*="color:var(--text2)"]{color:#f8fbff!important}
     #settingPage [style*="color:var(--muted)"]{color:#c0d2e2!important}
     #settingPage [style*="background:var(--bg2)"]{background:rgba(16,45,63,.92)!important;border-color:rgba(151,190,219,.38)!important}
+    /* Audit lintas halaman: input, harga, rekap, dan popup tidak lagi mewarisi
+       gradient biru lama atau field putih dari tema sebelum navy-teal. */
+    :root{--primary:#68e6a3!important;--primary2:#20a568!important;--primary3:#68e6a3!important;--primaryDim:rgba(104,230,163,.16)!important}
+    .page{background-color:#10263c!important;background-image:linear-gradient(115deg,rgba(8,25,42,.9),rgba(14,43,66,.78) 52%,rgba(12,27,45,.9)),url('../pegawai/factory-background.jpg')!important;background-position:center!important;background-size:cover!important}
+    .popup-header-blue,#editNominalBayarPopup .popup-header-bg{background:linear-gradient(135deg,#104150,#1b6764)!important}
+    .popup-info-blue{background:rgba(16,45,63,.92)!important;border:1px solid rgba(104,230,163,.28)!important}
+    .popup-info-icon-blue{background:#20a568!important;color:#08251b!important}
+    .popup-info-text-blue{color:#c0d2e2!important}
+    .popup-btn-primary-blue{background:linear-gradient(135deg,#20a568,#68e6a3)!important;color:#08251b!important;box-shadow:0 8px 22px rgba(104,230,163,.22)!important}
+    .popup-btn-ghost{background:rgba(16,31,54,.96)!important;color:#e4eff8!important;border-color:rgba(151,190,219,.38)!important}
+    .popup-select:focus,.popup-input:focus,.popup-input-trigger:focus-within,.form-group select:focus,.form-group input:focus{border-color:#68e6a3!important;box-shadow:0 0 0 3px rgba(104,230,163,.18)!important}
+    .popup [style*="#7B8DB0"],.popup [style*="#1A2340"],.confirm-overlay [style*="#7B8DB0"]{color:#e4eff8!important;-webkit-text-fill-color:#e4eff8!important}
+    .popup [style*="#1A56DB"],.confirm-overlay [style*="#1A56DB"]{color:#68e6a3!important}
+    #inputPage [style*="#E8EEF5"],#inputPage [style*="#7B8DB0"]{background:rgba(16,31,54,.96)!important;color:#f8fbff!important;border-color:rgba(151,190,219,.38)!important;-webkit-text-fill-color:#f8fbff!important}
+    #inputPage table tr[style*="#E8EEF5"],#inputPage table th[style*="#E8EEF5"]{background:rgba(38,82,116,.72)!important;color:#e4eff8!important}
+    #inputPage .page-body,#hargaPage .page-body{color:#f8fbff!important}
+    #hargaPage [style*="background:#FFF7ED"]{background:rgba(120,73,24,.32)!important;color:#ffd28a!important;border-color:rgba(255,179,71,.35)!important}
+    #hargaPage .form-group select,#hargaPage .form-group input,#hargaPage select,#hargaPage input{color:#f8fbff!important;-webkit-text-fill-color:#f8fbff!important}
+    .date-picker-popup{background:rgba(25,57,83,.99)!important;color:#f8fbff!important;border-color:rgba(151,190,219,.38)!important}
   </style>
 </head>
 <body>
