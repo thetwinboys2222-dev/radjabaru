@@ -421,7 +421,6 @@
   }
   .card-brand.batch-linked #p_brand_job_row .card-label{color:#8b8b84!important}
   .card-brand .harga-hint{padding-top:3px}
-  .card-brand #prod_linked_limit{color:#607180!important}
   .card-input-locked{background:#fff1eb!important;border-color:#e7b49c!important;color:#7b351f}
   .ringkasan-card{background:#17324d!important;border-color:#17324d!important;color:#fff!important;box-shadow:0 10px 24px rgba(23,50,77,.2)!important}
   .ringkasan-card .ringkasan-label{color:#e9a77f!important;font-size:10px!important}
@@ -548,12 +547,6 @@
     <div class="card card-brand">
       <div id="produksiLinkedFields" style="display:none;margin-bottom:12px;">
         <div class="field-group"><label class="card-label">Batch Cutting</label><select class="f-input" id="prod_batch_linked" onchange="onProductionBatchLinkedChange()"><option value="">-- pilih batch --</option></select></div>
-        <div id="prod_linked_limit" style="font-size:10px;color:rgba(255,255,255,.72);line-height:1.45;margin-top:4px;">Pilih batch Cutting untuk melihat sisa yang boleh dikerjakan.</div>
-        <div class="field-row2 field-group" id="prod_linked_qty_fields">
-          <div><label class="card-label" for="prod_linked_baik">Hasil baik</label><input class="f-input" id="prod_linked_baik" type="number" min="0" placeholder="0" oninput="this.value=this.value.replace(/\D/g,'');_updateProductionTotal()" onkeydown="if(['e','E','+','-','.',','].includes(event.key))event.preventDefault()"></div>
-          <div><label class="card-label" for="prod_linked_retur">Retur / cacat</label><input class="f-input" id="prod_linked_retur" type="number" min="0" placeholder="0" oninput="this.value=this.value.replace(/\D/g,'');_updateProductionTotal()" onkeydown="if(['e','E','+','-','.',','].includes(event.key))event.preventDefault()"></div>
-        </div>
-        <div class="field-group" id="prod_linked_retur_reason_field"><label class="card-label" for="prod_linked_retur_reason">Alasan retur <span style="color:#b54727">(wajib jika ada retur)</span></label><input class="f-input" id="prod_linked_retur_reason" placeholder="contoh: bahan cacat / noda / salah ukuran" oninput="_updateProductionTotal()"></div>
       </div>
       <div class="field-row2 field-group" id="p_brand_job_row">
         <div>
@@ -568,6 +561,13 @@
             <option value="" class="f-placeholder">-- pekerjaan --</option>
           </select>
         </div>
+      </div>
+      <div id="produksiLinkedDetails" style="display:none;">
+        <div class="field-row2 field-group" id="prod_linked_qty_fields">
+          <div><label class="card-label" for="prod_linked_baik">Hasil baik</label><input class="f-input" id="prod_linked_baik" type="number" min="0" placeholder="0" oninput="this.value=this.value.replace(/\D/g,'');_updateProductionTotal()" onkeydown="if(['e','E','+','-','.',','].includes(event.key))event.preventDefault()"></div>
+          <div><label class="card-label" for="prod_linked_retur">Retur / cacat</label><input class="f-input" id="prod_linked_retur" type="number" min="0" placeholder="0" oninput="this.value=this.value.replace(/\D/g,'');_updateProductionTotal()" onkeydown="if(['e','E','+','-','.',','].includes(event.key))event.preventDefault()"></div>
+        </div>
+        <div class="field-group" id="prod_linked_retur_reason_field"><label class="card-label" for="prod_linked_retur_reason">Alasan retur <span style="color:#b54727">(wajib jika ada retur)</span></label><input class="f-input" id="prod_linked_retur_reason" placeholder="contoh: bahan cacat / noda / salah ukuran" oninput="_updateProductionTotal()"></div>
       </div>
       <div class="field-group" id="p_payroll_qty_field">
         <label class="card-label" for="p_qtyDisplay">Jumlah hasil kerja</label>
@@ -895,14 +895,6 @@ async function _loadProductionBatches(){
   });
   _renderProductionModels();
   _renderPackingRows();
-  _renderLinkedBatchLimit();
-}
-function _renderLinkedBatchLimit(){
-  const el=$('prod_linked_limit'); if(!el) return;
-  const id=Number($('prod_batch_linked')?.value||0), b=_prodBatches.find(x=>Number(x.id)===id);
-  if(!b){el.textContent='Pilih batch Cutting untuk melihat sisa yang boleh dikerjakan.';return;}
-  const used=Number(_prodBatchUsage.get(String(id))||0), available=Math.max(0,Number(b.cutting_total||0)-used);
-  el.textContent=`Stok Cutting: ${fmt(b.cutting_total)} pcs · Sudah dipakai bagian ini: ${fmt(used)} pcs · Sisa boleh input: ${fmt(available)} pcs`;
 }
 function _setQtyLimitHint(message=''){
   const el=$('qtyLimitHint'); if(!el) return;
@@ -928,13 +920,11 @@ window.onProductionBatchLinkedChange=()=>{
       }
       const linked=$('prod_batch_linked');
       if(linked) linked.value=String(batch.id);
-      _renderLinkedBatchLimit();
       _updateProductionTotal();
     };
     setTimeout(setJenis, 0);
   }
   _setQtyLimitHint('');
-  _renderLinkedBatchLimit();
   _updateProductionTotal();
 };
 function _renderPackingRows(){
@@ -1038,7 +1028,7 @@ function _refreshProductionForm(){
   document.querySelectorAll('#produksiFormCard .field-row2').forEach(row=>row.style.gridTemplateColumns=active?'1fr':'');
   if(!active){ if($('btnSimpan')) $('btnSimpan').disabled=false; return; }
   $('produksiFlowHint').textContent=role==='cutting'?'Cutting menambah stok awal berdasarkan rincian ukuran.':role==='jahit'?'Jahit wajib menyelesaikan total sesuai Cutting; stok belum berkurang.':role==='linked'?'Pekerjaan ini wajib memakai batch Cutting dan tidak boleh melebihi sisa batch.':'Packing melakukan verifikasi final dan koreksi stok.';
-  _prodSetVisible('produksiCuttingFields',role==='cutting'); _prodSetVisible('produksiLinkedFields',role==='linked'); _prodSetVisible('produksiJahitFields',role==='jahit'); _prodSetVisible('produksiPackingFields',role==='packing');
+  _prodSetVisible('produksiCuttingFields',role==='cutting'); _prodSetVisible('produksiLinkedFields',role==='linked'); _prodSetVisible('produksiLinkedDetails',role==='linked'); _prodSetVisible('produksiJahitFields',role==='jahit'); _prodSetVisible('produksiPackingFields',role==='packing');
   if(role==='jahit') window.onProductionSourceChange();
   _updateProductionTotal();
   if(role==='cutting') _renderProductionModels(); else _loadProductionBatches();
