@@ -1,4 +1,4 @@
-const CACHE_NAME = 'payroll-radja-v3.0.8';
+const CACHE_NAME = 'payroll-radja-v3.0.9';
 
 const STATIC_ASSETS = ['./', './index.html', './payroll-background.jpg'];
 
