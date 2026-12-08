@@ -452,6 +452,10 @@
 
     <!-- FORM PEKERJAAN -->
     <div class="card card-brand">
+      <div id="produksiLinkedFields" style="display:none;margin-bottom:12px;">
+        <div class="field-group"><label class="card-label">Batch Cutting</label><select class="f-input" id="prod_batch_linked" onchange="onProductionBatchLinkedChange()"><option value="">-- pilih batch --</option></select></div>
+        <div id="prod_linked_limit" style="font-size:10px;color:rgba(255,255,255,.72);line-height:1.45;margin-top:4px;">Pilih batch Cutting untuk melihat sisa yang boleh dikerjakan.</div>
+      </div>
       <div class="field-row2 field-group" id="p_brand_job_row">
         <div>
           <label class="card-label" for="p_brand">Brand</label>
@@ -484,10 +488,6 @@
         <div class="field-group" id="prod_model_field" style="display:none;"><label class="card-label">Model</label><select class="f-input" id="prod_model" onchange="onProductionModelChange()"><option value="">-- pilih model --</option></select></div>
         <div class="field-group"><label class="card-label">Warna</label><select class="f-input" id="prod_warna" onchange="_updateProductionTotal()"><option value="">-- pilih warna --</option></select></div>
         <div class="field-group"><label class="card-label">Rincian hasil cutting per ukuran</label><div id="prod_size_grid" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;"></div><div id="prod_total_qty" style="margin-top:10px;padding:10px 12px;border-radius:10px;background:rgba(255,140,0,.13);color:#ffbd69;font-size:12px;font-weight:900;">QTY: 0 PCS</div></div>
-      </div>
-      <div id="produksiLinkedFields" style="display:none;">
-        <div class="field-group"><label class="card-label">Batch Cutting</label><select class="f-input" id="prod_batch_linked" onchange="onProductionBatchLinkedChange()"><option value="">-- pilih batch --</option></select></div>
-        <div id="prod_linked_limit" style="font-size:10px;color:rgba(255,255,255,.72);line-height:1.45;margin-top:4px;">Pilih batch Cutting untuk melihat sisa yang boleh dikerjakan.</div>
       </div>
       <div id="produksiJahitFields" style="display:none;">
         <div class="field-group"><label class="card-label">Sumber pekerjaan</label><select class="f-input" id="prod_source" onchange="onProductionSourceChange()"><option value="cutting">Dari Cutting</option><option value="maklun">Maklun / Non-Cutting</option></select></div>
