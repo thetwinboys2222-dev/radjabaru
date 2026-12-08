@@ -580,9 +580,10 @@
   .packing-grid-head{margin:12px 0 5px;padding:0 2px;color:#aebed2;font-size:9px;font-weight:900;letter-spacing:.08em;text-transform:uppercase}
   .packing-size-row{padding:8px 0;border-top:1px solid rgba(214,231,255,.1)}
   .packing-cut-cell{min-width:0;color:#f7fbff;font-size:12px;font-weight:900;line-height:1.2;padding:4px 0}
-  .packing-cut-cell strong{display:inline-block;font-size:18px;letter-spacing:-.02em}
+  .packing-cut-cell .packing-size-name{display:block;font-size:20px;line-height:1.1;letter-spacing:.02em;color:#ffffff;font-weight:950;margin-bottom:4px}
+  .packing-cut-cell strong{display:inline-block;font-size:16px;letter-spacing:-.02em}
   .packing-cut-cell em{font-size:9px;font-style:normal;color:#aebed2;font-weight:800;margin-left:3px;text-transform:uppercase}
-  .packing-cut-cell small{display:block;margin-top:5px;color:#aebed2;font-size:9px;font-weight:650;line-height:1.35}
+  .packing-cut-cell small{display:block;margin-top:4px;color:#c0d2e2;font-size:10px;font-weight:650;line-height:1.35}
   .packing-size-row label{min-width:0;color:#c6d7e8;font-size:9px;font-weight:800;line-height:1.2}
   .packing-size-row .f-input{margin-top:4px!important;width:100%}
   .packing-size-row .prod-pack-retur{background:rgba(104,230,163,.12)!important;border-color:rgba(104,230,163,.4)!important;color:#68e6a3!important;-webkit-text-fill-color:#68e6a3!important}
@@ -1406,7 +1407,7 @@ function _renderPackingRows(){
   if(!b){el.innerHTML='';return;}
   invSb.from('produksi_batch_item').select('ukuran,qty_cutting,retur_jahit,qty_final').eq('batch_id',id).order('id').then(({data,error})=>{
     if(error){el.innerHTML='<div style="font-size:10px;color:#ff9b9b;">Gagal memuat ukuran batch.</div>';return;}
-    el.innerHTML='<div class="packing-grid-head"><span>Cutting (pcs)</span><span>Final baik</span><span>Retur</span></div>'+(data||[]).map(x=>`<div class="packing-size-row"><div class="packing-cut-cell"><strong>${x.qty_cutting||0}</strong><em>pcs</em><small>Size ${_escProd(x.ukuran)} · Retur jahit ${x.retur_jahit||0}</small></div><label>Final baik<input class="f-input prod-final-qty" data-size="${_escProd(x.ukuran)}" data-cut="${x.qty_cutting}" data-jahit-retur="${x.retur_jahit||0}" type="number" min="0" placeholder="0"></label><label>Retur<input class="f-input prod-pack-retur" data-size="${_escProd(x.ukuran)}" type="number" min="0" placeholder="0" readonly></label></div>`).join('');
+    el.innerHTML='<div class="packing-grid-head"><span>Cutting (pcs)</span><span>Final baik</span><span>Retur</span></div>'+(data||[]).map(x=>`<div class="packing-size-row"><div class="packing-cut-cell"><span class="packing-size-name">${_escProd(x.ukuran)}</span><strong>${x.qty_cutting||0}</strong><em>pcs</em><small>Retur jahit ${x.retur_jahit||0}</small></div><label>Final baik<input class="f-input prod-final-qty" data-size="${_escProd(x.ukuran)}" data-cut="${x.qty_cutting}" data-jahit-retur="${x.retur_jahit||0}" type="number" min="0" placeholder="0"></label><label>Retur<input class="f-input prod-pack-retur" data-size="${_escProd(x.ukuran)}" type="number" min="0" placeholder="0" readonly></label></div>`).join('');
     el.querySelectorAll('.prod-final-qty').forEach(input=>{
       _bindProductionNumber(input);
       const syncRetur=()=>{
