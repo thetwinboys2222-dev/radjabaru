@@ -1,4 +1,4 @@
-const CACHE_NAME = "payroll-radja-v3.0.5";
+const CACHE_NAME = "payroll-radja-v3.0.6";
 
 const STATIC_ASSETS = [
   "./",
