@@ -79,7 +79,7 @@
     #ownerShell { width: 100%; max-width: none; margin: 0; padding: 0 0 calc(32px + env(safe-area-inset-bottom)); }
     .workspace-hero {
       position: relative; isolation: isolate; min-height: 430px; overflow: hidden;
-      border-bottom: 1px solid var(--card-border); background-color: var(--bg-main);
+      background-color: var(--bg-main);
       background-image: linear-gradient(90deg, rgba(3,27,58,.96), rgba(3,27,58,.88) 35%, rgba(3,27,58,.55) 72%, rgba(3,27,58,.4)),
         linear-gradient(0deg, rgba(3,27,58,.82), transparent 52%), url("workspace-industrial.webp");
       background-position: center, center, 58% 47%; background-size: cover;
@@ -90,10 +90,11 @@
       background-size: 15px 15px; content: ""; opacity: .5;
     }
     .workspace-hero::after {
-      position: absolute; right: -5%; bottom: 10px; width: 76%; height: 64px;
-      border-bottom: 2px solid rgba(255,159,28,.9); border-radius: 0 0 56% 48%;
-      content: ""; pointer-events: none; transform: rotate(-3deg);
+      content: none;
     }
+    .hero-transition { position: absolute; right: 0; bottom: -1px; left: 0; z-index: 1; width: 100%; height: 92px; pointer-events: none; }
+    .hero-transition-fill { fill: var(--bg-main); }
+    .hero-transition-contour { fill: none; stroke: var(--orange); stroke-width: 3.5; vector-effect: non-scaling-stroke; }
     .workspace-topbar {
       position: relative; z-index: 1; display: flex; width: min(100%, 1160px);
       align-items: flex-start; justify-content: space-between; gap: 20px; margin: 0 auto; padding: 28px 30px 0;
@@ -196,6 +197,7 @@
       .hero-title { display: block; font-size: clamp(36px,10.2vw,48px); line-height: .98; }
       .hero-title span { display: block; }
       .hero-description { max-width: 34ch; margin-top: 15px; font-size: 14px; line-height: 1.5; }
+      .hero-transition { height: 72px; }
       .dashboard-content { padding: 25px 20px 0; }
       .section-intro { align-items: start; flex-direction: column; gap: 5px; margin-bottom: 15px; }
       .section-intro h2 { font-size: 21px; }
@@ -271,6 +273,10 @@
           <h1 id="workspaceTitle" class="hero-title"><span class="title-radja">RADJA</span><span>PRODUCTION</span></h1>
           <p class="hero-description">Pilih ruang kerja yang Anda perlukan untuk mengelola stok, payroll, input produksi, dan pesanan harian.</p>
         </div>
+        <svg class="hero-transition" viewBox="0 0 1440 120" preserveAspectRatio="none" aria-hidden="true">
+          <path class="hero-transition-fill" d="M0 66 C210 72 350 108 550 82 C760 55 900 30 1090 45 C1210 55 1280 118 1440 18 V120 H0 Z"/>
+          <path class="hero-transition-contour" d="M0 66 C210 72 350 108 550 82 C760 55 900 30 1090 45 C1210 55 1280 118 1440 18"/>
+        </svg>
       </section>
       <div class="dashboard-content">
         <section class="workspace-section" aria-labelledby="workspaceSectionTitle">
