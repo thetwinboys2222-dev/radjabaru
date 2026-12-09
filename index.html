@@ -297,6 +297,33 @@
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
     }
+    /* Solid workspace theme */
+    :root {
+      --navy: #06142B;
+      --navy-deep: #06142B;
+      --navy-panel: #06142B;
+    }
+    html,
+    body {
+      background: #06142B;
+    }
+    body {
+      background-image: none;
+    }
+    .workspace-hero {
+      background: #06142B;
+    }
+    .hero-photo {
+      background: #06142B;
+      -webkit-mask-image: none;
+      mask-image: none;
+    }
+    .hero-photo::after {
+      background: #06142B;
+    }
+    .workspace-hero::before {
+      display: none;
+    }
   </style>
 </head>
 <body>
