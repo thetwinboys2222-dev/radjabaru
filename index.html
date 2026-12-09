@@ -314,12 +314,12 @@
       background: #06142B;
     }
     .hero-photo {
-      background: #06142B;
-      -webkit-mask-image: none;
-      mask-image: none;
+      background: url('./app/workspace-industrial.webp') 59% 46% / cover no-repeat;
+      -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 32%, rgba(0, 0, 0, .72) 48%, rgba(0, 0, 0, .28) 65%, transparent 80%, transparent 100%);
+      mask-image: linear-gradient(to bottom, #000 0%, #000 32%, rgba(0, 0, 0, .72) 48%, rgba(0, 0, 0, .28) 65%, transparent 80%, transparent 100%);
     }
     .hero-photo::after {
-      background: #06142B;
+      background: linear-gradient(90deg, rgba(3, 22, 49, .97) 0%, rgba(3, 25, 56, .88) 39%, rgba(3, 28, 60, .38) 76%, rgba(3, 22, 49, .2) 100%);
     }
     .workspace-hero::before {
       display: none;
