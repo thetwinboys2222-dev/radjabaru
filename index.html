@@ -60,12 +60,21 @@
       margin-left: calc(50% - 50vw);
       overflow: hidden;
       background-color: var(--navy);
-      background-image:
-        linear-gradient(90deg, rgba(3, 22, 49, .97) 0%, rgba(3, 25, 56, .88) 39%, rgba(3, 28, 60, .38) 76%, rgba(3, 22, 49, .2) 100%),
-        linear-gradient(0deg, var(--navy) 0%, rgba(4, 24, 51, .04) 42%),
-        url('./app/workspace-industrial.webp');
-      background-position: center, center, 59% 46%;
-      background-size: cover;
+    }
+    .hero-photo {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      background: url('./app/workspace-industrial.webp') 59% 46% / cover no-repeat;
+      -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 58%, transparent 100%);
+      mask-image: linear-gradient(to bottom, #000 0%, #000 58%, transparent 100%);
+    }
+    .hero-photo::after {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, rgba(3, 22, 49, .97) 0%, rgba(3, 25, 56, .88) 39%, rgba(3, 28, 60, .38) 76%, rgba(3, 22, 49, .2) 100%);
+      content: '';
+      pointer-events: none;
     }
     .workspace-hero::before {
       position: absolute;
@@ -253,7 +262,8 @@
 
     @media (max-width: 760px) {
       .shell { padding: 0 20px 22px; }
-      .workspace-hero { min-height: 340px; background-position: center, center, 62% 43%; }
+      .workspace-hero { min-height: 340px; }
+      .hero-photo { background-position: 62% 43%; }
       .workspace-topbar { padding: 25px 22px 0; }
       .brand-logo { width: min(190px, 57vw); }
       .brand-caption { font-size: 9px; letter-spacing: .17em; }
@@ -304,6 +314,7 @@
 <body>
   <main class="shell">
     <section class="workspace-hero" aria-labelledby="page-title">
+      <div class="hero-photo" aria-hidden="true"></div>
       <header class="workspace-topbar">
         <a class="brand" href="./" aria-label="Radja Production beranda">
           <img class="brand-logo" src="./payroll/LOGORD2.png" alt="Radja Production">
