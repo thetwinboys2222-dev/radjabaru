@@ -162,7 +162,23 @@
       pointer-events: none;
     }
     .hero-transition-fill { fill: var(--navy); }
-    .hero-transition-contour { fill: none; stroke: var(--orange); stroke-width: 5; vector-effect: non-scaling-stroke; }
+    .hero-transition-accent {
+      fill: none;
+      stroke: #4da5ff;
+      stroke-width: 2.5;
+      stroke-linecap: round;
+      opacity: .52;
+      vector-effect: non-scaling-stroke;
+    }
+    .hero-transition-contour {
+      fill: none;
+      stroke: var(--orange);
+      stroke-width: 5;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      vector-effect: non-scaling-stroke;
+      filter: drop-shadow(0 2px 6px rgba(255, 173, 47, .18));
+    }
 
     .dashboard-content { position: relative; z-index: 2; width: min(100%, 1100px); margin: -6px auto 0; }
     .section-intro {
@@ -325,9 +341,10 @@
         <h1 id="page-title"><span>RADJA</span><strong>PRODUCTION</strong></h1>
         <p class="hero-description">Pilih ruang kerja yang Anda perlukan untuk mengelola stok, payroll, input produksi, dan pesanan harian.</p>
       </div>
-      <svg class="hero-transition" viewBox="0 -50 1440 210" preserveAspectRatio="none" aria-hidden="true">
-        <path class="hero-transition-fill" d="M0 68 C210 74 350 110 550 84 C760 57 900 32 1090 47 C1190 56 1220 145 1320 118 C1395 98 1400 22 1440 -42 V160 H0 Z"/>
-        <path class="hero-transition-contour" d="M0 68 C210 74 350 110 550 84 C760 57 900 32 1090 47 C1190 56 1220 145 1320 118 C1395 98 1400 22 1440 -42"/>
+      <svg class="hero-transition" viewBox="0 0 1440 180" preserveAspectRatio="none" aria-hidden="true">
+        <path class="hero-transition-fill" d="M0 72 C155 80 220 105 365 101 C505 97 535 72 690 74 C845 76 910 118 1055 104 C1195 91 1250 66 1357 76 C1394 80 1422 88 1440 92 V180 H0 Z"/>
+        <path class="hero-transition-accent" d="M0 57 C155 65 225 90 370 87 C515 84 548 59 700 61 C850 63 918 106 1062 92 C1200 79 1255 54 1362 64 C1398 68 1424 76 1440 80"/>
+        <path class="hero-transition-contour" d="M0 72 C155 80 220 105 365 101 C505 97 535 72 690 74 C845 76 910 118 1055 104 C1195 91 1250 66 1357 76 C1394 80 1422 88 1440 92"/>
       </svg>
     </section>
 
