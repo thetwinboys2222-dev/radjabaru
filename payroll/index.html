@@ -8331,6 +8331,9 @@ window.simpanPegawai = async () => {
         subbagian: '',
         waktu: sbTimestamp(),
       });
+      MASTER.pegawai.push(nama);
+      MASTER.pegawai.sort((a, b) => String(a).localeCompare(String(b), 'id'));
+      MASTER.pegawaiData[nama] = { bagian, subbagian: '', kelompok_form };
       showToast('✅ Pegawai ditambahkan!');
       const dd = $('set_peg_dropdown');
       const opt = document.createElement('option');
@@ -8338,12 +8341,10 @@ window.simpanPegawai = async () => {
       opt.textContent = nama;
       const setelah = [...dd.options].find((o) => o.value && o.value > nama);
       setelah ? dd.insertBefore(opt, setelah) : dd.appendChild(opt);
-      dd.value = '';
+      dd.value = nama;
       _renderPegawaiDropdown();
       $('set_peg_nama').value = '';
-      $('set_peg_bagian_ro').textContent = '—';
-      _pegMode = 'select';
-      _applyPegMode();
+      window.onPilihPegawai();
     } catch (e) {
       showToast('❌ Gagal: ' + e.message);
     } finally {
@@ -8369,12 +8370,9 @@ window.simpanPegawai = async () => {
     showLoading('Menyimpan...');
     try {
       await sbUpdate(sbDoc(db, COL.master, docId), { bagian, kelompok_form, subbagian });
+      MASTER.pegawaiData[nama] = { bagian, subbagian, kelompok_form };
       showToast('✅ Data pegawai diupdate!');
-      $('set_peg_dropdown').value = '';
-      _renderPegawaiDropdown();
-      $('set_peg_bagian_ro').textContent = '—';
-      _pegMode = 'select';
-      _applyPegMode();
+      window.onPilihPegawai();
     } catch (e) {
       showToast('❌ Gagal: ' + e.message);
     } finally {
