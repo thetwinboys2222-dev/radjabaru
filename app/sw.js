@@ -1,4 +1,4 @@
-const CACHE_NAME = 'radja-owner-v8.6';
+const CACHE_NAME = 'radja-owner-v8.7';
 const APP_SHELL = [
   './',
   './index.html',

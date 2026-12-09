@@ -620,6 +620,10 @@
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', async () => {
         try {
+          const hadServiceWorkerController = Boolean(navigator.serviceWorker.controller);
+          if (hadServiceWorkerController) {
+            navigator.serviceWorker.addEventListener('controllerchange', () => location.reload(), { once: true });
+          }
           const reg = await navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' });
           const banner = $('updateBanner');
 
@@ -648,7 +652,6 @@
             const sw = reg.waiting;
             if (sw) {
               sw.postMessage('SKIP_WAITING');
-              navigator.serviceWorker.addEventListener('controllerchange', () => location.reload());
             } else {
               location.reload();
             }
