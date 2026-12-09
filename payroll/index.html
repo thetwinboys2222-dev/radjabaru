@@ -7730,18 +7730,19 @@ window.bukaBayar = () => {
 };
 
 window.tutupPopupBayar = () => {
+  const popup = $('bayarPopup');
   const sheet = $('bayarSheet');
-  if (sheet) {
+  if (popup && sheet) {
     sheet.style.willChange = 'transform';
     sheet.style.transform = 'translateY(100%)';
     setTimeout(() => {
-      window.popup.style.display = 'none';
-      window.popup.classList.remove('active');
+      popup.style.display = 'none';
+      popup.classList.remove('active');
       sheet.style.transform = '';
       sheet.style.willChange = 'auto';
     }, 250);
   } else {
-    window.tutupPopup('pinjamanPopup');
+    window.tutupPopup('bayarPopup');
   }
 };
 
