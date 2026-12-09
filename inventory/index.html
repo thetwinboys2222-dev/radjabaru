@@ -3695,7 +3695,9 @@ END $$;</textarea>
     // 1) proses aplikasi selesai, DAN
     // 2) minimum waktu animasi sudah terpenuhi.
     // =========================================================
-    const APP_LOADING_MIN_MS = 3200;
+    // Sama seperti Payroll: tampilkan aplikasi segera setelah dashboard awal siap.
+    // Pekerjaan non-esensial tetap berjalan di latar belakang setelah overlay ditutup.
+    const APP_LOADING_MIN_MS = 700;
     window._appLoadingStartedAt = performance.now();
     window._appReady = false;
     window._appLoadingHideRequested = false;
@@ -3777,30 +3779,31 @@ END $$;</textarea>
         }));
 
         setLoadingStatus('MENYIAPKAN TAMPILAN...', 80);
-        // Ditunggu penuh (await) — termasuk render dashboard stok & riwayat yang
-        // sebelumnya ditunda via setTimeout — supaya saat overlay ditutup, halaman
-        // pertama yang dilihat user SUDAH benar-benar terisi, bukan skeleton kosong.
-        // _bgImagesPreloadPromise ditunggu di sini juga (sudah mulai fetch dari awal,
-        // paralel dengan muatSemuaData, jadi biasanya sudah selesai duluan) — supaya
-        // SEMUA background tab sudah ada di cache sebelum overlay hilang, tidak ada
-        // lagi tab yang "gambar background-nya masih ngeload" pas pertama dibuka.
+        // Render dashboard awal tetap ditunggu agar layar pertama tidak kosong.
+        // Preload background tab lain tidak lagi menahan layar awal; prosesnya sudah
+        // dimulai paralel dan akan selesai di cache saat tab tersebut dibuka.
         RPPerformance.start('startup.ui');
-        await Promise.all([initUI(), _bgImagesPreloadPromise]);
+        await initUI();
         RPPerformance.log(RPPerformance.end('startup.ui', {
             domNodes: document.getElementsByTagName('*').length
         }));
 
-        // Realtime dan notifikasi langsung disiapkan sebelum loading ditutup.
+        // Realtime dipasang sebelum loading ditutup agar perubahan berikutnya tetap
+        // tersinkron, tetapi notifikasi dan FCM tidak menghambat tampilan awal.
         setLoadingStatus('MENYIAPKAN NOTIFIKASI...', 95);
         initRealtimeSync();
-        await initPesananNotif();
-        initFcmPush(); // daftar token FCM di belakang layar saat first open
-        refreshFcmTokenIfNeeded(); // cek & recover token tiap app di-reload (jaga-jaga kalau token hilang)
 
-        // App sudah siap sepenuhnya di belakang layar. Overlay baru boleh
-        // ditutup setelah durasi minimum animasi terpenuhi.
+        // App sudah siap ditampilkan. Background image, notifikasi, dan FCM
+        // dilanjutkan di belakang layar setelah overlay ditutup.
         finishInitialLoading();
         RPPerformance.log(RPPerformance.end('startup.total'));
+
+        _bgImagesPreloadPromise.catch(() => {});
+        Promise.resolve().then(async function() {
+            try { await initPesananNotif(); } catch (e) { console.warn('Notifikasi pesanan ditunda:', e.message); }
+            try { initFcmPush(); } catch (e) { console.warn('FCM ditunda:', e.message); }
+            try { refreshFcmTokenIfNeeded(); } catch (e) { console.warn('Refresh FCM ditunda:', e.message); }
+        });
     }
 
     // ==================== INISIALISASI APP ====================
