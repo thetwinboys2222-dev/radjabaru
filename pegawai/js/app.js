@@ -177,13 +177,23 @@ function _prodStageKey(value) {
   return LINKED_PRODUCTION_SECTIONS.find((stage) => parts.includes(stage)) || '';
 }
 function _currentLinkedStage() {
-  return _prodStageKey((MASTER.pegawaiData[$('p_nama')?.value] || {}).bagian || '');
+  const section = _currentEmployeeSection();
+  return (
+    _prodStageKey(section) ||
+    (['primary', 'secondary'].includes(_currentFormGroup()) ? section : '')
+  );
 }
 function _stageIsSecondary(stage) {
-  return SECONDARY_PRODUCTION_STAGES.includes(String(stage || '').toLowerCase());
+  return (
+    _currentFormGroup() === 'secondary' ||
+    SECONDARY_PRODUCTION_STAGES.includes(String(stage || '').toLowerCase())
+  );
 }
 function _stageIsPrimary(stage = _currentLinkedStage()) {
-  return PRIMARY_PRODUCTION_STAGES.includes(String(stage || '').toLowerCase());
+  return (
+    _currentFormGroup() === 'primary' ||
+    PRIMARY_PRODUCTION_STAGES.includes(String(stage || '').toLowerCase())
+  );
 }
 function _isMaklunSource(role = _prodRole()) {
   if (role === 'jahit') return $('prod_source')?.value === 'maklun';
@@ -199,8 +209,15 @@ function _currentEmployeeSection() {
     .toLowerCase()
     .trim();
 }
+function _currentFormGroup() {
+  const selected = String(
+    (MASTER.pegawaiData[$('p_nama')?.value] || {}).kelompok_form || '',
+  ).toLowerCase();
+  return ['cutting', 'primary', 'secondary', 'packing'].includes(selected) ? selected : '';
+}
 function _isPackingStockSection() {
   const section = _currentEmployeeSection();
+  if (_currentFormGroup()) return _currentFormGroup() === 'packing' && section === 'packing';
   return PACKING_STOCK_SECTIONS.some((name) => section === name || section.includes(name));
 }
 function _maklunQty(role = _prodRole()) {
@@ -256,6 +273,10 @@ function _linkedBatchRemaining(batch) {
 }
 function _prodRole() {
   const bagian = String((MASTER.pegawaiData[$('p_nama')?.value] || {}).bagian || '').toLowerCase();
+  const group = _currentFormGroup();
+  if (group === 'cutting') return 'cutting';
+  if (group === 'packing') return 'packing';
+  if (group === 'primary' || group === 'secondary') return 'linked';
   if (bagian.includes('cut')) return 'cutting';
   if (bagian.includes('jahit') || bagian.includes('sew')) return 'jahit';
   if (PACKING_FORM_SECTIONS.some((x) => bagian.includes(x))) return 'packing';
@@ -1881,7 +1902,11 @@ function initMaster() {
         const data = r.data || {};
         if (data.type === 'pegawai') {
           m.pegawai.push(data.nama);
-          m.pegawaiData[data.nama] = { bagian: data.bagian || '', subbagian: data.subbagian || '' };
+          m.pegawaiData[data.nama] = {
+            bagian: data.bagian || '',
+            subbagian: data.subbagian || '',
+            kelompok_form: data.kelompok_form || '',
+          };
         }
         if (data.type === 'device_lock' && data.device === DEVICE_ID) {
           deviceLockId = r.id;

@@ -19,6 +19,12 @@ const COL = {
   pinjaman: 'payroll_pinjaman',
   bayar: 'payroll_bayar',
 };
+const PRODUCTION_FORM_GROUPS = [
+  { value: 'cutting', label: 'Cutting' },
+  { value: 'primary', label: 'Primary' },
+  { value: 'secondary', label: 'Secondary' },
+  { value: 'packing', label: 'Packing' },
+];
 
 // ====================================================================
 // SUPABASE HELPER FUNCTIONS
@@ -753,7 +759,11 @@ function initMasterListener() {
         }
         if (data.type === 'pegawai') {
           m.pegawai.push(data.nama);
-          m.pegawaiData[data.nama] = { bagian: data.bagian || '', subbagian: data.subbagian || '' };
+          m.pegawaiData[data.nama] = {
+            bagian: data.bagian || '',
+            subbagian: data.subbagian || '',
+            kelompok_form: data.kelompok_form || '',
+          };
         }
         if (data.type === 'bagian') m.bagian.push(data.nama);
         if (data.type === 'jenisPinjaman') m.jenisPinjaman.push(data.nama);
@@ -3376,6 +3386,8 @@ function _applyPegMode() {
   $('btnBatalTambahPeg').style.display = isTambah ? 'flex' : 'none';
   $('set_peg_bagian_ro').style.display = isSelect ? 'flex' : 'none';
   $('set_peg_bagian').style.display = isSelect ? 'none' : '';
+  $('set_peg_kelompok_ro').style.display = isSelect ? 'flex' : 'none';
+  $('set_peg_kelompok').style.display = isSelect ? 'none' : '';
   $('btnEditPeg').style.display = isSelect ? 'flex' : 'none';
   $('spacerEditPeg').style.display = isEdit || isTambah ? 'block' : 'none';
   $('pegRowHapusSave').style.display = isSelect ? 'none' : isEdit ? 'grid' : 'none';
@@ -3393,11 +3405,14 @@ window.onPilihPegawai = () => {
   _renderPegawaiDropdown();
   if (!nama) {
     $('set_peg_bagian_ro').textContent = '—';
+    $('set_peg_kelompok_ro').textContent = '—';
     $('pegRowHapusSave').style.display = 'none';
     return;
   }
   const d = MASTER.pegawaiData[nama] || {};
   $('set_peg_bagian_ro').textContent = d.bagian || '—';
+  $('set_peg_kelompok_ro').textContent =
+    PRODUCTION_FORM_GROUPS.find((x) => x.value === d.kelompok_form)?.label || '—';
   _pegMode = 'select';
   _applyPegMode();
 };
@@ -3406,6 +3421,7 @@ window.modeTambahPeg = () => {
   _pegMode = 'tambah';
   $('set_peg_nama').value = '';
   resetSelect('set_peg_bagian', MASTER.bagian, '-- Pilih Bagian --', false);
+  $('set_peg_kelompok').value = '';
   setDis('btnSimpanPegawaiBaru', true);
   _applyPegMode();
   setTimeout(() => $('set_peg_nama').focus(), 80);
@@ -3416,6 +3432,7 @@ window.modeSelectPeg = () => {
   $('set_peg_dropdown').value = '';
   _renderPegawaiDropdown();
   $('set_peg_bagian_ro').textContent = '—';
+  $('set_peg_kelompok_ro').textContent = '—';
   _applyPegMode();
 };
 
@@ -3426,6 +3443,7 @@ window.modeEditPeg = () => {
   _pegMode = 'edit';
   resetSelect('set_peg_bagian', MASTER.bagian, '-- Pilih Bagian --', false);
   $('set_peg_bagian').value = d.bagian || '';
+  $('set_peg_kelompok').value = d.kelompok_form || '';
   setDis('btnSimpanPegawai', false);
   _applyPegMode();
 };
@@ -3446,8 +3464,9 @@ window.simpanPegawai = async () => {
   if (_pegMode === 'tambah') {
     const nama = $('set_peg_nama').value.trim().toUpperCase();
     const bagian = $('set_peg_bagian').value;
-    if (!nama || !bagian) {
-      showToast('⚠ Nama & Bagian wajib diisi!');
+    const kelompok_form = $('set_peg_kelompok').value;
+    if (!nama || !bagian || !kelompok_form) {
+      showToast('⚠ Nama, Bagian, dan Kelompok Form wajib diisi!');
       return;
     }
     if (MASTER.pegawai.includes(nama)) {
@@ -3460,6 +3479,7 @@ window.simpanPegawai = async () => {
         type: 'pegawai',
         nama,
         bagian,
+        kelompok_form,
         subbagian: '',
         waktu: sbTimestamp(),
       });
@@ -3484,12 +3504,13 @@ window.simpanPegawai = async () => {
   } else if (_pegMode === 'edit') {
     const nama = $('set_peg_dropdown').value;
     const bagian = $('set_peg_bagian').value;
+    const kelompok_form = $('set_peg_kelompok').value;
     const subbagian =
       MASTER.pegawaiData[nama] && MASTER.pegawaiData[nama].subbagian
         ? MASTER.pegawaiData[nama].subbagian
         : '';
-    if (!nama || !bagian) {
-      showToast('⚠ Pilih pegawai & bagian!');
+    if (!nama || !bagian || !kelompok_form) {
+      showToast('⚠ Pilih pegawai, bagian, dan kelompok form!');
       return;
     }
     const docId = _masterDocIds['pegawai|' + nama];
@@ -3499,7 +3520,7 @@ window.simpanPegawai = async () => {
     }
     showLoading('Menyimpan...');
     try {
-      await sbUpdate(sbDoc(db, COL.master, docId), { bagian, subbagian });
+      await sbUpdate(sbDoc(db, COL.master, docId), { bagian, kelompok_form, subbagian });
       showToast('✅ Data pegawai diupdate!');
       $('set_peg_dropdown').value = '';
       _renderPegawaiDropdown();
@@ -3520,6 +3541,7 @@ window.clearFormPegawai = () => {
   _renderPegawaiDropdown();
   $('set_peg_nama').value = '';
   $('set_peg_bagian_ro').textContent = '—';
+  $('set_peg_kelompok_ro').textContent = '—';
   _applyPegMode();
 };
 
