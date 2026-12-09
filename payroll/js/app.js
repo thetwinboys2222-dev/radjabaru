@@ -1733,9 +1733,22 @@ async function _setPegawaiInputStatus(status) {
 // begitu mereka pilih nama pertama kali. Karena tersimpan di server
 // (bukan cuma localStorage), admin bisa lihat & buka kuncinya dari sini
 // meski beda perangkat dengan HP pegawai tsb.
+let _deviceLockListOpen = true;
+window.toggleDeviceLockList = () => {
+  _deviceLockListOpen = !_deviceLockListOpen;
+  const wrap = $('deviceLockList');
+  const toggle = $('deviceLockListToggle');
+  const icon = $('deviceLockListToggleIcon');
+  if (wrap) wrap.style.display = _deviceLockListOpen ? 'flex' : 'none';
+  if (toggle) toggle.setAttribute('aria-expanded', String(_deviceLockListOpen));
+  if (icon) {
+    icon.className = `fa-solid fa-chevron-${_deviceLockListOpen ? 'up' : 'down'}`;
+  }
+};
 function _renderDeviceLockList() {
   const wrap = $('deviceLockList');
   if (!wrap) return;
+  wrap.style.display = _deviceLockListOpen ? 'flex' : 'none';
   const list = MASTER.deviceLocks || [];
   if (!list.length) {
     wrap.innerHTML =
