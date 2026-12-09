@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
+<script>window.__radjaDebugLog = window.__radjaDebugLog || function () {}; window.__radjaDebugDebug = window.__radjaDebugDebug || function () {};</script>
     <meta charset="UTF-8">
     <style>:root{
 --rp-card-bg:rgba(10,28,56,.85);--rp-card-border:rgba(118,153,201,.22);--rp-card-radius:14px;--rp-card-lunas-bg:rgba(34,197,94,.07);--rp-card-lunas-border:rgba(34,197,94,.40);--rp-card-kredit-bg:rgba(255,140,0,.08);--rp-card-kredit-border:rgba(255,140,0,.42);--rp-card-retur-bg:rgba(239,68,68,.07);--rp-card-retur-border:rgba(239,68,68,.40);}
@@ -1369,7 +1370,7 @@ html, body { background: #ffffff !important; }}</style>
             window.addEventListener('load', () => {
                 navigator.serviceWorker.register('./service-worker.js', { updateViaCache: 'none' })
                     .then(reg => {
-                        console.log('✅ SW registered:', reg.scope);
+                        window.__radjaDebugLog('✅ SW registered:', reg.scope);
                         _swRegistrationGlobal = reg;
                         reg.update().catch(() => {});
                         if (reg.waiting && navigator.serviceWorker.controller) {
@@ -1401,7 +1402,7 @@ html, body { background: #ffffff !important; }}</style>
                         // Cek update berkala tiap 15 menit selama app dibuka terus
                         setInterval(() => reg.update().catch(() => {}), 15 * 60 * 1000);
                     })
-                    .catch(err => console.log('❌ SW error:', err));
+                    .catch(err => window.__radjaDebugLog('❌ SW error:', err));
 
                 // Setelah SW baru ambil alih kontrol (setelah SKIP_WAITING), reload sekali biar app pakai versi baru.
                 // PENTING: controllerchange JUGA ikut terpicu di KUNJUNGAN PERTAMA — begitu SW yang baru
@@ -3612,7 +3613,7 @@ END $$;</textarea>
             });
             _stockVariantServer = map;
             if (typeof _invalidateStokItemCache === 'function') _invalidateStokItemCache();
-            console.log('[Stock] rp_get_stock_by_variant loaded:', map.size, 'variants');
+            window.__radjaDebugLog('[Stock] rp_get_stock_by_variant loaded:', map.size, 'variants');
         } catch (e) {
             _stockVariantServer = null;
             console.warn('[Stock] rp_get_stock_by_variant belum tersedia, pakai hitung lokal:', e.message);
@@ -4582,7 +4583,7 @@ async function fetchBayarSebagianData() {
             // panggilan speak() yang bertumpukan saling membatalkan (utterance pertama
             // langsung error sebelum sempat bunyi). Cukup abaikan panggilan susulan ini.
             if (!_isRetry && (_speakInProgress || speechSynthesis.speaking || speechSynthesis.pending)) {
-                console.log('[Suara Pesanan] Masih ada ucapan berjalan, panggilan baru diabaikan (mencegah tabrakan).');
+                window.__radjaDebugLog('[Suara Pesanan] Masih ada ucapan berjalan, panggilan baru diabaikan (mencegah tabrakan).');
                 return;
             }
             const alarmToken = _pesananAlarmStopToken;
@@ -4608,10 +4609,10 @@ async function fetchBayarSebagianData() {
             // manusia — lebih baik daripada beep).
             utter.onstart = () => {
                 _settled = true;
-                console.log('[Suara Pesanan] Mulai bicara...' + (_isRetry ? ' (pakai suara default, id-ID tidak tersedia)' : ''));
+                window.__radjaDebugLog('[Suara Pesanan] Mulai bicara...' + (_isRetry ? ' (pakai suara default, id-ID tidak tersedia)' : ''));
                 if (typeof showToast === 'function') showToast('🔊 Suara notifikasi jalan' + (_isRetry ? ' (suara default)' : ' (id-ID)'));
             };
-            utter.onend = () => { _speakInProgress = false; console.log('[Suara Pesanan] Selesai.'); };
+            utter.onend = () => { _speakInProgress = false; window.__radjaDebugLog('[Suara Pesanan] Selesai.'); };
             utter.onerror = (ev) => {
                 _settled = true;
                 _speakInProgress = false;
@@ -5273,12 +5274,12 @@ async function fetchBayarSebagianData() {
     // supaya tidak dihitung/diucapkan dua kali untuk order yang sama.
     const _pesananProcessedIds = new Set();
     function onPesananRealtimeChange(payload) {
-        console.log('[Pesanan RT] event diterima:', payload.eventType, payload.new || payload.old);
+        window.__radjaDebugLog('[Pesanan RT] event diterima:', payload.eventType, payload.new || payload.old);
         const row = payload.new || {}, oldRow = payload.old || {};
         if (payload.eventType === 'INSERT') {
             if (row.id != null) {
                 if (_pesananProcessedIds.has(row.id)) {
-                    console.log('[Pesanan RT] Order id', row.id, 'sudah pernah diproses, event dobel diabaikan.');
+                    window.__radjaDebugLog('[Pesanan RT] Order id', row.id, 'sudah pernah diproses, event dobel diabaikan.');
                     return;
                 }
                 _pesananProcessedIds.add(row.id);
@@ -5412,7 +5413,7 @@ async function fetchBayarSebagianData() {
                     updated_at: new Date().toISOString(),
                 });
                 if (error) console.warn('[FCM Push] Gagal simpan token ke Supabase:', error.message);
-                else console.log('[FCM Push] Token terdaftar, push notification (WA-style) aktif.');
+                else window.__radjaDebugLog('[FCM Push] Token terdaftar, push notification (WA-style) aktif.');
             }
 
             // Kalau app SEDANG dibuka/foreground pas push masuk, browser TIDAK otomatis
@@ -5420,7 +5421,7 @@ async function fetchBayarSebagianData() {
             // lewat jalur yang sama dengan notifikasi in-app biasa supaya tidak dobel dengan
             // toast/alarm yang sudah dipicu oleh event Realtime.
             messaging.onMessage((payload) => {
-                console.log('[FCM Push] Pesan diterima saat app terbuka:', payload);
+                window.__radjaDebugLog('[FCM Push] Pesan diterima saat app terbuka:', payload);
             });
         } catch (e) {
             console.warn('[FCM Push] Gagal setup push notification:', e.message);
@@ -5457,7 +5458,7 @@ async function fetchBayarSebagianData() {
             const swReg = await navigator.serviceWorker.ready;
             const token = await messaging.getToken({ vapidKey: FCM_VAPID_KEY, serviceWorkerRegistration: swReg });
             if (!token) {
-                console.log('[FCM Refresh] Tidak dapat token (user mungkin belum kasih izin notifikasi).');
+                window.__radjaDebugLog('[FCM Refresh] Tidak dapat token (user mungkin belum kasih izin notifikasi).');
                 return;
             }
 
@@ -5477,7 +5478,7 @@ async function fetchBayarSebagianData() {
 
             // Kalau token SUDAH ada, jangan upsert ulang (sudah terdaftar sebelumnya)
             if (data && data.id) {
-                console.log('[FCM Refresh] Token sudah terdaftar, tidak perlu refresh.');
+                window.__radjaDebugLog('[FCM Refresh] Token sudah terdaftar, tidak perlu refresh.');
                 return;
             }
 
@@ -5491,7 +5492,7 @@ async function fetchBayarSebagianData() {
             if (upsertError) {
                 console.warn('[FCM Refresh] Gagal re-register token:', upsertError.message);
             } else {
-                console.log('[FCM Refresh] Token di-recover & ter-register ulang.');
+                window.__radjaDebugLog('[FCM Refresh] Token di-recover & ter-register ulang.');
             }
         } catch (e) {
             // Jangan crash app, cukup log warning
@@ -5704,7 +5705,7 @@ async function fetchBayarSebagianData() {
         ch = ch.on('postgres_changes', { event: '*', schema: 'public', table: PESANAN_TABLE }, onPesananRealtimeChange);
         ch.subscribe((status) => {
             if (status === 'SUBSCRIBED') {
-                console.log('✅ Realtime sync aktif');
+                window.__radjaDebugLog('✅ Realtime sync aktif');
                 _realtimeIsConnected = true;
                 // Konek sukses: reset backoff & bersihkan jadwal reconnect yang mungkin masih tertunda
                 _realtimeReconnectDelay = 1000;
@@ -6112,25 +6113,25 @@ async function fetchBayarSebagianData() {
     // stok input yang seharusnya sama).
     window.debugCekStok = function(modelSubstr) {
         const needle = (modelSubstr || '').toUpperCase();
-        console.log('%c=== RIWAYAT INPUT (masuk/retur) ===', 'color:#ff8c00;font-weight:bold;');
+        window.__radjaDebugLog('%c=== RIWAYAT INPUT (masuk/retur) ===', 'color:#ff8c00;font-weight:bold;');
         appData.riwayatInput.forEach(d => {
             if (!(d.model || '').toUpperCase().includes(needle)) return;
             d.items.forEach(item => {
-                console.log(
+                window.__radjaDebugLog(
                     `[INPUT #${d.id}] mode=${JSON.stringify(d.mode)} brand=${JSON.stringify(d.brand)} model=${JSON.stringify(d.model)} warna=${JSON.stringify(item.warna)} ukuran=${JSON.stringify(item.ukuran)} qty=${item.qty}`
                 );
             });
         });
-        console.log('%c=== RIWAYAT TRANSAKSI (keluar) ===', 'color:#ff8c00;font-weight:bold;');
+        window.__radjaDebugLog('%c=== RIWAYAT TRANSAKSI (keluar) ===', 'color:#ff8c00;font-weight:bold;');
         appData.riwayatTransaksi.forEach(d => {
             if (!(d.model || '').toUpperCase().includes(needle)) return;
             d.items.forEach(item => {
-                console.log(
+                window.__radjaDebugLog(
                     `[TRX #${d.id}] brand=${JSON.stringify(d.brand)} model=${JSON.stringify(d.model)} warna=${JSON.stringify(item.warna)} ukuran=${JSON.stringify(item.ukuran)} qty=${item.qty}`
                 );
             });
         });
-        console.log('%c=== GROUPING KEY (trim+uppercase) — kalau ada 2+ key mirip tapi beda, itu penyebabnya ===', 'color:#ff8c00;font-weight:bold;');
+        window.__radjaDebugLog('%c=== GROUPING KEY (trim+uppercase) — kalau ada 2+ key mirip tapi beda, itu penyebabnya ===', 'color:#ff8c00;font-weight:bold;');
         const groups = {};
         appData.riwayatInput.forEach(d => {
             if (!(d.model || '').toUpperCase().includes(needle)) return;
@@ -6147,7 +6148,7 @@ async function fetchBayarSebagianData() {
             });
         });
         console.table(groups);
-        console.log('%cKalau brand di atas TIDAK ADA di daftar master brand kamu saat ini (misal brand pernah di-rename), baris itu akan DIABAIKAN TOTAL oleh hitungan stok per-brand — cek juga masterData.brand:', 'color:#ff8c00;font-weight:bold;', JSON.parse(JSON.stringify(masterData.brand)));
+        window.__radjaDebugLog('%cKalau brand di atas TIDAK ADA di daftar master brand kamu saat ini (misal brand pernah di-rename), baris itu akan DIABAIKAN TOTAL oleh hitungan stok per-brand — cek juga masterData.brand:', 'color:#ff8c00;font-weight:bold;', JSON.parse(JSON.stringify(masterData.brand)));
     };
 
     // ==================== STOK DASHBOARD (FIXED CASE & SPACE INSENSITIVE) ====================
@@ -15128,7 +15129,7 @@ function updateSSK(tab, rowId) {
                             // (lihat file fix_sequences.sql) untuk menyamakan sequence ke MAX(id) tiap tabel.
                             try {
                                 await maintenanceRepository.syncSequences();
-                                console.log('✓ Sequence id berhasil disinkronkan setelah restore');
+                                window.__radjaDebugLog('✓ Sequence id berhasil disinkronkan setelah restore');
                             } catch (seqEx) {
                                 console.error('❌ CRITICAL: Gagal sinkronkan sequence id setelah restore:', seqEx.message);
                                 console.error('Stack trace:', seqEx.stack);

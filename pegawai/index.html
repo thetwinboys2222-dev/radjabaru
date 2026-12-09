@@ -1,6 +1,38 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
+<script id="inline-handler-runtime">
+  (function () {
+    window.__radjaDebugLog = window.__radjaDebugLog || function () {};
+    window.__radjaDebugDebug = window.__radjaDebugDebug || function () {};
+    function runInlineHandler(element, eventName, event) {
+      var code = element.getAttribute('data-inline-' + eventName);
+      if (!code) return;
+      var result = Function('event', code).call(element, event);
+      if (result === false) {
+        event.preventDefault();
+        event.stopPropagation();
+      }
+    }
+    function delegatedHandler(event) {
+      var target = event.target;
+      if (!target || !target.closest) return;
+      var element = target.closest('[data-inline-' + event.type + ']');
+      if (element) runInlineHandler(element, event.type, event);
+    }
+    ['click', 'change', 'input', 'keydown', 'submit', 'mouseover', 'mouseout'].forEach(function (eventName) {
+      document.addEventListener(eventName, delegatedHandler);
+    });
+    ['load', 'error'].forEach(function (eventName) {
+      window.addEventListener(eventName, function (event) {
+        var element = event.target;
+        if (element && element.getAttribute && element.hasAttribute('data-inline-' + eventName)) {
+          runInlineHandler(element, eventName, event);
+        }
+      }, true);
+    });
+  })();
+</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Input Data — Radja Production</title>
@@ -15,9 +47,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
-<link rel="preload" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" as="style" onload="this.onload=null;this.rel='stylesheet'">
+<link rel="preload" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" as="style" data-inline-load="this.onload=null;this.rel=&#x27;stylesheet&#x27;">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"></noscript>
-<link rel="preload" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
+<link rel="preload" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" as="style" data-inline-load="this.onload=null;this.rel=&#x27;stylesheet&#x27;">
 <noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"></noscript>
 <style>
   :root{
@@ -756,7 +788,7 @@
     </div>
     <span class="loading-text" id="loadingText">MEMUAT DATA...</span>
     <div class="loading-progress" aria-hidden="true"></div>
-    <button class="loading-retry" id="loadingRetryBtn" onclick="location.reload()">Coba Lagi</button>
+    <button class="loading-retry" id="loadingRetryBtn" data-inline-click="location.reload()">Coba Lagi</button>
   </div>
 </div>
 
@@ -790,7 +822,7 @@
         </div>
         <div class="hdr-stat-label">Total Item</div>
       </div>
-      <div class="hdr-stat hdr-stat-b hdr-stat-clickable" id="hdrStatKotor" onclick="bukaDetailPendapatan()">
+      <div class="hdr-stat hdr-stat-b hdr-stat-clickable" id="hdrStatKotor" data-inline-click="bukaDetailPendapatan()">
         <div class="hdr-stat-top">
           <div class="hdr-stat-icon"><i class="fa-solid fa-sack-dollar"></i></div>
           <div class="hdr-stat-val" id="hdrTotalQty">Rp 0</div>
@@ -805,8 +837,8 @@
 
     <!-- TAB BAR -->
     <div class="tab-bar">
-      <button class="tab-btn active" id="tabBtn1" onclick="switchTab(1)"><i class="fa-solid fa-pen-to-square"></i> Input Data</button>
-      <button class="tab-btn" id="tabBtn2" onclick="switchTab(2)"><i class="fa-solid fa-clock-rotate-left"></i> Riwayat Minggu Ini</button>
+      <button class="tab-btn active" id="tabBtn1" data-inline-click="switchTab(1)"><i class="fa-solid fa-pen-to-square"></i> Input Data</button>
+      <button class="tab-btn" id="tabBtn2" data-inline-click="switchTab(2)"><i class="fa-solid fa-clock-rotate-left"></i> Riwayat Minggu Ini</button>
     </div>
 
     <!-- TAB 1: INPUT DATA -->
@@ -830,10 +862,10 @@
       <div class="field-group">
         <label class="card-label" id="p_namaLabel" for="p_namaPickerTrigger">1 · Siapa yang mengerjakan?</label>
         <div class="pegawai-row">
-          <select class="f-input" id="p_nama" onchange="onGantiNama()" aria-hidden="true" tabindex="-1" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;">
+          <select class="f-input" id="p_nama" data-inline-change="onGantiNama()" aria-hidden="true" tabindex="-1" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;">
             <option value="" class="f-placeholder">-- pilih nama kamu --</option>
           </select>
-          <button type="button" class="f-input employee-picker-trigger" id="p_namaPickerTrigger" onclick="openEmployeePicker()" aria-labelledby="p_namaLabel p_namaPickerValue" aria-haspopup="dialog" aria-controls="employeePickerOverlay">
+          <button type="button" class="f-input employee-picker-trigger" id="p_namaPickerTrigger" data-inline-click="openEmployeePicker()" aria-labelledby="p_namaLabel p_namaPickerValue" aria-haspopup="dialog" aria-controls="employeePickerOverlay">
             <span class="employee-picker-trigger-value placeholder" id="p_namaPickerValue">-- pilih nama kamu --</span>
             <i class="fa-solid fa-chevron-down employee-picker-trigger-chevron" aria-hidden="true"></i>
           </button>
@@ -850,8 +882,8 @@
       <div id="produksiLinkedFields" style="display:none;margin-bottom:12px;">
         <div class="field-group">
           <label class="card-label">Batch Cutting</label>
-          <select class="f-input" id="prod_batch_linked" onchange="onProductionBatchLinkedChange()" aria-hidden="true" tabindex="-1" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;"><option value="">-- pilih batch --</option></select>
-          <button type="button" class="batch-picker-trigger" id="prod_batch_linked_trigger" onclick="openProductionBatchPicker()" disabled aria-haspopup="dialog" aria-controls="batchPickerOverlay">
+          <select class="f-input" id="prod_batch_linked" data-inline-change="onProductionBatchLinkedChange()" aria-hidden="true" tabindex="-1" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;"><option value="">-- pilih batch --</option></select>
+          <button type="button" class="batch-picker-trigger" id="prod_batch_linked_trigger" data-inline-click="openProductionBatchPicker()" disabled aria-haspopup="dialog" aria-controls="batchPickerOverlay">
             <span class="batch-picker-trigger-icon"><i class="fa-solid fa-scissors"></i></span>
             <span class="batch-picker-trigger-copy"><span class="batch-picker-trigger-title">Pilih batch Cutting</span><span class="batch-picker-trigger-sub">Tentukan sumber pekerjaan terlebih dahulu</span></span>
             <i class="fa-solid fa-chevron-right batch-picker-trigger-chevron"></i>
@@ -861,20 +893,20 @@
       <div class="field-row2 field-group" id="p_brand_job_row">
         <div>
           <label class="card-label" id="p_brandLabel" for="p_brandPickerTrigger">Brand</label>
-          <select class="f-input" id="p_brand" disabled onchange="onGantiBrand()" aria-hidden="true" tabindex="-1" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;">
+          <select class="f-input" id="p_brand" disabled data-inline-change="onGantiBrand()" aria-hidden="true" tabindex="-1" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;">
             <option value="" class="f-placeholder">-- pilih brand --</option>
           </select>
-          <button type="button" class="f-input employee-picker-trigger" id="p_brandPickerTrigger" onclick="openEmployeePicker('brand')" aria-labelledby="p_brandLabel p_brandPickerValue" aria-haspopup="dialog" aria-controls="employeePickerOverlay" disabled>
+          <button type="button" class="f-input employee-picker-trigger" id="p_brandPickerTrigger" data-inline-click="openEmployeePicker(&#x27;brand&#x27;)" aria-labelledby="p_brandLabel p_brandPickerValue" aria-haspopup="dialog" aria-controls="employeePickerOverlay" disabled>
             <span class="employee-picker-trigger-value placeholder" id="p_brandPickerValue">-- pilih brand --</span>
             <i class="fa-solid fa-chevron-down employee-picker-trigger-chevron" aria-hidden="true"></i>
           </button>
         </div>
         <div>
           <label class="card-label" id="p_jenisLabel" for="p_jenisPickerTrigger">Pekerjaan</label>
-          <select class="f-input" id="p_jenis" disabled onchange="onGantiJenis()" aria-hidden="true" tabindex="-1" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;">
+          <select class="f-input" id="p_jenis" disabled data-inline-change="onGantiJenis()" aria-hidden="true" tabindex="-1" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;">
             <option value="" class="f-placeholder">-- pekerjaan --</option>
           </select>
-          <button type="button" class="f-input employee-picker-trigger" id="p_jenisPickerTrigger" onclick="openEmployeePicker('jenis')" aria-labelledby="p_jenisLabel p_jenisPickerValue" aria-haspopup="dialog" aria-controls="employeePickerOverlay" disabled>
+          <button type="button" class="f-input employee-picker-trigger" id="p_jenisPickerTrigger" data-inline-click="openEmployeePicker(&#x27;jenis&#x27;)" aria-labelledby="p_jenisLabel p_jenisPickerValue" aria-haspopup="dialog" aria-controls="employeePickerOverlay" disabled>
             <span class="employee-picker-trigger-value placeholder" id="p_jenisPickerValue">-- pekerjaan --</span>
             <i class="fa-solid fa-chevron-down employee-picker-trigger-chevron" aria-hidden="true"></i>
           </button>
@@ -882,14 +914,14 @@
       </div>
       <div id="produksiLinkedDetails" style="display:none;">
         <div class="field-row2 field-group" id="prod_linked_qty_fields">
-          <div><label class="card-label" for="prod_linked_baik">Hasil pekerjaan</label><input class="f-input" id="prod_linked_baik" type="number" min="0" placeholder="0" oninput="this.value=this.value.replace(/\D/g,'');_syncLinkedReturnFromGood();_updateProductionTotal()" onkeydown="if(['e','E','+','-','.',','].includes(event.key))event.preventDefault()"></div>
-          <div><label class="card-label" for="prod_linked_retur">Sisa pekerjaan <span style="color:#607180">(otomatis)</span></label><input class="f-input" id="prod_linked_retur" type="number" min="0" placeholder="0" readonly onkeydown="event.preventDefault()"></div>
+          <div><label class="card-label" for="prod_linked_baik">Hasil pekerjaan</label><input class="f-input" id="prod_linked_baik" type="number" min="0" placeholder="0" data-inline-input="this.value=this.value.replace(/\D/g,&#x27;&#x27;);_syncLinkedReturnFromGood();_updateProductionTotal()" data-inline-keydown="if([&#x27;e&#x27;,&#x27;E&#x27;,&#x27;+&#x27;,&#x27;-&#x27;,&#x27;.&#x27;,&#x27;,&#x27;].includes(event.key))event.preventDefault()"></div>
+          <div><label class="card-label" for="prod_linked_retur">Sisa pekerjaan <span style="color:#607180">(otomatis)</span></label><input class="f-input" id="prod_linked_retur" type="number" min="0" placeholder="0" readonly data-inline-keydown="event.preventDefault()"></div>
         </div>
         <div id="prod_linked_total_hint" class="linked-total-hint" aria-live="polite"></div>
       </div>
       <div class="field-group" id="p_payroll_qty_field">
         <label class="card-label" for="p_qtyDisplay">Jumlah hasil kerja</label>
-        <div class="qty-trigger" id="p_qtyTrigger" onclick="bukaNumpad()">
+        <div class="qty-trigger" id="p_qtyTrigger" data-inline-click="bukaNumpad()">
           <input class="f-input f-placeholder" type="text" id="p_qtyDisplay" readonly placeholder="ketuk qty..." inputmode="none">
           <input type="hidden" id="p_qty" value="">
         </div>
@@ -903,31 +935,31 @@
     <!-- FORM PRODUKSI: hanya muncul untuk bagian Cutting, Jahit, atau Packing -->
     <div class="card" id="produksiFormCard" style="display:none;border:1px solid rgba(255,140,0,.38);background:rgba(255,140,0,.07);">
       <div id="produksiCuttingFields" style="display:none;">
-        <div class="field-group" id="prod_model_field" style="display:none;"><label class="card-label">Model</label><select class="f-input" id="prod_model" onchange="onProductionModelChange()"><option value="">-- pilih model --</option></select></div>
-        <div class="field-group"><label class="card-label">Warna</label><select class="f-input" id="prod_warna" onchange="_updateProductionTotal()"><option value="">-- pilih warna --</option></select></div>
+        <div class="field-group" id="prod_model_field" style="display:none;"><label class="card-label">Model</label><select class="f-input" id="prod_model" data-inline-change="onProductionModelChange()"><option value="">-- pilih model --</option></select></div>
+        <div class="field-group"><label class="card-label">Warna</label><select class="f-input" id="prod_warna" data-inline-change="_updateProductionTotal()"><option value="">-- pilih warna --</option></select></div>
         <div class="field-group"><label class="card-label">Rincian hasil cutting per ukuran</label><div id="prod_size_grid" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;"></div><div id="prod_total_qty" style="margin-top:10px;padding:10px 12px;border-radius:10px;background:rgba(255,140,0,.13);color:#ffbd69;font-size:12px;font-weight:900;">QTY: 0 PCS</div></div>
       </div>
       <div id="produksiJahitFields" style="display:none;">
-        <div class="field-group"><label class="card-label">Sumber pekerjaan</label><select class="f-input" id="prod_source" onchange="onProductionSourceChange()"><option value="cutting">Dari Cutting</option><option value="maklun">Maklun / Non-Cutting</option></select></div>
+        <div class="field-group"><label class="card-label">Sumber pekerjaan</label><select class="f-input" id="prod_source" data-inline-change="onProductionSourceChange()"><option value="cutting">Dari Cutting</option><option value="maklun">Maklun / Non-Cutting</option></select></div>
         <div id="prodJahitCuttingFields">
-        <div class="field-group"><label class="card-label">Batch Cutting</label><select class="f-input" id="prod_batch_jahit" onchange="onProductionJahitBatchChange()" aria-hidden="true" tabindex="-1" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;"><option value="">-- pilih batch --</option></select><button type="button" class="batch-picker-trigger" id="prod_batch_jahit_trigger" onclick="openProductionBatchPicker('jahit')" disabled aria-haspopup="dialog" aria-controls="batchPickerOverlay"><span class="batch-picker-trigger-icon"><i class="fa-solid fa-scissors"></i></span><span class="batch-picker-trigger-copy"><span class="batch-picker-trigger-title">Pilih batch Cutting</span><span class="batch-picker-trigger-sub">Tentukan batch untuk proses Jahit</span></span><i class="fa-solid fa-chevron-right batch-picker-trigger-chevron"></i></button></div>
-        <div class="field-row2 field-group"><div><label class="card-label">Hasil jahit</label><input class="f-input" id="prod_jahit_baik" oninput="this.value=this.value.replace(/\D/g,'');_syncJahitRemainingFromGood();_updateProductionTotal()" onkeydown="if(['e','E','+','-','.',','].includes(event.key))event.preventDefault()" type="number" min="0" placeholder="0"></div><div><label class="card-label" for="prod_jahit_retur">Sisa pekerjaan <span style="color:#607180">(otomatis)</span></label><input class="f-input" id="prod_jahit_retur" type="number" min="0" placeholder="0" readonly onkeydown="event.preventDefault()"></div></div>
+        <div class="field-group"><label class="card-label">Batch Cutting</label><select class="f-input" id="prod_batch_jahit" data-inline-change="onProductionJahitBatchChange()" aria-hidden="true" tabindex="-1" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;"><option value="">-- pilih batch --</option></select><button type="button" class="batch-picker-trigger" id="prod_batch_jahit_trigger" data-inline-click="openProductionBatchPicker(&#x27;jahit&#x27;)" disabled aria-haspopup="dialog" aria-controls="batchPickerOverlay"><span class="batch-picker-trigger-icon"><i class="fa-solid fa-scissors"></i></span><span class="batch-picker-trigger-copy"><span class="batch-picker-trigger-title">Pilih batch Cutting</span><span class="batch-picker-trigger-sub">Tentukan batch untuk proses Jahit</span></span><i class="fa-solid fa-chevron-right batch-picker-trigger-chevron"></i></button></div>
+        <div class="field-row2 field-group"><div><label class="card-label">Hasil jahit</label><input class="f-input" id="prod_jahit_baik" data-inline-input="this.value=this.value.replace(/\D/g,&#x27;&#x27;);_syncJahitRemainingFromGood();_updateProductionTotal()" data-inline-keydown="if([&#x27;e&#x27;,&#x27;E&#x27;,&#x27;+&#x27;,&#x27;-&#x27;,&#x27;.&#x27;,&#x27;,&#x27;].includes(event.key))event.preventDefault()" type="number" min="0" placeholder="0"></div><div><label class="card-label" for="prod_jahit_retur">Sisa pekerjaan <span style="color:#607180">(otomatis)</span></label><input class="f-input" id="prod_jahit_retur" type="number" min="0" placeholder="0" readonly data-inline-keydown="event.preventDefault()"></div></div>
         <div class="field-group"><label class="card-label">Keterangan pekerjaan</label><input class="f-input" id="prod_jahit_ket" placeholder="opsional"></div>
         </div>
         <div id="prodMaklunFields" style="display:none;">
-          <div class="field-group"><label class="card-label">Warna</label><select class="f-input" id="prod_maklun_warna" onchange="_updateProductionTotal()"><option value="">-- pilih warna --</option></select></div>
+          <div class="field-group"><label class="card-label">Warna</label><select class="f-input" id="prod_maklun_warna" data-inline-change="_updateProductionTotal()"><option value="">-- pilih warna --</option></select></div>
           <div class="field-group"><label class="card-label">Rincian hasil maklun per ukuran</label><div id="prod_maklun_size_grid" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;"></div><div id="prod_total_qty_maklun" style="margin-top:10px;padding:10px 12px;border-radius:10px;background:rgba(255,140,0,.13);color:#ffbd69;font-size:12px;font-weight:900;">QTY: 0 PCS</div></div>
         </div>
       </div>
       <div id="produksiPackingFields" style="display:none;">
-        <div class="field-group"><label class="card-label">Batch Cutting</label><select class="f-input" id="prod_batch_packing" onchange="onProductionBatchChange()" aria-hidden="true" tabindex="-1" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;"><option value="">-- pilih batch --</option></select><button type="button" class="batch-picker-trigger" id="prod_batch_packing_trigger" onclick="openProductionBatchPicker('packing')" disabled aria-haspopup="dialog" aria-controls="batchPickerOverlay"><span class="batch-picker-trigger-icon"><i class="fa-solid fa-scissors"></i></span><span class="batch-picker-trigger-copy"><span class="batch-picker-trigger-title">Pilih batch Cutting</span><span class="batch-picker-trigger-sub">Tentukan batch untuk proses Packing</span></span><i class="fa-solid fa-chevron-right batch-picker-trigger-chevron"></i></button></div>
+        <div class="field-group"><label class="card-label">Batch Cutting</label><select class="f-input" id="prod_batch_packing" data-inline-change="onProductionBatchChange()" aria-hidden="true" tabindex="-1" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;"><option value="">-- pilih batch --</option></select><button type="button" class="batch-picker-trigger" id="prod_batch_packing_trigger" data-inline-click="openProductionBatchPicker(&#x27;packing&#x27;)" disabled aria-haspopup="dialog" aria-controls="batchPickerOverlay"><span class="batch-picker-trigger-icon"><i class="fa-solid fa-scissors"></i></span><span class="batch-picker-trigger-copy"><span class="batch-picker-trigger-title">Pilih batch Cutting</span><span class="batch-picker-trigger-sub">Tentukan batch untuk proses Packing</span></span><i class="fa-solid fa-chevron-right batch-picker-trigger-chevron"></i></button></div>
         <div id="prod_packing_grid" style="display:grid;gap:7px;"></div>
         <div class="field-group" id="prod_packing_note_field"><label class="card-label">Keterangan koreksi packing</label><input class="f-input" id="prod_packing_ket" placeholder="contoh: cacat jahitan/warna"></div>
       </div>
     </div>
 
     <div class="card ringkasan-card" id="ringkasanCard">
-      <button class="ringkasan-cancel-btn" onclick="cancelTransaksi()" title="Batalkan"><i class="fa-solid fa-xmark"></i></button>
+      <button class="ringkasan-cancel-btn" data-inline-click="cancelTransaksi()" title="Batalkan"><i class="fa-solid fa-xmark"></i></button>
       <div class="ringkasan-label">Ringkasan sebelum disimpan</div>
       <div class="ringkasan-main" id="ringkasanMain"></div>
       <div class="ringkasan-detail" id="ringkasanDetail">
@@ -939,8 +971,8 @@
       </div>
     </div>
 
-    <button class="btn-simpan" id="btnSimpan" onclick="simpanData()">Simpan hasil kerja</button>
-    <button id="btnSinkronkan" onclick="sinkronkanDataTertunda()" style="display:none;width:100%;margin-top:10px;padding:12px;border:1.5px solid var(--primary);border-radius:12px;background:var(--primaryDim);color:var(--primary3);font-family:inherit;font-size:12px;font-weight:800;cursor:pointer;">
+    <button class="btn-simpan" id="btnSimpan" data-inline-click="simpanData()">Simpan hasil kerja</button>
+    <button id="btnSinkronkan" data-inline-click="sinkronkanDataTertunda()" style="display:none;width:100%;margin-top:10px;padding:12px;border:1.5px solid var(--primary);border-radius:12px;background:var(--primaryDim);color:var(--primary3);font-family:inherit;font-size:12px;font-weight:800;cursor:pointer;">
       <i class="fa-solid fa-rotate"></i> Sinkronkan Data <span id="pendingInputCount"></span>
     </button>
     </div>
@@ -953,7 +985,7 @@
     <div class="card riwayat-card">
       <div class="rw-head">
         <div class="rw-head-l"><i class="fa-solid fa-clock-rotate-left"></i> RIWAYAT MINGGU INI</div>
-        <button class="rw-refresh" id="rwRefreshBtn" onclick="muatRiwayat(true)"><i class="fa-solid fa-rotate-right"></i></button>
+        <button class="rw-refresh" id="rwRefreshBtn" data-inline-click="muatRiwayat(true)"><i class="fa-solid fa-rotate-right"></i></button>
       </div>
       <div class="rw-stats">
         <div class="rw-stat"><div class="rw-stat-label">Entri</div><div class="rw-stat-val" id="rwEntri">—</div></div>
@@ -975,21 +1007,21 @@
       <div class="numpad-display-value" id="numpadDisplay">0</div>
     </div>
     <div class="numpad-grid">
-      <button class="numpad-btn" onclick="numpadInput('1')">1</button>
-      <button class="numpad-btn" onclick="numpadInput('2')">2</button>
-      <button class="numpad-btn" onclick="numpadInput('3')">3</button>
-      <button class="numpad-btn" onclick="numpadInput('4')">4</button>
-      <button class="numpad-btn" onclick="numpadInput('5')">5</button>
-      <button class="numpad-btn" onclick="numpadInput('6')">6</button>
-      <button class="numpad-btn" onclick="numpadInput('7')">7</button>
-      <button class="numpad-btn" onclick="numpadInput('8')">8</button>
-      <button class="numpad-btn" onclick="numpadInput('9')">9</button>
-      <button class="numpad-btn wide" onclick="numpadInput('0')">0</button>
-      <button class="numpad-btn" onclick="numpadBackspace()"><i class="fa-solid fa-delete-left"></i></button>
+      <button class="numpad-btn" data-inline-click="numpadInput(&#x27;1&#x27;)">1</button>
+      <button class="numpad-btn" data-inline-click="numpadInput(&#x27;2&#x27;)">2</button>
+      <button class="numpad-btn" data-inline-click="numpadInput(&#x27;3&#x27;)">3</button>
+      <button class="numpad-btn" data-inline-click="numpadInput(&#x27;4&#x27;)">4</button>
+      <button class="numpad-btn" data-inline-click="numpadInput(&#x27;5&#x27;)">5</button>
+      <button class="numpad-btn" data-inline-click="numpadInput(&#x27;6&#x27;)">6</button>
+      <button class="numpad-btn" data-inline-click="numpadInput(&#x27;7&#x27;)">7</button>
+      <button class="numpad-btn" data-inline-click="numpadInput(&#x27;8&#x27;)">8</button>
+      <button class="numpad-btn" data-inline-click="numpadInput(&#x27;9&#x27;)">9</button>
+      <button class="numpad-btn wide" data-inline-click="numpadInput(&#x27;0&#x27;)">0</button>
+      <button class="numpad-btn" data-inline-click="numpadBackspace()"><i class="fa-solid fa-delete-left"></i></button>
     </div>
     <div class="numpad-actions">
-      <button class="numpad-cancel" onclick="tutupNumpad()">Batal</button>
-      <button class="numpad-confirm" onclick="numpadConfirm()">OK</button>
+      <button class="numpad-cancel" data-inline-click="tutupNumpad()">Batal</button>
+      <button class="numpad-confirm" data-inline-click="numpadConfirm()">OK</button>
     </div>
   </div>
 </div>
@@ -1000,22 +1032,22 @@
     <div class="update-icon"><i class="fa-solid fa-sparkles"></i></div>
     <div class="update-title">Update Tampilan Terbaru</div>
     <div class="update-sub">Aplikasi sudah diperbarui biar lebih nyaman dipakai.</div>
-    <button class="update-btn" onclick="tutupUpdateNotif()">Oke, Mengerti</button>
+    <button class="update-btn" data-inline-click="tutupUpdateNotif()">Oke, Mengerti</button>
   </div>
 </div>
 
-<div class="popup" id="batchPickerOverlay" role="dialog" aria-modal="true" aria-labelledby="batchPickerTitle" onclick="if(event.target===this)closeProductionBatchPicker()">
+<div class="popup" id="batchPickerOverlay" role="dialog" aria-modal="true" aria-labelledby="batchPickerTitle" data-inline-click="if(event.target===this)closeProductionBatchPicker()">
   <div class="popup-sheet batch-picker-sheet">
     <div class="batch-picker-head">
       <div class="batch-picker-head-icon"><i class="fa-solid fa-scissors"></i></div>
       <div class="batch-picker-head-copy"><div class="batch-picker-head-title" id="batchPickerTitle">Pilih batch Cutting</div><div class="batch-picker-head-sub" id="batchPickerSubtitle">Pilih sumber pekerjaan yang sesuai</div></div>
-      <button type="button" class="batch-picker-close" onclick="closeProductionBatchPicker()" aria-label="Tutup pilihan batch"><i class="fa-solid fa-xmark"></i></button>
+      <button type="button" class="batch-picker-close" data-inline-click="closeProductionBatchPicker()" aria-label="Tutup pilihan batch"><i class="fa-solid fa-xmark"></i></button>
     </div>
     <div class="batch-picker-list" id="batchPickerList"></div>
   </div>
 </div>
 
-<div class="popup" id="employeePickerOverlay" role="dialog" aria-modal="true" aria-labelledby="employeePickerTitle" onclick="if(event.target===this)closeEmployeePicker()">
+<div class="popup" id="employeePickerOverlay" role="dialog" aria-modal="true" aria-labelledby="employeePickerTitle" data-inline-click="if(event.target===this)closeEmployeePicker()">
   <div class="popup-sheet employee-picker-sheet">
     <div class="employee-picker-head">
       <div class="employee-picker-head-icon"><i class="fa-solid fa-user-group" aria-hidden="true"></i></div>
@@ -1023,7 +1055,7 @@
         <div class="employee-picker-head-title" id="employeePickerTitle">Pilih nama pegawai</div>
         <div class="employee-picker-head-sub" id="employeePickerSubtitle">Cari nama yang terdaftar</div>
       </div>
-      <button type="button" class="employee-picker-close" id="employeePickerClose" onclick="closeEmployeePicker()" aria-label="Tutup pilihan nama"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+      <button type="button" class="employee-picker-close" id="employeePickerClose" data-inline-click="closeEmployeePicker()" aria-label="Tutup pilihan nama"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
     </div>
     <label class="employee-picker-search-wrap">
       <i class="fa-solid fa-magnifying-glass employee-picker-search-icon" aria-hidden="true"></i>
@@ -1399,7 +1431,7 @@ function _renderProductionBatchPicker() {
                   Number(b.jahit_retur || 0),
               )
             : _linkedBatchRemaining(b);
-      return `<button type="button" class="batch-option${String(b.id) === selected ? ' selected' : ''}" onclick="chooseProductionBatch(${Number(b.id)})">
+      return `<button type="button" class="batch-option${String(b.id) === selected ? ' selected' : ''}" data-inline-click="chooseProductionBatch(${Number(b.id)})">
       <span class="batch-option-mark"></span>
       <span class="batch-option-copy"><span class="batch-option-title"><span class="batch-option-name">${_escProd(b.brand)} · ${_escProd(b.model)}</span><span class="batch-option-color-name"><span class="batch-option-color" style="background:${_prodColorHex(warna)}"></span><span class="batch-option-color-label">${_escProd(warna)}</span></span></span><span class="batch-option-meta">${mode === 'packing' ? 'Batch Cutting · siap dipacking' : mode === 'jahit' ? 'Batch Cutting · siap dijahit' : 'Sumber Cutting · siap dikerjakan'}</span></span>
       <span class="batch-option-qty"><span class="batch-option-qty-num">${fmt(sisa)}</span><span class="batch-option-qty-label">pcs tersedia</span></span>
@@ -3515,7 +3547,7 @@ function _historyProductionDetail(data) {
     items
       .map(
         (x) =>
-          `<label style="font-size:10px;font-weight:800;">${_escProd(x.ukuran)}<input class="f-input edit-prod-size" data-size="${_escProd(x.ukuran)}" style="color:#14213d;background:#eef4fc;border-color:#b6cbe5;margin-top:3px;" type="number" min="0" value="${Math.max(0, Number(x.qty || 0))}" oninput="this.value=this.value.replace(/\\D/g,'');_syncEditProductionQty()"></label>`,
+          `<label style="font-size:10px;font-weight:800;">${_escProd(x.ukuran)}<input class="f-input edit-prod-size" data-size="${_escProd(x.ukuran)}" style="color:#14213d;background:#eef4fc;border-color:#b6cbe5;margin-top:3px;" type="number" min="0" value="${Math.max(0, Number(x.qty || 0))}" data-inline-input="this.value=this.value.replace(/\\D/g,'');_syncEditProductionQty()"></label>`,
       )
       .join('') +
     '</div></div>'
@@ -3708,16 +3740,16 @@ window.bukaEditRiwayat = (rowId) => {
   overlay.id = 'editRiwayatOverlay';
   overlay.className = 'popup active';
   overlay.innerHTML = `<div class="popup-sheet" style="color:#14213d;">
-    <button onclick="window.tutupEditRiwayat()" style="float:right;border:0;background:rgba(20,33,61,.1);border-radius:50%;width:32px;height:32px;font-size:18px;cursor:pointer;">×</button>
+    <button data-inline-click="window.tutupEditRiwayat()" style="float:right;border:0;background:rgba(20,33,61,.1);border-radius:50%;width:32px;height:32px;font-size:18px;cursor:pointer;">×</button>
     <div style="font-size:17px;font-weight:900;margin:4px 0 3px;">Koreksi Hasil Pekerjaan</div>
     <div style="font-size:11px;color:#52617a;margin-bottom:16px;">${_escProd(data.brand || '')} — ${_escProd(data.jenis || '')}<br>${data.production_color ? `Warna: <b>${_escProd(data.production_color)}</b><br>` : ''}${_escProd(data.tanggal || '')}</div>
     <label style="display:block;font-size:11px;font-weight:800;margin-bottom:5px;">${data.production_stage === 'linked' ? 'HASIL BAIK' : 'QTY HASIL PEKERJAAN'}</label>
-    <input id="editRiwayatQty" class="f-input" style="color:#14213d;background:#eef4fc;border-color:#b6cbe5;" type="number" min="0" step="1" value="${Math.max(0, Number(data.production_stage === 'linked' ? (data.production_good_qty ?? data.qty) : data.qty) || 0)}" ${data.production_stage === 'linked' ? `data-allocated="${Math.max(0, Number(data.production_good_qty || 0) + Number(data.production_reject_qty || 0))}" oninput="this.value=this.value.replace(/\\D/g,'');_syncLinkedHistoryEdit()"` : ''} onkeydown="if(['e','E','+','-','.',','].includes(event.key))event.preventDefault()" ${data.production_stage === 'linked' ? '' : 'oninput="this.value=this.value.replace(/\\D/g,\'\')"'}>
+    <input id="editRiwayatQty" class="f-input" style="color:#14213d;background:#eef4fc;border-color:#b6cbe5;" type="number" min="0" step="1" value="${Math.max(0, Number(data.production_stage === 'linked' ? (data.production_good_qty ?? data.qty) : data.qty) || 0)}" ${data.production_stage === 'linked' ? `data-allocated="${Math.max(0, Number(data.production_good_qty || 0) + Number(data.production_reject_qty || 0))}" data-inline-input="this.value=this.value.replace(/\\D/g,'');_syncLinkedHistoryEdit()"` : ''} data-inline-keydown="if(['e','E','+','-','.',','].includes(event.key))event.preventDefault()" ${data.production_stage === 'linked' ? '' : 'oninput="this.value=this.value.replace(/\\D/g,\'\')"'}>
     ${data.production_stage === 'linked' ? `<div style="margin-top:10px;"><label style="display:block;font-size:11px;font-weight:800;margin-bottom:5px;">SISA PEKERJAAN (OTOMATIS)</label><input id="editRiwayatRetur" class="f-input" style="color:#52677a;background:#e8eef2;border-color:#cbd5df;" readonly value="${Math.max(0, Number(data.production_reject_qty || 0))}"></div>` : ''}
     <div style="font-size:10px;color:#63718a;margin-top:8px;">Harga satuan: <b>Rp ${fmt(data.harga || 0)}</b> · Jumlah akan dihitung ulang otomatis.</div>
     ${_historyProductionDetail(data)}
     ${data.production_stage ? `<div style="margin-top:12px;padding:9px 10px;border-radius:9px;background:#fff7e8;color:#8a5a00;font-size:10px;line-height:1.45;">${data.production_batch_id || data.production_batch_code ? 'Koreksi akan disinkronkan ke Inventory berdasarkan batch produksi.' : 'Data lama belum memiliki penghubung batch; koreksi hanya memperbarui Riwayat Payroll.'}</div>` : ''}
-    <div style="display:flex;gap:8px;margin-top:18px;"><button onclick="window.tutupEditRiwayat()" style="flex:1;padding:12px;border:1px solid #b6cbe5;border-radius:10px;background:#fff;color:#52617a;font-weight:800;cursor:pointer;">Batal</button><button onclick="simpanEditRiwayat('${_escProd(row.id)}')" style="flex:1;padding:12px;border:0;border-radius:10px;background:#1f5aa6;color:#fff;font-weight:900;cursor:pointer;">Simpan Koreksi</button></div>
+    <div style="display:flex;gap:8px;margin-top:18px;"><button data-inline-click="window.tutupEditRiwayat()" style="flex:1;padding:12px;border:1px solid #b6cbe5;border-radius:10px;background:#fff;color:#52617a;font-weight:800;cursor:pointer;">Batal</button><button data-inline-click="simpanEditRiwayat('${_escProd(row.id)}')" style="flex:1;padding:12px;border:0;border-radius:10px;background:#1f5aa6;color:#fff;font-weight:900;cursor:pointer;">Simpan Koreksi</button></div>
   </div>`;
   document.body.appendChild(overlay);
 };
@@ -3871,13 +3903,13 @@ window.muatRiwayat = async (manual) => {
             it.production_stage === 'linked'
               ? `${fmt(it.production_good_qty || it.qty || 0)} hasil · ${fmt(it.production_reject_qty || 0)} sisa`
               : `${fmt(it.qty || 0)}x @ Rp ${fmt(it.harga)}`;
-          return `<div class="rw-item" onclick="bukaEditRiwayat('${_escProd(row.id)}')" title="Klik untuk koreksi hasil pekerjaan">
+          return `<div class="rw-item" data-inline-click="bukaEditRiwayat('${_escProd(row.id)}')" title="Klik untuk koreksi hasil pekerjaan">
           <div class="rw-item-main">
             <div class="rw-item-title">${it.brand || ''} — ${it.jenis || ''}</div>
             <div class="rw-item-sub">${tgl}${productionQtyDetail}</div>
           </div>
           <div class="rw-item-jum">Rp ${fmt(it.jumlah)}</div>
-          <button onclick="event.stopPropagation();hapusRiwayatPegawai('${_escProd(row.id)}')" title="Hapus riwayat" style="width:30px;height:30px;flex-shrink:0;border:1px solid rgba(248,113,113,.5);border-radius:8px;background:rgba(248,113,113,.12);color:#fecaca;cursor:pointer;"><i class="fa-regular fa-trash-can"></i></button>
+          <button data-inline-click="event.stopPropagation();hapusRiwayatPegawai('${_escProd(row.id)}')" title="Hapus riwayat" style="width:30px;height:30px;flex-shrink:0;border:1px solid rgba(248,113,113,.5);border-radius:8px;background:rgba(248,113,113,.12);color:#fecaca;cursor:pointer;"><i class="fa-regular fa-trash-can"></i></button>
         </div>`;
         })
         .join('');
@@ -3948,7 +3980,7 @@ window.bukaDetailPendapatan = async () => {
     <div class="popup-sheet dp-sheet" role="status" aria-live="polite">
       <div class="spin-ring"></div>
       <div class="dp-empty">Memuat detail pendapatan...</div>
-      <button class="dp-close-btn" onclick="tutupDetailPendapatan()">Tutup</button>
+      <button class="dp-close-btn" data-inline-click="tutupDetailPendapatan()">Tutup</button>
     </div>
   `;
   document.body.appendChild(overlay);
@@ -4106,7 +4138,7 @@ window.bukaDetailPendapatan = async () => {
             <div class="dp-name">${nama}</div>
             <div class="dp-periode">${bagian} · Periode ${_tglLabelDDMMYYYY(dari)} — ${_tglLabelDDMMYYYY(sampai)}</div>
           </div>
-          <button class="dp-close" onclick="tutupDetailPendapatan()"><i class="fa-solid fa-xmark"></i></button>
+          <button class="dp-close" data-inline-click="tutupDetailPendapatan()"><i class="fa-solid fa-xmark"></i></button>
         </div>
 
         <div class="dp-summary">
@@ -4162,7 +4194,7 @@ window.bukaDetailPendapatan = async () => {
           <div class="dp-pinjaman-val ${adaPinjaman ? 'negative' : 'positive'}">${adaPinjaman ? 'Rp ' + fmt(sisaPinjaman) : '✓ Lunas'}</div>
         </div>
 
-        <button class="dp-close-btn" onclick="tutupDetailPendapatan()">Tutup</button>
+        <button class="dp-close-btn" data-inline-click="tutupDetailPendapatan()">Tutup</button>
       </div>
     `;
   } catch (e) {
@@ -4170,7 +4202,7 @@ window.bukaDetailPendapatan = async () => {
     overlay.innerHTML = `
       <div class="popup-sheet dp-sheet">
         <div class="dp-empty">Gagal memuat detail pendapatan. Periksa koneksi, lalu coba lagi.</div>
-        <button class="dp-close-btn" onclick="tutupDetailPendapatan()">Tutup</button>
+        <button class="dp-close-btn" data-inline-click="tutupDetailPendapatan()">Tutup</button>
       </div>
     `;
     showToast('❌ Gagal memuat detail: ' + e.message);

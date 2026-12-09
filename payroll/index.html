@@ -1,6 +1,38 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
+<script id="inline-handler-runtime">
+  (function () {
+    window.__radjaDebugLog = window.__radjaDebugLog || function () {};
+    window.__radjaDebugDebug = window.__radjaDebugDebug || function () {};
+    function runInlineHandler(element, eventName, event) {
+      var code = element.getAttribute('data-inline-' + eventName);
+      if (!code) return;
+      var result = Function('event', code).call(element, event);
+      if (result === false) {
+        event.preventDefault();
+        event.stopPropagation();
+      }
+    }
+    function delegatedHandler(event) {
+      var target = event.target;
+      if (!target || !target.closest) return;
+      var element = target.closest('[data-inline-' + event.type + ']');
+      if (element) runInlineHandler(element, event.type, event);
+    }
+    ['click', 'change', 'input', 'keydown', 'submit', 'mouseover', 'mouseout'].forEach(function (eventName) {
+      document.addEventListener(eventName, delegatedHandler);
+    });
+    ['load', 'error'].forEach(function (eventName) {
+      window.addEventListener(eventName, function (event) {
+        var element = event.target;
+        if (element && element.getAttribute && element.hasAttribute('data-inline-' + eventName)) {
+          runInlineHandler(element, eventName, event);
+        }
+      }, true);
+    });
+  })();
+</script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Payroll Radja</title>
@@ -18,7 +50,7 @@
   <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
   <link rel="dns-prefetch" href="//fonts.googleapis.com">
   <link rel="dns-prefetch" href="//cdnjs.cloudflare.com">
-  <link rel="preload" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" as="style" onload="this.onload=null;this.rel='stylesheet'">
+  <link rel="preload" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" as="style" data-inline-load="this.onload=null;this.rel=&#x27;stylesheet&#x27;">
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap"></noscript>
   <script>
     (function () {
@@ -416,7 +448,7 @@
     }
     .menu-card-sm.card-setting .m-arrow-sm { background:#FFE4F0; color:#E11D78; }
     .menu-card-sm.card-harga .m-arrow-sm { background:#CCFBF1; color:#0D9488; }
-    
+
     .menu-card-sm .m-watermark {
       position:absolute;
       right:-10px; bottom:-12px;
@@ -430,7 +462,7 @@
     .menu-card-sm > *:not(.m-watermark) { position:relative; z-index:1; }
     .menu-card-sm.card-setting .m-watermark { color:#E11D78; }
     .menu-card-sm.card-harga .m-watermark { color:#0D9488; }
-    
+
     /* ===== CSS POPUP UNIVERSAL — SEMUA POPUP DARI BAWAH ===== */
 /* ============================================================
    ===== CSS POPUP SYSTEM — PINJAMAN & BAYAR =====
@@ -1226,7 +1258,7 @@
     .form-group input[readonly] { opacity:.55; cursor:not-allowed }
 
     /* BUTTONS */
-    
+
     .btn:active { transform:scale(.98) }
 
     .btn:disabled { opacity:.35; cursor:not-allowed }
@@ -3052,7 +3084,7 @@
     .menu-card.card-rekap .m-arrow { background:rgba(139,92,246,.14); }
     .menu-card-sm.card-setting .m-arrow-sm { background:rgba(225,29,120,.12); }
     .menu-card-sm.card-harga .m-arrow-sm { background:rgba(13,148,136,.12); }
-    
+
     .rekap-badge.tambahan,
     .rekap-badge.lunas { background:rgba(16,185,129,.12); }
     .rekap-badge.pinjaman { background:rgba(239,68,68,.12); }
@@ -3108,7 +3140,7 @@
   <style id="comfortable-contrast-theme">
     /* Navy medium: satu identitas dengan menu utama, dengan permukaan input yang lebih jelas. */
     :root{--bg:#10263c;--bg2:#183952;--card:rgba(25,57,83,.94);--card2:rgba(31,69,99,.96);--text:#f8fbff;--text2:#e4eff8;--muted:#c0d2e2;--border:rgba(151,190,219,.38)}
-    body{background-image:linear-gradient(115deg,rgba(8,25,42,.86),rgba(14,43,66,.72) 52%,rgba(12,27,45,.82)),url('../pegawai/factory-background.jpg')!important}
+    body{background-image:linear-gradient(90deg,rgba(16,40,61,.98),rgba(16,40,61,.9)),url('../pegawai/factory-background.jpg')!important;background-position:center;background-size:cover;background-attachment:fixed}
     .app-header,.home-header,.page-header{background:linear-gradient(145deg,rgba(13,39,61,.98),rgba(27,70,94,.96))!important}
     .card,.rc-card,.rekap-card,.menu-card,.menu-card-sm,.stat-card,.filter-card,.list-card,.panel,.section-card,.summary-card{background:rgba(25,57,83,.94)!important;border-color:rgba(151,190,219,.34)!important;color:#f8fbff!important}
     .summary-card.green-card{background:linear-gradient(135deg,#15945d,#1dbb68)!important}.summary-card.blue-card{background:rgba(38,82,116,.96)!important}
@@ -3313,7 +3345,7 @@
       </div>
       <span class="loading-text" id="loadingText">MENGHUBUNGKAN...</span>
       <div class="loading-progress" aria-hidden="true"></div>
-      <button id="loadingRetryBtn" onclick="location.reload()" style="display:none;margin-top:3px;background:#ff8c00;color:#111;border:none;border-radius:12px;padding:11px 24px;font-size:13px;font-weight:800;font-family:inherit;cursor:pointer;letter-spacing:.04em;">↺ Coba Lagi</button>
+      <button id="loadingRetryBtn" data-inline-click="location.reload()" style="display:none;margin-top:3px;background:#ff8c00;color:#111;border:none;border-radius:12px;padding:11px 24px;font-size:13px;font-weight:800;font-family:inherit;cursor:pointer;letter-spacing:.04em;">↺ Coba Lagi</button>
     </div>
   </div>
   <div class="toast" id="toast"></div>
@@ -3325,7 +3357,7 @@
       <div class="confirm-title" id="confirmTitle"></div>
       <div class="confirm-msg" id="confirmMsg"></div>
       <div class="confirm-btns">
-        <button class="confirm-btn-cancel" id="confirmBtnCancel" onclick="tutupConfirm()">Batal</button>
+        <button class="confirm-btn-cancel" id="confirmBtnCancel" data-inline-click="tutupConfirm()">Batal</button>
         <button class="confirm-btn-ok" id="confirmBtnOk">Ya, Lanjutkan</button>
       </div>
     </div>
@@ -3340,7 +3372,7 @@
     </div>
     <div style="font-size:19px; font-weight:900; color:var(--text); margin-bottom:8px;">Aplikasi Ditutup Sementara</div>
     <div id="appLockMsg" style="font-size:13px; color:var(--muted); font-weight:600; line-height:1.6; max-width:320px; margin-bottom:28px;">Aplikasi ditutup sementara. Akan dibuka kembali hari Senin.</div>
-    <button onclick="openSetting()" style="background:linear-gradient(135deg, var(--primary3), var(--primary)); color:#fff; border:none; border-radius:14px; padding:14px 26px; font-size:13px; font-weight:800; font-family:inherit; cursor:pointer; letter-spacing:.03em; display:flex; align-items:center; gap:8px; box-shadow:0 4px 16px rgba(23,156,96,.25);">
+    <button data-inline-click="openSetting()" style="background:linear-gradient(135deg, var(--primary3), var(--primary)); color:#fff; border:none; border-radius:14px; padding:14px 26px; font-size:13px; font-weight:800; font-family:inherit; cursor:pointer; letter-spacing:.03em; display:flex; align-items:center; gap:8px; box-shadow:0 4px 16px rgba(23,156,96,.25);">
       <i class="fa-solid fa-gear"></i> Buka Pengaturan
     </button>
   </div>
@@ -3423,7 +3455,7 @@
 
       <div class="menu-section-title">Menu Utama</div>
       <div class="menu-grid">
-        <div class="menu-card card-input" onclick="bukaInputData()">
+        <div class="menu-card card-input" data-inline-click="bukaInputData()">
           <i class="fa-solid fa-keyboard m-watermark"></i>
           <div class="m-icon"><i class="fa-solid fa-keyboard"></i></div>
           <div class="m-text">
@@ -3432,7 +3464,7 @@
           </div>
           <div class="m-arrow"><i class="fa-solid fa-chevron-right"></i></div>
         </div>
-        <div class="menu-card card-pinjaman" onclick="bukaPinjaman()">
+        <div class="menu-card card-pinjaman" data-inline-click="bukaPinjaman()">
           <i class="fa-solid fa-hand-holding-dollar m-watermark"></i>
           <div class="m-icon"><i class="fa-solid fa-hand-holding-dollar"></i></div>
           <div class="m-text">
@@ -3441,7 +3473,7 @@
           </div>
           <div class="m-arrow"><i class="fa-solid fa-chevron-right"></i></div>
         </div>
-        <div class="menu-card card-bayar" onclick="bukaBayar()">
+        <div class="menu-card card-bayar" data-inline-click="bukaBayar()">
           <i class="fa-solid fa-money-bill-transfer m-watermark"></i>
           <div class="m-icon"><i class="fa-solid fa-money-bill-transfer"></i></div>
           <div class="m-text">
@@ -3450,7 +3482,7 @@
           </div>
           <div class="m-arrow"><i class="fa-solid fa-chevron-right"></i></div>
         </div>
-        <div class="menu-card card-rekap" onclick="openRekap()">
+        <div class="menu-card card-rekap" data-inline-click="openRekap()">
           <i class="fa-solid fa-table-list m-watermark"></i>
           <div class="m-icon"><i class="fa-solid fa-table-list"></i></div>
           <div class="m-text">
@@ -3463,21 +3495,21 @@
 
       <div class="menu-section-title" style="margin-top:6px;">Pengaturan</div>
       <div class="menu-grid-bottom">
-        <div class="menu-card-sm card-setting" onclick="openSetting()">
+        <div class="menu-card-sm card-setting" data-inline-click="openSetting()">
           <i class="fa-solid fa-gear m-watermark"></i>
           <div class="m-arrow-sm"><i class="fa-solid fa-chevron-right"></i></div>
           <div class="m-icon"><i class="fa-solid fa-gear"></i></div>
           <div class="m-label">SETTING</div>
           <div class="m-sub">Atur data</div>
         </div>
-        <div class="menu-card-sm card-harga" onclick="bukaHarga()">
+        <div class="menu-card-sm card-harga" data-inline-click="bukaHarga()">
           <i class="fa-solid fa-tag m-watermark"></i>
           <div class="m-arrow-sm"><i class="fa-solid fa-chevron-right"></i></div>
           <div class="m-icon"><i class="fa-solid fa-tag"></i></div>
           <div class="m-label">HARGA</div>
           <div class="m-sub">Atur harga</div>
         </div>
-        <div class="menu-card-sm card-rekap-bagian" onclick="bukaRekapBagian()">
+        <div class="menu-card-sm card-rekap-bagian" data-inline-click="bukaRekapBagian()">
           <i class="fa-solid fa-chart-column m-watermark"></i>
           <div class="m-arrow-sm"><i class="fa-solid fa-chevron-right"></i></div>
           <div class="m-icon"><i class="fa-solid fa-chart-column"></i></div>
@@ -3492,7 +3524,7 @@
   <!-- ===== INPUT PAGE ===== -->
   <div class="page" id="inputPage">
     <div class="page-header">
-      <div class="page-back" onclick="tutupInputData()"><i class="fa-solid fa-chevron-left"></i></div>
+      <div class="page-back" data-inline-click="tutupInputData()"><i class="fa-solid fa-chevron-left"></i></div>
       <div class="page-title">INPUT DATA</div>
     </div>
     <div class="page-body" style="padding:12px 14px;">
@@ -3502,10 +3534,10 @@
 
       <!-- TAB NAVIGATION: INPUT / RIWAYAT -->
       <div class="tab-switch" style="margin:0 0 10px;">
-        <button class="tab-btn active" id="inpTabBtnInput" onclick="gantiTabInput('input')">
+        <button class="tab-btn active" id="inpTabBtnInput" data-inline-click="gantiTabInput(&#x27;input&#x27;)">
           <i class="fa-solid fa-pen-to-square"></i> Input
         </button>
-        <button class="tab-btn" id="inpTabBtnRiwayat" onclick="gantiTabInput('riwayat')">
+        <button class="tab-btn" id="inpTabBtnRiwayat" data-inline-click="gantiTabInput(&#x27;riwayat&#x27;)">
           <i class="fa-solid fa-chart-simple"></i> Riwayat
           <span id="inpRiwayatBadge" style="display:none;background:var(--red);color:#fff;font-size:9px;font-weight:800;border-radius:99px;padding:1px 6px;margin-left:4px;">0</span>
         </button>
@@ -3521,7 +3553,7 @@
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
           <div>
             <div style="font-size:10px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:5px;">Nama Pegawai</div>
-            <select id="inp_nama" onchange="onInpNama()" style="width:100%;padding:17px 14px;border:1.5px solid var(--muted);border-radius:13px;background:var(--card2);font-size:16px;font-family:inherit;font-weight:600;color:#7B8DB0;appearance:none;-webkit-appearance:none;outline:none;">
+            <select id="inp_nama" data-inline-change="onInpNama()" style="width:100%;padding:17px 14px;border:1.5px solid var(--muted);border-radius:13px;background:var(--card2);font-size:16px;font-family:inherit;font-weight:600;color:#7B8DB0;appearance:none;-webkit-appearance:none;outline:none;">
               <option value="" style="color:var(--muted);font-weight:400;">input nama pegawai...</option>
             </select>
           </div>
@@ -3534,14 +3566,14 @@
         <!-- BRAND (full width) -->
         <div style="margin-top:14px;">
           <div style="font-size:10px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:5px;">Brand</div>
-          <select id="inp_brand" disabled onchange="onInpBrand()" style="width:100%;padding:17px 14px;border:1.5px solid var(--muted);border-radius:13px;background:var(--bg2);font-size:16px;font-family:inherit;font-weight:600;color:#7B8DB0;appearance:none;-webkit-appearance:none;outline:none;">
+          <select id="inp_brand" disabled data-inline-change="onInpBrand()" style="width:100%;padding:17px 14px;border:1.5px solid var(--muted);border-radius:13px;background:var(--bg2);font-size:16px;font-family:inherit;font-weight:600;color:#7B8DB0;appearance:none;-webkit-appearance:none;outline:none;">
             <option value="" style="color:var(--muted);font-weight:400;">pilih brand...</option>
           </select>
         </div>
 
         <div style="margin-top:14px;">
           <div style="font-size:10px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:5px;">Batch Cutting</div>
-          <select id="inp_batch" disabled onchange="onInpBatch()" style="width:100%;padding:17px 14px;border:1.5px solid var(--muted);border-radius:13px;background:var(--bg2);font-size:14px;font-family:inherit;font-weight:600;color:#7B8DB0;appearance:none;-webkit-appearance:none;outline:none;">
+          <select id="inp_batch" disabled data-inline-change="onInpBatch()" style="width:100%;padding:17px 14px;border:1.5px solid var(--muted);border-radius:13px;background:var(--bg2);font-size:14px;font-family:inherit;font-weight:600;color:#7B8DB0;appearance:none;-webkit-appearance:none;outline:none;">
             <option value="">pilih batch cutting...</option>
           </select>
           <div id="inp_batch_hint" style="font-size:10px;color:var(--muted);margin-top:5px;line-height:1.4;">Pekerjaan harus dikaitkan ke batch Cutting agar qty dapat dilacak.</div>
@@ -3551,13 +3583,13 @@
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px;">
           <div>
             <div style="font-size:10px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:5px;">Pekerjaan</div>
-            <select id="inp_jenis" disabled onchange="onInpJenis()" style="width:100%;padding:17px 14px;border:1.5px solid var(--muted);border-radius:13px;background:var(--bg2);font-size:16px;font-family:inherit;font-weight:600;color:#7B8DB0;appearance:none;-webkit-appearance:none;outline:none;">
+            <select id="inp_jenis" disabled data-inline-change="onInpJenis()" style="width:100%;padding:17px 14px;border:1.5px solid var(--muted);border-radius:13px;background:var(--bg2);font-size:16px;font-family:inherit;font-weight:600;color:#7B8DB0;appearance:none;-webkit-appearance:none;outline:none;">
               <option value="" style="color:var(--muted);font-weight:400;">pilih pekerjaan...</option>
             </select>
           </div>
           <div>
             <div style="font-size:10px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:5px;">Qty</div>
-            <div class="popup-input-trigger" id="inp_qty_trigger" onclick="bukaNumpadQty('input')" style="opacity:0.4;pointer-events:none;">
+            <div class="popup-input-trigger" id="inp_qty_trigger" data-inline-click="bukaNumpadQty(&#x27;input&#x27;)" style="opacity:0.4;pointer-events:none;">
               <input type="text" id="inp_qty_display" readonly placeholder="ketuk qty..." inputmode="none"
                 style="width:100%;padding:17px 14px;border:1.5px solid var(--muted);border-radius:13px;background:var(--card2);font-size:16px;font-family:inherit;font-weight:600;color:#7B8DB0;outline:none;text-align:left;cursor:pointer;caret-color:transparent;-webkit-user-select:none;user-select:none;">
               <input type="hidden" id="inp_qty" value="">
@@ -3567,7 +3599,7 @@
       </div>
 
       <!-- TOMBOL + TAMBAH (di bawah form, sebelum tabel) -->
-      <button id="btnTambahInput" disabled onclick="tambahKeStaging()" style="width:100%;margin:0 0 10px 0;padding:16px;font-size:15px;border-radius:14px;letter-spacing:.08em;background:#E8EEF5;color:#7B8DB0;border:none;font-weight:800;cursor:not-allowed;font-family:inherit;transition:background .2s,color .2s,box-shadow .2s;">+ TAMBAH</button>
+      <button id="btnTambahInput" disabled data-inline-click="tambahKeStaging()" style="width:100%;margin:0 0 10px 0;padding:16px;font-size:15px;border-radius:14px;letter-spacing:.08em;background:#E8EEF5;color:#7B8DB0;border:none;font-weight:800;cursor:not-allowed;font-family:inherit;transition:background .2s,color .2s,box-shadow .2s;">+ TAMBAH</button>
 
       <!-- STAGING TABLE - SELALU MUNCUL DARI AWAL -->
       <div id="stagingSection" style="background:var(--card);border-radius:18px;box-shadow:0 4px 18px rgba(23,156,96,.10);border:1.5px solid var(--muted);overflow:hidden;margin-bottom:10px;">
@@ -3599,7 +3631,7 @@
 
       <!-- TOMBOL SIMPAN (Full width, style kuning/emas) - SELALU MUNCUL -->
       <div style="padding:0;margin-bottom:10px;">
-        <button id="btnSimpanInput" disabled onclick="simpanInputData()" style="width:100%;padding:16px;font-size:15px;border-radius:14px;letter-spacing:.08em;background:#E8EEF5;color:#7B8DB0;border:none;font-weight:800;cursor:not-allowed;font-family:inherit;transition:background .2s,color .2s,box-shadow .2s;">SIMPAN</button>
+        <button id="btnSimpanInput" disabled data-inline-click="simpanInputData()" style="width:100%;padding:16px;font-size:15px;border-radius:14px;letter-spacing:.08em;background:#E8EEF5;color:#7B8DB0;border:none;font-weight:800;cursor:not-allowed;font-family:inherit;transition:background .2s,color .2s,box-shadow .2s;">SIMPAN</button>
       </div>
 
       </div>
@@ -3618,7 +3650,7 @@
               <div style="font-size:9px;color:rgba(255,255,255,.75);font-weight:600;" id="qs_tanggal">—</div>
             </div>
           </div>
-          <button onclick="refreshQuickStats()" style="background:rgba(255,255,255,.2);border:none;border-radius:9px;width:30px;height:30px;color:#fff;font-size:12px;cursor:pointer;display:flex;align-items:center;justify-content:center;"><i class="fa-solid fa-rotate-right"></i></button>
+          <button data-inline-click="refreshQuickStats()" style="background:rgba(255,255,255,.2);border:none;border-radius:9px;width:30px;height:30px;color:#fff;font-size:12px;cursor:pointer;display:flex;align-items:center;justify-content:center;"><i class="fa-solid fa-rotate-right"></i></button>
         </div>
 
         <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:12px;flex-shrink:0;">
@@ -3650,13 +3682,13 @@
 
     </div>
     <div class="back-bar">
-      <button class="back-bar-btn" onclick="tutupInputData()"><i class="fa-solid fa-house"></i> Kembali ke Menu Utama</button>
+      <button class="back-bar-btn" data-inline-click="tutupInputData()"><i class="fa-solid fa-house"></i> Kembali ke Menu Utama</button>
     </div>
   </div>
 <!-- ===== SETTING PAGE ===== -->
   <div class="page" id="settingPage">
     <div class="page-header">
-      <div class="page-back" onclick="document.getElementById('settingPage').classList.remove('active')"><i class="fa-solid fa-chevron-left"></i></div>
+      <div class="page-back" data-inline-click="document.getElementById(&#x27;settingPage&#x27;).classList.remove(&#x27;active&#x27;)"><i class="fa-solid fa-chevron-left"></i></div>
       <div class="page-title">Setting</div>
     </div>
     <div class="page-body">
@@ -3666,7 +3698,7 @@
             <div style="font-size:13px; font-weight:800; color:var(--text);"><i class="fa-solid fa-power-off" style="margin-right:6px;"></i>Status Aplikasi</div>
             <div style="font-size:10.5px; color:var(--muted); font-weight:600; margin-top:3px; max-width:220px;">OFF akan menutup aplikasi untuk semua perangkat sampai diaktifkan lagi di sini.</div>
           </div>
-          <div id="appStatusToggleWrap" onclick="toggleAppStatus()" style="flex-shrink:0; display:flex; flex-direction:column; align-items:center; gap:5px; cursor:pointer; user-select:none;">
+          <div id="appStatusToggleWrap" data-inline-click="toggleAppStatus()" style="flex-shrink:0; display:flex; flex-direction:column; align-items:center; gap:5px; cursor:pointer; user-select:none;">
             <div id="appStatusToggleTrack" style="width:40px; height:22px; border-radius:11px; background:var(--primary); transition:background .25s; position:relative;">
               <div id="appStatusToggleThumb" style="position:absolute; top:2px; left:18px; width:18px; height:18px; border-radius:50%; background:#fff; transition:left .25s; box-shadow:0 1px 4px rgba(0,0,0,.2);"></div>
             </div>
@@ -3676,17 +3708,17 @@
       </div>
       <div style="height:1px;background:var(--muted);margin:16px 0;"></div>
       <div class="setting-section">Master Data</div>
-      <div class="setting-row" onclick="bukaList('bagian')">
+      <div class="setting-row" data-inline-click="bukaList(&#x27;bagian&#x27;)">
         <div class="setting-row-label"><i class="fa-solid fa-layer-group"></i> Bagian</div>
-        <button class="list-btn" onclick="event.stopPropagation();bukaList('bagian')">LIST</button>
+        <button class="list-btn" data-inline-click="event.stopPropagation();bukaList(&#x27;bagian&#x27;)">LIST</button>
       </div>
-      <div class="setting-row" onclick="bukaList('brand')">
+      <div class="setting-row" data-inline-click="bukaList(&#x27;brand&#x27;)">
         <div class="setting-row-label"><i class="fa-solid fa-tag"></i> Brand dari Inventory</div>
-        <button class="list-btn" onclick="event.stopPropagation();bukaList('brand')">LIST</button>
+        <button class="list-btn" data-inline-click="event.stopPropagation();bukaList(&#x27;brand&#x27;)">LIST</button>
       </div>
-      <div class="setting-row" onclick="bukaList('jenisPinjaman')">
+      <div class="setting-row" data-inline-click="bukaList(&#x27;jenisPinjaman&#x27;)">
         <div class="setting-row-label"><i class="fa-solid fa-tags"></i> Jenis Pinjaman</div>
-        <button class="list-btn" onclick="event.stopPropagation();bukaList('jenisPinjaman')">LIST</button>
+        <button class="list-btn" data-inline-click="event.stopPropagation();bukaList(&#x27;jenisPinjaman&#x27;)">LIST</button>
       </div>
       <div style="height:1px;background:var(--muted);margin:16px 0;"></div>
       <div class="setting-form-box">
@@ -3698,7 +3730,7 @@
             <div style="font-size:12.5px; font-weight:800; color:var(--text);"><i class="fa-solid fa-lock" style="margin-right:6px;"></i>Status Input Pegawai</div>
             <div style="font-size:10.5px; color:var(--muted); font-weight:600; margin-top:3px; max-width:210px;">DITUTUP akan mematikan tombol Simpan di app Input Pegawai untuk semua orang.</div>
           </div>
-          <div id="pegawaiInputToggleWrap" onclick="togglePegawaiInputStatus()" style="flex-shrink:0; display:flex; flex-direction:column; align-items:center; gap:5px; cursor:pointer; user-select:none;">
+          <div id="pegawaiInputToggleWrap" data-inline-click="togglePegawaiInputStatus()" style="flex-shrink:0; display:flex; flex-direction:column; align-items:center; gap:5px; cursor:pointer; user-select:none;">
             <div id="pegawaiInputToggleTrack" style="width:40px; height:22px; border-radius:11px; background:var(--primary); transition:background .25s; position:relative;">
               <div id="pegawaiInputToggleThumb" style="position:absolute; top:2px; left:18px; width:18px; height:18px; border-radius:50%; background:#fff; transition:left .25s; box-shadow:0 1px 4px rgba(0,0,0,.2);"></div>
             </div>
@@ -3708,7 +3740,7 @@
         <div style="font-size:11px;color:var(--muted);font-weight:600;margin-bottom:10px;line-height:1.5;">
           HP pegawai yang sudah terkunci ke satu nama di aplikasi Input Pegawai (input-pegawai.html). Tekan "BUKA" supaya pegawai bisa pilih ulang namanya di HP tersebut.
         </div>
-        <button onclick="bersihkanDuplikatDeviceLock()" style="width:100%;background:var(--card2);color:var(--primary3);border:1px solid var(--border);border-radius:10px;padding:10px 12px;font-size:11.5px;font-weight:800;letter-spacing:.03em;font-family:inherit;cursor:pointer;margin-bottom:10px;display:flex;align-items:center;justify-content:center;gap:6px;"><i class="fa-solid fa-broom"></i> BERSIHKAN NAMA DUPLIKAT</button>
+        <button data-inline-click="bersihkanDuplikatDeviceLock()" style="width:100%;background:var(--card2);color:var(--primary3);border:1px solid var(--border);border-radius:10px;padding:10px 12px;font-size:11.5px;font-weight:800;letter-spacing:.03em;font-family:inherit;cursor:pointer;margin-bottom:10px;display:flex;align-items:center;justify-content:center;gap:6px;"><i class="fa-solid fa-broom"></i> BERSIHKAN NAMA DUPLIKAT</button>
         <div id="deviceLockList" style="display:flex;flex-direction:column;gap:8px;">
           <div style="font-size:12px;color:var(--muted);text-align:center;padding:10px 0;">Memuat...</div>
         </div>
@@ -3722,10 +3754,10 @@
           <label>Nama Pegawai</label>
           <div style="display:flex;gap:8px;align-items:center;">
             <div class="pegawai-select-control" id="set_peg_dropdown_control">
-              <select id="set_peg_dropdown" aria-hidden="true" tabindex="-1" onchange="onPilihPegawai()">
+              <select id="set_peg_dropdown" aria-hidden="true" tabindex="-1" data-inline-change="onPilihPegawai()">
                 <option value="">Pilih pegawai...</option>
               </select>
-              <button type="button" id="set_peg_dropdown_custom" aria-haspopup="listbox" aria-expanded="false" aria-controls="set_peg_dropdown_menu" onclick="togglePegawaiDropdown()">
+              <button type="button" id="set_peg_dropdown_custom" aria-haspopup="listbox" aria-expanded="false" aria-controls="set_peg_dropdown_menu" data-inline-click="togglePegawaiDropdown()">
                 <span class="pegawai-select-placeholder">Pilih pegawai...</span>
                 <i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
               </button>
@@ -3734,26 +3766,26 @@
                 <div id="set_peg_dropdown_options"></div>
               </div>
             </div>
-            <input type="text" id="set_peg_nama" placeholder="Nama baru..." style="flex:1;font-size:13px;text-transform:uppercase;display:none;" oninput="cekSimpanPegawai()" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false">
-            <button id="btnTambahPeg" onclick="modeTambahPeg()" style="width:46px;height:46px;border-radius:12px;border:2px solid var(--primary);background:var(--primaryDim);color:var(--primary3);font-size:20px;font-weight:800;cursor:pointer;flex-shrink:0;display:flex;align-items:center;justify-content:center;"><i class="fa-solid fa-plus"></i></button>
-            <button id="btnBatalTambahPeg" onclick="modeSelectPeg()" style="width:46px;height:46px;border-radius:12px;border:2px solid var(--muted);background:var(--card2);color:var(--muted);font-size:18px;cursor:pointer;flex-shrink:0;display:none;align-items:center;justify-content:center;"><i class="fa-solid fa-xmark"></i></button>
+            <input type="text" id="set_peg_nama" placeholder="Nama baru..." style="flex:1;font-size:13px;text-transform:uppercase;display:none;" data-inline-input="cekSimpanPegawai()" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false">
+            <button id="btnTambahPeg" data-inline-click="modeTambahPeg()" style="width:46px;height:46px;border-radius:12px;border:2px solid var(--primary);background:var(--primaryDim);color:var(--primary3);font-size:20px;font-weight:800;cursor:pointer;flex-shrink:0;display:flex;align-items:center;justify-content:center;"><i class="fa-solid fa-plus"></i></button>
+            <button id="btnBatalTambahPeg" data-inline-click="modeSelectPeg()" style="width:46px;height:46px;border-radius:12px;border:2px solid var(--muted);background:var(--card2);color:var(--muted);font-size:18px;cursor:pointer;flex-shrink:0;display:none;align-items:center;justify-content:center;"><i class="fa-solid fa-xmark"></i></button>
           </div>
         </div>
         <div class="form-group" id="setting-bagian-group">
           <label>Bagian</label>
           <div style="display:flex;gap:8px;align-items:center;">
             <div id="set_peg_bagian_ro" style="flex:1;padding:12px 14px;border-radius:12px;background:var(--bg2);font-size:13px;color:var(--text2);min-height:46px;display:flex;align-items:center;">—</div>
-            <select id="set_peg_bagian" style="flex:1;font-size:13px;display:none;" onchange="onSetPegBagian()"><option value="">-- Pilih Bagian --</option></select>
-            <button id="btnEditPeg" onclick="modeEditPeg()" style="width:46px;height:46px;border-radius:12px;border:2px solid var(--primary);background:var(--primaryDim);color:var(--primary3);font-size:16px;cursor:pointer;flex-shrink:0;display:none;align-items:center;justify-content:center;"><i class="fa-solid fa-pencil"></i></button>
+            <select id="set_peg_bagian" style="flex:1;font-size:13px;display:none;" data-inline-change="onSetPegBagian()"><option value="">-- Pilih Bagian --</option></select>
+            <button id="btnEditPeg" data-inline-click="modeEditPeg()" style="width:46px;height:46px;border-radius:12px;border:2px solid var(--primary);background:var(--primaryDim);color:var(--primary3);font-size:16px;cursor:pointer;flex-shrink:0;display:none;align-items:center;justify-content:center;"><i class="fa-solid fa-pencil"></i></button>
             <div id="spacerEditPeg" style="width:46px;flex-shrink:0;display:none;"></div>
           </div>
         </div>
         <div id="pegRowHapusSave" style="display:none;grid-template-columns:1fr 1fr;gap:10px;">
-          <button class="save-big-btn" id="btnHapusPegawai" onclick="hapusPegawai()" style="background:var(--red);margin:0;padding:13px;">HAPUS</button>
-          <button class="save-big-btn" id="btnSimpanPegawai" disabled onclick="simpanPegawai()" style="margin:0;padding:13px;">SAVE</button>
+          <button class="save-big-btn" id="btnHapusPegawai" data-inline-click="hapusPegawai()" style="background:var(--red);margin:0;padding:13px;">HAPUS</button>
+          <button class="save-big-btn" id="btnSimpanPegawai" disabled data-inline-click="simpanPegawai()" style="margin:0;padding:13px;">SAVE</button>
         </div>
-        <button class="save-big-btn" id="btnSimpanPegawaiBaru" disabled onclick="simpanPegawai()" style="display:none;padding:13px;">SAVE</button>
-        <button onclick="clearFormPegawai()" style="width:100%;margin-top:8px;padding:11px;border-radius:14px;border:1.5px solid var(--muted);background:transparent;color:var(--muted);font-family:inherit;font-size:13px;font-weight:700;letter-spacing:.06em;cursor:pointer;">CLEAR</button>
+        <button class="save-big-btn" id="btnSimpanPegawaiBaru" disabled data-inline-click="simpanPegawai()" style="display:none;padding:13px;">SAVE</button>
+        <button data-inline-click="clearFormPegawai()" style="width:100%;margin-top:8px;padding:11px;border-radius:14px;border:1.5px solid var(--muted);background:transparent;color:var(--muted);font-family:inherit;font-size:13px;font-weight:700;letter-spacing:.06em;cursor:pointer;">CLEAR</button>
       </div>
 
       <!-- CETAK -->
@@ -3772,7 +3804,7 @@
               <span style="font-size:11px;color:var(--muted);font-weight:600;">mm</span>
             </div>
           </div>
-          <input type="range" id="pm_top" min="0" max="30" step="1" value="4" oninput="updatePrintMarginLabel('top',this.value)" style="width:100%;accent-color:var(--primary);height:6px;border-radius:3px;">
+          <input type="range" id="pm_top" min="0" max="30" step="1" value="4" data-inline-input="updatePrintMarginLabel(&#x27;top&#x27;,this.value)" style="width:100%;accent-color:var(--primary);height:6px;border-radius:3px;">
         </div>
         <div style="margin-bottom:16px;">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
@@ -3782,7 +3814,7 @@
               <span style="font-size:11px;color:var(--muted);font-weight:600;">mm</span>
             </div>
           </div>
-          <input type="range" id="pm_left" min="0" max="30" step="1" value="8" oninput="updatePrintMarginLabel('left',this.value)" style="width:100%;accent-color:var(--primary);height:6px;border-radius:3px;">
+          <input type="range" id="pm_left" min="0" max="30" step="1" value="8" data-inline-input="updatePrintMarginLabel(&#x27;left&#x27;,this.value)" style="width:100%;accent-color:var(--primary);height:6px;border-radius:3px;">
         </div>
         <div style="margin-bottom:20px;">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
@@ -3792,11 +3824,11 @@
               <span style="font-size:11px;color:var(--muted);font-weight:600;">mm</span>
             </div>
           </div>
-          <input type="range" id="pm_right" min="0" max="30" step="1" value="8" oninput="updatePrintMarginLabel('right',this.value)" style="width:100%;accent-color:var(--primary);height:6px;border-radius:3px;">
+          <input type="range" id="pm_right" min="0" max="30" step="1" value="8" data-inline-input="updatePrintMarginLabel(&#x27;right&#x27;,this.value)" style="width:100%;accent-color:var(--primary);height:6px;border-radius:3px;">
         </div>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
-          <button onclick="resetPrintMargins()" style="padding:13px;border-radius:14px;border:1.5px solid var(--muted);background:transparent;color:var(--muted);font-family:inherit;font-size:13px;font-weight:700;cursor:pointer;letter-spacing:.04em;">↺ Reset</button>
-          <button onclick="simpanPrintMargins()" style="padding:13px;border-radius:14px;border:none;background:linear-gradient(135deg, var(--primary3), var(--primary));color:#fff;font-family:inherit;font-size:13px;font-weight:800;cursor:pointer;letter-spacing:.04em;">💾 Simpan</button>
+          <button data-inline-click="resetPrintMargins()" style="padding:13px;border-radius:14px;border:1.5px solid var(--muted);background:transparent;color:var(--muted);font-family:inherit;font-size:13px;font-weight:700;cursor:pointer;letter-spacing:.04em;">↺ Reset</button>
+          <button data-inline-click="simpanPrintMargins()" style="padding:13px;border-radius:14px;border:none;background:linear-gradient(135deg, var(--primary3), var(--primary));color:#fff;font-family:inherit;font-size:13px;font-weight:800;cursor:pointer;letter-spacing:.04em;">💾 Simpan</button>
         </div>
         <div style="margin-top:12px;background:var(--bg2);border-radius:10px;padding:10px 12px;border:1px solid var(--border);">
           <div style="font-size:9px;font-weight:700;color:var(--muted);letter-spacing:.08em;text-transform:uppercase;margin-bottom:4px;">Preview CSS</div>
@@ -3805,14 +3837,14 @@
       </div>
     </div>
     <div class="back-bar">
-      <button class="back-bar-btn" onclick="tutupSetting();history.replaceState({page:'home'},'')"><i class="fa-solid fa-house"></i> Kembali ke Menu Utama</button>
+      <button class="back-bar-btn" data-inline-click="tutupSetting();history.replaceState({page:&#x27;home&#x27;},&#x27;&#x27;)"><i class="fa-solid fa-house"></i> Kembali ke Menu Utama</button>
     </div>
   </div>
 
   <!-- ===== HARGA PAGE ===== -->
   <div class="page" id="hargaPage">
     <div class="page-header">
-      <div class="page-back" onclick="document.getElementById('hargaPage').classList.remove('active')"><i class="fa-solid fa-chevron-left"></i></div>
+      <div class="page-back" data-inline-click="document.getElementById(&#x27;hargaPage&#x27;).classList.remove(&#x27;active&#x27;)"><i class="fa-solid fa-chevron-left"></i></div>
       <div class="page-title">Harga</div>
     </div>
     <div class="page-body" style="padding:14px 14px;padding-bottom:calc(90px + var(--safe-bottom));">
@@ -3824,28 +3856,28 @@
           <div class="harga-filter-grid" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px;">
             <div>
               <div style="font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:5px;">Brand</div>
-              <select id="hrg_brand" onchange="onHrgBrand()" style="width:100%;padding:11px 12px;border:1.5px solid var(--muted);border-radius:12px;background:var(--card2);font-size:13px;font-family:inherit;font-weight:600;color:var(--text);appearance:none;-webkit-appearance:none;outline:none;">
+              <select id="hrg_brand" data-inline-change="onHrgBrand()" style="width:100%;padding:11px 12px;border:1.5px solid var(--muted);border-radius:12px;background:var(--card2);font-size:13px;font-family:inherit;font-weight:600;color:var(--text);appearance:none;-webkit-appearance:none;outline:none;">
                 <option value="">--- PILIH ---</option>
               </select>
             </div>
             <div>
               <div style="font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:5px;">Bagian</div>
-              <select id="hrg_bagian" disabled onchange="onHrgBagian()" style="width:100%;padding:11px 12px;border:1.5px solid var(--muted);border-radius:12px;background:var(--bg2);font-size:13px;font-family:inherit;font-weight:600;color:var(--text);appearance:none;-webkit-appearance:none;outline:none;">
+              <select id="hrg_bagian" disabled data-inline-change="onHrgBagian()" style="width:100%;padding:11px 12px;border:1.5px solid var(--muted);border-radius:12px;background:var(--bg2);font-size:13px;font-family:inherit;font-weight:600;color:var(--text);appearance:none;-webkit-appearance:none;outline:none;">
                 <option value="">--- PILIH ---</option>
               </select>
             </div>
           </div>
           <div class="harga-rows" id="hrg_rows_container">
             <div class="hrg-row">
-              <select class="hrg-model-select" aria-label="Model Inventory" onchange="cekSimpanHargaBaru()"><option value="">Pilih model inventory...</option></select>
-              <input type="number" class="hrg-harga-inp" aria-label="Tarif upah dalam rupiah" placeholder="Tarif upah (Rp)" inputmode="numeric" oninput="cekSimpanHargaBaru()">
-              <button class="hrg-row-remove" aria-label="Hapus model" onclick="hapusHrgRow(this)"><i class="fa-solid fa-xmark"></i></button>
+              <select class="hrg-model-select" aria-label="Model Inventory" data-inline-change="cekSimpanHargaBaru()"><option value="">Pilih model inventory...</option></select>
+              <input type="number" class="hrg-harga-inp" aria-label="Tarif upah dalam rupiah" placeholder="Tarif upah (Rp)" inputmode="numeric" data-inline-input="cekSimpanHargaBaru()">
+              <button class="hrg-row-remove" aria-label="Hapus model" data-inline-click="hapusHrgRow(this)"><i class="fa-solid fa-xmark"></i></button>
             </div>
           </div>
-          <button class="harga-add-model" onclick="tambahHrgRow()">+ Tambah Model Lain</button>
-          <button id="btnSimpanSemuaHarga" onclick="simpanSemuaHarga()" disabled><i class="fa-solid fa-floppy-disk"></i> Simpan Semua Harga</button>
+          <button class="harga-add-model" data-inline-click="tambahHrgRow()">+ Tambah Model Lain</button>
+          <button id="btnSimpanSemuaHarga" data-inline-click="simpanSemuaHarga()" disabled><i class="fa-solid fa-floppy-disk"></i> Simpan Semua Harga</button>
           <div style="margin-top:12px;">
-            <button onclick="toggleDaftarHarga()" style="width:100%;padding:10px 14px;background:transparent;border:none;color:var(--primary3);font-size:13px;font-weight:700;font-family:inherit;cursor:pointer;display:flex;align-items:center;gap:8px;letter-spacing:.02em;">
+            <button data-inline-click="toggleDaftarHarga()" style="width:100%;padding:10px 14px;background:transparent;border:none;color:var(--primary3);font-size:13px;font-weight:700;font-family:inherit;cursor:pointer;display:flex;align-items:center;gap:8px;letter-spacing:.02em;">
               <i class="fa-solid fa-list" style="font-size:12px;"></i> Lihat daftar <i class="fa-solid fa-chevron-down" id="daftarHrgChevron" style="font-size:10px;margin-left:auto;transition:.2s;"></i>
             </button>
             <div id="daftarHrgBody" style="display:none;margin-top:8px;max-height:220px;overflow-y:auto;"></div>
@@ -3860,7 +3892,7 @@
         <div style="padding:16px;border-top:none;">
           <div style="margin-bottom:14px;">
             <div style="font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:5px;">Bagian</div>
-            <select id="tam_bagian_sel" onchange="onTamBagianChange()" style="width:100%;padding:11px 12px;border:1.5px solid var(--muted);border-radius:12px;background:var(--card2);font-size:13px;font-family:inherit;font-weight:600;color:var(--text);appearance:none;-webkit-appearance:none;outline:none;">
+            <select id="tam_bagian_sel" data-inline-change="onTamBagianChange()" style="width:100%;padding:11px 12px;border:1.5px solid var(--muted);border-radius:12px;background:var(--card2);font-size:13px;font-family:inherit;font-weight:600;color:var(--text);appearance:none;-webkit-appearance:none;outline:none;">
               <option value="">--- PILIH BAGIAN ---</option>
             </select>
           </div>
@@ -3868,19 +3900,19 @@
           <div id="tam_form_baru" style="display:none;">
             <div style="font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:8px;">Tambah Item Baru</div>
             <div style="display:grid;grid-template-columns:1fr 90px 64px auto;gap:6px;align-items:center;margin-bottom:10px;">
-              <input type="text" id="tam_new_nama" placeholder="Nama (cth: LEMBUR)" oninput="this.value=this.value.toUpperCase();cekSimpanTambahanBaru()" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" style="padding:11px 10px;border:1.5px solid var(--muted);border-radius:12px;background:var(--card2);font-size:13px;font-family:inherit;color:var(--text);outline:none;text-transform:uppercase;">
-              <input type="number" id="tam_new_harga" placeholder="Harga" inputmode="numeric" oninput="cekSimpanTambahanBaru()" style="padding:11px 8px;border:1.5px solid var(--muted);border-radius:12px;background:var(--card2);font-size:13px;font-family:inherit;color:var(--text);outline:none;">
+              <input type="text" id="tam_new_nama" placeholder="Nama (cth: LEMBUR)" data-inline-input="this.value=this.value.toUpperCase();cekSimpanTambahanBaru()" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" style="padding:11px 10px;border:1.5px solid var(--muted);border-radius:12px;background:var(--card2);font-size:13px;font-family:inherit;color:var(--text);outline:none;text-transform:uppercase;">
+              <input type="number" id="tam_new_harga" placeholder="Harga" inputmode="numeric" data-inline-input="cekSimpanTambahanBaru()" style="padding:11px 8px;border:1.5px solid var(--muted);border-radius:12px;background:var(--card2);font-size:13px;font-family:inherit;color:var(--text);outline:none;">
               <select id="tam_new_satuan" style="width:64px;padding:11px 4px;border:1.5px solid var(--muted);border-radius:12px;background:var(--card2);font-size:11px;font-family:inherit;font-weight:700;color:var(--text);outline:none;appearance:none;-webkit-appearance:none;text-align:center;">
                 <option value="HARI">HARI</option>
                 <option value="PCS">PCS</option>
                 <option value="JAM">JAM</option>
               </select>
-              <button onclick="simpanTambahanBaru()" id="btnTamSimpanBaru" disabled style="width:38px;height:42px;border-radius:12px;border:none;background:linear-gradient(135deg, var(--primary3), var(--primary));color:#fff;font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;"><i class="fa-solid fa-check"></i></button>
+              <button data-inline-click="simpanTambahanBaru()" id="btnTamSimpanBaru" disabled style="width:38px;height:42px;border-radius:12px;border:none;background:linear-gradient(135deg, var(--primary3), var(--primary));color:#fff;font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;"><i class="fa-solid fa-check"></i></button>
             </div>
           </div>
-          <button id="btnTamTambahItem" onclick="toggleTamFormBaru()" style="width:100%;padding:10px;border:1.5px dashed var(--muted);border-radius:12px;background:transparent;color:var(--muted);font-size:12px;font-weight:700;font-family:inherit;cursor:pointer;margin-bottom:4px;letter-spacing:.04em;display:none;">+ Tambah Item Lain</button>
+          <button id="btnTamTambahItem" data-inline-click="toggleTamFormBaru()" style="width:100%;padding:10px;border:1.5px dashed var(--muted);border-radius:12px;background:transparent;color:var(--muted);font-size:12px;font-weight:700;font-family:inherit;cursor:pointer;margin-bottom:4px;letter-spacing:.04em;display:none;">+ Tambah Item Lain</button>
           <div style="margin-top:12px;">
-            <button onclick="toggleDaftarTambahan()" style="width:100%;padding:10px 14px;background:transparent;border:none;color:var(--primary3);font-size:13px;font-weight:700;font-family:inherit;cursor:pointer;display:flex;align-items:center;gap:8px;letter-spacing:.02em;">
+            <button data-inline-click="toggleDaftarTambahan()" style="width:100%;padding:10px 14px;background:transparent;border:none;color:var(--primary3);font-size:13px;font-weight:700;font-family:inherit;cursor:pointer;display:flex;align-items:center;gap:8px;letter-spacing:.02em;">
               <i class="fa-solid fa-list" style="font-size:12px;"></i> Lihat semua daftar <i class="fa-solid fa-chevron-down" id="daftarTamChevron" style="font-size:10px;margin-left:auto;transition:.2s;"></i>
             </button>
             <div id="daftarTamBody" style="display:none;margin-top:8px;max-height:280px;overflow-y:auto;"></div>
@@ -3889,36 +3921,36 @@
       </div>
     </div>
     <div class="back-bar">
-      <button class="back-bar-btn" onclick="tutupHarga();history.replaceState({page:'home'},'')"><i class="fa-solid fa-house"></i> Kembali ke Menu Utama</button>
+      <button class="back-bar-btn" data-inline-click="tutupHarga();history.replaceState({page:&#x27;home&#x27;},&#x27;&#x27;)"><i class="fa-solid fa-house"></i> Kembali ke Menu Utama</button>
     </div>
   </div>
 
   <!-- ===== REKAP PAGE ===== -->
   <div class="page" id="rekapPage">
     <div class="page-header">
-      <div class="page-back" onclick="tutupRekap()"><i class="fa-solid fa-chevron-left"></i></div>
+      <div class="page-back" data-inline-click="tutupRekap()"><i class="fa-solid fa-chevron-left"></i></div>
       <div class="page-title" id="rekapTitle">Rekap Pegawai</div>
     </div>
     <div class="rekap-inner">
       <div class="tab-switch" style="margin:12px 16px 0; border-radius:16px; padding:4px; display:flex; gap:4px;">
-  <button class="tab-btn active" id="tabPegawai" onclick="gantiTab('pegawai')" style="flex:1; border:none; padding:12px; border-radius:12px; font-size:13px; font-weight:800; cursor:pointer; font-family:inherit; background:linear-gradient(135deg, var(--primary3), var(--primary)); color:#fff; box-shadow:0 2px 8px rgba(23,156,96,.25); transition:all .2s;">
+  <button class="tab-btn active" id="tabPegawai" data-inline-click="gantiTab(&#x27;pegawai&#x27;)" style="flex:1; border:none; padding:12px; border-radius:12px; font-size:13px; font-weight:800; cursor:pointer; font-family:inherit; background:linear-gradient(135deg, var(--primary3), var(--primary)); color:#fff; box-shadow:0 2px 8px rgba(23,156,96,.25); transition:all .2s;">
     <i class="fa-solid fa-users" style="margin-right:6px;"></i>Pegawai
   </button>
-  <button class="tab-btn" id="tabPinjaman" onclick="gantiTab('pinjaman')" style="flex:1; border:none; padding:12px; border-radius:12px; font-size:13px; font-weight:700; cursor:pointer; font-family:inherit; background:transparent; color:var(--muted); transition:all .2s;">
+  <button class="tab-btn" id="tabPinjaman" data-inline-click="gantiTab(&#x27;pinjaman&#x27;)" style="flex:1; border:none; padding:12px; border-radius:12px; font-size:13px; font-weight:700; cursor:pointer; font-family:inherit; background:transparent; color:var(--muted); transition:all .2s;">
     <i class="fa-solid fa-hand-holding-dollar" style="margin-right:6px;"></i>Pinjaman
   </button>
 </div>
 
 <!-- GANTI: Date Bar (lebih compact, modern) -->
 <div class="date-bar" id="rekapDateBox" style="display:grid; grid-template-columns:1fr auto 1fr; gap:8px; padding:12px 16px 0; align-items:center;">
-  <div class="date-chip" onclick="bukaDatePicker('mulai')" style="border-radius:14px; padding:12px 14px; text-align:center; font-size:13px; font-weight:700; color:var(--text); cursor:pointer; transition:transform .1s;">
+  <div class="date-chip" data-inline-click="bukaDatePicker(&#x27;mulai&#x27;)" style="border-radius:14px; padding:12px 14px; text-align:center; font-size:13px; font-weight:700; color:var(--text); cursor:pointer; transition:transform .1s;">
     <small style="display:block; font-size:9px; text-transform:uppercase; letter-spacing:.08em; color:var(--muted); margin-bottom:3px; font-weight:700;">Dari</small>
     <span id="tglMulaiTxt" style="color:var(--primary3);">22/06/2026</span>
   </div>
   <div style="color:var(--muted); font-size:12px; font-weight:800;">
     <i class="fa-solid fa-arrow-right"></i>
   </div>
-  <div class="date-chip" onclick="bukaDatePicker('akhir')" style="border-radius:14px; padding:12px 14px; text-align:center; font-size:13px; font-weight:700; color:var(--text); cursor:pointer; transition:transform .1s;">
+  <div class="date-chip" data-inline-click="bukaDatePicker(&#x27;akhir&#x27;)" style="border-radius:14px; padding:12px 14px; text-align:center; font-size:13px; font-weight:700; color:var(--text); cursor:pointer; transition:transform .1s;">
     <small style="display:block; font-size:9px; text-transform:uppercase; letter-spacing:.08em; color:var(--muted); margin-bottom:3px; font-weight:700;">Sampai</small>
     <span id="tglAkhirTxt" style="color:var(--primary3);">25/06/2026</span>
   </div>
@@ -3928,23 +3960,23 @@
 <div class="search-bar" style="padding:12px 16px; display:flex; gap:10px; align-items:center;">
   <div style="flex:1; position:relative;">
     <i class="fa-solid fa-magnifying-glass" style="position:absolute; left:14px; top:50%; transform:translateY(-50%); color:var(--muted); font-size:13px;"></i>
-    <input type="text" placeholder="Cari nama pegawai atau pekerjaan..." oninput="filterRekap(this.value)" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" style="width:100%; background:var(--card); border:1.5px solid var(--border); border-radius:14px; padding:12px 14px 12px 40px; color:var(--text); font-size:13px; outline:none; font-family:inherit; font-weight:500; box-shadow:var(--shadow);">
+    <input type="text" placeholder="Cari nama pegawai atau pekerjaan..." data-inline-input="filterRekap(this.value)" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" style="width:100%; background:var(--card); border:1.5px solid var(--border); border-radius:14px; padding:12px 14px 12px 40px; color:var(--text); font-size:13px; outline:none; font-family:inherit; font-weight:500; box-shadow:var(--shadow);">
   </div>
   <!-- Mode normal: tombol Pilih -->
-  <button id="btnModePilih" onclick="masukModePilih()" style="height:44px; padding:0 16px; background:var(--card); color:var(--primary3); border:1.5px solid var(--primary3); border-radius:14px; font-size:12px; font-weight:800; font-family:inherit; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:6px; white-space:nowrap; flex-shrink:0;">
+  <button id="btnModePilih" data-inline-click="masukModePilih()" style="height:44px; padding:0 16px; background:var(--card); color:var(--primary3); border:1.5px solid var(--primary3); border-radius:14px; font-size:12px; font-weight:800; font-family:inherit; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:6px; white-space:nowrap; flex-shrink:0;">
     <i class="fa-solid fa-check-square"></i> Pilih
   </button>
   <!-- Mode pilih: tombol Batal + Cetak(n) -->
-  <button id="btnBatalPilih" onclick="batalModePilih()" style="height:44px; padding:0 14px; background:var(--card); color:var(--muted); border:1.5px solid var(--border); border-radius:14px; font-size:12px; font-weight:800; font-family:inherit; cursor:pointer; display:none; align-items:center; justify-content:center; gap:6px; white-space:nowrap; flex-shrink:0;">
+  <button id="btnBatalPilih" data-inline-click="batalModePilih()" style="height:44px; padding:0 14px; background:var(--card); color:var(--muted); border:1.5px solid var(--border); border-radius:14px; font-size:12px; font-weight:800; font-family:inherit; cursor:pointer; display:none; align-items:center; justify-content:center; gap:6px; white-space:nowrap; flex-shrink:0;">
     Batal
   </button>
-  <button id="btnCetakMassal" onclick="cetakMassal()" style="height:44px; padding:0 18px; background:linear-gradient(135deg, var(--primary3), var(--primary)); color:#fff; border:none; border-radius:14px; font-size:12px; font-weight:800; font-family:inherit; cursor:pointer; display:none; align-items:center; justify-content:center; gap:6px; white-space:nowrap; box-shadow:0 2px 8px rgba(23,156,96,.3); flex-shrink:0;">
+  <button id="btnCetakMassal" data-inline-click="cetakMassal()" style="height:44px; padding:0 18px; background:linear-gradient(135deg, var(--primary3), var(--primary)); color:#fff; border:none; border-radius:14px; font-size:12px; font-weight:800; font-family:inherit; cursor:pointer; display:none; align-items:center; justify-content:center; gap:6px; white-space:nowrap; box-shadow:0 2px 8px rgba(23,156,96,.3); flex-shrink:0;">
     <i class="fa-solid fa-print"></i> <span id="cetakMassalLabel">Cetak</span>
   </button>
-  <button id="btnThermalMassal" onclick="cetakMassalRawBT()" style="height:44px; padding:0 14px; background:linear-gradient(135deg,#7C3AED,#8B5CF6); color:#fff; border:none; border-radius:14px; font-size:12px; font-weight:800; font-family:inherit; cursor:pointer; display:none; align-items:center; justify-content:center; gap:6px; white-space:nowrap; box-shadow:0 2px 8px rgba(124,58,237,.3); flex-shrink:0;">
+  <button id="btnThermalMassal" data-inline-click="cetakMassalRawBT()" style="height:44px; padding:0 14px; background:linear-gradient(135deg,#7C3AED,#8B5CF6); color:#fff; border:none; border-radius:14px; font-size:12px; font-weight:800; font-family:inherit; cursor:pointer; display:none; align-items:center; justify-content:center; gap:6px; white-space:nowrap; box-shadow:0 2px 8px rgba(124,58,237,.3); flex-shrink:0;">
     <i class="fa-solid fa-print"></i> Thermal
   </button>
-  <div id="weekToggleWrap" onclick="toggleMinggu()" title="ON = Minggu Ini | OFF = Minggu Lalu" style="flex-shrink:0; height:44px; display:flex; align-items:center; gap:8px; cursor:pointer; background:var(--card); border:1.5px solid var(--primary); border-radius:14px; padding:0 12px; user-select:none; transition:border-color .2s; box-sizing:border-box;">
+  <div id="weekToggleWrap" data-inline-click="toggleMinggu()" title="ON = Minggu Ini | OFF = Minggu Lalu" style="flex-shrink:0; height:44px; display:flex; align-items:center; gap:8px; cursor:pointer; background:var(--card); border:1.5px solid var(--primary); border-radius:14px; padding:0 12px; user-select:none; transition:border-color .2s; box-sizing:border-box;">
     <div id="weekToggleTrack" style="width:36px; height:20px; border-radius:10px; background:var(--primary); transition:background .25s; position:relative; flex-shrink:0;">
       <div id="weekToggleThumb" style="position:absolute; top:2px; left:18px; width:16px; height:16px; border-radius:50%; background:#fff; transition:left .25s; box-shadow:0 1px 4px rgba(0,0,0,.2);"></div>
     </div>
@@ -3955,7 +3987,7 @@
 <!-- Bar Pilih Semua (muncul saat mode pilih aktif) -->
 <div id="selectAllBar" style="display:none; padding:0 16px 10px; align-items:center; justify-content:space-between;">
   <label style="display:flex; align-items:center; gap:8px; font-size:12px; font-weight:800; color:var(--text); cursor:pointer;">
-    <input type="checkbox" id="checkAllRekapCard" onchange="toggleCheckAllRekap(this)" style="width:18px;height:18px;accent-color:var(--primary3);cursor:pointer;">
+    <input type="checkbox" id="checkAllRekapCard" data-inline-change="toggleCheckAllRekap(this)" style="width:18px;height:18px;accent-color:var(--primary3);cursor:pointer;">
     Pilih Semua
   </label>
   <span id="selectAllCount" style="font-size:11px; font-weight:700; color:var(--muted);"></span>
@@ -3974,7 +4006,7 @@
 
 <!-- GANTI: Table Section → Card List -->
 <div class="table-section" style="display:flex; flex-direction:column; flex:1; overflow:hidden; padding:0 16px;">
-  
+
   <!-- Card List Container -->
   <div id="rekapCardList" style="flex:1; min-height:0; overflow-y:auto; padding-bottom:16px; display:flex; flex-direction:column; gap:10px;">
     <!-- Cards akan di-render via JS -->
@@ -3983,11 +4015,11 @@
   <!-- Table lama (hidden, untuk backward compat) -->
   <div class="table-wrap" id="tablePegawai" style="display:none;">
     <table>
-      <thead><tr><th style="width:28px"><input type="checkbox" class="check-all" id="checkAllRekap" onchange="toggleCheckAllRekap(this)"></th><th>Nama</th><th>Potongan</th><th>Tambahan</th><th>Diterima</th><th>Aksi</th></tr></thead>
+      <thead><tr><th style="width:28px"><input type="checkbox" class="check-all" id="checkAllRekap" data-inline-change="toggleCheckAllRekap(this)"></th><th>Nama</th><th>Potongan</th><th>Tambahan</th><th>Diterima</th><th>Aksi</th></tr></thead>
       <tbody id="tbodyPegawai"></tbody>
     </table>
   </div>
-  
+
   <div class="table-wrap" id="tablePinjaman" style="display:none">
     <table style="table-layout:fixed;">
       <colgroup>
@@ -4004,7 +4036,7 @@
   </div>
 </div>
       <div class="back-bar" style="position:relative;box-shadow:none;border-top:1px solid var(--muted);">
-        <button class="back-bar-btn" onclick="tutupRekap()"><i class="fa-solid fa-house"></i> Kembali ke Menu Utama</button>
+        <button class="back-bar-btn" data-inline-click="tutupRekap()"><i class="fa-solid fa-house"></i> Kembali ke Menu Utama</button>
       </div>
     </div>
   </div>
@@ -4012,7 +4044,7 @@
 <!-- ===== POPUP PINJAMAN DENGAN NUMPAD ===== -->
 <div class="popup" id="pinjamanPopup" style="display:none;">
   <div class="popup-sheet" id="pinjamanSheet">
-    
+
     <div class="popup-header">
       <div class="popup-header-bg popup-header-blue">
         <div class="popup-header-content">
@@ -4024,7 +4056,7 @@
             <div class="popup-header-subtitle">Catat pinjaman pegawai</div>
           </div>
         </div>
-        <button class="popup-header-close" onclick="tutupPopupPinjaman()">
+        <button class="popup-header-close" data-inline-click="tutupPopupPinjaman()">
           <i class="fa-solid fa-xmark"></i>
         </button>
       </div>
@@ -4048,12 +4080,12 @@
       <div class="popup-form-group" id="pinNamaGroup">
         <label class="popup-label popup-label-row">
           <span><i class="fa-solid fa-user"></i> Nama Pegawai</span>
-          <button type="button" class="popup-label-action hidden" id="btnGantiPegawaiPin" onclick="gantiPegawaiPinjaman()">
+          <button type="button" class="popup-label-action hidden" id="btnGantiPegawaiPin" data-inline-click="gantiPegawaiPinjaman()">
             <i class="fa-solid fa-rotate-left"></i> Ganti Pegawai
           </button>
         </label>
         <div class="popup-select-wrap">
-          <select id="pin_nama" onchange="onPinNama()" class="popup-select">
+          <select id="pin_nama" data-inline-change="onPinNama()" class="popup-select">
             <option value="">-- Pilih Pegawai --</option>
           </select>
           <div class="popup-select-arrow">
@@ -4069,7 +4101,7 @@
           Jenis Pinjaman
         </label>
         <div class="popup-select-wrap">
-          <select id="pin_jenis" onchange="onPinJenis()" class="popup-select" disabled>
+          <select id="pin_jenis" data-inline-change="onPinJenis()" class="popup-select" disabled>
             <option value="">-- Pilih Jenis --</option>
           </select>
           <div class="popup-select-arrow">
@@ -4083,9 +4115,9 @@
           <i class="fa-solid fa-money-bill-wave"></i>
           Jumlah Pinjaman
         </label>
-        <div class="popup-input-trigger" onclick="bukaNumpad('pinjaman')">
+        <div class="popup-input-trigger" data-inline-click="bukaNumpad(&#x27;pinjaman&#x27;)">
           <span class="popup-input-prefix">Rp</span>
-          <input type="text" id="pin_nominal_display" readonly placeholder="Ketuk untuk input..." 
+          <input type="text" id="pin_nominal_display" readonly placeholder="Ketuk untuk input..."
             class="popup-input-no-keyboard" inputmode="none">
           <input type="hidden" id="pin_nominal" value="">
         </div>
@@ -4102,7 +4134,7 @@
       </div>
 
       <div class="popup-add-more-row hidden" id="pinAddMoreRow">
-        <button type="button" class="popup-btn-add-more" id="btnTambahPinjamanBaru" onclick="tambahPinjamanBaru()">
+        <button type="button" class="popup-btn-add-more" id="btnTambahPinjamanBaru" data-inline-click="tambahPinjamanBaru()">
           <i class="fa-solid fa-plus"></i>
           <span>Tambah Pinjaman Baru</span>
         </button>
@@ -4110,11 +4142,11 @@
     </div>
 
     <div class="popup-footer">
-      <button class="popup-btn-primary popup-btn-primary-blue" id="btnSimpanPin" disabled onclick="simpanPinjaman()">
+      <button class="popup-btn-primary popup-btn-primary-blue" id="btnSimpanPin" disabled data-inline-click="simpanPinjaman()">
         <i class="fa-solid fa-floppy-disk"></i>
         <span>Simpan Pinjaman</span>
       </button>
-      <button class="popup-btn-ghost" onclick="tutupPopupPinjaman()">Batal</button>
+      <button class="popup-btn-ghost" data-inline-click="tutupPopupPinjaman()">Batal</button>
     </div>
 
   </div>
@@ -4128,23 +4160,23 @@
       <div class="numpad-display-value" id="numpadDisplay">0</div>
     </div>
     <div class="numpad-grid">
-      <button class="numpad-btn" onclick="numpadInput('1')">1</button>
-      <button class="numpad-btn" onclick="numpadInput('2')">2</button>
-      <button class="numpad-btn" onclick="numpadInput('3')">3</button>
-      <button class="numpad-btn" onclick="numpadInput('4')">4</button>
-      <button class="numpad-btn" onclick="numpadInput('5')">5</button>
-      <button class="numpad-btn" onclick="numpadInput('6')">6</button>
-      <button class="numpad-btn" onclick="numpadInput('7')">7</button>
-      <button class="numpad-btn" onclick="numpadInput('8')">8</button>
-      <button class="numpad-btn" onclick="numpadInput('9')">9</button>
-      <button class="numpad-btn wide" onclick="numpadInput('0')">0</button>
-      <button class="numpad-btn" onclick="numpadBackspace()">
+      <button class="numpad-btn" data-inline-click="numpadInput(&#x27;1&#x27;)">1</button>
+      <button class="numpad-btn" data-inline-click="numpadInput(&#x27;2&#x27;)">2</button>
+      <button class="numpad-btn" data-inline-click="numpadInput(&#x27;3&#x27;)">3</button>
+      <button class="numpad-btn" data-inline-click="numpadInput(&#x27;4&#x27;)">4</button>
+      <button class="numpad-btn" data-inline-click="numpadInput(&#x27;5&#x27;)">5</button>
+      <button class="numpad-btn" data-inline-click="numpadInput(&#x27;6&#x27;)">6</button>
+      <button class="numpad-btn" data-inline-click="numpadInput(&#x27;7&#x27;)">7</button>
+      <button class="numpad-btn" data-inline-click="numpadInput(&#x27;8&#x27;)">8</button>
+      <button class="numpad-btn" data-inline-click="numpadInput(&#x27;9&#x27;)">9</button>
+      <button class="numpad-btn wide" data-inline-click="numpadInput(&#x27;0&#x27;)">0</button>
+      <button class="numpad-btn" data-inline-click="numpadBackspace()">
         <i class="fa-solid fa-delete-left"></i>
       </button>
     </div>
     <div class="numpad-actions">
-      <button class="numpad-cancel" onclick="tutupNumpad()">Batal</button>
-      <button class="numpad-confirm" onclick="numpadConfirm()">OK</button>
+      <button class="numpad-cancel" data-inline-click="tutupNumpad()">Batal</button>
+      <button class="numpad-confirm" data-inline-click="numpadConfirm()">OK</button>
     </div>
   </div>
 </div>
@@ -4152,7 +4184,7 @@
 <!-- ===== POPUP BAYAR PINJAMAN DENGAN NUMPAD ===== -->
 <div class="popup" id="bayarPopup" style="display:none;">
   <div class="popup-sheet bayar-sheet" id="bayarSheet">
-    
+
     <div class="popup-header">
       <div class="popup-header-bg" style="background: linear-gradient(135deg, #059669 0%, #10B981 50%, #34D399 100%);">
         <div class="popup-header-content">
@@ -4164,7 +4196,7 @@
             <div class="popup-header-subtitle">Proses pembayaran pinjaman</div>
           </div>
         </div>
-        <button class="popup-header-close" onclick="tutupPopupBayar()">
+        <button class="popup-header-close" data-inline-click="tutupPopupBayar()">
           <i class="fa-solid fa-xmark"></i>
         </button>
       </div>
@@ -4176,7 +4208,7 @@
     </div>
 
     <div class="popup-body">
-      
+
       <!-- Info Pendapatan -->
       <div class="popup-info" id="bayarPendapatanCard" style="display: none; background: linear-gradient(135deg, #D1FAE5 0%, #ECFDF5 100%); border: 1.5px solid rgba(16, 185, 129, 0.15);">
         <div class="popup-info-icon" style="background: #059669;">
@@ -4198,7 +4230,7 @@
           Nama Pegawai
         </label>
         <div class="popup-select-wrap">
-          <select id="bayar_nama" onchange="onBayarNama()" class="popup-select">
+          <select id="bayar_nama" data-inline-change="onBayarNama()" class="popup-select">
             <option value="">-- Pilih Pegawai --</option>
           </select>
           <div class="popup-select-arrow">
@@ -4218,7 +4250,7 @@
             <input type="text" id="bayar_nilai" readonly class="popup-input" style="padding-left: 14px; background: var(--bg2); color: var(--muted);" value="-">
           </div>
           <div style="flex-shrink: 0; margin-bottom: 2px;">
-            <div id="lgTrack" onclick="toggleLuarGaji()" style="width: 52px; height: 28px; border-radius: 14px; background: #D1D5DB; position: relative; transition: background 0.2s; cursor: pointer;">
+            <div id="lgTrack" data-inline-click="toggleLuarGaji()" style="width: 52px; height: 28px; border-radius: 14px; background: #D1D5DB; position: relative; transition: background 0.2s; cursor: pointer;">
               <div id="lgThumb" style="position: absolute; top: 2px; left: 2px; width: 24px; height: 24px; border-radius: 50%; background: #fff; transition: left 0.2s; box-shadow: 0 1px 3px rgba(0,0,0,0.2);"></div>
             </div>
             <div style="font-size: 8px; font-weight: 700; color: var(--muted); text-align: center; margin-top: 3px; letter-spacing: 0.03em;">LUAR GAJI</div>
@@ -4232,11 +4264,11 @@
     </div>
 
     <div class="popup-footer">
-      <button class="popup-btn-primary" id="btnSimpanBayar" disabled onclick="simpanBayar()" style="background: linear-gradient(135deg, #059669, #10B981); box-shadow: 0 4px 16px rgba(16, 185, 129, 0.28);">
+      <button class="popup-btn-primary" id="btnSimpanBayar" disabled data-inline-click="simpanBayar()" style="background: linear-gradient(135deg, #059669, #10B981); box-shadow: 0 4px 16px rgba(16, 185, 129, 0.28);">
         <i class="fa-solid fa-check"></i>
         <span>Simpan Pembayaran</span>
       </button>
-      <button class="popup-btn-ghost" onclick="tutupPopupBayar()">
+      <button class="popup-btn-ghost" data-inline-click="tutupPopupBayar()">
         Batal
       </button>
     </div>
@@ -4252,23 +4284,23 @@
       <div class="numpad-display-value" id="numpadQtyDisplay">0</div>
     </div>
     <div class="numpad-grid">
-      <button class="numpad-btn" onclick="numpadQtyInput('1')">1</button>
-      <button class="numpad-btn" onclick="numpadQtyInput('2')">2</button>
-      <button class="numpad-btn" onclick="numpadQtyInput('3')">3</button>
-      <button class="numpad-btn" onclick="numpadQtyInput('4')">4</button>
-      <button class="numpad-btn" onclick="numpadQtyInput('5')">5</button>
-      <button class="numpad-btn" onclick="numpadQtyInput('6')">6</button>
-      <button class="numpad-btn" onclick="numpadQtyInput('7')">7</button>
-      <button class="numpad-btn" onclick="numpadQtyInput('8')">8</button>
-      <button class="numpad-btn" onclick="numpadQtyInput('9')">9</button>
-      <button class="numpad-btn wide" onclick="numpadQtyInput('0')">0</button>
-      <button class="numpad-btn" onclick="numpadQtyBackspace()">
+      <button class="numpad-btn" data-inline-click="numpadQtyInput(&#x27;1&#x27;)">1</button>
+      <button class="numpad-btn" data-inline-click="numpadQtyInput(&#x27;2&#x27;)">2</button>
+      <button class="numpad-btn" data-inline-click="numpadQtyInput(&#x27;3&#x27;)">3</button>
+      <button class="numpad-btn" data-inline-click="numpadQtyInput(&#x27;4&#x27;)">4</button>
+      <button class="numpad-btn" data-inline-click="numpadQtyInput(&#x27;5&#x27;)">5</button>
+      <button class="numpad-btn" data-inline-click="numpadQtyInput(&#x27;6&#x27;)">6</button>
+      <button class="numpad-btn" data-inline-click="numpadQtyInput(&#x27;7&#x27;)">7</button>
+      <button class="numpad-btn" data-inline-click="numpadQtyInput(&#x27;8&#x27;)">8</button>
+      <button class="numpad-btn" data-inline-click="numpadQtyInput(&#x27;9&#x27;)">9</button>
+      <button class="numpad-btn wide" data-inline-click="numpadQtyInput(&#x27;0&#x27;)">0</button>
+      <button class="numpad-btn" data-inline-click="numpadQtyBackspace()">
         <i class="fa-solid fa-delete-left"></i>
       </button>
     </div>
     <div class="numpad-actions">
-      <button class="numpad-cancel" onclick="batalNumpadQty()">Batal</button>
-      <button class="numpad-confirm" onclick="numpadQtyConfirm()">OK</button>
+      <button class="numpad-cancel" data-inline-click="batalNumpadQty()">Batal</button>
+      <button class="numpad-confirm" data-inline-click="numpadQtyConfirm()">OK</button>
     </div>
   </div>
 </div>
@@ -4281,23 +4313,23 @@
       <div class="numpad-display-value" id="numpadBayarDisplay">0</div>
     </div>
     <div class="numpad-grid">
-      <button class="numpad-btn" onclick="numpadBayarInput('1')">1</button>
-      <button class="numpad-btn" onclick="numpadBayarInput('2')">2</button>
-      <button class="numpad-btn" onclick="numpadBayarInput('3')">3</button>
-      <button class="numpad-btn" onclick="numpadBayarInput('4')">4</button>
-      <button class="numpad-btn" onclick="numpadBayarInput('5')">5</button>
-      <button class="numpad-btn" onclick="numpadBayarInput('6')">6</button>
-      <button class="numpad-btn" onclick="numpadBayarInput('7')">7</button>
-      <button class="numpad-btn" onclick="numpadBayarInput('8')">8</button>
-      <button class="numpad-btn" onclick="numpadBayarInput('9')">9</button>
-      <button class="numpad-btn wide" onclick="numpadBayarInput('0')">0</button>
-      <button class="numpad-btn" onclick="numpadBayarBackspace()">
+      <button class="numpad-btn" data-inline-click="numpadBayarInput(&#x27;1&#x27;)">1</button>
+      <button class="numpad-btn" data-inline-click="numpadBayarInput(&#x27;2&#x27;)">2</button>
+      <button class="numpad-btn" data-inline-click="numpadBayarInput(&#x27;3&#x27;)">3</button>
+      <button class="numpad-btn" data-inline-click="numpadBayarInput(&#x27;4&#x27;)">4</button>
+      <button class="numpad-btn" data-inline-click="numpadBayarInput(&#x27;5&#x27;)">5</button>
+      <button class="numpad-btn" data-inline-click="numpadBayarInput(&#x27;6&#x27;)">6</button>
+      <button class="numpad-btn" data-inline-click="numpadBayarInput(&#x27;7&#x27;)">7</button>
+      <button class="numpad-btn" data-inline-click="numpadBayarInput(&#x27;8&#x27;)">8</button>
+      <button class="numpad-btn" data-inline-click="numpadBayarInput(&#x27;9&#x27;)">9</button>
+      <button class="numpad-btn wide" data-inline-click="numpadBayarInput(&#x27;0&#x27;)">0</button>
+      <button class="numpad-btn" data-inline-click="numpadBayarBackspace()">
         <i class="fa-solid fa-delete-left"></i>
       </button>
     </div>
     <div class="numpad-actions">
-      <button class="numpad-cancel" onclick="tutupNumpadBayar()">Batal</button>
-      <button class="numpad-confirm" onclick="numpadBayarConfirm()">OK</button>
+      <button class="numpad-cancel" data-inline-click="tutupNumpadBayar()">Batal</button>
+      <button class="numpad-confirm" data-inline-click="numpadBayarConfirm()">OK</button>
     </div>
   </div>
 </div>
@@ -4310,23 +4342,23 @@
       <div class="numpad-display-value" id="numpadGenDisplay">0</div>
     </div>
     <div class="numpad-grid">
-      <button class="numpad-btn" onclick="numpadGenInput('1')">1</button>
-      <button class="numpad-btn" onclick="numpadGenInput('2')">2</button>
-      <button class="numpad-btn" onclick="numpadGenInput('3')">3</button>
-      <button class="numpad-btn" onclick="numpadGenInput('4')">4</button>
-      <button class="numpad-btn" onclick="numpadGenInput('5')">5</button>
-      <button class="numpad-btn" onclick="numpadGenInput('6')">6</button>
-      <button class="numpad-btn" onclick="numpadGenInput('7')">7</button>
-      <button class="numpad-btn" onclick="numpadGenInput('8')">8</button>
-      <button class="numpad-btn" onclick="numpadGenInput('9')">9</button>
-      <button class="numpad-btn wide" onclick="numpadGenInput('0')">0</button>
-      <button class="numpad-btn" onclick="numpadGenBackspace()">
+      <button class="numpad-btn" data-inline-click="numpadGenInput(&#x27;1&#x27;)">1</button>
+      <button class="numpad-btn" data-inline-click="numpadGenInput(&#x27;2&#x27;)">2</button>
+      <button class="numpad-btn" data-inline-click="numpadGenInput(&#x27;3&#x27;)">3</button>
+      <button class="numpad-btn" data-inline-click="numpadGenInput(&#x27;4&#x27;)">4</button>
+      <button class="numpad-btn" data-inline-click="numpadGenInput(&#x27;5&#x27;)">5</button>
+      <button class="numpad-btn" data-inline-click="numpadGenInput(&#x27;6&#x27;)">6</button>
+      <button class="numpad-btn" data-inline-click="numpadGenInput(&#x27;7&#x27;)">7</button>
+      <button class="numpad-btn" data-inline-click="numpadGenInput(&#x27;8&#x27;)">8</button>
+      <button class="numpad-btn" data-inline-click="numpadGenInput(&#x27;9&#x27;)">9</button>
+      <button class="numpad-btn wide" data-inline-click="numpadGenInput(&#x27;0&#x27;)">0</button>
+      <button class="numpad-btn" data-inline-click="numpadGenBackspace()">
         <i class="fa-solid fa-delete-left"></i>
       </button>
     </div>
     <div class="numpad-actions">
-      <button class="numpad-cancel" onclick="tutupNumpadGen()">Batal</button>
-      <button class="numpad-confirm" onclick="numpadGenConfirm()">OK</button>
+      <button class="numpad-cancel" data-inline-click="tutupNumpadGen()">Batal</button>
+      <button class="numpad-confirm" data-inline-click="numpadGenConfirm()">OK</button>
     </div>
   </div>
 </div>
@@ -4334,7 +4366,7 @@
 <!-- ===== POPUP EDIT BAYAR ===== -->
 <div class="popup" id="editBayarPopup" style="display:none;">
   <div class="popup-sheet" id="editBayarSheet">
-    
+
     <div class="popup-header">
       <div class="popup-header-bg" style="background: linear-gradient(135deg, #F59E0B 0%, #FBBF24 50%, #FCD34D 100%);">
         <div class="popup-header-content">
@@ -4346,7 +4378,7 @@
             <div class="popup-header-subtitle" id="editBayarNama">-</div>
           </div>
         </div>
-        <button class="popup-header-close" onclick="tutupPopup('editBayarPopup')">
+        <button class="popup-header-close" data-inline-click="tutupPopup(&#x27;editBayarPopup&#x27;)">
           <i class="fa-solid fa-xmark"></i>
         </button>
       </div>
@@ -4362,7 +4394,7 @@
     </div>
 
     <div class="popup-footer">
-      <button class="popup-btn-ghost" onclick="tutupPopup('editBayarPopup')">Tutup</button>
+      <button class="popup-btn-ghost" data-inline-click="tutupPopup(&#x27;editBayarPopup&#x27;)">Tutup</button>
     </div>
 
   </div>
@@ -4371,7 +4403,7 @@
 <!-- ===== POPUP EDIT NOMINAL BAYAR (Inline) ===== -->
 <div class="popup" id="editNominalBayarPopup" style="display:none;">
   <div class="popup-sheet" id="editNominalBayarSheet">
-    
+
     <div class="popup-header">
       <div class="popup-header-bg" style="background: linear-gradient(135deg, #179C60 0%, #45D58B 50%, #68E6A3 100%);">
         <div class="popup-header-content">
@@ -4383,7 +4415,7 @@
             <div class="popup-header-subtitle" id="editNominalSubtitle">Ubah jumlah bayar</div>
           </div>
         </div>
-        <button class="popup-header-close" onclick="tutupPopup('editNominalBayarPopup')">
+        <button class="popup-header-close" data-inline-click="tutupPopup(&#x27;editNominalBayarPopup&#x27;)">
           <i class="fa-solid fa-xmark"></i>
         </button>
       </div>
@@ -4410,7 +4442,7 @@
           <i class="fa-solid fa-money-bill-wave"></i>
           Nominal Bayar Baru
         </label>
-        <div class="popup-input-trigger" onclick="bukaNumpadGenEditNominal()">
+        <div class="popup-input-trigger" data-inline-click="bukaNumpadGenEditNominal()">
           <span class="popup-input-prefix">Rp</span>
           <input type="text" id="editNominalDisplay" readonly placeholder="Ketuk untuk input..."
             class="popup-input-no-keyboard" inputmode="none">
@@ -4421,11 +4453,11 @@
     </div>
 
     <div class="popup-footer">
-      <button class="popup-btn-primary popup-btn-primary-blue" id="btnSimpanEditNominal" onclick="simpanEditNominalBayar()">
+      <button class="popup-btn-primary popup-btn-primary-blue" id="btnSimpanEditNominal" data-inline-click="simpanEditNominalBayar()">
         <i class="fa-solid fa-floppy-disk"></i>
         <span>Simpan Perubahan</span>
       </button>
-      <button class="popup-btn-ghost" onclick="tutupPopup('editNominalBayarPopup')">Batal</button>
+      <button class="popup-btn-ghost" data-inline-click="tutupPopup(&#x27;editNominalBayarPopup&#x27;)">Batal</button>
     </div>
 
   </div>
@@ -4435,13 +4467,13 @@
   <div class="list-popup" id="listPopup">
     <div class="list-popup-content">
       <div class="list-popup-title" id="listPopupTitle">List</div>
-      <select id="listSubBagianInduk" style="display:none" onchange="onPilihBagianInduk()"><option value="">-- Pilih Bagian Induk --</option></select>
+      <select id="listSubBagianInduk" style="display:none" data-inline-change="onPilihBagianInduk()"><option value="">-- Pilih Bagian Induk --</option></select>
       <div class="list-add-row">
         <input type="text" id="listAddInput" placeholder="Tambah baru..." autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
-        <button class="list-add-btn" onclick="tambahListItem()">+ ADD</button>
+        <button class="list-add-btn" data-inline-click="tambahListItem()">+ ADD</button>
       </div>
       <div class="list-popup-body" id="listPopupBody"></div>
-      <button class="list-close-btn" onclick="tutupList()">Tutup</button>
+      <button class="list-close-btn" data-inline-click="tutupList()">Tutup</button>
     </div>
   </div>
 
@@ -4449,10 +4481,10 @@
   <div class="date-picker-popup" id="datePickerPopup">
     <div class="date-picker-content">
       <div class="dp-title" id="dpTitle">Pilih Tanggal</div>
-      <input type="date" id="dpInput" onchange="konfirmasiDatePicker()">
+      <input type="date" id="dpInput" data-inline-change="konfirmasiDatePicker()">
       <div class="dp-btns">
-        <button class="dp-ok" onclick="konfirmasiDatePicker()">OK</button>
-        <button class="dp-cancel" onclick="tutupDatePicker()">Batal</button>
+        <button class="dp-ok" data-inline-click="konfirmasiDatePicker()">OK</button>
+        <button class="dp-cancel" data-inline-click="tutupDatePicker()">Batal</button>
       </div>
     </div>
   </div>
@@ -4481,8 +4513,8 @@
         </div>
       </div>
       <div style="padding:14px 20px;padding-bottom:calc(14px + var(--safe-bottom));background:var(--card2);">
-        <button onclick="simpanTambahanRincian()" style="width:100%;background:linear-gradient(135deg, var(--primary3), var(--primary));color:#fff;border:none;border-radius:14px;padding:15px;font-size:15px;font-weight:800;cursor:pointer;font-family:inherit;box-shadow:0 4px 16px rgba(0,180,216,.28);">SAVE</button>
-        <button onclick="document.getElementById('tambahanPopup').classList.remove('active'); if($('tambahanPopup')._removeTamVp){$('tambahanPopup')._removeTamVp();}" style="width:100%;background:transparent;color:var(--muted);border:1.5px solid var(--muted);border-radius:14px;padding:13px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit;margin-top:10px;">Tutup</button>
+        <button data-inline-click="simpanTambahanRincian()" style="width:100%;background:linear-gradient(135deg, var(--primary3), var(--primary));color:#fff;border:none;border-radius:14px;padding:15px;font-size:15px;font-weight:800;cursor:pointer;font-family:inherit;box-shadow:0 4px 16px rgba(0,180,216,.28);">SAVE</button>
+        <button data-inline-click="document.getElementById(&#x27;tambahanPopup&#x27;).classList.remove(&#x27;active&#x27;); if($(&#x27;tambahanPopup&#x27;)._removeTamVp){$(&#x27;tambahanPopup&#x27;)._removeTamVp();}" style="width:100%;background:transparent;color:var(--muted);border:1.5px solid var(--muted);border-radius:14px;padding:13px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit;margin-top:10px;">Tutup</button>
       </div>
     </div>
   </div>
@@ -4493,7 +4525,7 @@
   <div class="slip-hd">
     <div class="slip-hd-top" style="align-items:center;">
       <div class="slip-nm" id="slipNama">-</div>
-      <img src="LOGORD2.png" class="slip-logo" alt="Radja Production" onerror="this.style.display='none'">
+      <img src="LOGORD2.png" class="slip-logo" alt="Radja Production" data-inline-error="this.style.display=&#x27;none&#x27;">
     </div>
     <div class="slip-info">
       <span class="slip-dept" id="slipBagian">-</span>
@@ -4556,16 +4588,16 @@
 </div>
   <!-- ACTION BUTTONS SLIP POPUP -->
 <div style="display:flex;gap:10px;padding:14px 16px;padding-bottom:calc(14px + env(safe-area-inset-bottom,0px));background:#fff;border-top:1px solid #EEF2FF;border-radius:0 0 20px 20px;flex-shrink:0;">
-  <button onclick="tutupSlip()" style="flex:1;display:flex;align-items:center;justify-content:center;gap:7px;background:#fff;border:1.5px solid #CBD5E1;border-radius:14px;padding:14px;font-size:14px;font-weight:700;color:#7B8DB0;cursor:pointer;font-family:inherit;">
+  <button data-inline-click="tutupSlip()" style="flex:1;display:flex;align-items:center;justify-content:center;gap:7px;background:#fff;border:1.5px solid #CBD5E1;border-radius:14px;padding:14px;font-size:14px;font-weight:700;color:#7B8DB0;cursor:pointer;font-family:inherit;">
     <i class="fa-solid fa-xmark"></i> Tutup
   </button>
-  <button onclick="cetakSlip()" style="flex:1;display:flex;align-items:center;justify-content:center;gap:7px;background:linear-gradient(135deg,#059669,#10B981);border:none;border-radius:14px;padding:14px;font-size:14px;font-weight:700;color:#fff;cursor:pointer;font-family:inherit;box-shadow:0 4px 16px rgba(16,185,129,.25);">
+  <button data-inline-click="cetakSlip()" style="flex:1;display:flex;align-items:center;justify-content:center;gap:7px;background:linear-gradient(135deg,#059669,#10B981);border:none;border-radius:14px;padding:14px;font-size:14px;font-weight:700;color:#fff;cursor:pointer;font-family:inherit;box-shadow:0 4px 16px rgba(16,185,129,.25);">
     <i class="fa-solid fa-print"></i> Cetak
   </button>
-  <button onclick="cetakSlipRawBT()" style="flex:1;display:flex;align-items:center;justify-content:center;gap:7px;background:linear-gradient(135deg,#7C3AED,#8B5CF6);border:none;border-radius:14px;padding:14px;font-size:14px;font-weight:700;color:#fff;cursor:pointer;font-family:inherit;box-shadow:0 4px 16px rgba(124,58,237,.25);">
+  <button data-inline-click="cetakSlipRawBT()" style="flex:1;display:flex;align-items:center;justify-content:center;gap:7px;background:linear-gradient(135deg,#7C3AED,#8B5CF6);border:none;border-radius:14px;padding:14px;font-size:14px;font-weight:700;color:#fff;cursor:pointer;font-family:inherit;box-shadow:0 4px 16px rgba(124,58,237,.25);">
     <i class="fa-solid fa-print"></i> Cetak Thermal
   </button>
-  <button onclick="downloadSlipGaji(document.getElementById('slipNama').textContent)" style="flex:1;display:flex;align-items:center;justify-content:center;gap:7px;background:linear-gradient(135deg,#179C60,#45D58B);border:none;border-radius:14px;padding:14px;font-size:14px;font-weight:700;color:#fff;cursor:pointer;font-family:inherit;box-shadow:0 4px 16px rgba(23,156,96,.25);">
+  <button data-inline-click="downloadSlipGaji(document.getElementById(&#x27;slipNama&#x27;).textContent)" style="flex:1;display:flex;align-items:center;justify-content:center;gap:7px;background:linear-gradient(135deg,#179C60,#45D58B);border:none;border-radius:14px;padding:14px;font-size:14px;font-weight:700;color:#fff;cursor:pointer;font-family:inherit;box-shadow:0 4px 16px rgba(23,156,96,.25);">
     <i class="fa-solid fa-download"></i> Download
   </button>
 </div>
@@ -4587,7 +4619,7 @@
               <div class="popup-header-subtitle">Ubah jumlah pekerjaan pada entri ini</div>
             </div>
           </div>
-          <button class="popup-header-close" onclick="tutupPopup('editQtyPopup')">
+          <button class="popup-header-close" data-inline-click="tutupPopup(&#x27;editQtyPopup&#x27;)">
             <i class="fa-solid fa-xmark"></i>
           </button>
         </div>
@@ -4602,7 +4634,7 @@
         <input type="hidden" id="edit_qty_id"><input type="hidden" id="edit_qty_harga">
         <div class="popup-form-group">
           <label class="popup-label"><i class="fa-solid fa-hashtag"></i> Qty Baru</label>
-          <div class="popup-input-trigger" onclick="bukaNumpadQty('edit')">
+          <div class="popup-input-trigger" data-inline-click="bukaNumpadQty(&#x27;edit&#x27;)">
             <input type="text" id="edit_qty_display" readonly placeholder="Ketuk untuk input..." inputmode="none"
               class="popup-input-no-keyboard" style="padding-left:14px;">
             <input type="hidden" id="edit_qty_val" value="">
@@ -4612,11 +4644,11 @@
       </div>
 
       <div class="popup-footer">
-        <button class="popup-btn-primary popup-btn-primary-blue" onclick="simpanEditQty()">
+        <button class="popup-btn-primary popup-btn-primary-blue" data-inline-click="simpanEditQty()">
           <i class="fa-solid fa-floppy-disk"></i>
           <span>Simpan Perubahan</span>
         </button>
-        <button class="popup-btn-ghost" onclick="tutupPopup('editQtyPopup')">Batal</button>
+        <button class="popup-btn-ghost" data-inline-click="tutupPopup(&#x27;editQtyPopup&#x27;)">Batal</button>
       </div>
 
     </div>
@@ -4636,7 +4668,7 @@
               <div class="popup-header-title">Edit / Hapus Pinjaman</div>
             </div>
           </div>
-          <button class="popup-header-close" onclick="tutupPopup('editPinjamanPopup')">
+          <button class="popup-header-close" data-inline-click="tutupPopup(&#x27;editPinjamanPopup&#x27;)">
             <i class="fa-solid fa-xmark"></i>
           </button>
         </div>
@@ -4652,7 +4684,7 @@
         <div class="popup-form-group"><label class="popup-label">Nama Pegawai</label><input type="text" id="ep_nama" readonly style="background:var(--bg2);color:var(--muted);"></div>
         <div class="popup-form-group"><label class="popup-label">Jenis Pinjaman</label><input type="text" id="ep_jenis" readonly style="background:var(--bg2);color:var(--muted);"></div>
         <div class="popup-form-group"><label class="popup-label">Nominal</label>
-          <div class="popup-input-trigger" onclick="bukaNumpadGenEpNominal()" style="margin-top:4px;">
+          <div class="popup-input-trigger" data-inline-click="bukaNumpadGenEpNominal()" style="margin-top:4px;">
             <span class="popup-input-prefix" style="position:absolute;left:12px;color:var(--muted);font-size:13px;font-weight:700;pointer-events:none;">Rp</span>
             <input type="text" id="ep_nominal_display" readonly placeholder="Ketuk untuk input..."
               class="popup-input-no-keyboard" inputmode="none" style="padding-left:38px;font-size:14px;">
@@ -4662,12 +4694,12 @@
       </div>
 
       <div class="popup-footer">
-        <button class="popup-btn-primary popup-btn-primary-blue" onclick="simpanEditPinjaman()">
+        <button class="popup-btn-primary popup-btn-primary-blue" data-inline-click="simpanEditPinjaman()">
           <i class="fa-solid fa-floppy-disk"></i>
           <span>Simpan Perubahan</span>
         </button>
-        <button class="popup-btn-primary" style="background:#FEE2E2;color:#DC2626;box-shadow:none;" onclick="konfirmasiHapusPinjaman()"><i class="fa-solid fa-trash"></i><span>Hapus Pinjaman</span></button>
-        <button class="popup-btn-ghost" onclick="tutupPopup('editPinjamanPopup')">Batal</button>
+        <button class="popup-btn-primary" style="background:#FEE2E2;color:#DC2626;box-shadow:none;" data-inline-click="konfirmasiHapusPinjaman()"><i class="fa-solid fa-trash"></i><span>Hapus Pinjaman</span></button>
+        <button class="popup-btn-ghost" data-inline-click="tutupPopup(&#x27;editPinjamanPopup&#x27;)">Batal</button>
       </div>
 
     </div>
@@ -5364,7 +5396,7 @@ function _initWeeklyReset() {
     sessionStorage.removeItem('_rcTambahan');
     localStorage.setItem('_tambahanWeekId', currentWeekId);
     localStorage.setItem('_tambahanWeekStart', _getMingguISO(today));
-    console.log('🔄 Reset tambahan untuk minggu baru:', currentWeekId);
+    window.__radjaDebugLog('🔄 Reset tambahan untuk minggu baru:', currentWeekId);
     return true;
   }
   return false;
@@ -6432,7 +6464,7 @@ function _renderDeviceLockList() {
             <div style="font-size:13px;font-weight:800;color:var(--text2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${dl.nama}</div>
             <div style="font-size:10px;color:var(--muted);font-weight:600;">Perangkat: ${String(dl.device).slice(0, 8)}…</div>
           </div>
-          <button onclick="bukaKunciPegawaiDeviceLuar('${dl.docId}', '${String(dl.nama).replace(/'/g, "\\'")}')" style="background:var(--red);color:#fff;border:none;border-radius:10px;padding:9px 12px;font-size:11px;font-weight:800;letter-spacing:.03em;font-family:inherit;cursor:pointer;flex-shrink:0;"><i class="fa-solid fa-unlock"></i> BUKA</button>
+          <button data-inline-click="bukaKunciPegawaiDeviceLuar('${dl.docId}', '${String(dl.nama).replace(/'/g, "\\'")}')" style="background:var(--red);color:#fff;border:none;border-radius:10px;padding:9px 12px;font-size:11px;font-weight:800;letter-spacing:.03em;font-family:inherit;cursor:pointer;flex-shrink:0;"><i class="fa-solid fa-unlock"></i> BUKA</button>
         </div>
       `,
     )
@@ -6940,7 +6972,7 @@ function _renderStaging() {
           <td style="padding:9px 6px;font-size:11px;color:var(--muted);text-align:right;white-space:nowrap;">Rp ${fmt(item.harga)}</td>
           <td style="padding:9px 6px;font-size:12px;font-weight:800;color:var(--green);text-align:right;white-space:nowrap;">Rp ${fmt(item.jumlah)}</td>
           <td style="padding:9px 8px 9px 4px;text-align:center;">
-            <button onclick="hapusStaging(${idx})" style="background:none;border:none;color:#EF4444;font-size:13px;cursor:pointer;padding:2px 6px;border-radius:6px;">
+            <button data-inline-click="hapusStaging(${idx})" style="background:none;border:none;color:#EF4444;font-size:13px;cursor:pointer;padding:2px 6px;border-radius:6px;">
               <i class="fa-solid fa-xmark"></i>
             </button>
           </td>
@@ -7381,7 +7413,7 @@ window.renderPinDraftList = () => {
         <div class="pin-draft-item-meta">${p.jenis}</div>
       </div>
       <div class="pin-draft-item-amount">Rp ${fmt(p.nominal)}</div>
-      <button type="button" class="pin-draft-item-remove" onclick="hapusPinDraft(${i})">
+      <button type="button" class="pin-draft-item-remove" data-inline-click="hapusPinDraft(${i})">
         <i class="fa-solid fa-xmark"></i>
       </button>
     </div>
@@ -7681,14 +7713,14 @@ window.onBayarNama = () => {
         </div>
         <div>
           <div class="bayar-pinj-label">Bayar</div>
-          <div class="popup-input-trigger" onclick="bukaNumpadBayar(${i}, ${p.sisa})">
-            <input type="text" id="bayar_input_display_${i}" readonly placeholder="Ketuk..." 
+          <div class="popup-input-trigger" data-inline-click="bukaNumpadBayar(${i}, ${p.sisa})">
+            <input type="text" id="bayar_input_display_${i}" readonly placeholder="Ketuk..."
               class="bayar-pinj-input-no-keyboard" inputmode="none">
             <input type="hidden" id="bayar_input_${i}" value="">
           </div>
         </div>
       </div>
-      <button onclick="pelunasanPenuhNumpad(${i}, ${p.sisa})" class="bayar-pinj-lunas">
+      <button data-inline-click="pelunasanPenuhNumpad(${i}, ${p.sisa})" class="bayar-pinj-lunas">
         <i class="fa-solid fa-circle-check"></i> Pelunasan Penuh
       </button>
       <div class="bayar-pinj-info" id="bayar_info_${i}">
@@ -8471,9 +8503,9 @@ function _refreshHrgModelSelects() {
 
 function _newHrgRowHtml() {
   return `<div class="hrg-row">
-        <select class="hrg-model-select" aria-label="Model Inventory" onchange="cekSimpanHargaBaru()"><option value="">Pilih model inventory...</option></select>
-        <input type="number" class="hrg-harga-inp" aria-label="Tarif upah dalam rupiah" placeholder="Tarif upah (Rp)" inputmode="numeric" oninput="cekSimpanHargaBaru()">
-        <button class="hrg-row-remove" aria-label="Hapus model" onclick="hapusHrgRow(this)"><i class="fa-solid fa-xmark"></i></button>
+        <select class="hrg-model-select" aria-label="Model Inventory" data-inline-change="cekSimpanHargaBaru()"><option value="">Pilih model inventory...</option></select>
+        <input type="number" class="hrg-harga-inp" aria-label="Tarif upah dalam rupiah" placeholder="Tarif upah (Rp)" inputmode="numeric" data-inline-input="cekSimpanHargaBaru()">
+        <button class="hrg-row-remove" aria-label="Hapus model" data-inline-click="hapusHrgRow(this)"><i class="fa-solid fa-xmark"></i></button>
       </div>`;
 }
 
@@ -8699,9 +8731,9 @@ function renderDaftarHarga() {
                 <input id="hrgEditHarga_${hid}" type="number" value="${hhrg}" inputmode="numeric" style="width:75px;padding:6px 7px;border:1.5px solid var(--primary);border-radius:9px;background:#fff;font-size:12px;font-family:inherit;color:var(--text);outline:none;">
               </div>
               <div style="display:flex;gap:4px;flex-shrink:0;">
-                <button id="hrgBtnEdit_${hid}" onclick="window.toggleEditHargaItem('${hid}')" style="width:28px;height:28px;border-radius:7px;border:1.5px solid var(--primary);background:var(--primaryDim);color:var(--primary3);font-size:11px;cursor:pointer;display:flex;align-items:center;justify-content:center;"><i class='fa-solid fa-pencil'></i></button>
-                <button id="hrgBtnSave_${hid}" onclick="window.simpanEditHargaItem('${hid}')" style="width:28px;height:28px;border-radius:7px;border:none;background:linear-gradient(135deg,var(--primary3),var(--primary));color:#fff;font-size:11px;cursor:pointer;display:none;align-items:center;justify-content:center;"><i class='fa-solid fa-check'></i></button>
-                <button onclick="window.hapusHargaItem('${hid}','${hpek}')" style="width:28px;height:28px;border-radius:7px;border:1.5px solid var(--red);background:#FEE2E2;color:var(--red);font-size:11px;cursor:pointer;display:flex;align-items:center;justify-content:center;"><i class='fa-solid fa-trash'></i></button>
+                <button id="hrgBtnEdit_${hid}" data-inline-click="window.toggleEditHargaItem('${hid}')" style="width:28px;height:28px;border-radius:7px;border:1.5px solid var(--primary);background:var(--primaryDim);color:var(--primary3);font-size:11px;cursor:pointer;display:flex;align-items:center;justify-content:center;"><i class='fa-solid fa-pencil'></i></button>
+                <button id="hrgBtnSave_${hid}" data-inline-click="window.simpanEditHargaItem('${hid}')" style="width:28px;height:28px;border-radius:7px;border:none;background:linear-gradient(135deg,var(--primary3),var(--primary));color:#fff;font-size:11px;cursor:pointer;display:none;align-items:center;justify-content:center;"><i class='fa-solid fa-check'></i></button>
+                <button data-inline-click="window.hapusHargaItem('${hid}','${hpek}')" style="width:28px;height:28px;border-radius:7px;border:1.5px solid var(--red);background:#FEE2E2;color:var(--red);font-size:11px;cursor:pointer;display:flex;align-items:center;justify-content:center;"><i class='fa-solid fa-trash'></i></button>
               </div>
             </div>
           </div>`;
@@ -8840,15 +8872,15 @@ function _renderTamDaftarBagian(bagian) {
     .forEach((t) => {
       html += `<div style="display:grid;grid-template-columns:1fr 90px 64px auto;gap:6px;align-items:center;margin-bottom:8px;" data-tam-id="${t.id || ''}" data-tam-jenis="${t.jenis}">
           <div style="padding:11px 12px;border:1.5px solid var(--muted);border-radius:12px;background:var(--bg2);font-size:13px;font-family:inherit;font-weight:700;color:var(--text2);overflow:hidden;text-overflow:ellipsis;">${t.jenis}</div>
-          <input type="number" class="tam-edit-harga" value="${t.harga || ''}" placeholder="Rp" inputmode="numeric" onchange="simpanEditTambahan(this, '${bagian}', '${t.jenis}')" style="width:90px;padding:11px 8px;border:1.5px solid var(--muted);border-radius:12px;background:var(--card2);font-size:13px;font-family:inherit;color:var(--text);outline:none;text-align:right;">
-          <select class="tam-edit-satuan" onchange="simpanSatuanTambahan(this, '${bagian}', '${t.jenis}')" style="width:64px;padding:11px 4px;border:1.5px solid var(--muted);border-radius:12px;background:var(--card2);font-size:11px;font-family:inherit;font-weight:700;color:var(--text);outline:none;appearance:none;-webkit-appearance:none;text-align:center;">${_satOpts(t.satuan || 'HARI')}</select>
-          <button onclick="hapusTambahan('${bagian}','${t.jenis}')" style="width:38px;height:42px;border-radius:12px;border:1.5px solid var(--red);background:transparent;color:var(--red);font-size:13px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;"><i class="fa-solid fa-trash"></i></button>
+          <input type="number" class="tam-edit-harga" value="${t.harga || ''}" placeholder="Rp" inputmode="numeric" data-inline-change="simpanEditTambahan(this, '${bagian}', '${t.jenis}')" style="width:90px;padding:11px 8px;border:1.5px solid var(--muted);border-radius:12px;background:var(--card2);font-size:13px;font-family:inherit;color:var(--text);outline:none;text-align:right;">
+          <select class="tam-edit-satuan" data-inline-change="simpanSatuanTambahan(this, '${bagian}', '${t.jenis}')" style="width:64px;padding:11px 4px;border:1.5px solid var(--muted);border-radius:12px;background:var(--card2);font-size:11px;font-family:inherit;font-weight:700;color:var(--text);outline:none;appearance:none;-webkit-appearance:none;text-align:center;">${_satOpts(t.satuan || 'HARI')}</select>
+          <button data-inline-click="hapusTambahan('${bagian}','${t.jenis}')" style="width:38px;height:42px;border-radius:12px;border:1.5px solid var(--red);background:transparent;color:var(--red);font-size:13px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;"><i class="fa-solid fa-trash"></i></button>
         </div>`;
     });
   defaultMissing.forEach((jenis) => {
     html += `<div style="display:grid;grid-template-columns:1fr 90px 64px auto;gap:6px;align-items:center;margin-bottom:8px;">
           <div style="padding:11px 12px;border:1.5px solid var(--muted);border-radius:12px;background:var(--bg2);font-size:13px;font-family:inherit;font-weight:700;color:var(--muted);overflow:hidden;text-overflow:ellipsis;">${jenis}</div>
-          <input type="number" class="tam-edit-harga" placeholder="Rp" inputmode="numeric" onchange="simpanEditTambahan(this, '${bagian}', '${jenis}')" style="width:90px;padding:11px 8px;border:1.5px dashed var(--muted);border-radius:12px;background:var(--card2);font-size:13px;font-family:inherit;color:var(--text);outline:none;text-align:right;">
+          <input type="number" class="tam-edit-harga" placeholder="Rp" inputmode="numeric" data-inline-change="simpanEditTambahan(this, '${bagian}', '${jenis}')" style="width:90px;padding:11px 8px;border:1.5px dashed var(--muted);border-radius:12px;background:var(--card2);font-size:13px;font-family:inherit;color:var(--text);outline:none;text-align:right;">
           <select class="tam-edit-satuan" disabled style="width:64px;padding:11px 4px;border:1.5px dashed var(--muted);border-radius:12px;background:var(--card2);font-size:11px;font-family:inherit;font-weight:700;color:var(--muted);outline:none;appearance:none;-webkit-appearance:none;text-align:center;">${_satOpts('HARI')}</select>
           <div style="width:38px;height:42px;"></div>
         </div>`;
@@ -9161,7 +9193,7 @@ function renderListBody() {
     items
       .map(
         (item, i) =>
-          `<div class="list-item"><span class="list-item-name">${item}</span>${listType === 'brand' ? '' : `<button class="list-item-del" onclick="hapusListItem(${i})">Hapus</button>`}</div>`,
+          `<div class="list-item"><span class="list-item-name">${item}</span>${listType === 'brand' ? '' : `<button class="list-item-del" data-inline-click="hapusListItem(${i})">Hapus</button>`}</div>`,
       )
       .join('');
 }
@@ -9457,7 +9489,7 @@ function renderTabelRekap(filter = '') {
         .sort((a, b) => String(a.jenis || '').localeCompare(String(b.jenis || ''), 'id'))
         .map(
           (it) =>
-            `<div class="rekap-breakdown-row rekap-breakdown-clickable" onclick="event.stopPropagation(); bukaDetailPekerjaan(${idx}, '${q0(it.jenis || '-')}', ${it.harga || 0}, '${q0(it.brand || '')}', '${q0(it.bagian || '')}', '${q0(it.productionStage || '')}')">
+            `<div class="rekap-breakdown-row rekap-breakdown-clickable" data-inline-click="event.stopPropagation(); bukaDetailPekerjaan(${idx}, '${q0(it.jenis || '-')}', ${it.harga || 0}, '${q0(it.brand || '')}', '${q0(it.bagian || '')}', '${q0(it.productionStage || '')}')">
           <span class="rekap-job-copy"><span class="rekap-job-title">${it.jenis || '-'}</span><span class="rekap-job-meta">${it.brand ? 'Brand: ' + it.brand + ' · ' : ''}${it.bagian ? 'Bagian: ' + it.bagian + ' · ' : ''}${it.qty || 0} pcs × Rp ${fmt(it.harga)}</span></span>
           <span class="rekap-breakdown-amount">Rp ${fmt(it.jumlah)} <i class="fa-solid fa-chevron-right" style="font-size:10px;color:var(--muted);margin-left:5px;"></i></span>
         </div>`,
@@ -9511,10 +9543,10 @@ function renderTabelRekap(filter = '') {
     const q = (s) => String(s).replace(/'/g, "\\'");
 
     html += `
-      <div class="rekap-card ${adaPinjaman ? 'has-pinjaman' : 'no-pinjaman'}" id="rekapCard_${idx}" onclick="toggleCardExpand(${idx})">
-        
+      <div class="rekap-card ${adaPinjaman ? 'has-pinjaman' : 'no-pinjaman'}" id="rekapCard_${idx}" data-inline-click="toggleCardExpand(${idx})">
+
         <div class="rekap-card-header">
-          <input type="checkbox" class="rekap-select row-check-rekap" value="${q(r.nama)}" onclick="event.stopPropagation(); onCardSelect(this, '${q(r.nama)}')" style="margin-right:4px;">
+          <input type="checkbox" class="rekap-select row-check-rekap" value="${q(r.nama)}" data-inline-click="event.stopPropagation(); onCardSelect(this, '${q(r.nama)}')" style="margin-right:4px;">
           <div class="rekap-avatar ${adaPinjaman ? 'pinjaman' : ''}">${initials}</div>
           <div class="rekap-info">
             <div class="rekap-name-row">
@@ -9549,7 +9581,7 @@ function renderTabelRekap(filter = '') {
             <i class="fa-solid fa-chevron-down"></i>
           </div>
         </div>
-        
+
         <div class="rekap-card-body" id="rekapCardBody_${idx}">
           <div class="rekap-breakdown">
             ${
@@ -9589,21 +9621,21 @@ function renderTabelRekap(filter = '') {
               <div class="rekap-detail-value ${adaPinjaman ? 'negative' : 'positive'}">${adaPinjaman ? 'Rp ' + fmt(sisaPinjaman) : '✓ Lunas'}</div>
             </div>
           </div>
-          
+
           <div class="rekap-actions">
-            <button class="rekap-action-btn" onclick="event.stopPropagation(); bukaTambahanPopup('${q(r.nama)}')">
+            <button class="rekap-action-btn" data-inline-click="event.stopPropagation(); bukaTambahanPopup('${q(r.nama)}')">
               <i class="fa-solid fa-circle-plus"></i> Tambahan
             </button>
             ${
               adaPinjaman
-                ? `<button class="rekap-action-btn danger" onclick="event.stopPropagation(); bukaBayarForNama('${q(r.nama)}')">
+                ? `<button class="rekap-action-btn danger" data-inline-click="event.stopPropagation(); bukaBayarForNama('${q(r.nama)}')">
               <i class="fa-solid fa-money-bill-transfer"></i> Bayar
             </button>`
-                : `<button class="rekap-action-btn" onclick="event.stopPropagation(); bukaPinjamanForNama('${q(r.nama)}')">
+                : `<button class="rekap-action-btn" data-inline-click="event.stopPropagation(); bukaPinjamanForNama('${q(r.nama)}')">
               <i class="fa-solid fa-hand-holding-dollar"></i> Pinjam
             </button>`
             }
-            <button class="rekap-action-btn primary" onclick="event.stopPropagation(); bukaSlipGaji('${q(r.nama)}')">
+            <button class="rekap-action-btn primary" data-inline-click="event.stopPropagation(); bukaSlipGaji('${q(r.nama)}')">
               <i class="fa-solid fa-print"></i> Cetak
             </button>
           </div>
@@ -9657,11 +9689,11 @@ window.bukaDetailPekerjaan = (idx, jenis, harga, brand = '', bagian = '', produc
       </div>
       ${it.brand || it.bagian ? `<div style="font-size:10px;color:var(--muted);margin-bottom:8px;">${it.brand ? 'Brand: ' + it.brand : ''}${it.brand && it.bagian ? ' · ' : ''}${it.bagian ? 'Bagian: ' + it.bagian : ''}</div>` : ''}
       <div style="display:flex;gap:8px;">
-        <button ${lewat ? 'disabled' : ''} onclick="window.tutupDetailPekerjaan(); bukaEditQty('${it.id}', ${it.qty || 0}, ${harga})"
+        <button ${lewat ? 'disabled' : ''} data-inline-click="window.tutupDetailPekerjaan(); bukaEditQty('${it.id}', ${it.qty || 0}, ${harga})"
           style="flex:1;padding:9px;border-radius:10px;border:1.5px solid ${lewat ? 'var(--muted)' : 'var(--primary)'};background:${lewat ? 'var(--bg2)' : 'var(--primaryDim)'};color:${lewat ? 'var(--muted)' : 'var(--primary3)'};font-size:12px;font-weight:700;font-family:inherit;cursor:${lewat ? 'not-allowed' : 'pointer'};">
           <i class="fa-solid fa-pencil"></i> Koreksi
         </button>
-        <button ${lewat ? 'disabled' : ''} onclick="window.hapusPekerjaanItem('${it.id}')"
+        <button ${lewat ? 'disabled' : ''} data-inline-click="window.hapusPekerjaanItem('${it.id}')"
           style="flex:1;padding:9px;border-radius:10px;border:1.5px solid ${lewat ? 'var(--muted)' : 'var(--red)'};background:${lewat ? 'var(--bg2)' : '#FEE2E2'};color:${lewat ? 'var(--muted)' : 'var(--red)'};font-size:12px;font-weight:700;font-family:inherit;cursor:${lewat ? 'not-allowed' : 'pointer'};">
           <i class="fa-solid fa-trash"></i> Hapus
         </button>
@@ -9679,7 +9711,7 @@ window.bukaDetailPekerjaan = (idx, jenis, harga, brand = '', bagian = '', produc
     <div style="font-size:14px;font-weight:800;color:var(--text);margin-bottom:2px;">${jenis}</div>
     <div style="font-size:10px;font-weight:700;color:var(--muted);letter-spacing:.06em;text-transform:uppercase;margin-bottom:14px;">Rincian per tanggal</div>
     ${rowsHtml}
-    <button onclick="window.tutupDetailPekerjaan()" style="width:100%;background:var(--card2);color:var(--muted);border:1.5px solid var(--muted);border-radius:12px;padding:12px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;margin-top:4px;">Tutup</button>
+    <button data-inline-click="window.tutupDetailPekerjaan()" style="width:100%;background:var(--card2);color:var(--muted);border:1.5px solid var(--muted);border-radius:12px;padding:12px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;margin-top:4px;">Tutup</button>
   </div>`;
   document.body.appendChild(overlay);
 };
@@ -9870,7 +9902,7 @@ function renderTabelPinjaman(filter = '') {
       <td style="color:var(--green);font-weight:600;font-size:11px;">${r.bayar > 0 ? fmt(r.bayar) : '-'}</td>
       <td style="color:var(--red);font-weight:700;font-size:11px;">${fmt(r.sisa)}</td>
       <td style="padding:5px 3px;text-align:center;">
-        <button onclick="bukaEditBayar('${q(r.nama)}')" title="Edit"
+        <button data-inline-click="bukaEditBayar('${q(r.nama)}')" title="Edit"
           style="width:30px;height:30px;background:var(--primaryDim);border:none;border-radius:9px;cursor:pointer;color:var(--primary3);font-size:13px;display:inline-flex;align-items:center;justify-content:center;">
           <i class="fa-solid fa-pen-to-square"></i>
         </button>
@@ -9928,7 +9960,7 @@ window.bukaEditBayar = (nama) => {
           <div class="edit-bayar-nominal">Rp ${fmt(b.bayar || 0)}</div>
         </div>
         <div class="edit-bayar-actions">
-          <button onclick="bukaEditNominalBayar('${b.id}', ${b.bayar || 0}, ${totalSisa + (b.bayar || 0)})" 
+          <button data-inline-click="bukaEditNominalBayar('${b.id}', ${b.bayar || 0}, ${totalSisa + (b.bayar || 0)})"
             class="edit-bayar-btn edit-bayar-btn-edit" style="grid-column: 1 / -1;">
             <i class="fa-solid fa-pen"></i> Edit Nominal
           </button>
@@ -9941,7 +9973,7 @@ window.bukaEditBayar = (nama) => {
 
   // Zona berbahaya — hapus pinjaman
   html += `<div style="margin-top:18px;padding-top:14px;border-top:1.5px dashed var(--muted);">
-    <button onclick="tutupPopup('editBayarPopup'); setTimeout(() => hapusPinjamanRekap('${nama.replace(/'/g, "\\'")}'), 200);" 
+    <button data-inline-click="tutupPopup('editBayarPopup'); setTimeout(() => hapusPinjamanRekap('${nama.replace(/'/g, "\\'")}'), 200);"
       class="edit-bayar-btn edit-bayar-btn-hapus" style="width:100%;">
       <i class="fa-solid fa-trash"></i> Hapus Pinjaman
     </button>
@@ -10107,7 +10139,7 @@ window.bukaTambahanPopup = (nama) => {
               <div style="font-size:${fs};font-weight:800;letter-spacing:.03em;line-height:1.2;">${t.jenis}</div>
               <div style="font-size:9px;font-weight:600;opacity:.8;margin-top:3px;">Rp ${fmt(harga)}/${satuan}</div>
             </div>
-            <div class="popup-input-trigger" onclick="bukaNumpadGenTam(${i})" style="margin-top:0;">
+            <div class="popup-input-trigger" data-inline-click="bukaNumpadGenTam(${i})" style="margin-top:0;">
               <input type="text" id="tamItem_${i}" data-idx="${i}" readonly
                 placeholder="${ph}" inputmode="none"
                 class="popup-input-no-keyboard"
@@ -10765,7 +10797,7 @@ window.cetakMassal = () => {
         : '';
 
     htmlGabungan += `<div class="slip-page"><div id="root-${nama.replace(/[^a-zA-Z0-9]/g, '_')}" class="slip-inner">
-      <div class="hd"><div class="hd-left"><div class="co">Slip Gaji</div><div class="nm">${nama}</div></div><div class="hd-right"><img src="LOGORD.png" class="hd-logo" alt="Radja Production" onerror="this.style.display='none'"><div class="bg">${data.bagian || '-'}</div></div></div>
+      <div class="hd"><div class="hd-left"><div class="co">Slip Gaji</div><div class="nm">${nama}</div></div><div class="hd-right"><img src="LOGORD.png" class="hd-logo" alt="Radja Production" data-inline-error="this.style.display='none'"><div class="bg">${data.bagian || '-'}</div></div></div>
       <hr class="divider"><div class="pr">Periode: ${_tgl.rekapMulai || '--'} — ${_tgl.rekapAkhir || '--'}</div>
       <table><thead><tr><th>PEKERJAAN</th><th>QTY</th><th>HARGA</th><th>JUMLAH</th></tr></thead><tbody>${rowsHTML}</tbody></table>
       <div class="ln sub"><span>Pendapatan Kotor</span><span>${fmt(data.subtotal)}</span></div>
@@ -11086,7 +11118,7 @@ function _buatHtmlSlip(
   .tot { color:var(--primary) !important; font-size:11px; font-weight:900; border-top:2px solid var(--primary) !important; margin-top:5px; padding-top:7px; }
   @media print { html, body { width:100%; background:#fff !important; -webkit-print-color-adjust:exact; print-color-adjust:exact; } #slip-root { width:100%!important; max-width:100%!important; margin:0 auto; display:block; overflow:visible!important; } thead tr { background:var(--primary) !important; } th { color:#fff !important; background:var(--primary) !important; } .tot { color:var(--primary) !important; border-top-color:var(--primary) !important; } }
 </style></head>
-<body><div id="slip-root"><div class="hd"><div class="hd-left"><div class="co">Slip Gaji</div><div class="nm">${nama}</div></div><div class="hd-right"><img src="LOGORD.png" class="hd-logo" alt="Radja Production" onerror="this.style.display='none'"><div class="bg">${bagian}</div></div></div><hr class="divider"><div class="pr">${periode}</div><table><thead><tr><th>PEKERJAAN</th><th>QTY</th><th>HARGA</th><th>JUMLAH</th></tr></thead><tbody>${rows}</tbody></table><div class="ln sub"><span>Pendapatan Kotor</span><span>${subtot}</span></div>${tamHTML}${subKotorLn}${pinjDetailHTML}<div class="ln tot"><span>Total Bersih</span><span>${total}</span></div></div>${_slipAutoShrinkScript}</body></html>`;
+<body><div id="slip-root"><div class="hd"><div class="hd-left"><div class="co">Slip Gaji</div><div class="nm">${nama}</div></div><div class="hd-right"><img src="LOGORD.png" class="hd-logo" alt="Radja Production" data-inline-error="this.style.display='none'"><div class="bg">${bagian}</div></div></div><hr class="divider"><div class="pr">${periode}</div><table><thead><tr><th>PEKERJAAN</th><th>QTY</th><th>HARGA</th><th>JUMLAH</th></tr></thead><tbody>${rows}</tbody></table><div class="ln sub"><span>Pendapatan Kotor</span><span>${subtot}</span></div>${tamHTML}${subKotorLn}${pinjDetailHTML}<div class="ln tot"><span>Total Bersih</span><span>${total}</span></div></div>${_slipAutoShrinkScript}</body></html>`;
 }
 
 function _cetakSlipInPage(html) {
@@ -11740,10 +11772,10 @@ window.hapusPinjamanRekap = (nama) => {
   const listHtml = pinjamanList
     .map((p) => {
       const sisa = p._sisa;
-      return `<button onclick="window._hapusPinjamanTerpilih('${q(p.id)}', '${q(nama)}', '${q(p.jenis || 'Pinjaman')}', ${p.nominal || 0})" 
+      return `<button data-inline-click="window._hapusPinjamanTerpilih('${q(p.id)}', '${q(nama)}', '${q(p.jenis || 'Pinjaman')}', ${p.nominal || 0})"
           style="width:100%;text-align:left;background:var(--card2);border:1.5px solid var(--muted);border-radius:12px;padding:13px 16px;margin-bottom:8px;cursor:pointer;font-family:inherit;display:flex;justify-content:space-between;align-items:center;transition:all .15s;"
-          onmouseover="this.style.borderColor='var(--red)';this.style.background='#FEE2E2';"
-          onmouseout="this.style.borderColor='var(--muted)';this.style.background='var(--card2)';">
+          data-inline-mouseover="this.style.borderColor='var(--red)';this.style.background='#FEE2E2';"
+          data-inline-mouseout="this.style.borderColor='var(--muted)';this.style.background='var(--card2)';">
           <div>
             <div style="font-size:13px;font-weight:800;color:var(--text);">${p.jenis || 'Pinjaman'}</div>
             <div style="font-size:10px;color:var(--muted);margin-top:2px;">${p.tanggal || '-'} • Sisa: Rp ${fmt(Math.max(0, sisa))}</div>
@@ -12458,7 +12490,7 @@ document.getElementById('pwaSkipBtn')?.addEventListener('click', () => {
         navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' })
           .then(reg => {
             swReg = reg;
-            console.log('SW registered:', reg.scope);
+            window.__radjaDebugLog('SW registered:', reg.scope);
             watchForUpdate(reg);
 
             // Langsung cek update begitu register selesai (jangan tunggu

@@ -1,6 +1,38 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
+<script id="inline-handler-runtime">
+  (function () {
+    window.__radjaDebugLog = window.__radjaDebugLog || function () {};
+    window.__radjaDebugDebug = window.__radjaDebugDebug || function () {};
+    function runInlineHandler(element, eventName, event) {
+      var code = element.getAttribute('data-inline-' + eventName);
+      if (!code) return;
+      var result = Function('event', code).call(element, event);
+      if (result === false) {
+        event.preventDefault();
+        event.stopPropagation();
+      }
+    }
+    function delegatedHandler(event) {
+      var target = event.target;
+      if (!target || !target.closest) return;
+      var element = target.closest('[data-inline-' + event.type + ']');
+      if (element) runInlineHandler(element, event.type, event);
+    }
+    ['click', 'change', 'input', 'keydown', 'submit', 'mouseover', 'mouseout'].forEach(function (eventName) {
+      document.addEventListener(eventName, delegatedHandler);
+    });
+    ['load', 'error'].forEach(function (eventName) {
+      window.addEventListener(eventName, function (event) {
+        var element = event.target;
+        if (element && element.getAttribute && element.hasAttribute('data-inline-' + eventName)) {
+          runInlineHandler(element, eventName, event);
+        }
+      }, true);
+    });
+  })();
+</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>RADJA Konveksi — Konveksi Rasa Marketplace</title>
@@ -17,7 +49,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="preconnect" href="https://lkguasmeqbucsserqujd.supabase.co" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" data-inline-load="this.media=&#x27;all&#x27;">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet"></noscript>
 <style>
 :root{
@@ -683,7 +715,7 @@ body.boot-lock{overflow:hidden}
   :where(button,a,input,select,textarea,[tabindex]):focus-visible{outline:3px solid var(--accent)!important;outline-offset:3px}
 </style>
 </head>
-<body onclick="" class="boot-lock">
+<body data-inline-click="" class="boot-lock">
 <style>
   #return-to-main-menu{position:fixed;bottom:calc(18px + env(safe-area-inset-bottom));left:16px;z-index:9998;width:42px;height:42px;border:1px solid rgba(255,255,255,.42);border-radius:50%;background:rgba(116,24,52,.96);color:#fff;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:800;line-height:1;cursor:pointer;box-shadow:0 5px 18px rgba(0,0,0,.5),0 0 0 3px rgba(255,255,255,.08)}
   #return-to-main-menu:hover{background:#d43d68}#return-to-main-menu:active{transform:scale(.92)}
@@ -736,7 +768,7 @@ body.boot-lock{overflow:hidden}
 
 <header>
   <div class="h-main">
-    <div class="logo" onclick="logoTap()">
+    <div class="logo" data-inline-click="logoTap()">
       <svg class="logo-mark-svg" viewBox="0 0 6.9253 4.7051" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="RADJA">
         <path fill="var(--accent)" d="M2.39084 3.60162l-0.5886 -0.78037 -1.38174 0 1.42083 1.88384 0.64056 0 0.74127 0 1.34968 0c1.29387,0 2.35241,-1.05859 2.35241,-2.35241 0,-1.29388 -1.05859,-2.35242 -2.35241,-2.35242l-1.18791 0c0.42092,0.22035 0.73145,0.62347 0.82562,1.10347l0.36229 0c0.68692,0 1.249,0.56203 1.249,1.249 0,0.68693 -0.56203,1.24901 -1.249,1.24901l-2.182 0 0 -0.0001zm1.57123 -0.18058l-0.45241 -0.59993 -0.0001 0 -0.14655 -0.19431c0.4166,-0.24539 0.69685,-0.69862 0.69685,-1.21627 0,-0.77796 -0.63267,-1.41053 -1.41053,-1.41053l-2.64933 0 0.83227 1.10347 1.81706 0c0.16884,0 0.30706,0.13818 0.30706,0.30706 0,0.16898 -0.13823,0.30716 -0.30706,0.30716l-1.35376 0 1.28472 1.70329 1.38179 0 0 0.00005z"/>
       </svg>
@@ -746,18 +778,18 @@ body.boot-lock{overflow:hidden}
         </svg>
       </div>
     </div>
-    <form class="search" onsubmit="doSearch(event)">
+    <form class="search" data-inline-submit="doSearch(event)">
       <input id="searchInput" placeholder="Cari kaos anak…">
       <button type="submit">🔍</button>
     </form>
     <div class="h-actions">
-      <button class="h-btn hidden" id="installBtn" onclick="doInstall()"><span class="ico">⬇️</span><span>Instal</span></button>
-      <button class="h-btn cart-btn" onclick="go('cart')"><span class="ico">🛒</span><span class="badge" id="cartCount">0</span></button>
+      <button class="h-btn hidden" id="installBtn" data-inline-click="doInstall()"><span class="ico">⬇️</span><span>Instal</span></button>
+      <button class="h-btn cart-btn" data-inline-click="go(&#x27;cart&#x27;)"><span class="ico">🛒</span><span class="badge" id="cartCount">0</span></button>
     </div>
   </div>
 </header>
 
-<div id="backBar"><div class="container"><div class="crumb" id="backCrumb"></div><button id="backBtn" onclick="goBack()">← Kembali</button></div></div>
+<div id="backBar"><div class="container"><div class="crumb" id="backCrumb"></div><button id="backBtn" data-inline-click="goBack()">← Kembali</button></div></div>
 
 <main>
 <!-- ================= HOME ================= -->
@@ -769,8 +801,8 @@ body.boot-lock{overflow:hidden}
       <h1>RADJA Production,<br>Spesialis <em>Kaos Anak.</em></h1>
       <p>Pilih model, pilih warna & ukuran, lalu checkout —<br>pantau progres pengiriman pesananmu.</p>
       <div class="hero-cta">
-        <button class="btn btn-accent" onclick="state.q='';go('catalog')">🛍️ Pesan Sekarang</button>
-        <button class="btn btn-ghost" onclick="go('track')">🧾 Invoice</button>
+        <button class="btn btn-accent" data-inline-click="state.q=&#x27;&#x27;;go(&#x27;catalog&#x27;)">🛍️ Pesan Sekarang</button>
+        <button class="btn btn-ghost" data-inline-click="go(&#x27;track&#x27;)">🧾 Invoice</button>
       </div>
       <div class="hero-contact">
         <div><span class="ic">📍</span><span>Jl. Burujul, RT.02 RW.17, Bandung, 40218</span></div>
@@ -829,8 +861,8 @@ body.boot-lock{overflow:hidden}
 <section class="view" id="view-track">
   <div class="container track-box">
     <div class="trk-tabs" id="trkTabs">
-      <button class="on" data-tab="transaksi" onclick="setTrackTab('transaksi')">🧾 Riwayat Transaksi</button>
-      <button data-tab="periode" onclick="setTrackTab('periode')">📅 Riwayat per Periode</button>
+      <button class="on" data-tab="transaksi" data-inline-click="setTrackTab(&#x27;transaksi&#x27;)">🧾 Riwayat Transaksi</button>
+      <button data-tab="periode" data-inline-click="setTrackTab(&#x27;periode&#x27;)">📅 Riwayat per Periode</button>
     </div>
 
     <div class="trk-panel" id="trkPanelTransaksi">
@@ -838,8 +870,8 @@ body.boot-lock{overflow:hidden}
         <input id="trackDateFrom" type="date">
         <span style="align-self:center;color:var(--muted);font-weight:700;font-size:12.5px">s/d</span>
         <input id="trackDateTo" type="date">
-        <button class="btn btn-navy btn-sm" onclick="filterByDate()">🔎 Cari</button>
-        <button class="btn btn-outline btn-sm" onclick="resetDateFilter()">✕ Reset</button>
+        <button class="btn btn-navy btn-sm" data-inline-click="filterByDate()">🔎 Cari</button>
+        <button class="btn btn-outline btn-sm" data-inline-click="resetDateFilter()">✕ Reset</button>
       </div>
       <div id="periodSummary"></div>
       <div id="historyList"></div>
@@ -875,8 +907,8 @@ body.boot-lock{overflow:hidden}
         <div id="print-doc-wrapper"><div id="print-doc-inner"></div></div>
     </div>
     <div id="print-bottom-bar">
-        <button id="print-btn-download" onclick="printOverlayDownload()">⬇️ DOWNLOAD</button>
-        <button id="print-btn-back" onclick="closePrintOverlay()">⬅️ TUTUP</button>
+        <button id="print-btn-download" data-inline-click="printOverlayDownload()">⬇️ DOWNLOAD</button>
+        <button id="print-btn-back" data-inline-click="closePrintOverlay()">⬅️ TUTUP</button>
     </div>
 </div>
 <div id="pdBuyModal"><div class="pbm-box" id="pbmBox"></div></div>

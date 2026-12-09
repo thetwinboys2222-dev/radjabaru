@@ -336,7 +336,7 @@ function _renderProductionBatchPicker() {
                   Number(b.jahit_retur || 0),
               )
             : _linkedBatchRemaining(b);
-      return `<button type="button" class="batch-option${String(b.id) === selected ? ' selected' : ''}" onclick="chooseProductionBatch(${Number(b.id)})">
+      return `<button type="button" class="batch-option${String(b.id) === selected ? ' selected' : ''}" data-inline-click="chooseProductionBatch(${Number(b.id)})">
       <span class="batch-option-mark"></span>
       <span class="batch-option-copy"><span class="batch-option-title"><span class="batch-option-name">${_escProd(b.brand)} · ${_escProd(b.model)}</span><span class="batch-option-color-name"><span class="batch-option-color" style="background:${_prodColorHex(warna)}"></span><span class="batch-option-color-label">${_escProd(warna)}</span></span></span><span class="batch-option-meta">${mode === 'packing' ? 'Batch Cutting · siap dipacking' : mode === 'jahit' ? 'Batch Cutting · siap dijahit' : 'Sumber Cutting · siap dikerjakan'}</span></span>
       <span class="batch-option-qty"><span class="batch-option-qty-num">${fmt(sisa)}</span><span class="batch-option-qty-label">pcs tersedia</span></span>
@@ -2452,7 +2452,7 @@ function _historyProductionDetail(data) {
     items
       .map(
         (x) =>
-          `<label style="font-size:10px;font-weight:800;">${_escProd(x.ukuran)}<input class="f-input edit-prod-size" data-size="${_escProd(x.ukuran)}" style="color:#14213d;background:#eef4fc;border-color:#b6cbe5;margin-top:3px;" type="number" min="0" value="${Math.max(0, Number(x.qty || 0))}" oninput="this.value=this.value.replace(/\\D/g,'');_syncEditProductionQty()"></label>`,
+          `<label style="font-size:10px;font-weight:800;">${_escProd(x.ukuran)}<input class="f-input edit-prod-size" data-size="${_escProd(x.ukuran)}" style="color:#14213d;background:#eef4fc;border-color:#b6cbe5;margin-top:3px;" type="number" min="0" value="${Math.max(0, Number(x.qty || 0))}" data-inline-input="this.value=this.value.replace(/\\D/g,'');_syncEditProductionQty()"></label>`,
       )
       .join('') +
     '</div></div>'
@@ -2645,16 +2645,16 @@ window.bukaEditRiwayat = (rowId) => {
   overlay.id = 'editRiwayatOverlay';
   overlay.className = 'popup active';
   overlay.innerHTML = `<div class="popup-sheet" style="color:#14213d;">
-    <button onclick="window.tutupEditRiwayat()" style="float:right;border:0;background:rgba(20,33,61,.1);border-radius:50%;width:32px;height:32px;font-size:18px;cursor:pointer;">×</button>
+    <button data-inline-click="window.tutupEditRiwayat()" style="float:right;border:0;background:rgba(20,33,61,.1);border-radius:50%;width:32px;height:32px;font-size:18px;cursor:pointer;">×</button>
     <div style="font-size:17px;font-weight:900;margin:4px 0 3px;">Koreksi Hasil Pekerjaan</div>
     <div style="font-size:11px;color:#52617a;margin-bottom:16px;">${_escProd(data.brand || '')} — ${_escProd(data.jenis || '')}<br>${data.production_color ? `Warna: <b>${_escProd(data.production_color)}</b><br>` : ''}${_escProd(data.tanggal || '')}</div>
     <label style="display:block;font-size:11px;font-weight:800;margin-bottom:5px;">${data.production_stage === 'linked' ? 'HASIL BAIK' : 'QTY HASIL PEKERJAAN'}</label>
-    <input id="editRiwayatQty" class="f-input" style="color:#14213d;background:#eef4fc;border-color:#b6cbe5;" type="number" min="0" step="1" value="${Math.max(0, Number(data.production_stage === 'linked' ? (data.production_good_qty ?? data.qty) : data.qty) || 0)}" ${data.production_stage === 'linked' ? `data-allocated="${Math.max(0, Number(data.production_good_qty || 0) + Number(data.production_reject_qty || 0))}" oninput="this.value=this.value.replace(/\\D/g,'');_syncLinkedHistoryEdit()"` : ''} onkeydown="if(['e','E','+','-','.',','].includes(event.key))event.preventDefault()" ${data.production_stage === 'linked' ? '' : 'oninput="this.value=this.value.replace(/\\D/g,\'\')"'}>
+    <input id="editRiwayatQty" class="f-input" style="color:#14213d;background:#eef4fc;border-color:#b6cbe5;" type="number" min="0" step="1" value="${Math.max(0, Number(data.production_stage === 'linked' ? (data.production_good_qty ?? data.qty) : data.qty) || 0)}" ${data.production_stage === 'linked' ? `data-allocated="${Math.max(0, Number(data.production_good_qty || 0) + Number(data.production_reject_qty || 0))}" data-inline-input="this.value=this.value.replace(/\\D/g,'');_syncLinkedHistoryEdit()"` : ''} data-inline-keydown="if(['e','E','+','-','.',','].includes(event.key))event.preventDefault()" ${data.production_stage === 'linked' ? '' : 'oninput="this.value=this.value.replace(/\\D/g,\'\')"'}>
     ${data.production_stage === 'linked' ? `<div style="margin-top:10px;"><label style="display:block;font-size:11px;font-weight:800;margin-bottom:5px;">SISA PEKERJAAN (OTOMATIS)</label><input id="editRiwayatRetur" class="f-input" style="color:#52677a;background:#e8eef2;border-color:#cbd5df;" readonly value="${Math.max(0, Number(data.production_reject_qty || 0))}"></div>` : ''}
     <div style="font-size:10px;color:#63718a;margin-top:8px;">Harga satuan: <b>Rp ${fmt(data.harga || 0)}</b> · Jumlah akan dihitung ulang otomatis.</div>
     ${_historyProductionDetail(data)}
     ${data.production_stage ? `<div style="margin-top:12px;padding:9px 10px;border-radius:9px;background:#fff7e8;color:#8a5a00;font-size:10px;line-height:1.45;">${data.production_batch_id || data.production_batch_code ? 'Koreksi akan disinkronkan ke Inventory berdasarkan batch produksi.' : 'Data lama belum memiliki penghubung batch; koreksi hanya memperbarui Riwayat Payroll.'}</div>` : ''}
-    <div style="display:flex;gap:8px;margin-top:18px;"><button onclick="window.tutupEditRiwayat()" style="flex:1;padding:12px;border:1px solid #b6cbe5;border-radius:10px;background:#fff;color:#52617a;font-weight:800;cursor:pointer;">Batal</button><button onclick="simpanEditRiwayat('${_escProd(row.id)}')" style="flex:1;padding:12px;border:0;border-radius:10px;background:#1f5aa6;color:#fff;font-weight:900;cursor:pointer;">Simpan Koreksi</button></div>
+    <div style="display:flex;gap:8px;margin-top:18px;"><button data-inline-click="window.tutupEditRiwayat()" style="flex:1;padding:12px;border:1px solid #b6cbe5;border-radius:10px;background:#fff;color:#52617a;font-weight:800;cursor:pointer;">Batal</button><button data-inline-click="simpanEditRiwayat('${_escProd(row.id)}')" style="flex:1;padding:12px;border:0;border-radius:10px;background:#1f5aa6;color:#fff;font-weight:900;cursor:pointer;">Simpan Koreksi</button></div>
   </div>`;
   document.body.appendChild(overlay);
 };
@@ -2808,13 +2808,13 @@ window.muatRiwayat = async (manual) => {
             it.production_stage === 'linked'
               ? `${fmt(it.production_good_qty || it.qty || 0)} hasil · ${fmt(it.production_reject_qty || 0)} sisa`
               : `${fmt(it.qty || 0)}x @ Rp ${fmt(it.harga)}`;
-          return `<div class="rw-item" onclick="bukaEditRiwayat('${_escProd(row.id)}')" title="Klik untuk koreksi hasil pekerjaan">
+          return `<div class="rw-item" data-inline-click="bukaEditRiwayat('${_escProd(row.id)}')" title="Klik untuk koreksi hasil pekerjaan">
           <div class="rw-item-main">
             <div class="rw-item-title">${it.brand || ''} — ${it.jenis || ''}</div>
             <div class="rw-item-sub">${tgl}${productionQtyDetail}</div>
           </div>
           <div class="rw-item-jum">Rp ${fmt(it.jumlah)}</div>
-          <button onclick="event.stopPropagation();hapusRiwayatPegawai('${_escProd(row.id)}')" title="Hapus riwayat" style="width:30px;height:30px;flex-shrink:0;border:1px solid rgba(248,113,113,.5);border-radius:8px;background:rgba(248,113,113,.12);color:#fecaca;cursor:pointer;"><i class="fa-regular fa-trash-can"></i></button>
+          <button data-inline-click="event.stopPropagation();hapusRiwayatPegawai('${_escProd(row.id)}')" title="Hapus riwayat" style="width:30px;height:30px;flex-shrink:0;border:1px solid rgba(248,113,113,.5);border-radius:8px;background:rgba(248,113,113,.12);color:#fecaca;cursor:pointer;"><i class="fa-regular fa-trash-can"></i></button>
         </div>`;
         })
         .join('');
@@ -2885,7 +2885,7 @@ window.bukaDetailPendapatan = async () => {
     <div class="popup-sheet dp-sheet" role="status" aria-live="polite">
       <div class="spin-ring"></div>
       <div class="dp-empty">Memuat detail pendapatan...</div>
-      <button class="dp-close-btn" onclick="tutupDetailPendapatan()">Tutup</button>
+      <button class="dp-close-btn" data-inline-click="tutupDetailPendapatan()">Tutup</button>
     </div>
   `;
   document.body.appendChild(overlay);
@@ -3043,7 +3043,7 @@ window.bukaDetailPendapatan = async () => {
             <div class="dp-name">${nama}</div>
             <div class="dp-periode">${bagian} · Periode ${_tglLabelDDMMYYYY(dari)} — ${_tglLabelDDMMYYYY(sampai)}</div>
           </div>
-          <button class="dp-close" onclick="tutupDetailPendapatan()"><i class="fa-solid fa-xmark"></i></button>
+          <button class="dp-close" data-inline-click="tutupDetailPendapatan()"><i class="fa-solid fa-xmark"></i></button>
         </div>
 
         <div class="dp-summary">
@@ -3099,7 +3099,7 @@ window.bukaDetailPendapatan = async () => {
           <div class="dp-pinjaman-val ${adaPinjaman ? 'negative' : 'positive'}">${adaPinjaman ? 'Rp ' + fmt(sisaPinjaman) : '✓ Lunas'}</div>
         </div>
 
-        <button class="dp-close-btn" onclick="tutupDetailPendapatan()">Tutup</button>
+        <button class="dp-close-btn" data-inline-click="tutupDetailPendapatan()">Tutup</button>
       </div>
     `;
   } catch (e) {
@@ -3107,7 +3107,7 @@ window.bukaDetailPendapatan = async () => {
     overlay.innerHTML = `
       <div class="popup-sheet dp-sheet">
         <div class="dp-empty">Gagal memuat detail pendapatan. Periksa koneksi, lalu coba lagi.</div>
-        <button class="dp-close-btn" onclick="tutupDetailPendapatan()">Tutup</button>
+        <button class="dp-close-btn" data-inline-click="tutupDetailPendapatan()">Tutup</button>
       </div>
     `;
     showToast('❌ Gagal memuat detail: ' + e.message);

@@ -661,7 +661,7 @@ function _initWeeklyReset() {
     sessionStorage.removeItem('_rcTambahan');
     localStorage.setItem('_tambahanWeekId', currentWeekId);
     localStorage.setItem('_tambahanWeekStart', _getMingguISO(today));
-    console.log('🔄 Reset tambahan untuk minggu baru:', currentWeekId);
+    window.__radjaDebugLog('🔄 Reset tambahan untuk minggu baru:', currentWeekId);
     return true;
   }
   return false;
@@ -1729,7 +1729,7 @@ function _renderDeviceLockList() {
             <div style="font-size:13px;font-weight:800;color:var(--text2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${dl.nama}</div>
             <div style="font-size:10px;color:var(--muted);font-weight:600;">Perangkat: ${String(dl.device).slice(0, 8)}…</div>
           </div>
-          <button onclick="bukaKunciPegawaiDeviceLuar('${dl.docId}', '${String(dl.nama).replace(/'/g, "\\'")}')" style="background:var(--red);color:#fff;border:none;border-radius:10px;padding:9px 12px;font-size:11px;font-weight:800;letter-spacing:.03em;font-family:inherit;cursor:pointer;flex-shrink:0;"><i class="fa-solid fa-unlock"></i> BUKA</button>
+          <button data-inline-click="bukaKunciPegawaiDeviceLuar('${dl.docId}', '${String(dl.nama).replace(/'/g, "\\'")}')" style="background:var(--red);color:#fff;border:none;border-radius:10px;padding:9px 12px;font-size:11px;font-weight:800;letter-spacing:.03em;font-family:inherit;cursor:pointer;flex-shrink:0;"><i class="fa-solid fa-unlock"></i> BUKA</button>
         </div>
       `,
     )
@@ -2237,7 +2237,7 @@ function _renderStaging() {
           <td style="padding:9px 6px;font-size:11px;color:var(--muted);text-align:right;white-space:nowrap;">Rp ${fmt(item.harga)}</td>
           <td style="padding:9px 6px;font-size:12px;font-weight:800;color:var(--green);text-align:right;white-space:nowrap;">Rp ${fmt(item.jumlah)}</td>
           <td style="padding:9px 8px 9px 4px;text-align:center;">
-            <button onclick="hapusStaging(${idx})" style="background:none;border:none;color:#EF4444;font-size:13px;cursor:pointer;padding:2px 6px;border-radius:6px;">
+            <button data-inline-click="hapusStaging(${idx})" style="background:none;border:none;color:#EF4444;font-size:13px;cursor:pointer;padding:2px 6px;border-radius:6px;">
               <i class="fa-solid fa-xmark"></i>
             </button>
           </td>
@@ -2678,7 +2678,7 @@ window.renderPinDraftList = () => {
         <div class="pin-draft-item-meta">${p.jenis}</div>
       </div>
       <div class="pin-draft-item-amount">Rp ${fmt(p.nominal)}</div>
-      <button type="button" class="pin-draft-item-remove" onclick="hapusPinDraft(${i})">
+      <button type="button" class="pin-draft-item-remove" data-inline-click="hapusPinDraft(${i})">
         <i class="fa-solid fa-xmark"></i>
       </button>
     </div>
@@ -2978,14 +2978,14 @@ window.onBayarNama = () => {
         </div>
         <div>
           <div class="bayar-pinj-label">Bayar</div>
-          <div class="popup-input-trigger" onclick="bukaNumpadBayar(${i}, ${p.sisa})">
-            <input type="text" id="bayar_input_display_${i}" readonly placeholder="Ketuk..." 
+          <div class="popup-input-trigger" data-inline-click="bukaNumpadBayar(${i}, ${p.sisa})">
+            <input type="text" id="bayar_input_display_${i}" readonly placeholder="Ketuk..."
               class="bayar-pinj-input-no-keyboard" inputmode="none">
             <input type="hidden" id="bayar_input_${i}" value="">
           </div>
         </div>
       </div>
-      <button onclick="pelunasanPenuhNumpad(${i}, ${p.sisa})" class="bayar-pinj-lunas">
+      <button data-inline-click="pelunasanPenuhNumpad(${i}, ${p.sisa})" class="bayar-pinj-lunas">
         <i class="fa-solid fa-circle-check"></i> Pelunasan Penuh
       </button>
       <div class="bayar-pinj-info" id="bayar_info_${i}">
@@ -3768,9 +3768,9 @@ function _refreshHrgModelSelects() {
 
 function _newHrgRowHtml() {
   return `<div class="hrg-row">
-        <select class="hrg-model-select" aria-label="Model Inventory" onchange="cekSimpanHargaBaru()"><option value="">Pilih model inventory...</option></select>
-        <input type="number" class="hrg-harga-inp" aria-label="Tarif upah dalam rupiah" placeholder="Tarif upah (Rp)" inputmode="numeric" oninput="cekSimpanHargaBaru()">
-        <button class="hrg-row-remove" aria-label="Hapus model" onclick="hapusHrgRow(this)"><i class="fa-solid fa-xmark"></i></button>
+        <select class="hrg-model-select" aria-label="Model Inventory" data-inline-change="cekSimpanHargaBaru()"><option value="">Pilih model inventory...</option></select>
+        <input type="number" class="hrg-harga-inp" aria-label="Tarif upah dalam rupiah" placeholder="Tarif upah (Rp)" inputmode="numeric" data-inline-input="cekSimpanHargaBaru()">
+        <button class="hrg-row-remove" aria-label="Hapus model" data-inline-click="hapusHrgRow(this)"><i class="fa-solid fa-xmark"></i></button>
       </div>`;
 }
 
@@ -3996,9 +3996,9 @@ function renderDaftarHarga() {
                 <input id="hrgEditHarga_${hid}" type="number" value="${hhrg}" inputmode="numeric" style="width:75px;padding:6px 7px;border:1.5px solid var(--primary);border-radius:9px;background:#fff;font-size:12px;font-family:inherit;color:var(--text);outline:none;">
               </div>
               <div style="display:flex;gap:4px;flex-shrink:0;">
-                <button id="hrgBtnEdit_${hid}" onclick="window.toggleEditHargaItem('${hid}')" style="width:28px;height:28px;border-radius:7px;border:1.5px solid var(--primary);background:var(--primaryDim);color:var(--primary3);font-size:11px;cursor:pointer;display:flex;align-items:center;justify-content:center;"><i class='fa-solid fa-pencil'></i></button>
-                <button id="hrgBtnSave_${hid}" onclick="window.simpanEditHargaItem('${hid}')" style="width:28px;height:28px;border-radius:7px;border:none;background:linear-gradient(135deg,var(--primary3),var(--primary));color:#fff;font-size:11px;cursor:pointer;display:none;align-items:center;justify-content:center;"><i class='fa-solid fa-check'></i></button>
-                <button onclick="window.hapusHargaItem('${hid}','${hpek}')" style="width:28px;height:28px;border-radius:7px;border:1.5px solid var(--red);background:#FEE2E2;color:var(--red);font-size:11px;cursor:pointer;display:flex;align-items:center;justify-content:center;"><i class='fa-solid fa-trash'></i></button>
+                <button id="hrgBtnEdit_${hid}" data-inline-click="window.toggleEditHargaItem('${hid}')" style="width:28px;height:28px;border-radius:7px;border:1.5px solid var(--primary);background:var(--primaryDim);color:var(--primary3);font-size:11px;cursor:pointer;display:flex;align-items:center;justify-content:center;"><i class='fa-solid fa-pencil'></i></button>
+                <button id="hrgBtnSave_${hid}" data-inline-click="window.simpanEditHargaItem('${hid}')" style="width:28px;height:28px;border-radius:7px;border:none;background:linear-gradient(135deg,var(--primary3),var(--primary));color:#fff;font-size:11px;cursor:pointer;display:none;align-items:center;justify-content:center;"><i class='fa-solid fa-check'></i></button>
+                <button data-inline-click="window.hapusHargaItem('${hid}','${hpek}')" style="width:28px;height:28px;border-radius:7px;border:1.5px solid var(--red);background:#FEE2E2;color:var(--red);font-size:11px;cursor:pointer;display:flex;align-items:center;justify-content:center;"><i class='fa-solid fa-trash'></i></button>
               </div>
             </div>
           </div>`;
@@ -4137,15 +4137,15 @@ function _renderTamDaftarBagian(bagian) {
     .forEach((t) => {
       html += `<div style="display:grid;grid-template-columns:1fr 90px 64px auto;gap:6px;align-items:center;margin-bottom:8px;" data-tam-id="${t.id || ''}" data-tam-jenis="${t.jenis}">
           <div style="padding:11px 12px;border:1.5px solid var(--muted);border-radius:12px;background:var(--bg2);font-size:13px;font-family:inherit;font-weight:700;color:var(--text2);overflow:hidden;text-overflow:ellipsis;">${t.jenis}</div>
-          <input type="number" class="tam-edit-harga" value="${t.harga || ''}" placeholder="Rp" inputmode="numeric" onchange="simpanEditTambahan(this, '${bagian}', '${t.jenis}')" style="width:90px;padding:11px 8px;border:1.5px solid var(--muted);border-radius:12px;background:var(--card2);font-size:13px;font-family:inherit;color:var(--text);outline:none;text-align:right;">
-          <select class="tam-edit-satuan" onchange="simpanSatuanTambahan(this, '${bagian}', '${t.jenis}')" style="width:64px;padding:11px 4px;border:1.5px solid var(--muted);border-radius:12px;background:var(--card2);font-size:11px;font-family:inherit;font-weight:700;color:var(--text);outline:none;appearance:none;-webkit-appearance:none;text-align:center;">${_satOpts(t.satuan || 'HARI')}</select>
-          <button onclick="hapusTambahan('${bagian}','${t.jenis}')" style="width:38px;height:42px;border-radius:12px;border:1.5px solid var(--red);background:transparent;color:var(--red);font-size:13px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;"><i class="fa-solid fa-trash"></i></button>
+          <input type="number" class="tam-edit-harga" value="${t.harga || ''}" placeholder="Rp" inputmode="numeric" data-inline-change="simpanEditTambahan(this, '${bagian}', '${t.jenis}')" style="width:90px;padding:11px 8px;border:1.5px solid var(--muted);border-radius:12px;background:var(--card2);font-size:13px;font-family:inherit;color:var(--text);outline:none;text-align:right;">
+          <select class="tam-edit-satuan" data-inline-change="simpanSatuanTambahan(this, '${bagian}', '${t.jenis}')" style="width:64px;padding:11px 4px;border:1.5px solid var(--muted);border-radius:12px;background:var(--card2);font-size:11px;font-family:inherit;font-weight:700;color:var(--text);outline:none;appearance:none;-webkit-appearance:none;text-align:center;">${_satOpts(t.satuan || 'HARI')}</select>
+          <button data-inline-click="hapusTambahan('${bagian}','${t.jenis}')" style="width:38px;height:42px;border-radius:12px;border:1.5px solid var(--red);background:transparent;color:var(--red);font-size:13px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;"><i class="fa-solid fa-trash"></i></button>
         </div>`;
     });
   defaultMissing.forEach((jenis) => {
     html += `<div style="display:grid;grid-template-columns:1fr 90px 64px auto;gap:6px;align-items:center;margin-bottom:8px;">
           <div style="padding:11px 12px;border:1.5px solid var(--muted);border-radius:12px;background:var(--bg2);font-size:13px;font-family:inherit;font-weight:700;color:var(--muted);overflow:hidden;text-overflow:ellipsis;">${jenis}</div>
-          <input type="number" class="tam-edit-harga" placeholder="Rp" inputmode="numeric" onchange="simpanEditTambahan(this, '${bagian}', '${jenis}')" style="width:90px;padding:11px 8px;border:1.5px dashed var(--muted);border-radius:12px;background:var(--card2);font-size:13px;font-family:inherit;color:var(--text);outline:none;text-align:right;">
+          <input type="number" class="tam-edit-harga" placeholder="Rp" inputmode="numeric" data-inline-change="simpanEditTambahan(this, '${bagian}', '${jenis}')" style="width:90px;padding:11px 8px;border:1.5px dashed var(--muted);border-radius:12px;background:var(--card2);font-size:13px;font-family:inherit;color:var(--text);outline:none;text-align:right;">
           <select class="tam-edit-satuan" disabled style="width:64px;padding:11px 4px;border:1.5px dashed var(--muted);border-radius:12px;background:var(--card2);font-size:11px;font-family:inherit;font-weight:700;color:var(--muted);outline:none;appearance:none;-webkit-appearance:none;text-align:center;">${_satOpts('HARI')}</select>
           <div style="width:38px;height:42px;"></div>
         </div>`;
@@ -4458,7 +4458,7 @@ function renderListBody() {
     items
       .map(
         (item, i) =>
-          `<div class="list-item"><span class="list-item-name">${item}</span>${listType === 'brand' ? '' : `<button class="list-item-del" onclick="hapusListItem(${i})">Hapus</button>`}</div>`,
+          `<div class="list-item"><span class="list-item-name">${item}</span>${listType === 'brand' ? '' : `<button class="list-item-del" data-inline-click="hapusListItem(${i})">Hapus</button>`}</div>`,
       )
       .join('');
 }
@@ -4754,7 +4754,7 @@ function renderTabelRekap(filter = '') {
         .sort((a, b) => String(a.jenis || '').localeCompare(String(b.jenis || ''), 'id'))
         .map(
           (it) =>
-            `<div class="rekap-breakdown-row rekap-breakdown-clickable" onclick="event.stopPropagation(); bukaDetailPekerjaan(${idx}, '${q0(it.jenis || '-')}', ${it.harga || 0}, '${q0(it.brand || '')}', '${q0(it.bagian || '')}', '${q0(it.productionStage || '')}')">
+            `<div class="rekap-breakdown-row rekap-breakdown-clickable" data-inline-click="event.stopPropagation(); bukaDetailPekerjaan(${idx}, '${q0(it.jenis || '-')}', ${it.harga || 0}, '${q0(it.brand || '')}', '${q0(it.bagian || '')}', '${q0(it.productionStage || '')}')">
           <span class="rekap-job-copy"><span class="rekap-job-title">${it.jenis || '-'}</span><span class="rekap-job-meta">${it.brand ? 'Brand: ' + it.brand + ' · ' : ''}${it.bagian ? 'Bagian: ' + it.bagian + ' · ' : ''}${it.qty || 0} pcs × Rp ${fmt(it.harga)}</span></span>
           <span class="rekap-breakdown-amount">Rp ${fmt(it.jumlah)} <i class="fa-solid fa-chevron-right" style="font-size:10px;color:var(--muted);margin-left:5px;"></i></span>
         </div>`,
@@ -4808,10 +4808,10 @@ function renderTabelRekap(filter = '') {
     const q = (s) => String(s).replace(/'/g, "\\'");
 
     html += `
-      <div class="rekap-card ${adaPinjaman ? 'has-pinjaman' : 'no-pinjaman'}" id="rekapCard_${idx}" onclick="toggleCardExpand(${idx})">
-        
+      <div class="rekap-card ${adaPinjaman ? 'has-pinjaman' : 'no-pinjaman'}" id="rekapCard_${idx}" data-inline-click="toggleCardExpand(${idx})">
+
         <div class="rekap-card-header">
-          <input type="checkbox" class="rekap-select row-check-rekap" value="${q(r.nama)}" onclick="event.stopPropagation(); onCardSelect(this, '${q(r.nama)}')" style="margin-right:4px;">
+          <input type="checkbox" class="rekap-select row-check-rekap" value="${q(r.nama)}" data-inline-click="event.stopPropagation(); onCardSelect(this, '${q(r.nama)}')" style="margin-right:4px;">
           <div class="rekap-avatar ${adaPinjaman ? 'pinjaman' : ''}">${initials}</div>
           <div class="rekap-info">
             <div class="rekap-name-row">
@@ -4846,7 +4846,7 @@ function renderTabelRekap(filter = '') {
             <i class="fa-solid fa-chevron-down"></i>
           </div>
         </div>
-        
+
         <div class="rekap-card-body" id="rekapCardBody_${idx}">
           <div class="rekap-breakdown">
             ${
@@ -4886,21 +4886,21 @@ function renderTabelRekap(filter = '') {
               <div class="rekap-detail-value ${adaPinjaman ? 'negative' : 'positive'}">${adaPinjaman ? 'Rp ' + fmt(sisaPinjaman) : '✓ Lunas'}</div>
             </div>
           </div>
-          
+
           <div class="rekap-actions">
-            <button class="rekap-action-btn" onclick="event.stopPropagation(); bukaTambahanPopup('${q(r.nama)}')">
+            <button class="rekap-action-btn" data-inline-click="event.stopPropagation(); bukaTambahanPopup('${q(r.nama)}')">
               <i class="fa-solid fa-circle-plus"></i> Tambahan
             </button>
             ${
               adaPinjaman
-                ? `<button class="rekap-action-btn danger" onclick="event.stopPropagation(); bukaBayarForNama('${q(r.nama)}')">
+                ? `<button class="rekap-action-btn danger" data-inline-click="event.stopPropagation(); bukaBayarForNama('${q(r.nama)}')">
               <i class="fa-solid fa-money-bill-transfer"></i> Bayar
             </button>`
-                : `<button class="rekap-action-btn" onclick="event.stopPropagation(); bukaPinjamanForNama('${q(r.nama)}')">
+                : `<button class="rekap-action-btn" data-inline-click="event.stopPropagation(); bukaPinjamanForNama('${q(r.nama)}')">
               <i class="fa-solid fa-hand-holding-dollar"></i> Pinjam
             </button>`
             }
-            <button class="rekap-action-btn primary" onclick="event.stopPropagation(); bukaSlipGaji('${q(r.nama)}')">
+            <button class="rekap-action-btn primary" data-inline-click="event.stopPropagation(); bukaSlipGaji('${q(r.nama)}')">
               <i class="fa-solid fa-print"></i> Cetak
             </button>
           </div>
@@ -4954,11 +4954,11 @@ window.bukaDetailPekerjaan = (idx, jenis, harga, brand = '', bagian = '', produc
       </div>
       ${it.brand || it.bagian ? `<div style="font-size:10px;color:var(--muted);margin-bottom:8px;">${it.brand ? 'Brand: ' + it.brand : ''}${it.brand && it.bagian ? ' · ' : ''}${it.bagian ? 'Bagian: ' + it.bagian : ''}</div>` : ''}
       <div style="display:flex;gap:8px;">
-        <button ${lewat ? 'disabled' : ''} onclick="window.tutupDetailPekerjaan(); bukaEditQty('${it.id}', ${it.qty || 0}, ${harga})"
+        <button ${lewat ? 'disabled' : ''} data-inline-click="window.tutupDetailPekerjaan(); bukaEditQty('${it.id}', ${it.qty || 0}, ${harga})"
           style="flex:1;padding:9px;border-radius:10px;border:1.5px solid ${lewat ? 'var(--muted)' : 'var(--primary)'};background:${lewat ? 'var(--bg2)' : 'var(--primaryDim)'};color:${lewat ? 'var(--muted)' : 'var(--primary3)'};font-size:12px;font-weight:700;font-family:inherit;cursor:${lewat ? 'not-allowed' : 'pointer'};">
           <i class="fa-solid fa-pencil"></i> Koreksi
         </button>
-        <button ${lewat ? 'disabled' : ''} onclick="window.hapusPekerjaanItem('${it.id}')"
+        <button ${lewat ? 'disabled' : ''} data-inline-click="window.hapusPekerjaanItem('${it.id}')"
           style="flex:1;padding:9px;border-radius:10px;border:1.5px solid ${lewat ? 'var(--muted)' : 'var(--red)'};background:${lewat ? 'var(--bg2)' : '#FEE2E2'};color:${lewat ? 'var(--muted)' : 'var(--red)'};font-size:12px;font-weight:700;font-family:inherit;cursor:${lewat ? 'not-allowed' : 'pointer'};">
           <i class="fa-solid fa-trash"></i> Hapus
         </button>
@@ -4976,7 +4976,7 @@ window.bukaDetailPekerjaan = (idx, jenis, harga, brand = '', bagian = '', produc
     <div style="font-size:14px;font-weight:800;color:var(--text);margin-bottom:2px;">${jenis}</div>
     <div style="font-size:10px;font-weight:700;color:var(--muted);letter-spacing:.06em;text-transform:uppercase;margin-bottom:14px;">Rincian per tanggal</div>
     ${rowsHtml}
-    <button onclick="window.tutupDetailPekerjaan()" style="width:100%;background:var(--card2);color:var(--muted);border:1.5px solid var(--muted);border-radius:12px;padding:12px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;margin-top:4px;">Tutup</button>
+    <button data-inline-click="window.tutupDetailPekerjaan()" style="width:100%;background:var(--card2);color:var(--muted);border:1.5px solid var(--muted);border-radius:12px;padding:12px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;margin-top:4px;">Tutup</button>
   </div>`;
   document.body.appendChild(overlay);
 };
@@ -5167,7 +5167,7 @@ function renderTabelPinjaman(filter = '') {
       <td style="color:var(--green);font-weight:600;font-size:11px;">${r.bayar > 0 ? fmt(r.bayar) : '-'}</td>
       <td style="color:var(--red);font-weight:700;font-size:11px;">${fmt(r.sisa)}</td>
       <td style="padding:5px 3px;text-align:center;">
-        <button onclick="bukaEditBayar('${q(r.nama)}')" title="Edit"
+        <button data-inline-click="bukaEditBayar('${q(r.nama)}')" title="Edit"
           style="width:30px;height:30px;background:var(--primaryDim);border:none;border-radius:9px;cursor:pointer;color:var(--primary3);font-size:13px;display:inline-flex;align-items:center;justify-content:center;">
           <i class="fa-solid fa-pen-to-square"></i>
         </button>
@@ -5225,7 +5225,7 @@ window.bukaEditBayar = (nama) => {
           <div class="edit-bayar-nominal">Rp ${fmt(b.bayar || 0)}</div>
         </div>
         <div class="edit-bayar-actions">
-          <button onclick="bukaEditNominalBayar('${b.id}', ${b.bayar || 0}, ${totalSisa + (b.bayar || 0)})" 
+          <button data-inline-click="bukaEditNominalBayar('${b.id}', ${b.bayar || 0}, ${totalSisa + (b.bayar || 0)})"
             class="edit-bayar-btn edit-bayar-btn-edit" style="grid-column: 1 / -1;">
             <i class="fa-solid fa-pen"></i> Edit Nominal
           </button>
@@ -5238,7 +5238,7 @@ window.bukaEditBayar = (nama) => {
 
   // Zona berbahaya — hapus pinjaman
   html += `<div style="margin-top:18px;padding-top:14px;border-top:1.5px dashed var(--muted);">
-    <button onclick="tutupPopup('editBayarPopup'); setTimeout(() => hapusPinjamanRekap('${nama.replace(/'/g, "\\'")}'), 200);" 
+    <button data-inline-click="tutupPopup('editBayarPopup'); setTimeout(() => hapusPinjamanRekap('${nama.replace(/'/g, "\\'")}'), 200);"
       class="edit-bayar-btn edit-bayar-btn-hapus" style="width:100%;">
       <i class="fa-solid fa-trash"></i> Hapus Pinjaman
     </button>
@@ -5404,7 +5404,7 @@ window.bukaTambahanPopup = (nama) => {
               <div style="font-size:${fs};font-weight:800;letter-spacing:.03em;line-height:1.2;">${t.jenis}</div>
               <div style="font-size:9px;font-weight:600;opacity:.8;margin-top:3px;">Rp ${fmt(harga)}/${satuan}</div>
             </div>
-            <div class="popup-input-trigger" onclick="bukaNumpadGenTam(${i})" style="margin-top:0;">
+            <div class="popup-input-trigger" data-inline-click="bukaNumpadGenTam(${i})" style="margin-top:0;">
               <input type="text" id="tamItem_${i}" data-idx="${i}" readonly
                 placeholder="${ph}" inputmode="none"
                 class="popup-input-no-keyboard"
@@ -6062,7 +6062,7 @@ window.cetakMassal = () => {
         : '';
 
     htmlGabungan += `<div class="slip-page"><div id="root-${nama.replace(/[^a-zA-Z0-9]/g, '_')}" class="slip-inner">
-      <div class="hd"><div class="hd-left"><div class="co">Slip Gaji</div><div class="nm">${nama}</div></div><div class="hd-right"><img src="LOGORD.png" class="hd-logo" alt="Radja Production" onerror="this.style.display='none'"><div class="bg">${data.bagian || '-'}</div></div></div>
+      <div class="hd"><div class="hd-left"><div class="co">Slip Gaji</div><div class="nm">${nama}</div></div><div class="hd-right"><img src="LOGORD.png" class="hd-logo" alt="Radja Production" data-inline-error="this.style.display='none'"><div class="bg">${data.bagian || '-'}</div></div></div>
       <hr class="divider"><div class="pr">Periode: ${_tgl.rekapMulai || '--'} — ${_tgl.rekapAkhir || '--'}</div>
       <table><thead><tr><th>PEKERJAAN</th><th>QTY</th><th>HARGA</th><th>JUMLAH</th></tr></thead><tbody>${rowsHTML}</tbody></table>
       <div class="ln sub"><span>Pendapatan Kotor</span><span>${fmt(data.subtotal)}</span></div>
@@ -6383,7 +6383,7 @@ function _buatHtmlSlip(
   .tot { color:var(--primary) !important; font-size:11px; font-weight:900; border-top:2px solid var(--primary) !important; margin-top:5px; padding-top:7px; }
   @media print { html, body { width:100%; background:#fff !important; -webkit-print-color-adjust:exact; print-color-adjust:exact; } #slip-root { width:100%!important; max-width:100%!important; margin:0 auto; display:block; overflow:visible!important; } thead tr { background:var(--primary) !important; } th { color:#fff !important; background:var(--primary) !important; } .tot { color:var(--primary) !important; border-top-color:var(--primary) !important; } }
 </style></head>
-<body><div id="slip-root"><div class="hd"><div class="hd-left"><div class="co">Slip Gaji</div><div class="nm">${nama}</div></div><div class="hd-right"><img src="LOGORD.png" class="hd-logo" alt="Radja Production" onerror="this.style.display='none'"><div class="bg">${bagian}</div></div></div><hr class="divider"><div class="pr">${periode}</div><table><thead><tr><th>PEKERJAAN</th><th>QTY</th><th>HARGA</th><th>JUMLAH</th></tr></thead><tbody>${rows}</tbody></table><div class="ln sub"><span>Pendapatan Kotor</span><span>${subtot}</span></div>${tamHTML}${subKotorLn}${pinjDetailHTML}<div class="ln tot"><span>Total Bersih</span><span>${total}</span></div></div>${_slipAutoShrinkScript}</body></html>`;
+<body><div id="slip-root"><div class="hd"><div class="hd-left"><div class="co">Slip Gaji</div><div class="nm">${nama}</div></div><div class="hd-right"><img src="LOGORD.png" class="hd-logo" alt="Radja Production" data-inline-error="this.style.display='none'"><div class="bg">${bagian}</div></div></div><hr class="divider"><div class="pr">${periode}</div><table><thead><tr><th>PEKERJAAN</th><th>QTY</th><th>HARGA</th><th>JUMLAH</th></tr></thead><tbody>${rows}</tbody></table><div class="ln sub"><span>Pendapatan Kotor</span><span>${subtot}</span></div>${tamHTML}${subKotorLn}${pinjDetailHTML}<div class="ln tot"><span>Total Bersih</span><span>${total}</span></div></div>${_slipAutoShrinkScript}</body></html>`;
 }
 
 function _cetakSlipInPage(html) {
@@ -7037,10 +7037,10 @@ window.hapusPinjamanRekap = (nama) => {
   const listHtml = pinjamanList
     .map((p) => {
       const sisa = p._sisa;
-      return `<button onclick="window._hapusPinjamanTerpilih('${q(p.id)}', '${q(nama)}', '${q(p.jenis || 'Pinjaman')}', ${p.nominal || 0})" 
+      return `<button data-inline-click="window._hapusPinjamanTerpilih('${q(p.id)}', '${q(nama)}', '${q(p.jenis || 'Pinjaman')}', ${p.nominal || 0})"
           style="width:100%;text-align:left;background:var(--card2);border:1.5px solid var(--muted);border-radius:12px;padding:13px 16px;margin-bottom:8px;cursor:pointer;font-family:inherit;display:flex;justify-content:space-between;align-items:center;transition:all .15s;"
-          onmouseover="this.style.borderColor='var(--red)';this.style.background='#FEE2E2';"
-          onmouseout="this.style.borderColor='var(--muted)';this.style.background='var(--card2)';">
+          data-inline-mouseover="this.style.borderColor='var(--red)';this.style.background='#FEE2E2';"
+          data-inline-mouseout="this.style.borderColor='var(--muted)';this.style.background='var(--card2)';">
           <div>
             <div style="font-size:13px;font-weight:800;color:var(--text);">${p.jenis || 'Pinjaman'}</div>
             <div style="font-size:10px;color:var(--muted);margin-top:2px;">${p.tanggal || '-'} • Sisa: Rp ${fmt(Math.max(0, sisa))}</div>
