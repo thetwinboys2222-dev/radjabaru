@@ -1733,7 +1733,7 @@ async function _setPegawaiInputStatus(status) {
 // begitu mereka pilih nama pertama kali. Karena tersimpan di server
 // (bukan cuma localStorage), admin bisa lihat & buka kuncinya dari sini
 // meski beda perangkat dengan HP pegawai tsb.
-let _deviceLockListOpen = true;
+let _deviceLockListOpen = false;
 window.toggleDeviceLockList = () => {
   _deviceLockListOpen = !_deviceLockListOpen;
   const wrap = $('deviceLockList');

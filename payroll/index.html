@@ -3828,7 +3828,7 @@
           HP pegawai yang sudah terkunci ke satu nama di aplikasi Input Pegawai (input-pegawai.html). Tekan "BUKA" supaya pegawai bisa pilih ulang namanya di HP tersebut.
         </div>
         <button data-inline-click="bersihkanDuplikatDeviceLock()" style="width:100%;background:var(--card2);color:var(--primary3);border:1px solid var(--border);border-radius:10px;padding:10px 12px;font-size:11.5px;font-weight:800;letter-spacing:.03em;font-family:inherit;cursor:pointer;margin-bottom:10px;display:flex;align-items:center;justify-content:center;gap:6px;"><i class="fa-solid fa-broom"></i> BERSIHKAN NAMA DUPLIKAT</button>
-        <button id="deviceLockListToggle" aria-expanded="true" data-inline-click="toggleDeviceLockList()" style="width:100%;background:var(--card2);color:var(--text2);border:1px solid var(--border);border-radius:10px;padding:9px 12px;font-size:11px;font-weight:800;letter-spacing:.03em;font-family:inherit;cursor:pointer;margin-bottom:10px;display:flex;align-items:center;justify-content:space-between;gap:8px;"><span>DAFTAR NAMA TERKUNCI</span><i id="deviceLockListToggleIcon" class="fa-solid fa-chevron-up" aria-hidden="true"></i></button>
+        <button id="deviceLockListToggle" aria-expanded="false" data-inline-click="toggleDeviceLockList()" style="width:100%;background:var(--card2);color:var(--text2);border:1px solid var(--border);border-radius:10px;padding:9px 12px;font-size:11px;font-weight:800;letter-spacing:.03em;font-family:inherit;cursor:pointer;margin-bottom:10px;display:flex;align-items:center;justify-content:space-between;gap:8px;"><span>DAFTAR NAMA TERKUNCI</span><i id="deviceLockListToggleIcon" class="fa-solid fa-chevron-down" aria-hidden="true"></i></button>
         <div id="deviceLockList" style="display:flex;flex-direction:column;gap:8px;">
           <div style="font-size:12px;color:var(--muted);text-align:center;padding:10px 0;">Memuat...</div>
         </div>
@@ -6569,7 +6569,7 @@ async function _setPegawaiInputStatus(status) {
 // begitu mereka pilih nama pertama kali. Karena tersimpan di server
 // (bukan cuma localStorage), admin bisa lihat & buka kuncinya dari sini
 // meski beda perangkat dengan HP pegawai tsb.
-let _deviceLockListOpen = true;
+let _deviceLockListOpen = false;
 window.toggleDeviceLockList = () => {
   _deviceLockListOpen = !_deviceLockListOpen;
   const wrap = $('deviceLockList');
