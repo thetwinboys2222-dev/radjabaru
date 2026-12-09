@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#031B3A">
+  <meta name="theme-color" content="#06142B">
   <meta name="description" content="Pusat operasional owner Radja">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -49,10 +49,10 @@
   </style>
   <style id="owner-dashboard-redesign">
     :root {
-      --bg-main: #031b3a;
-      --bg-secondary: #06264d;
-      --card-bg: #0b2b50;
-      --card-bright: #123b63;
+      --bg-main: #06142b;
+      --bg-secondary: #0a1c38;
+      --card-bg: #0a1c38;
+      --card-bright: #0d2645;
       --card-border: #24547a;
       --orange: #ff9f1c;
       --orange-light: #ffb52e;
@@ -80,8 +80,8 @@
     .workspace-hero {
       position: relative; isolation: isolate; min-height: 430px; overflow: hidden;
       background-color: var(--bg-main);
-      background-image: linear-gradient(90deg, rgba(3,27,58,.96), rgba(3,27,58,.88) 35%, rgba(3,27,58,.55) 72%, rgba(3,27,58,.4)),
-        linear-gradient(0deg, rgba(3,27,58,.82), transparent 52%), url("workspace-industrial.webp");
+      background-image: linear-gradient(90deg, rgba(6,20,43,.96), rgba(6,20,43,.88) 35%, rgba(6,20,43,.55) 72%, rgba(6,20,43,.4)),
+        linear-gradient(0deg, rgba(6,20,43,.82), transparent 52%), url("workspace-industrial.webp");
       background-position: center, center, 58% 47%; background-size: cover;
     }
     .workspace-hero::before {
@@ -105,7 +105,7 @@
     .workspace-topbar .btn {
       display: inline-flex; min-width: 96px; min-height: 44px; align-items: center; justify-content: center;
       padding: 10px 15px; border: 1px solid rgba(213,225,240,.38); border-radius: 12px;
-      background: rgba(3,27,58,.78); color: var(--text-primary); font-size: 12px; font-weight: 800;
+      background: rgba(6,20,43,.78); color: var(--text-primary); font-size: 12px; font-weight: 800;
       transition: background-color 160ms ease, border-color 160ms ease;
     }
     .workspace-topbar .btn:hover { border-color: var(--orange); background: var(--bg-secondary); }
@@ -130,7 +130,7 @@
       position: relative; display: grid; min-width: 0; min-height: 158px;
       grid-template-columns: 90px 1px minmax(0,1fr) 46px; align-items: center; gap: 18px;
       overflow: hidden; padding: 22px 20px; border: 1px solid var(--module-accent);
-      border-radius: 26px; background: linear-gradient(112deg,rgba(18,59,99,.82),rgba(11,43,80,.96) 47%,rgba(6,38,77,.94));
+      border-radius: 26px; background: linear-gradient(112deg,rgba(10,28,56,.90),rgba(10,28,56,.96) 47%,rgba(6,20,43,.94));
       box-shadow: 0 9px 22px rgba(0,10,28,.2); cursor: pointer; isolation: isolate; text-align: left;
       transition: background-color 160ms ease, border-color 160ms ease, transform 160ms ease;
       -webkit-tap-highlight-color: transparent;
@@ -158,7 +158,7 @@
     .module-copy { min-width: 0; }
     .module-copy h2 { margin: 0; color: var(--text-primary); font-size: clamp(18px,2vw,25px); font-weight: 850; letter-spacing: -.035em; }
     .module-copy p { max-width: 34ch; min-height: 0; margin: 6px 0 0; color: var(--text-secondary); font-size: 14px; line-height: 1.45; text-wrap: pretty; }
-    .module-arrow { display: grid; width: 44px; height: 44px; place-items: center; border: 1px solid rgba(213,225,240,.2); border-radius: 50%; background: rgba(3,27,58,.72); color: var(--text-primary); }
+    .module-arrow { display: grid; width: 44px; height: 44px; place-items: center; border: 1px solid rgba(213,225,240,.2); border-radius: 50%; background: rgba(6,20,43,.72); color: var(--text-primary); }
     .module-arrow svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 2.8; }
     .summary-section { margin-top: 38px; }
     .summary-heading { margin-bottom: 14px; font-size: 18px; }
@@ -169,7 +169,7 @@
     .stat-label { color: var(--text-muted); font-size: 10px; font-weight: 800; letter-spacing: .08em; }
     .stat-value { margin-top: 0; color: var(--text-primary); font-size: clamp(18px,2.4vw,26px); font-variant-numeric: tabular-nums; font-weight: 900; line-height: 1.2; overflow-wrap: anywhere; }
     .stat-caption { margin-top: 5px; padding-top: 0; color: var(--text-muted); font-size: 11px; }
-    .security-card { display: flex; align-items: center; gap: 12px; margin-top: 16px; padding: 13px 15px; border: 1px solid rgba(36,84,122,.72); border-radius: 14px; background: rgba(6,38,77,.68); color: var(--text-secondary); font-size: 12px; }
+    .security-card { display: flex; align-items: center; gap: 12px; margin-top: 16px; padding: 13px 15px; border: 1px solid rgba(36,84,122,.72); border-radius: 14px; background: rgba(6,20,43,.68); color: var(--text-secondary); font-size: 12px; }
     .security-card .security-icon { display: grid; width: 32px; height: 32px; flex: 0 0 32px; place-items: center; border: 1px solid var(--orange); border-radius: 10px; background: var(--card-bg); color: var(--orange-light); font-size: 18px; }
     .security-card p { margin-top: 3px; color: var(--text-muted); font-size: 11px; }
     .security-card .welcome { color: var(--text-muted); font-size: 11px; }
