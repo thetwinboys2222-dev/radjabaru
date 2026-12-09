@@ -20,10 +20,10 @@ const COL = {
   bayar: 'payroll_bayar',
 };
 const PRODUCTION_FORM_GROUPS = [
-  { value: 'cutting', label: 'Cutting' },
-  { value: 'primary', label: 'Primary' },
-  { value: 'secondary', label: 'Secondary' },
-  { value: 'packing', label: 'Packing' },
+  { value: 'cutting', label: 'CUTTING' },
+  { value: 'primary', label: 'JAHIT' },
+  { value: 'secondary', label: 'QC' },
+  { value: 'packing', label: 'PACKING' },
 ];
 
 // ====================================================================
