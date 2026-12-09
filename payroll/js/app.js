@@ -3505,10 +3505,10 @@ window.simpanPegawai = async () => {
       opt.textContent = nama;
       const setelah = [...dd.options].find((o) => o.value && o.value > nama);
       setelah ? dd.insertBefore(opt, setelah) : dd.appendChild(opt);
-      dd.value = nama;
+      dd.value = '';
       _renderPegawaiDropdown();
       $('set_peg_nama').value = '';
-      window.onPilihPegawai();
+      window.modeSelectPeg();
     } catch (e) {
       showToast('❌ Gagal: ' + e.message);
     } finally {
@@ -3536,7 +3536,7 @@ window.simpanPegawai = async () => {
       await sbUpdate(sbDoc(db, COL.master, docId), { bagian, kelompok_form, subbagian });
       MASTER.pegawaiData[nama] = { bagian, subbagian, kelompok_form };
       showToast('✅ Data pegawai diupdate!');
-      window.onPilihPegawai();
+      window.modeSelectPeg();
     } catch (e) {
       showToast('❌ Gagal: ' + e.message);
     } finally {
