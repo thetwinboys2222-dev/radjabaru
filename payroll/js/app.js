@@ -21,7 +21,7 @@ const COL = {
 };
 const PRODUCTION_FORM_GROUPS = [
   { value: 'cutting', label: 'CUTTING' },
-  { value: 'primary', label: 'JAHIT' },
+  { value: 'primary', label: 'PRODUKSI' },
   { value: 'secondary', label: 'QC' },
   { value: 'packing', label: 'PACKING' },
 ];
