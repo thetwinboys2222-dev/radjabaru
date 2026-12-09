@@ -1,10 +1,11 @@
 /* RADJA Production — Service Worker (Robust Multi-Tab Update Handler) */
-const CACHE_VERSION = 'radja-pwa-v9.7';
-const RUNTIME_CACHE = 'radja-runtime-v9.7'; // Cache untuk dynamic content
+const CACHE_VERSION = 'radja-pwa-v9.9';
+const RUNTIME_CACHE = 'radja-runtime-v9.9'; // Cache untuk dynamic content
 const APP_SHELL = [
   './index.html',
+  './js/app.js',
   './manifest.json',
-  './radja-kids-bg.png',
+  './radja-kids-bg.webp',
   './bg-pattern.webp',
   './icon-72.png',
   './icon-96.png',
@@ -87,6 +88,24 @@ self.addEventListener('fetch', (event) => {
       ])
         .catch(() => caches.match(req))
         .then((res) => res || caches.match('./index.html')),
+    );
+    return;
+  }
+
+  if (url.pathname.endsWith('/radja-kids-bg.webp') || url.pathname.endsWith('/js/app.js')) {
+    const cachedResponse = caches.match(req);
+    const networkResponse = fetch(req, { cache: 'no-store' }).then((res) => {
+      if (res.ok) {
+        const clone = res.clone();
+        caches.open(CACHE_VERSION).then((cache) => cache.put(req, clone));
+      }
+      return res;
+    });
+    event.respondWith(cachedResponse.then((cached) => cached || networkResponse));
+    event.waitUntil(
+      networkResponse.catch((err) => {
+        console.warn('[SW] Background image refresh failed:', err);
+      }),
     );
     return;
   }

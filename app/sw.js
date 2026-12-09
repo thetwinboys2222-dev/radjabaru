@@ -1,5 +1,12 @@
-const CACHE_NAME = 'radja-owner-v8.3';
-const APP_SHELL = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
+const CACHE_NAME = 'radja-owner-v8.4';
+const APP_SHELL = [
+  './',
+  './index.html',
+  './manifest.json',
+  './icon-192.png',
+  './icon-512.png',
+  './radja-kids-bg.webp',
+];
 
 self.addEventListener('install', (event) => {
   // Tidak skipWaiting di sini — tunggu perintah dari user lewat postMessage
@@ -26,6 +33,26 @@ self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
   const requestUrl = new URL(event.request.url);
   if (requestUrl.origin !== self.location.origin) return;
+
+  if (requestUrl.pathname.endsWith('/radja-kids-bg.webp')) {
+    const cachedResponse = caches.match(event.request);
+    const networkResponse = fetch(new Request(event.request, { cache: 'no-store' })).then(
+      (response) => {
+        if (response.ok) {
+          const copy = response.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
+        }
+        return response;
+      },
+    );
+    event.respondWith(cachedResponse.then((cached) => cached || networkResponse));
+    event.waitUntil(
+      networkResponse.catch((error) => {
+        console.warn('[SW] Background image refresh failed:', error);
+      }),
+    );
+    return;
+  }
 
   event.respondWith(
     fetch(new Request(event.request, { cache: 'no-store' }))

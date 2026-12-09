@@ -236,6 +236,23 @@ function checkAppInlineModules(app) {
   });
 }
 
+function checkAppExternalModule(app, relativePath) {
+  const html = read(`${app}/index.html`);
+  const scriptTag = `<script defer src="./${relativePath}"></script>`;
+  const sourcePath = path.join(root, app, relativePath);
+  if (!html.includes(scriptTag)) {
+    fail(`${app}: deferred script tidak ditemukan di index.html — ${relativePath}`);
+  }
+  if (!fs.existsSync(sourcePath)) {
+    fail(`${app}: source modul hilang — ${relativePath}`);
+    return;
+  }
+  const result = spawnSync(process.execPath, ['--check', sourcePath], { encoding: 'utf8' });
+  if (result.status !== 0) {
+    fail(`${app}: sintaks modul eksternal tidak valid — ${(result.stderr || '').trim()}`);
+  }
+}
+
 const report = [];
 for (const app of APPS) {
   const htmlPath = path.join(root, app.html);
@@ -284,7 +301,7 @@ for (const app of APPS) {
 checkInlineModulesInSync();
 checkAppInlineModules('pegawai');
 checkAppInlineModules('payroll');
-checkAppInlineModules('Pesanan');
+checkAppExternalModule('Pesanan', 'js/app.js');
 
 console.log('RadjaBaru quality report');
 console.log('='.repeat(72));

@@ -15,6 +15,17 @@ function syncApp(app) {
   const modules = APPS[app];
   const indexPath = path.join(root, app, 'index.html');
   const html = fs.readFileSync(indexPath, 'utf8');
+  if (app === 'Pesanan') {
+    if (!html.includes('<script defer src="./js/app.js"></script>')) {
+      throw new Error(`${app}: tag script eksternal defer untuk js/app.js tidak ditemukan`);
+    }
+    if (!fs.existsSync(path.join(root, app, 'js/app.js'))) {
+      throw new Error(`${app}: source tidak ditemukan: js/app.js`);
+    }
+    console.log(`[${app}] external app script verified`);
+    return;
+  }
+
   const markerPattern = /\/\/\s*Inline module:\s*([^\s]+)/g;
 
   const firstMarker = markerPattern.exec(html);
