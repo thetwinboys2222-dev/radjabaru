@@ -3380,6 +3380,19 @@
     .menu-card.card-pinjaman .m-label, .menu-card.card-pinjaman .m-watermark { color: #ff8c9a !important; }
     .menu-card.card-bayar .m-label, .menu-card.card-bayar .m-watermark { color: var(--menu-green) !important; }
     .menu-card.card-rekap .m-label, .menu-card.card-rekap .m-watermark { color: var(--menu-orange) !important; }
+    .status-badge-card {
+      background: var(--menu-panel) !important;
+      border: 1px solid rgba(223,234,248,.2) !important;
+      border-left: 4px solid var(--menu-red) !important;
+      border-radius: 20px !important;
+      box-shadow: 0 8px 20px rgba(0,8,24,.24), inset 0 1px rgba(255,255,255,.08) !important;
+    }
+    .status-badge-card.status-free { border-left-color: var(--menu-green) !important; }
+    .status-icon { width: 36px; height: 36px; border-radius: 10px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; background: rgba(239,68,68,.16) !important; color: #ff8c9a !important; }
+    .status-free .status-icon { background: rgba(69,213,139,.16) !important; color: var(--menu-green) !important; }
+    .status-icon svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.9; }
+    .status-badge-card [id^="homeStat"] { color: #f7f9ff !important; }
+    .status-badge-card div:not(.status-icon) > div:last-child { color: #c0d2e2 !important; }
   </style>
 </head>
 <body>
@@ -3502,15 +3515,15 @@
 
       <!-- STATUS BADGES ROW -->
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:4px;">
-        <div style="background:rgba(255,255,255,.82);border-radius:16px;padding:12px 14px;box-shadow:0 4px 14px rgba(13,43,110,.12);border:1px solid rgba(255,255,255,.72);display:flex;align-items:center;gap:10px;">
-          <div style="width:36px;height:36px;border-radius:10px;background:#FEF3C7;display:flex;align-items:center;justify-content:center;color:#D97706;font-size:14px;flex-shrink:0;"><i class="fa-solid fa-triangle-exclamation"></i></div>
+        <div class="status-badge-card status-loan" style="background:rgba(255,255,255,.82);border-radius:16px;padding:12px 14px;box-shadow:0 4px 14px rgba(13,43,110,.12);border:1px solid rgba(255,255,255,.72);display:flex;align-items:center;gap:10px;">
+          <div class="status-icon" aria-hidden="true"><svg viewBox="0 0 24 24" role="img"><path d="M5 10.5h10.5a3.5 3.5 0 0 1 0 7H11"/><path d="M11 14H7a3 3 0 0 1 0-6h8.5M8 5v3M5 5v3M14 12.5h.01"/></svg></div>
           <div>
             <div style="font-size:16px;font-weight:900;color:var(--text);line-height:1;" id="homeStatWarning">0</div>
             <div style="font-size:9px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;">Pinjaman Aktif</div>
           </div>
         </div>
-        <div style="background:rgba(255,255,255,.82);border-radius:16px;padding:12px 14px;box-shadow:0 4px 14px rgba(13,43,110,.12);border:1px solid rgba(255,255,255,.72);display:flex;align-items:center;gap:10px;">
-          <div style="width:36px;height:36px;border-radius:10px;background:#D1FAE5;display:flex;align-items:center;justify-content:center;color:var(--primary3);font-size:14px;flex-shrink:0;"><i class="fa-solid fa-check-double"></i></div>
+        <div class="status-badge-card status-free" style="background:rgba(255,255,255,.82);border-radius:16px;padding:12px 14px;box-shadow:0 4px 14px rgba(13,43,110,.12);border:1px solid rgba(255,255,255,.72);display:flex;align-items:center;gap:10px;">
+          <div class="status-icon" aria-hidden="true"><svg viewBox="0 0 24 24" role="img"><circle cx="12" cy="12" r="8.5"/><path d="m8 12 2.6 2.6L16.5 9"/></svg></div>
           <div>
             <div style="font-size:16px;font-weight:900;color:var(--text);line-height:1;" id="homeStatLunas">0</div>
             <div style="font-size:9px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;">Bebas Pinjaman</div>
