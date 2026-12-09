@@ -56,7 +56,6 @@
     .workspace-hero {
       position: relative;
       width: 100vw;
-      min-height: 430px;
       margin-left: calc(50% - 50vw);
       overflow: hidden;
       background-color: transparent;
@@ -154,15 +153,6 @@
       text-wrap: balance;
     }
     h1 span { color: var(--orange); }
-    .hero-description {
-      max-width: 590px;
-      margin: 19px 0 0;
-      color: #e0e9f5;
-      font-size: clamp(15px, 1.8vw, 19px);
-      font-weight: 500;
-      line-height: 1.52;
-      text-wrap: pretty;
-    }
     .dashboard-content { position: relative; z-index: 2; width: min(100%, 1100px); margin: -6px auto 0; }
     .section-intro {
       display: flex;
@@ -262,7 +252,6 @@
 
     @media (max-width: 760px) {
       .shell { padding: 0 20px 22px; }
-      .workspace-hero { min-height: 340px; }
       .hero-photo { background-position: 62% 43%; }
       .workspace-topbar { padding: 25px 22px 0; }
       .brand-logo { width: min(190px, 57vw); }
@@ -272,7 +261,6 @@
       .hero-kicker::before { width: 44px; height: 3px; }
       h1 { display: block; font-size: clamp(36px, 9.8vw, 49px); line-height: .98; }
       h1 strong { display: block; }
-      .hero-description { max-width: 36ch; margin-top: 14px; font-size: 14px; line-height: 1.48; }
       .dashboard-content { margin-top: -7px; }
       .section-intro { align-items: start; flex-direction: column; gap: 5px; margin-bottom: 14px; }
       .section-intro h2 { font-size: 20px; }
@@ -325,7 +313,6 @@
       <div class="hero-copy">
         <p class="hero-kicker">Pusat operasional</p>
         <h1 id="page-title"><span>RADJA</span><strong>PRODUCTION</strong></h1>
-        <p class="hero-description">Pilih ruang kerja yang Anda perlukan untuk mengelola stok, payroll, input produksi, dan pesanan harian.</p>
       </div>
     </section>
 
