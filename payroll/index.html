@@ -3160,6 +3160,76 @@
     :where(button,a,input,select,textarea,[tabindex]):focus-visible{outline:3px solid #68e6a3!important;outline-offset:3px}
     .back-bar-btn{min-height:44px}
   </style>
+  <style id="payroll-setting-theme">
+    /* Setting memakai surface navy medium dan aksen hijau yang sama dengan Pegawai. */
+    #settingPage{
+      --primary:#68e6a3!important;--primary3:#68e6a3!important;--primaryDim:rgba(104,230,163,.16)!important;
+      background-color:#10263c!important;
+      background-image:linear-gradient(115deg,rgba(8,25,42,.9),rgba(14,43,66,.78) 52%,rgba(12,27,45,.9)),url('../pegawai/factory-background.jpg')!important;
+      background-position:center!important;background-size:cover!important;background-repeat:no-repeat!important;
+    }
+    #settingPage .page-header{background:linear-gradient(145deg,rgba(13,39,61,.98),rgba(27,70,94,.96))!important;box-shadow:0 14px 34px rgba(0,0,0,.28)!important}
+    #settingPage .page-back{background:rgba(104,230,163,.16)!important;color:#f8fbff!important;border:1px solid rgba(151,190,219,.34)!important}
+    #settingPage .page-title{color:#f8fbff!important}
+    #settingPage .page-body{background:transparent!important}
+    #settingPage .setting-section{color:#68e6a3!important;font-size:11px;letter-spacing:.12em;margin-top:20px}
+    #settingPage .setting-form-box{background:rgba(25,57,83,.94)!important;border:1px solid rgba(151,190,219,.38)!important;box-shadow:0 18px 46px rgba(0,0,0,.24)!important}
+    #settingPage .setting-row{background:rgba(16,31,54,.96)!important;border:1px solid rgba(104,230,163,.24)!important;box-shadow:0 12px 30px rgba(0,0,0,.22)!important}
+    #settingPage .setting-form-box{border-radius:18px;padding:16px;margin-bottom:14px}
+    #settingPage .setting-row{border-radius:14px;padding:14px 16px;min-height:54px}
+    #settingPage .setting-row-label{color:#f8fbff!important;font-weight:800}
+    #settingPage .setting-row-label i{color:#68e6a3!important}
+    #settingPage .list-btn{background:rgba(104,230,163,.16)!important;color:#68e6a3!important;border:1px solid rgba(104,230,163,.34)!important;font-weight:800}
+    #settingPage .setting-form-box>div[style*="linear-gradient"]{background:linear-gradient(135deg,rgba(16,65,80,.98),rgba(27,103,100,.98))!important;border:1px solid rgba(104,230,163,.28)!important}
+    #settingPage .setting-form-box>div[style*="linear-gradient"] span{color:#f8fbff!important}
+    #settingPage .setting-form-box>div[style*="var(--card2)"],#settingPage #set_peg_bagian_ro{background:rgba(38,82,116,.96)!important;border-color:rgba(151,190,219,.5)!important;color:#f8fbff!important}
+    #settingPage .form-group label{color:#e4eff8!important}
+    #settingPage .form-group select,#settingPage .form-group input{background:rgba(38,82,116,.96)!important;border-color:rgba(151,190,219,.5)!important;color:#f8fbff!important;-webkit-text-fill-color:#f8fbff!important}
+    #settingPage .form-group select::placeholder,#settingPage .form-group input::placeholder{color:#c0d2e2!important;-webkit-text-fill-color:#c0d2e2!important}
+    #settingPage .form-group select:focus,#settingPage .form-group input:focus{border-color:#68e6a3!important;box-shadow:0 0 0 3px rgba(104,230,163,.18)!important}
+    #settingPage #deviceLockList>div{background:rgba(38,82,116,.96)!important;border-color:rgba(151,190,219,.38)!important}
+    #settingPage #deviceLockList>div>div:first-child{background:rgba(104,230,163,.16)!important;color:#68e6a3!important}
+    #settingPage #deviceLockList>div>div:nth-child(2)>div:first-child{color:#f8fbff!important}
+    #settingPage #deviceLockList>div>div:nth-child(2)>div:last-child{color:#c0d2e2!important}
+    #settingPage .back-bar{background:rgba(25,57,83,.96)!important;border-top-color:rgba(151,190,219,.34)!important}
+    #settingPage .back-bar-btn{background:linear-gradient(135deg,#20a568,#68e6a3)!important;color:#08251b!important}
+    #settingPage hr,#settingPage>div>div[style*="height:1px"]{background:rgba(151,190,219,.38)!important}
+    #settingPage [style*="color:var(--text)"],#settingPage [style*="color:var(--text2)"]{color:#f8fbff!important}
+    #settingPage [style*="color:var(--muted)"]{color:#c0d2e2!important}
+    #settingPage [style*="background:var(--bg2)"]{background:rgba(16,45,63,.92)!important;border-color:rgba(151,190,219,.38)!important}
+    /* Audit lintas halaman: input, harga, rekap, dan popup tidak lagi mewarisi
+       gradient biru lama atau field putih dari tema sebelum navy-teal. */
+    :root{--primary:#68e6a3!important;--primary2:#20a568!important;--primary3:#68e6a3!important;--primaryDim:rgba(104,230,163,.16)!important}
+    .page{background-color:#10263c!important;background-image:linear-gradient(115deg,rgba(8,25,42,.9),rgba(14,43,66,.78) 52%,rgba(12,27,45,.9)),url('../pegawai/factory-background.jpg')!important;background-position:center!important;background-size:cover!important}
+    .popup-header-blue,#editNominalBayarPopup .popup-header-bg{background:linear-gradient(135deg,#104150,#1b6764)!important}
+    .popup-info-blue{background:rgba(16,45,63,.92)!important;border:1px solid rgba(104,230,163,.28)!important}
+    .popup-info-icon-blue{background:#20a568!important;color:#08251b!important}
+    .popup-info-text-blue{color:#c0d2e2!important}
+    .popup-btn-primary-blue{background:linear-gradient(135deg,#20a568,#68e6a3)!important;color:#08251b!important;box-shadow:0 8px 22px rgba(104,230,163,.22)!important}
+    .popup-btn-ghost{background:rgba(16,31,54,.96)!important;color:#e4eff8!important;border-color:rgba(151,190,219,.38)!important}
+    .popup-select:focus,.popup-input:focus,.popup-input-trigger:focus-within,.form-group select:focus,.form-group input:focus{border-color:#68e6a3!important;box-shadow:0 0 0 3px rgba(104,230,163,.18)!important}
+    .popup [style*="#7B8DB0"],.popup [style*="#1A2340"],.confirm-overlay [style*="#7B8DB0"]{color:#e4eff8!important;-webkit-text-fill-color:#e4eff8!important}
+    .popup [style*="#1A56DB"],.confirm-overlay [style*="#1A56DB"]{color:#68e6a3!important}
+    #inputPage [style*="#E8EEF5"],#inputPage [style*="#7B8DB0"]{background:rgba(16,31,54,.96)!important;color:#f8fbff!important;border-color:rgba(151,190,219,.38)!important;-webkit-text-fill-color:#f8fbff!important}
+    #inputPage table tr[style*="#E8EEF5"],#inputPage table th[style*="#E8EEF5"]{background:rgba(38,82,116,.72)!important;color:#e4eff8!important}
+    #inputPage .page-body,#hargaPage .page-body{color:#f8fbff!important}
+    #hargaPage [style*="background:#FFF7ED"]{background:rgba(120,73,24,.32)!important;color:#ffd28a!important;border-color:rgba(255,179,71,.35)!important}
+    #hargaPage .form-group select,#hargaPage .form-group input,#hargaPage select,#hargaPage input{color:#f8fbff!important;-webkit-text-fill-color:#f8fbff!important}
+    .date-picker-popup{background:rgba(25,57,83,.99)!important;color:#f8fbff!important;border-color:rgba(151,190,219,.38)!important}
+  </style>
+  <style id="payroll-master-list-theme">
+    /* Dialog master Bagian, Brand, dan Jenis Pinjaman mengikuti tema Payroll. */
+    #listPopup.master-list-theme .list-popup-content{background:rgba(25,57,83,.99)!important;border:1px solid rgba(151,190,219,.38)!important;box-shadow:0 20px 48px rgba(0,0,0,.34)!important}
+    #listPopup.master-list-theme .list-popup-title{color:#f8fbff!important}
+    #listPopup.master-list-theme #listAddInput{background:rgba(38,82,116,.98)!important;border-color:rgba(151,190,219,.62)!important;color:#f8fbff!important;-webkit-text-fill-color:#f8fbff!important}
+    #listPopup.master-list-theme #listAddInput::placeholder{color:#d3e2ee!important;-webkit-text-fill-color:#d3e2ee!important}
+    #listPopup.master-list-theme #listAddInput:focus{border-color:#68e6a3!important;box-shadow:0 0 0 3px rgba(104,230,163,.18)!important}
+    #listPopup.master-list-theme .list-item{background:rgba(38,82,116,.92)!important;border:1px solid rgba(151,190,219,.38)!important;box-shadow:0 8px 18px rgba(0,0,0,.16)!important}
+    #listPopup.master-list-theme .list-item-name{color:#f8fbff!important;font-weight:700!important}
+    #listPopup.master-list-theme .list-item-del{color:#ffb4c0!important;border-color:#ff8fa2!important;background:rgba(103,30,49,.28)!important}
+    #listPopup.master-list-theme .list-add-btn{background:linear-gradient(135deg,#20a568,#68e6a3)!important;color:#08251b!important;font-weight:900!important;box-shadow:0 6px 16px rgba(104,230,163,.2)!important}
+    #listPopup.master-list-theme .list-close-btn{background:rgba(38,82,116,.96)!important;border:1px solid rgba(151,190,219,.56)!important;color:#f8fbff!important}
+  </style>
 </head>
 <body>
     <style>
@@ -3555,7 +3625,7 @@
       </div>
       <div style="height:1px;background:var(--muted);margin:16px 0;"></div>
       <div class="setting-form-box">
-        <div style="background:linear-gradient(135deg, #1A2A8C, #2347D8);border-radius:10px;padding:10px 14px;margin-bottom:14px;">
+        <div style="background:linear-gradient(135deg, #104150, #1b6764);border-radius:10px;padding:10px 14px;margin-bottom:14px;">
           <span style="color:#fff;font-weight:800;font-size:12px;letter-spacing:.08em;"><i class="fa-solid fa-mobile-screen-button" style="margin-right:6px;"></i>PERANGKAT PEGAWAI (APP INPUT)</span>
         </div>
         <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; background:var(--card2); border:1.5px solid var(--border); border-radius:12px; padding:12px 14px; margin-bottom:14px;">
@@ -3615,7 +3685,7 @@
       <div style="height:1px;background:var(--muted);margin:16px 0;"></div>
       <div class="setting-section">Pengaturan Cetak</div>
       <div class="setting-form-box">
-        <div style="background:linear-gradient(135deg, #D4F4FF, #B8E8F5);border-radius:10px;padding:10px 14px;margin-bottom:14px;border:1px solid rgba(0,180,216,.25);">
+        <div style="background:linear-gradient(135deg, #104150, #1b6764);border-radius:10px;padding:10px 14px;margin-bottom:14px;border:1px solid rgba(104,230,163,.28);">
           <span style="color:var(--primary3);font-weight:800;font-size:12px;letter-spacing:.08em;">🖨 KERTAS 8.5 × 21 cm</span>
           <div style="font-size:10px;color:var(--muted);margin-top:3px;font-weight:600;">Atur posisi konten slip gaji saat dicetak</div>
         </div>
@@ -5578,8 +5648,13 @@ function initDataListeners() {
 }
 
 let _initTimeout;
+let _initialUiReady = false;
 function _tryInit() {
-  if (Object.values(_initFlags).every(Boolean)) {
+  // Master dan harga adalah data inti untuk menampilkan menu dan membuka
+  // halaman Payroll. Data transaksi tetap dimuat oleh listener masing-masing
+  // di latar belakang agar tabel besar tidak menahan seluruh aplikasi.
+  if (!_initialUiReady && _initFlags.master && _initFlags.harga) {
+    _initialUiReady = true;
     clearTimeout(_initTimeout);
     hideLoading();
     window.loadDashboardDana();
@@ -8813,6 +8888,7 @@ const listTitles = {
 };
 window.bukaList = (type) => {
   listType = type;
+  $('listPopup').classList.toggle('master-list-theme', ['bagian', 'brand', 'jenisPinjaman'].includes(type));
   $('listPopupTitle').textContent = listTitles[type] || type;
   $('listAddInput').value = '';
   const addRow = $('listAddInput').closest('.list-add-row');
@@ -8844,7 +8920,7 @@ window.onPilihBagianInduk = () => {
   renderListBody();
 };
 
-window.tutupList = () => $('listPopup').classList.remove('active');
+window.tutupList = () => $('listPopup').classList.remove('active', 'master-list-theme');
 
 function getListData() {
   if (listType === 'pegawai') return MASTER.pegawai;
@@ -12133,6 +12209,15 @@ document.getElementById('pwaSkipBtn')?.addEventListener('click', () => {
         swReg.waiting.postMessage({ type: 'SKIP_WAITING' });
       }
 
+      function isSafeToApplyUpdate() {
+        return document.visibilityState === 'visible' &&
+          !document.querySelector('.page.active, .list-popup.active, .popup.active, .confirm-overlay.active, .date-picker-popup.active');
+      }
+
+      function activateWaitingUpdate(worker) {
+        if (worker && isSafeToApplyUpdate()) worker.postMessage({ type: 'SKIP_WAITING' });
+      }
+
       // Begitu SW baru selesai ambil alih kontrol -> reload sekali otomatis
       navigator.serviceWorker.addEventListener('controllerchange', () => {
         if (refreshing) return;
@@ -12142,7 +12227,10 @@ document.getElementById('pwaSkipBtn')?.addEventListener('click', () => {
 
       function watchForUpdate(reg) {
         // Kalau saat register ternyata sudah ada SW yang nunggu (dari load sebelumnya)
-        if (reg.waiting) showUpdateBanner();
+        if (reg.waiting) {
+          showUpdateBanner();
+          activateWaitingUpdate(reg.waiting);
+        }
 
         reg.addEventListener('updatefound', () => {
           const newWorker = reg.installing;
@@ -12151,6 +12239,7 @@ document.getElementById('pwaSkipBtn')?.addEventListener('click', () => {
             // 'installed' + sudah ada controller aktif = ini update, bukan install pertama kali
             if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
               showUpdateBanner();
+              activateWaitingUpdate(newWorker);
             }
           });
         });
@@ -12175,14 +12264,15 @@ document.getElementById('pwaSkipBtn')?.addEventListener('click', () => {
             reg.update().catch(() => {});
             // Jika update sudah selesai menunggu saat halaman di-refresh,
             // aktifkan sekarang agar versi terbaru langsung dipakai.
-            if (reg.waiting && navigator.serviceWorker.controller) {
-              reg.waiting.postMessage({ type: 'SKIP_WAITING' });
+            if (reg.waiting && navigator.serviceWorker.controller && isSafeToApplyUpdate()) {
+              activateWaitingUpdate(reg.waiting);
             }
 
             // Cek update setiap kali admin BUKA/BALIK ke aplikasi (tab jadi visible lagi)
             document.addEventListener('visibilitychange', () => {
               if (document.visibilityState === 'visible' && swReg) {
                 swReg.update().catch(() => {});
+                activateWaitingUpdate(swReg.waiting);
               }
             });
 

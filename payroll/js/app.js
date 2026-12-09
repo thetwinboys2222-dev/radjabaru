@@ -1019,8 +1019,13 @@ function initDataListeners() {
 }
 
 let _initTimeout;
+let _initialUiReady = false;
 function _tryInit() {
-  if (Object.values(_initFlags).every(Boolean)) {
+  // Master dan harga adalah data inti untuk menampilkan menu dan membuka
+  // halaman Payroll. Data transaksi tetap dimuat oleh listener masing-masing
+  // di latar belakang agar tabel besar tidak menahan seluruh aplikasi.
+  if (!_initialUiReady && _initFlags.master && _initFlags.harga) {
+    _initialUiReady = true;
     clearTimeout(_initTimeout);
     hideLoading();
     window.loadDashboardDana();
@@ -4254,6 +4259,7 @@ const listTitles = {
 };
 window.bukaList = (type) => {
   listType = type;
+  $('listPopup').classList.toggle('bagian-list-theme', type === 'bagian');
   $('listPopupTitle').textContent = listTitles[type] || type;
   $('listAddInput').value = '';
   const addRow = $('listAddInput').closest('.list-add-row');
@@ -4285,7 +4291,7 @@ window.onPilihBagianInduk = () => {
   renderListBody();
 };
 
-window.tutupList = () => $('listPopup').classList.remove('active');
+window.tutupList = () => $('listPopup').classList.remove('active', 'bagian-list-theme');
 
 function getListData() {
   if (listType === 'pegawai') return MASTER.pegawai;
