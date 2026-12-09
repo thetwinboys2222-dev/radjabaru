@@ -4260,6 +4260,10 @@ const listTitles = {
 window.bukaList = (type) => {
   listType = type;
   $('listPopup').classList.toggle('bagian-list-theme', type === 'bagian');
+  $('listPopup').classList.toggle(
+    'master-list-theme',
+    ['bagian', 'brand', 'jenisPinjaman'].includes(type),
+  );
   $('listPopupTitle').textContent = listTitles[type] || type;
   $('listAddInput').value = '';
   const addRow = $('listAddInput').closest('.list-add-row');
@@ -4291,7 +4295,8 @@ window.onPilihBagianInduk = () => {
   renderListBody();
 };
 
-window.tutupList = () => $('listPopup').classList.remove('active', 'bagian-list-theme');
+window.tutupList = () =>
+  $('listPopup').classList.remove('active', 'bagian-list-theme', 'master-list-theme');
 
 function getListData() {
   if (listType === 'pegawai') return MASTER.pegawai;
