@@ -10,7 +10,6 @@ const root = path.resolve(__dirname, '..');
 
 const APPS = [
   { name: 'Portal', html: 'index.html', sw: 'sw.js' },
-  { name: 'App', html: 'app/index.html', sw: 'app/sw.js' },
   { name: 'Inventory', html: 'inventory/index.html', sw: 'inventory/service-worker.js' },
   { name: 'Payroll', html: 'payroll/index.html', sw: 'payroll/sw.js' },
   { name: 'Pegawai', html: 'pegawai/index.html', sw: 'pegawai/sw.js' },

@@ -64,7 +64,6 @@ module.exports = [
   {
     files: [
       'sw.js',
-      'app/sw.js',
       'payroll/sw.js',
       'pegawai/sw.js',
       'Pesanan/sw.js',
