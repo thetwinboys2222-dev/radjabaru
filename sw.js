@@ -1,8 +1,10 @@
-const CACHE_NAME = 'radjabaru-shell-v2';
+const CACHE_NAME = 'radjabaru-shell-v3';
 const SHELL = [
   './',
   './index.html',
   './manifest.json',
+  './app/workspace-industrial.webp',
+  './payroll/LOGORD2.png',
   './pegawai/icon-192.png',
   './pegawai/icon-512.png',
   './pegawai/icon-512-maskable.png',

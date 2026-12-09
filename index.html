@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#10263C">
+  <meta name="theme-color" content="#061b3a">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="RadjaBaru">
@@ -13,51 +13,383 @@
   <link rel="icon" type="image/png" sizes="192x192" href="./pegawai/icon-192.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
   <style>
-    :root{--ink:#f8fbff;--muted:#c0d2e2;--line:rgba(151,190,219,.34);--panel:rgba(25,57,83,.9);--panel-strong:rgba(31,69,99,.96);--orange:#ffad52;--green:#68e6a3;--shadow:0 22px 60px rgba(4,20,35,.3)}
-    *{box-sizing:border-box}html{min-height:100%;background:#10263c}body{margin:0;min-height:100dvh;color:var(--ink);font-family:'DM Sans',sans-serif;background:linear-gradient(115deg,rgba(8,25,42,.86),rgba(14,43,66,.72) 48%,rgba(12,27,45,.82)),url('./pegawai/factory-background.jpg') center/cover;overflow-x:hidden}
-    body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.18;background-image:linear-gradient(rgba(255,255,255,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.07) 1px,transparent 1px);background-size:42px 42px;mask-image:linear-gradient(to bottom,black,transparent 80%)}body:after{content:"";position:fixed;width:520px;height:520px;right:-180px;top:-190px;border-radius:50%;background:radial-gradient(circle,rgba(82,215,255,.2),transparent 68%);pointer-events:none}
-    a{color:inherit;text-decoration:none}.shell{position:relative;z-index:1;width:min(1120px,100%);min-height:100dvh;margin:auto;padding:clamp(24px,6vw,72px) clamp(18px,5vw,64px) 32px;display:flex;flex-direction:column}.topbar{display:flex;align-items:center;justify-content:space-between;gap:20px;margin-bottom:clamp(28px,5vw,52px)}.brand{display:flex;flex-direction:column;align-items:flex-start;gap:3px}.brand-logo{display:block;width:148px;height:40px;object-fit:contain;object-position:left center}.brand-name{font-family:'Space Grotesk',sans-serif;font-size:18px;font-weight:700;letter-spacing:-.03em}.brand-sub{display:block;margin-top:0;color:var(--muted);font-size:10px;letter-spacing:.1em;text-transform:uppercase}.status{display:flex;align-items:center;gap:8px;color:#c4d3e6;font-size:12px;font-weight:600}.status-dot{width:9px;height:9px;border-radius:50%;background:var(--green);box-shadow:0 0 0 5px rgba(104,230,163,.12),0 0 18px rgba(104,230,163,.7)}
-    .hero{max-width:760px}.eyebrow{display:inline-flex;align-items:center;gap:8px;color:var(--orange);font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase}.eyebrow:before{content:"";width:28px;height:2px;background:var(--orange)}h1{max-width:760px;margin:16px 0 18px;font-family:'Space Grotesk',sans-serif;font-size:clamp(42px,8vw,78px);line-height:.96;letter-spacing:-.065em;text-wrap:balance}h1 span{color:var(--orange)}.hero-copy{max-width:570px;margin:0;color:var(--muted);font-size:clamp(15px,2vw,18px);line-height:1.65}
-    .apps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:clamp(42px,7vw,70px)}.app-card{position:relative;height:172px;min-height:0;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;padding:19px;border:1px solid var(--line);border-radius:25px;background:var(--panel);box-shadow:var(--shadow);isolation:isolate;transition:transform .22s ease,border-color .22s ease,background .22s ease,box-shadow .22s ease;-webkit-tap-highlight-color:transparent}.app-card:after{content:"";position:absolute;width:170px;height:170px;right:-58px;top:-72px;border-radius:50%;background:var(--glow);opacity:.24;z-index:-1}.app-card:hover{transform:translateY(-5px);border-color:var(--accent);background:var(--panel-strong);box-shadow:0 28px 70px rgba(0,0,0,.38),0 0 0 1px color-mix(in srgb,var(--accent) 40%,transparent)}.app-card:active{transform:translateY(-1px) scale(.995);border-color:var(--accent);box-shadow:0 18px 42px rgba(0,0,0,.3),0 0 0 1px color-mix(in srgb,var(--accent) 30%,transparent)}.app-card:focus-visible{outline:3px solid var(--accent);outline-offset:3px}.inventory{--accent:#ff9f43;--glow:#ff7a45}.payroll{--accent:#68e6a3;--glow:#16a874}.pegawai{--accent:#68e6a3;--glow:#16a874}.pesanan{--accent:#b49aff;--glow:#6c48e8}.card-top{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}.app-icon{width:48px;height:48px;display:grid;place-items:center;border-radius:15px;color:#081321;background:var(--accent);box-shadow:0 10px 22px color-mix(in srgb,var(--accent) 25%,transparent)}.app-icon svg{width:26px;height:26px;stroke:currentColor}.card-index{color:var(--accent);font-family:'Space Grotesk',sans-serif;font-size:12px;font-weight:700;letter-spacing:.12em}.app-card h2{margin:14px 0 4px;font-family:'Space Grotesk',sans-serif;font-size:23px;letter-spacing:-.04em}.app-card p{margin:0;max-width:30ch;color:var(--muted);font-size:13px;line-height:1.45}.launch{display:flex;align-items:center;gap:8px;margin-top:16px;color:var(--accent);font-size:12px;font-weight:700;letter-spacing:.04em}.launch svg{width:16px;height:16px;transition:transform .2s ease}.app-card:hover .launch svg{transform:translateX(4px)}
-    .footer{display:flex;justify-content:space-between;gap:20px;margin-top:auto;padding-top:64px;color:#71849e;font-size:11px}.footer span:last-child{text-align:right}#installBtn{display:none;min-height:44px;padding:0 16px;border:1px solid rgba(255,255,255,.22);border-radius:12px;color:var(--ink);background:rgba(255,255,255,.1);font:600 12px 'DM Sans',sans-serif;cursor:pointer}#installBtn:hover{background:rgba(255,255,255,.18)}
-    @media(max-width:640px){.shell{padding-top:24px}.topbar{align-items:flex-start;margin-bottom:24px}.status{display:none}.apps{grid-template-columns:1fr;gap:12px}.app-card{height:150px;padding:17px;border-radius:21px}.app-card h2{margin-top:11px;font-size:21px}.launch{margin-top:13px}.footer{padding-top:48px}body:before{display:none}body:after{width:360px;height:360px;right:-150px;top:-120px}}@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
-  </style>
-  <style id="menu-touch-polish">
-    /* Payroll memakai aksen merah sesuai identitas modulnya. */
-    .app-card.payroll{--accent:#ff5b61;--glow:#d93645}
-    /* Tanpa touch-action, browser mobile dapat menunggu gesture atau menerapkan
-       :hover lebih dulu sehingga tap pertama terasa seperti tidak merespons. */
-    .app-card{touch-action:manipulation;cursor:pointer;user-select:none;transition:transform .14s ease,border-color .14s ease,background .14s ease,box-shadow .14s ease}
-    @media (hover:none),(pointer:coarse){
-      .app-card:hover{transform:none!important;border-color:var(--line)!important;background:var(--panel)!important;box-shadow:var(--shadow)!important}
-      .app-card:active{transform:scale(.985)!important;border-color:var(--accent)!important;background:var(--panel-strong)!important;box-shadow:0 14px 34px rgba(0,0,0,.3),0 0 0 1px color-mix(in srgb,var(--accent) 30%,transparent)!important}
+    :root {
+      color-scheme: dark;
+      --navy: #061b3a;
+      --navy-deep: #03142e;
+      --navy-panel: #092750;
+      --text: #f7f9ff;
+      --muted: #d0dced;
+      --orange: #ffad2f;
+      --green: #26d7a1;
+      --blue: #55a6ff;
+      --purple: #b56cff;
+    }
+
+    * { box-sizing: border-box; }
+    html { min-height: 100%; background: var(--navy-deep); }
+    body {
+      min-width: 320px;
+      min-height: 100dvh;
+      margin: 0;
+      overflow-x: hidden;
+      color: var(--text);
+      background:
+        radial-gradient(ellipse at 78% 52%, rgba(25, 109, 202, .18), transparent 46%),
+        linear-gradient(180deg, #061b3a 0%, #031631 100%);
+      font-family: 'DM Sans', sans-serif;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    button { font: inherit; }
+    .shell {
+      position: relative;
+      width: min(100%, 1160px);
+      min-height: 100dvh;
+      margin: 0 auto;
+      padding: 0 30px 24px;
+      isolation: isolate;
+    }
+
+    .workspace-hero {
+      position: relative;
+      min-height: 492px;
+      overflow: hidden;
+      background-color: var(--navy);
+      background-image:
+        linear-gradient(90deg, rgba(3, 22, 49, .97) 0%, rgba(3, 25, 56, .88) 39%, rgba(3, 28, 60, .38) 76%, rgba(3, 22, 49, .2) 100%),
+        linear-gradient(0deg, var(--navy) 0%, rgba(4, 24, 51, .04) 42%),
+        url('./app/workspace-industrial.webp');
+      background-position: center, center, 59% 46%;
+      background-size: cover;
+    }
+    .workspace-hero::before {
+      position: absolute;
+      top: 30px;
+      right: 28px;
+      width: 82px;
+      height: 70px;
+      background-image: radial-gradient(rgba(213, 225, 240, .55) 2px, transparent 2.7px);
+      background-size: 15px 15px;
+      content: '';
+      opacity: .55;
+    }
+    .workspace-topbar {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      width: min(100%, 1160px);
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      margin: 0 auto;
+      padding: 30px 8px 0;
+    }
+    .brand { display: grid; justify-items: start; gap: 5px; }
+    .brand-logo { display: block; width: min(220px, 58vw); height: auto; }
+    .brand-caption { color: #d4e0f0; font-size: 10px; font-weight: 600; letter-spacing: .2em; }
+    #installBtn {
+      display: none;
+      min-height: 42px;
+      align-items: center;
+      justify-content: center;
+      padding: 0 14px;
+      border: 1px solid rgba(255,255,255,.32);
+      border-radius: 12px;
+      color: var(--text);
+      background: rgba(4, 26, 56, .78);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      backdrop-filter: blur(8px);
+    }
+    #installBtn:hover { border-color: var(--orange); background: rgba(9, 39, 80, .94); }
+
+    .hero-copy {
+      position: relative;
+      z-index: 1;
+      width: min(100%, 1160px);
+      margin: 0 auto;
+      padding: 54px 8px 90px;
+    }
+    .hero-kicker {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 0 0 16px;
+      color: #ffc04c;
+      font-size: 14px;
+      font-weight: 800;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+    }
+    .hero-kicker::before { width: 64px; height: 4px; background: var(--orange); content: ''; }
+    h1 {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0 14px;
+      max-width: 900px;
+      margin: 0;
+      color: var(--text);
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: clamp(42px, 6.7vw, 78px);
+      font-weight: 700;
+      letter-spacing: -.065em;
+      line-height: .98;
+      text-transform: uppercase;
+      text-wrap: balance;
+    }
+    h1 span { color: var(--orange); }
+    .hero-description {
+      max-width: 590px;
+      margin: 19px 0 0;
+      color: #e0e9f5;
+      font-size: clamp(15px, 1.8vw, 19px);
+      font-weight: 500;
+      line-height: 1.52;
+      text-wrap: pretty;
+    }
+    .hero-transition {
+      position: absolute;
+      right: 0;
+      bottom: -1px;
+      left: 0;
+      z-index: 1;
+      width: 100%;
+      height: 112px;
+      pointer-events: none;
+    }
+    .hero-transition-fill { fill: var(--navy); }
+    .hero-transition-contour { fill: none; stroke: var(--orange); stroke-width: 5; vector-effect: non-scaling-stroke; }
+
+    .dashboard-content { position: relative; z-index: 2; width: min(100%, 1100px); margin: -6px auto 0; }
+    .section-intro {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 16px;
+      margin: 0 0 18px;
+    }
+    .section-kicker { margin: 0 0 5px; color: #ffc04c; font-size: 10px; font-weight: 800; letter-spacing: .18em; }
+    .section-intro h2 { margin: 0; font-size: clamp(20px, 2.6vw, 26px); font-weight: 800; letter-spacing: -.035em; }
+    .section-note { margin: 0 0 2px; color: #aebfda; font-size: 12px; }
+    .apps { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 17px 18px; }
+    .app-card {
+      --accent: var(--orange);
+      position: relative;
+      display: grid;
+      min-width: 0;
+      min-height: 154px;
+      grid-template-columns: 82px 1px minmax(0, 1fr) 42px;
+      align-items: center;
+      gap: 16px;
+      overflow: hidden;
+      padding: 19px 18px;
+      border: 1px solid color-mix(in srgb, var(--accent) 94%, white 6%);
+      border-radius: 24px;
+      background: linear-gradient(112deg, rgba(13, 48, 91, .98), rgba(8, 36, 74, .96) 58%, rgba(6, 31, 66, .98));
+      box-shadow: 0 10px 26px rgba(0, 8, 24, .28), inset 0 1px rgba(255,255,255,.08);
+      isolation: isolate;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+      transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease;
+    }
+    .app-card::before {
+      position: absolute;
+      z-index: -1;
+      top: -70px;
+      right: -32px;
+      width: 220px;
+      height: 160px;
+      border-radius: 0 0 0 100%;
+      background: linear-gradient(135deg, transparent 20%, color-mix(in srgb, var(--accent) 52%, transparent));
+      content: '';
+      opacity: .72;
+      transform: rotate(-8deg);
+    }
+    .app-card::after {
+      position: absolute;
+      z-index: -1;
+      top: -1px;
+      right: -1px;
+      width: 36%;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--accent));
+      content: '';
+      opacity: .8;
+    }
+    .inventory { --accent: #ffad2f; }
+    .payroll { --accent: #27d5a0; }
+    .pegawai { --accent: #59aaff; }
+    .pesanan { --accent: #bc73ff; }
+    .app-icon {
+      display: grid;
+      width: 78px;
+      height: 78px;
+      place-items: center;
+      border-radius: 22px;
+      color: #071a36;
+      background: var(--accent);
+      box-shadow: 0 10px 24px color-mix(in srgb, var(--accent) 26%, transparent);
+      transform: rotate(-3deg);
+      transition: transform .18s ease;
+    }
+    .app-icon svg { width: 43px; height: 43px; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 2.2; }
+    .card-divider { width: 1px; height: 76px; background: rgba(220, 231, 245, .5); }
+    .card-copy { min-width: 0; }
+    .app-card h3 { margin: 0; color: #fff; font-size: clamp(18px, 2.1vw, 24px); font-weight: 800; letter-spacing: -.035em; }
+    .app-card p { max-width: 34ch; margin: 5px 0 0; color: #d2deed; font-size: 13px; line-height: 1.43; text-wrap: pretty; }
+    .card-arrow {
+      display: grid;
+      width: 40px;
+      height: 40px;
+      place-items: center;
+      border: 1px solid rgba(223, 234, 248, .18);
+      border-radius: 50%;
+      color: #fff;
+      background: rgba(3, 22, 49, .74);
+      transition: transform .18s ease, background-color .18s ease;
+    }
+    .card-arrow svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 3; }
+    .app-card:hover { border-color: var(--accent); box-shadow: 0 14px 32px rgba(0, 8, 24, .38), 0 0 0 1px color-mix(in srgb, var(--accent) 32%, transparent); transform: translateY(-3px); }
+    .app-card:hover .app-icon { transform: rotate(0) scale(1.03); }
+    .app-card:hover .card-arrow { background: color-mix(in srgb, var(--accent) 38%, #061b3a); transform: translateX(2px); }
+    .app-card:active { transform: scale(.99); }
+    .app-card:focus-visible, #installBtn:focus-visible { outline: 3px solid #fff; outline-offset: 4px; }
+    .footer { display: flex; justify-content: space-between; gap: 16px; margin-top: 28px; padding: 0 2px 4px; color: #8297b5; font-size: 11px; }
+    .footer span:last-child { text-align: right; }
+
+    @media (max-width: 760px) {
+      .shell { padding: 0 20px 22px; }
+      .workspace-hero { min-height: 378px; background-position: center, center, 62% 43%; }
+      .workspace-topbar { padding: 25px 2px 0; }
+      .brand-logo { width: min(190px, 57vw); }
+      .brand-caption { font-size: 9px; letter-spacing: .17em; }
+      .hero-copy { padding: 47px 2px 76px; }
+      .hero-kicker { gap: 10px; margin-bottom: 14px; font-size: 11px; }
+      .hero-kicker::before { width: 44px; height: 3px; }
+      h1 { display: block; font-size: clamp(36px, 9.8vw, 49px); line-height: .98; }
+      h1 strong { display: block; }
+      .hero-description { max-width: 36ch; margin-top: 14px; font-size: 14px; line-height: 1.48; }
+      .hero-transition { height: 88px; }
+      .dashboard-content { margin-top: -7px; }
+      .section-intro { align-items: start; flex-direction: column; gap: 5px; margin-bottom: 14px; }
+      .section-intro h2 { font-size: 20px; }
+      .section-note { font-size: 11px; }
+      .apps { grid-template-columns: 1fr; gap: 14px; }
+      .app-card { min-height: 132px; grid-template-columns: 72px 1px minmax(0, 1fr) 38px; gap: 12px; padding: 16px 13px; border-radius: 22px; }
+      .app-icon { width: 66px; height: 66px; border-radius: 20px; }
+      .app-icon svg { width: 37px; height: 37px; }
+      .card-divider { height: 66px; }
+      .app-card h3 { font-size: 18px; }
+      .app-card p { margin-top: 4px; font-size: 12px; line-height: 1.4; }
+      .card-arrow { width: 36px; height: 36px; }
+      .card-arrow svg { width: 18px; height: 18px; }
+      .footer { margin-top: 22px; font-size: 10px; }
+    }
+    @media (max-width: 360px) {
+      .shell { padding-right: 14px; padding-left: 14px; }
+      .app-card { grid-template-columns: 62px 1px minmax(0, 1fr) 34px; gap: 9px; padding: 14px 10px; }
+      .app-icon { width: 58px; height: 58px; border-radius: 17px; }
+      .app-icon svg { width: 33px; height: 33px; }
+      .card-divider { height: 58px; }
+      .app-card h3 { font-size: 17px; }
+      .app-card p { font-size: 11px; }
+      .card-arrow { width: 32px; height: 32px; }
+    }
+    @media (hover: none), (pointer: coarse) {
+      .app-card:hover { box-shadow: 0 10px 26px rgba(0, 8, 24, .28), inset 0 1px rgba(255,255,255,.08); transform: none; }
+      .app-card:hover .app-icon { transform: rotate(-3deg); }
+      .app-card:hover .card-arrow { background: rgba(3, 22, 49, .74); transform: none; }
+      .app-card:active { border-color: var(--accent); transform: scale(.985); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
     }
   </style>
 </head>
 <body>
   <main class="shell">
-    <header class="topbar">
-      <a class="brand" href="./" aria-label="Radja Production beranda"><img class="brand-logo" src="./payroll/LOGORD2.png" alt="Radja Production"><span class="brand-sub">Production workspace</span></a>
-      <div class="status"><span class="status-dot" aria-hidden="true"></span>Workspace online</div><button id="installBtn" type="button">Pasang aplikasi</button>
-    </header>
-    <section class="hero" aria-labelledby="page-title"><div class="eyebrow">Pusat operasional</div><h1 id="page-title"><span>RADJA</span> PRODUCTION</h1><p class="hero-copy">Pilih ruang kerja yang Anda perlukan untuk mengelola stok, payroll, input produksi, dan pesanan harian.</p></section>
-    <nav class="apps" aria-label="Aplikasi Radja Production">
-      <a class="app-card inventory" href="./inventory/"><div><div class="card-top"><span class="app-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><path d="M4 8.5 12 4l8 4.5v8L12 21l-8-4.5v-8Z"/><path d="m4.5 8.5 7.5 4 7.5-4M12 12.5V21"/></svg></span><span class="card-index">01</span></div><h2>Inventory</h2><p>Stok, cutting, packing, retur, dan transaksi barang.</p></div></a>
-      <a class="app-card payroll" href="./payroll/"><div><div class="card-top"><span class="app-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h8M8 11h2M14 11h2M8 15h2M14 15h2M8 18h8"/></svg></span><span class="card-index">02</span></div><h2>Payroll</h2><p>Master harga, rekap kerja, gaji, dan pengaturan admin.</p></div></a>
-      <a class="app-card pegawai" href="./pegawai/"><div><div class="card-top"><span class="app-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c.7-3.4 3-5.2 7-5.2s6.3 1.8 7 5.2M4 12h3M17 12h3"/></svg></span><span class="card-index">03</span></div><h2>Input Pegawai</h2><p>Catat pekerjaan harian sesuai batch dan alur produksi.</p></div></a>
-      <a class="app-card pesanan" href="./Pesanan/"><div><div class="card-top"><span class="app-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><path d="M5 7h14v13H5zM8 4v6M16 4v6M5 11h14M8 15h3M8 18h5"/></svg></span><span class="card-index">04</span></div><h2>Pesanan</h2><p>Kelola pesanan dan alur pemenuhan produk.</p></div></a>
-    </nav>
-    <footer class="footer"><span>Radja Production · Workspace</span><span>Versi operasional 2026</span></footer>
+    <section class="workspace-hero" aria-labelledby="page-title">
+      <header class="workspace-topbar">
+        <a class="brand" href="./" aria-label="Radja Production beranda">
+          <img class="brand-logo" src="./payroll/LOGORD2.png" alt="Radja Production">
+          <span class="brand-caption">PRODUCTION WORKSPACE</span>
+        </a>
+        <button id="installBtn" type="button">Pasang aplikasi</button>
+      </header>
+      <div class="hero-copy">
+        <p class="hero-kicker">Pusat operasional</p>
+        <h1 id="page-title"><span>RADJA</span><strong>PRODUCTION</strong></h1>
+        <p class="hero-description">Pilih ruang kerja yang Anda perlukan untuk mengelola stok, payroll, input produksi, dan pesanan harian.</p>
+      </div>
+      <svg class="hero-transition" viewBox="0 -50 1440 210" preserveAspectRatio="none" aria-hidden="true">
+        <path class="hero-transition-fill" d="M0 68 C210 74 350 110 550 84 C760 57 900 32 1090 47 C1190 56 1220 145 1320 118 C1395 98 1400 22 1440 -42 V160 H0 Z"/>
+        <path class="hero-transition-contour" d="M0 68 C210 74 350 110 550 84 C760 57 900 32 1090 47 C1190 56 1220 145 1320 118 C1395 98 1400 22 1440 -42"/>
+      </svg>
+    </section>
+
+    <div class="dashboard-content">
+      <section aria-labelledby="modules-title">
+        <div class="section-intro">
+          <div><p class="section-kicker">RUANG KERJA</p><h2 id="modules-title">Modul operasional</h2></div>
+          <p class="section-note">Pilih modul untuk melanjutkan pekerjaan.</p>
+        </div>
+        <nav class="apps" aria-label="Aplikasi Radja Production">
+          <a class="app-card inventory" href="./inventory/" aria-label="Buka Inventory">
+            <span class="app-icon" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="m24 5 17 10v18L24 43 7 33V15L24 5Z"/><path d="m7 15 17 10 17-10M24 25v18m-8-29 17 10v9"/></svg></span>
+            <span class="card-divider" aria-hidden="true"></span>
+            <span class="card-copy"><h3>Inventory</h3><p>Stok, cutting, packing, retur, dan transaksi barang.</p></span>
+            <span class="card-arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></span>
+          </a>
+          <a class="app-card payroll" href="./payroll/" aria-label="Buka Payroll">
+            <span class="app-icon" aria-hidden="true"><svg viewBox="0 0 48 48"><rect x="10" y="5" width="28" height="38" rx="4"/><path d="M17 13h14M17 21h3m8 0h3m-14 7h3m5 0h3m-11 7h3m5 0h3"/></svg></span>
+            <span class="card-divider" aria-hidden="true"></span>
+            <span class="card-copy"><h3>Payroll</h3><p>Master harga, rekap kerja, gaji, dan pengaturan admin.</p></span>
+            <span class="card-arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></span>
+          </a>
+          <a class="app-card pegawai" href="./pegawai/" aria-label="Buka Input Pegawai">
+            <span class="app-icon" aria-hidden="true"><svg viewBox="0 0 48 48"><circle cx="24" cy="16" r="8"/><path d="M8 41c1-8 7-13 16-13s15 5 16 13H8Z"/></svg></span>
+            <span class="card-divider" aria-hidden="true"></span>
+            <span class="card-copy"><h3>Input Pegawai</h3><p>Catat pekerjaan harian sesuai batch dan alur produksi.</p></span>
+            <span class="card-arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></span>
+          </a>
+          <a class="app-card pesanan" href="./Pesanan/" aria-label="Buka Pesanan">
+            <span class="app-icon" aria-hidden="true"><svg viewBox="0 0 48 48"><rect x="7" y="10" width="34" height="32" rx="4"/><path d="M15 5v10m18-10v10M7 20h34M15 27h5m8 0h5m-18 7h5m8 0h5"/></svg></span>
+            <span class="card-divider" aria-hidden="true"></span>
+            <span class="card-copy"><h3>Pesanan</h3><p>Kelola pesanan dan alur pemenuhan produk.</p></span>
+            <span class="card-arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></span>
+          </a>
+        </nav>
+      </section>
+      <footer class="footer"><span>Radja Production · Workspace</span><span>Versi operasional 2026</span></footer>
+    </div>
   </main>
   <script>
-    if('serviceWorker' in navigator) window.addEventListener('load',()=>{
-      navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then(reg=>{
-        reg.update().catch(()=>{});
-      }).catch(console.warn);
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then((registration) => {
+          registration.update().catch(() => {});
+        }).catch(console.warn);
+      });
+    }
+
+    let deferredInstall;
+    const installBtn = document.getElementById('installBtn');
+    window.addEventListener('beforeinstallprompt', (event) => {
+      event.preventDefault();
+      deferredInstall = event;
+      installBtn.style.display = 'inline-flex';
     });
-    let deferredInstall;const installBtn=document.getElementById('installBtn');window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();deferredInstall=event;installBtn.style.display='inline-flex';installBtn.style.alignItems='center'});installBtn.addEventListener('click',async()=>{if(!deferredInstall)return;deferredInstall.prompt();await deferredInstall.userChoice;deferredInstall=null;installBtn.style.display='none'});
+    installBtn.addEventListener('click', async () => {
+      if (!deferredInstall) return;
+      deferredInstall.prompt();
+      await deferredInstall.userChoice;
+      deferredInstall = null;
+      installBtn.style.display = 'none';
+    });
   </script>
 </body>
 </html>
