@@ -609,11 +609,27 @@ body.hide-footer footer{display:none}
 @keyframes bootRing{0%{transform:scale(.55);opacity:.9}100%{transform:scale(1.55);opacity:0}}
 @keyframes bootWordIn{to{opacity:1;transform:translateY(0)}}
 body.boot-lock{overflow:hidden}
-@media (prefers-reduced-motion:reduce){
- #boot-overlay .boot-weave,#boot-overlay .boot-glow,#boot-overlay .boot-ring{animation:none}
- #boot-overlay .boot-word{animation:none;opacity:1;transform:none}
-}
-.th-wrap{background:#fff;border-radius:12px;width:100%;overflow:hidden;box-shadow:0 4px 24px rgba(0,0,0,.10)}
+	@media (prefers-reduced-motion:reduce){
+	 #boot-overlay .boot-weave,#boot-overlay .boot-glow,#boot-overlay .boot-ring{animation:none}
+	 #boot-overlay .boot-word{animation:none;opacity:1;transform:none}
+	}
+	/* Loader disamakan dengan Inventory dan Payroll. */
+	#boot-overlay{background:#06142B}
+	#boot-overlay .boot-weave,#boot-overlay .boot-glow,#boot-overlay .boot-stage{display:none}
+	#boot-overlay .pesanan-loader{display:flex;flex-direction:column;align-items:center;gap:22px}
+	#boot-overlay .rp-loader-mark{position:relative;width:92px;height:92px;display:flex;align-items:center;justify-content:center}
+	#boot-overlay .rp-loader-ring{position:absolute;inset:0;border-radius:50%;border:3px solid rgba(255,140,0,.14);border-top-color:#ff8c00;border-right-color:#ffb347;animation:rpRingSpin .95s cubic-bezier(.55,.15,.45,.85) infinite}
+	#boot-overlay .rp-loader-ring.rp-ring-outer{inset:-12px;border-width:2px;border-top-color:transparent;border-right-color:transparent;border-bottom-color:rgba(255,179,71,.55);border-left-color:rgba(255,140,0,.25);animation:rpRingSpinReverse 1.9s linear infinite}
+	#boot-overlay .rp-loader-logo{width:56px;height:56px;border-radius:16px;background:linear-gradient(150deg,#ffb347 0%,#ff8c00 65%,#f57300 100%);box-shadow:0 6px 20px rgba(255,140,0,.35),inset 0 1px 0 rgba(255,255,255,.35);display:flex;align-items:center;justify-content:center;overflow:hidden}
+	#boot-overlay .rp-loader-logo-img{width:68%;height:68%;object-fit:contain}
+	#boot-overlay .rp-loader-brand{text-align:center;display:flex;flex-direction:column;gap:4px}
+	#boot-overlay .rp-loader-brand-name{font-weight:900;font-size:15px;letter-spacing:.16em;color:#f4f7fb}
+	#boot-overlay .rp-loader-brand-sub{font-weight:700;font-size:9px;letter-spacing:.28em;color:#ff9d2e;text-transform:uppercase}
+	#boot-overlay .rp-loader-status{min-height:16px;color:rgba(226,235,248,.82);font-size:10px;font-weight:800;letter-spacing:.1em;text-align:center;text-transform:uppercase}
+	#boot-overlay .rp-loader-progress{position:relative;width:min(200px,55vw);height:5px;border-radius:99px;overflow:hidden;background:rgba(255,255,255,.08);margin-top:2px}
+	#boot-overlay .rp-loader-progress::before{content:'';display:block;height:100%;width:38%;border-radius:inherit;background:linear-gradient(90deg,#ff8c00,#ffb347);box-shadow:0 0 10px rgba(255,140,0,.5);animation:rpProgress 1.4s ease-in-out infinite}
+	@keyframes rpRingSpin{to{transform:rotate(360deg)}}@keyframes rpRingSpinReverse{to{transform:rotate(-360deg)}}@keyframes rpProgress{0%{transform:translateX(-110%)}50%{transform:translateX(120%)}100%{transform:translateX(280%)}}
+	.th-wrap{background:#fff;border-radius:12px;width:100%;overflow:hidden;box-shadow:0 4px 24px rgba(0,0,0,.10)}
 .th-header{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 18px;border-bottom:3px solid var(--accent)}
 .th-badge{background:var(--accent);color:#1a1200;font-size:12px;font-weight:900;padding:5px 12px;border-radius:8px;letter-spacing:1px;white-space:nowrap}
 .th-no{font-size:9px;color:#000;margin-top:3px;text-align:right}
@@ -698,12 +714,25 @@ body.boot-lock{overflow:hidden}
       <svg viewBox="0 0 184 8" preserveAspectRatio="none"><line class="rail" x1="4" y1="4" x2="180" y2="4"/><line id="boot-fill" class="fill" x1="4" y1="4" x2="180" y2="4"/></svg>
       <div id="boot-needle" class="boot-needle"></div>
     </div>
-    <div class="boot-meta">
-      <div class="boot-pct" id="boot-pct">0%</div>
-      <div class="boot-txt" id="boot-status">Menghubungkan ke server...</div>
-    </div>
-  </div>
-</div>
+	    <div class="boot-meta">
+	      <div class="boot-pct" id="boot-pct">0%</div>
+	      <div class="boot-txt" id="boot-status">Menghubungkan ke server...</div>
+	    </div>
+	  </div>
+	  <div class="pesanan-loader" aria-label="Memuat aplikasi Pesanan">
+	    <div class="rp-loader-mark">
+	      <div class="rp-loader-ring rp-ring-outer"></div>
+	      <div class="rp-loader-ring"></div>
+	      <div class="rp-loader-logo"><img src="../inventory/lg2.svg" alt="Radja Production" class="rp-loader-logo-img"></div>
+	    </div>
+	    <div class="rp-loader-brand">
+	      <span class="rp-loader-brand-name">RADJA PRODUCTION</span>
+	      <span class="rp-loader-brand-sub">Inventory &amp; Production System</span>
+	    </div>
+	    <div class="rp-loader-status" id="rp-loader-status">MENGHUBUNGKAN KE SERVER...</div>
+	    <div class="rp-loader-progress" aria-hidden="true"></div>
+	  </div>
+	</div>
 
 <header>
   <div class="h-main">

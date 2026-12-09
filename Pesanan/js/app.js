@@ -5406,6 +5406,8 @@ async function testConn() {
 // pas data cloud nyusul datang. Progress bar-nya benaran mengikuti tahap yang sedang
 // berjalan (bukan animasi dekoratif), total panjang garis 176 (184 dikurangi margin 4+4).
 const BOOT_TRACK_LEN = 176;
+const BOOT_MIN_MS = 2000;
+const BOOT_STARTED_AT = performance.now();
 function _setBootProgress(pct, label) {
   pct = Math.max(0, Math.min(100, pct));
   const fillEl = $('boot-fill');
@@ -5423,16 +5425,22 @@ function _setBootProgress(pct, label) {
         txtEl.style.opacity = '1';
       }, 150);
     }
+    const loaderStatus = $('rp-loader-status');
+    if (loaderStatus) loaderStatus.textContent = label.toUpperCase();
   }
 }
 function _hideBootOverlay() {
   const ov = $('boot-overlay');
   document.body.classList.remove('boot-lock');
   if (!ov) return;
-  ov.classList.add('hide');
-  setTimeout(() => {
-    ov.remove();
-  }, 420);
+  const hide = () => {
+    ov.classList.add('hide');
+    setTimeout(() => {
+      ov.remove();
+    }, 420);
+  };
+  const remaining = Math.max(0, BOOT_MIN_MS - (performance.now() - BOOT_STARTED_AT));
+  setTimeout(hide, remaining);
 }
 function _withBootTimeout(promise, ms) {
   return Promise.race([promise, new Promise((res) => setTimeout(res, ms))]);
