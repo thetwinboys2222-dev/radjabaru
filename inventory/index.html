@@ -3095,7 +3095,7 @@ END $$;</textarea>
                     <div class="rp-input-variasi-head" style="cursor:pointer;user-select:none;" data-rp-collapse-body="model-tambah-collapse" data-rp-collapse-chevron="model-tambah-chevron">
                         <div>
                             <div class="rp-input-variasi-title">TAMBAH MODEL</div>
-                            <div class="rp-input-variasi-sub">Pilih brand & isi nama model + harga</div>
+                            <div class="rp-input-variasi-sub">Nama model wajib. Harga jual/modal opsional; tarif upah di Payroll → Harga.</div>
                         </div>
                         <i id="model-tambah-chevron" class="fa-solid fa-chevron-down collapse-chevron" style="color:var(--input-accent);"></i>
                     </div>
@@ -3104,7 +3104,7 @@ END $$;</textarea>
                     <div class="flex flex-col gap-1.5">
                         <label class="text-[10px] font-bold text-black tracking-wider">DAFTAR MODEL & HARGA</label>
                         <div class="rounded-xl overflow-hidden border-2 border-borderDark">
-                            <div class="brand-gradient-bg text-black text-[10px] font-black grid grid-cols-12 py-1.5 px-2 text-center items-center"><div class="col-span-6 text-left">NAMA MODEL</div><div class="col-span-5">HARGA (Rp)</div><div class="col-span-1"></div></div>
+                            <div class="brand-gradient-bg text-black text-[10px] font-black grid grid-cols-12 py-1.5 px-2 text-center items-center"><div class="col-span-6 text-left">NAMA MODEL</div><div class="col-span-5">HARGA (OPSIONAL)</div><div class="col-span-1"></div></div>
                             <div id="model-rows-container" class="flex flex-col divide-y divide-borderDark"></div>
                         </div>
                         <button data-rp-add-model-row class="w-full py-2.5 rounded-lg dashed-border-brand brand-text font-medium text-sm flex items-center justify-center gap-2 hover:bg-[#133a66] mt-1"><i class="fa-solid fa-plus"></i> Tambah Model Lain</button>
@@ -8302,8 +8302,8 @@ function updateSSK(tab, rowId) {
                 <button data-rp-action="hapus-model-row" data-row-id="${modelRowCount}" class="w-8 h-8 flex-shrink-0 rounded-lg flex items-center justify-center border-2 border-red-500/40 bg-red-500/10 text-red-400 hover:bg-red-500/20 transition-colors"><i class="fa-regular fa-trash-can text-[10px]"></i></button>
             </div>
             <div class="flex gap-2">
-                <div class="relative flex-1 min-w-0"><span class="absolute inset-y-0 left-2 flex items-center text-black text-[9px] font-bold">Rp</span><input type="number" placeholder="Harga Jual" class="model-harga w-full bg-darkBg border-2 border-borderDark rounded-lg pl-6 pr-2 py-2.5 text-xs text-black text-center placeholder-black focus:outline-none focus:border-[#7699C9] transition-colors" style="color:#1a1d24"></div>
-                <div class="relative flex-1 min-w-0"><span class="absolute inset-y-0 left-2 flex items-center text-black text-[9px] font-bold">Rp</span><input type="number" placeholder="Harga Modal" class="model-modal w-full bg-darkBg border-2 border-borderDark rounded-lg pl-6 pr-2 py-2.5 text-xs text-black text-center placeholder-black focus:outline-none focus:border-[#7699C9] transition-colors" style="color:#1a1d24"></div>
+                <div class="relative flex-1 min-w-0"><span class="absolute inset-y-0 left-2 flex items-center text-black text-[9px] font-bold">Rp</span><input type="number" placeholder="Harga Jual opsional" class="model-harga w-full bg-darkBg border-2 border-borderDark rounded-lg pl-6 pr-2 py-2.5 text-xs text-black text-center placeholder-black focus:outline-none focus:border-[#7699C9] transition-colors" style="color:#1a1d24"></div>
+                <div class="relative flex-1 min-w-0"><span class="absolute inset-y-0 left-2 flex items-center text-black text-[9px] font-bold">Rp</span><input type="number" placeholder="Harga Modal opsional" class="model-modal w-full bg-darkBg border-2 border-borderDark rounded-lg pl-6 pr-2 py-2.5 text-xs text-black text-center placeholder-black focus:outline-none focus:border-[#7699C9] transition-colors" style="color:#1a1d24"></div>
             </div>`;
         container.appendChild(row);
     }
