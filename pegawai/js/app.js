@@ -179,6 +179,43 @@ function _currentLinkedStage() {
 function _stageIsSecondary(stage) {
   return SECONDARY_PRODUCTION_STAGES.includes(String(stage || '').toLowerCase());
 }
+function _stageIsPrimary(stage = _currentLinkedStage()) {
+  return PRIMARY_PRODUCTION_STAGES.includes(String(stage || '').toLowerCase());
+}
+function _isMaklunSource(role = _prodRole()) {
+  if (role === 'jahit') return $('prod_source')?.value === 'maklun';
+  if (role === 'linked') return $('prod_linked_source')?.value === 'maklun';
+  if (role === 'packing') return $('prod_packing_source')?.value === 'maklun';
+  return false;
+}
+function _isMaklunMode() {
+  return _isMaklunSource(_prodRole());
+}
+function _maklunQty(role = _prodRole()) {
+  return Math.max(
+    0,
+    Number(
+      $(
+        role === 'linked'
+          ? 'prod_linked_maklun_qty'
+          : role === 'packing'
+            ? 'prod_packing_maklun_qty'
+            : 'prod_maklun_qty',
+      )?.value || 0,
+    ),
+  );
+}
+function _maklunColor(role = _prodRole()) {
+  return (
+    $(
+      role === 'linked'
+        ? 'prod_linked_maklun_warna'
+        : role === 'packing'
+          ? 'prod_packing_maklun_warna'
+          : 'prod_maklun_warna',
+    )?.value || ''
+  );
+}
 function _linkedBatchUsed(batchId, stage) {
   return Number(_prodBatchUsage.get(`${String(batchId)}|${stage}`) || 0);
 }
@@ -584,11 +621,7 @@ function _updateProductionTotal() {
       (s, x) => s + Math.max(0, Number(x.value || 0)),
       0,
     );
-  else if (role === 'jahit' && $('prod_source')?.value === 'maklun')
-    total = [...document.querySelectorAll('.prod-maklun-size-qty')].reduce(
-      (s, x) => s + Math.max(0, Number(x.value || 0)),
-      0,
-    );
+  else if (_isMaklunMode()) total = _maklunQty(role);
   else if (role === 'jahit') total = Math.max(0, Number($('prod_jahit_baik')?.value || 0));
   else if (role === 'packing')
     total = [...document.querySelectorAll('.prod-final-qty')].reduce(
@@ -608,8 +641,11 @@ function _updateProductionTotal() {
   if (role) {
     // Ringkasan utama tetap memakai field qty lama agar modul lama kompatibel,
     // tetapi nilainya sekarang berasal dari total rincian produksi.
-    const paidQty =
-      role === 'linked' ? Math.max(0, Number($('prod_linked_baik')?.value || 0)) : total;
+    const paidQty = _isMaklunMode()
+      ? total
+      : role === 'linked'
+        ? Math.max(0, Number($('prod_linked_baik')?.value || 0))
+        : total;
     $('p_qty').value = paidQty > 0 ? String(paidQty) : '';
     const brand = $('p_brand')?.value || '',
       jenis = $('p_jenis')?.value || '';
@@ -626,8 +662,8 @@ function _updateProductionTotal() {
             : 'prod_batch_linked',
       )?.value || 0,
     );
-    const maklun = role === 'jahit' && $('prod_source')?.value === 'maklun';
-    const warnaMaklun = $('prod_maklun_warna')?.value || '';
+    const maklun = _isMaklunMode();
+    const warnaMaklun = _maklunColor(role);
     const linkedBatch = _prodBatches.find((b) => Number(b.id) === batch);
     const linkedAvailable = _linkedBatchRemaining(linkedBatch);
     const jahitBatch = _prodBatches.find((b) => Number(b.id) === batch);
@@ -655,7 +691,7 @@ function _updateProductionTotal() {
       role === 'cutting'
         ? !!(brand && jenis && warna && total > 0)
         : maklun
-          ? !!(batch && brand && jenis && warnaMaklun && total > 0)
+          ? !!(brand && jenis && warnaMaklun && total > 0)
           : role === 'linked'
             ? !!(batch && total > 0 && total <= linkedAvailable)
             : role === 'jahit'
@@ -718,8 +754,7 @@ async function _loadProductionMasters() {
       mw = $('prod_maklun_warna');
     if (ws) ws.innerHTML = warnaOptions;
     if (mw) mw.innerHTML = warnaOptions;
-    const grid = $('prod_size_grid'),
-      maklunGrid = $('prod_maklun_size_grid');
+    const grid = $('prod_size_grid');
     if (grid) {
       grid.innerHTML = cuttingSizes
         .map(
@@ -729,15 +764,7 @@ async function _loadProductionMasters() {
         .join('');
       grid.querySelectorAll('input').forEach((input) => _bindProductionNumber(input));
     }
-    if (maklunGrid) {
-      maklunGrid.innerHTML = usedSizes
-        .map(
-          (s) =>
-            `<label class="prod-size-label" style="font-size:20px;color:#f8fbff;font-weight:900;line-height:1.25;">${_escProd(s)}<input class="f-input prod-maklun-size-qty" data-size="${_escProd(s)}" type="number" min="0" placeholder="0" style="margin-top:3px;"></label>`,
-        )
-        .join('');
-      maklunGrid.querySelectorAll('input').forEach((input) => _bindProductionNumber(input));
-    }
+    // Non-Cutting/Maklun hanya memakai Qty total, tanpa rincian size.
     _renderProductionModels();
     await _loadProductionBatches();
   } catch (e) {
@@ -757,9 +784,11 @@ function _renderProductionModels() {
       !brand || !m.brand_nama || String(m.brand_nama).toLowerCase() === String(brand).toLowerCase(),
   );
   const role = _prodRole();
-  const needsCuttingBatch = role === 'jahit' && $('prod_source')?.value !== 'maklun';
-  const needsJahitBatch = role === 'packing';
-  const needsLinkedBatch = _isBatchLinkedSection();
+  const needsCuttingBatch =
+    (role === 'jahit' && $('prod_source')?.value !== 'maklun') ||
+    (role === 'linked' && _stageIsPrimary() && $('prod_linked_source')?.value !== 'maklun');
+  const needsJahitBatch = role === 'packing' && !_isMaklunMode();
+  const needsLinkedBatch = _isBatchLinkedSection() && !_isMaklunMode();
   if (needsCuttingBatch || needsJahitBatch || needsLinkedBatch) {
     const batchModels = new Set(
       (_prodBatches || []).map((b) =>
@@ -1076,14 +1105,24 @@ window.onProductionJahitBatchChange = () => {
   _renderJahitBatchTrigger();
 };
 window.onProductionSourceChange = () => {
-  const maklun = $('prod_source')?.value === 'maklun';
+  const maklun = _isMaklunMode();
   _prodSetVisible('prodJahitCuttingFields', !maklun);
   _prodSetVisible('prodMaklunFields', maklun);
+  const linkedAny = _prodRole() === 'linked';
+  _prodSetVisible('prod_linked_source_field', linkedAny);
+  _prodSetVisible('prodLinkedMaklunFields', linkedAny && maklun);
+  _prodSetVisible('prod_linked_qty_fields', !(linkedAny && maklun));
+  _prodSetVisible('prod_packing_maklun_fields', _prodRole() === 'packing' && maklun);
+  const linkedBatchField = $('prod_batch_linked')?.closest('.field-group');
+  if (linkedBatchField && linkedAny) linkedBatchField.style.display = maklun ? 'none' : '';
+  const packingBatchField = $('prod_batch_packing')?.closest('.field-group');
+  if (packingBatchField && _prodRole() === 'packing')
+    packingBatchField.style.display = maklun ? 'none' : '';
   const hint = $('produksiFlowHint');
   if (hint)
     hint.textContent = maklun
-      ? 'Maklun berdiri sendiri tanpa batch Cutting dan masuk stok sebagai sumber MAKLUN.'
-      : 'Jahit wajib menyelesaikan total sesuai Cutting; stok belum berkurang.';
+      ? 'Maklun tanpa batch: pilih master Brand, Model, Warna, dan Qty. Stok diinput admin melalui Inventory.'
+      : 'Pekerjaan dari Cutting; hasil baik dan retur dicatat, stok belum berkurang.';
   _renderProductionModels();
   _updateProductionTotal();
 };
@@ -1151,59 +1190,14 @@ async function _saveProductionData(nama, bagian) {
     if (rie) throw rie;
     return `✅ Cutting ${code} masuk stok: ${total} pcs`;
   }
-  if (role === 'jahit' && $('prod_source')?.value === 'maklun') {
-    const brand = $('p_brand').value,
-      model = $('p_jenis').value,
-      warna = $('prod_maklun_warna').value || '';
-    const items = [...document.querySelectorAll('.prod-maklun-size-qty')]
-      .map((el) => ({ ukuran: el.dataset.size, qty: Number(el.value || 0) }))
-      .filter((x) => x.qty > 0);
-    const total = items.reduce((s, x) => s + x.qty, 0);
-    if (!brand || !model || !warna || !items.length)
-      throw new Error('Lengkapi model, warna, dan rincian ukuran maklun.');
-    const code =
-      'MKL-' +
-      new Date().toISOString().replace(/\D/g, '').slice(0, 14) +
-      '-' +
-      Math.random().toString(36).slice(2, 6).toUpperCase();
-    const { data: b, error: be } = await invSb
-      .from('produksi_batch')
-      .insert({
-        batch_code: code,
-        brand,
-        model,
-        warna,
-        status: 'jahit',
-        cutting_total: total,
-        jahit_baik: total,
-        catatan: `MAKLUN oleh ${nama}`,
-      })
-      .select()
-      .single();
-    if (be) throw be;
-    const { error: ie } = await invSb
-      .from('produksi_batch_item')
-      .insert(items.map((x) => ({ batch_id: b.id, ukuran: x.ukuran, qty_cutting: x.qty })));
-    if (ie) throw ie;
-    const now = new Date(),
-      { data: ri, error: re } = await invSb
-        .from('riwayat_input')
-        .insert({
-          mode: 'masuk',
-          brand,
-          model,
-          keterangan: `MAKLUN ${code} | ${nama}`,
-          tanggal: now.toLocaleDateString('id-ID'),
-          jam: now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }),
-        })
-        .select()
-        .single();
-    if (re) throw re;
-    const { error: rie } = await invSb
-      .from('riwayat_input_item')
-      .insert(items.map((x) => ({ riwayat_input_id: ri.id, warna, ukuran: x.ukuran, qty: x.qty })));
-    if (rie) throw rie;
-    return `✅ Maklun ${code} masuk stok: ${total} pcs`;
+  if (_isMaklunMode()) {
+    const brand = $('p_brand').value;
+    const model = $('p_jenis').value;
+    const warna = _maklunColor(role);
+    const total = _maklunQty(role);
+    if (!brand || !model || !warna || total < 1)
+      throw new Error('Lengkapi master Brand, Model, Warna, dan Qty Maklun.');
+    return `✅ Maklun ${brand} - ${model} - ${warna}: ${total} pcs tercatat; stok diinput admin.`;
   }
   if (role === 'linked') {
     const batchId = Number($('prod_batch_linked')?.value || 0);
@@ -1353,10 +1347,11 @@ function _refreshProductionForm() {
   ['p_brand', 'p_jenis'].forEach((id) => {
     const el = $(id);
     if (!el) return;
-    el.disabled = role === 'linked';
-    el.style.pointerEvents = role === 'linked' ? 'none' : '';
-    el.style.opacity = role === 'linked' ? '0.78' : '';
-    el.setAttribute('aria-readonly', role === 'linked' ? 'true' : 'false');
+    const lockedByBatch = role === 'linked' && !_isMaklunMode();
+    el.disabled = lockedByBatch;
+    el.style.pointerEvents = lockedByBatch ? 'none' : '';
+    el.style.opacity = lockedByBatch ? '0.78' : '';
+    el.setAttribute('aria-readonly', lockedByBatch ? 'true' : 'false');
   });
   document
     .querySelectorAll('#produksiFormCard .field-row2')
@@ -1380,7 +1375,14 @@ function _refreshProductionForm() {
   _prodSetVisible('produksiLinkedDetails', role === 'linked');
   _prodSetVisible('produksiJahitFields', role === 'jahit');
   _prodSetVisible('produksiPackingFields', role === 'packing');
-  if (role === 'jahit') window.onProductionSourceChange();
+  if (role === 'jahit' || role === 'packing' || role === 'linked')
+    window.onProductionSourceChange();
+  else {
+    _prodSetVisible('prod_linked_source_field', false);
+    _prodSetVisible('prodLinkedMaklunFields', false);
+    _prodSetVisible('prod_packing_maklun_fields', false);
+    _prodSetVisible('prod_linked_qty_fields', true);
+  }
   _updateProductionTotal();
   if (role === 'cutting') _renderProductionModels();
   else _loadProductionBatches();
@@ -2104,6 +2106,13 @@ function _resetProductionFields() {
     'prod_model',
     'prod_warna',
     'prod_maklun_warna',
+    'prod_maklun_qty',
+    'prod_linked_maklun_warna',
+    'prod_linked_maklun_qty',
+    'prod_packing_maklun_warna',
+    'prod_packing_maklun_qty',
+    'prod_packing_source',
+    'prod_linked_source',
     'prod_batch_jahit',
     'prod_batch_packing',
     'prod_batch_linked',
@@ -2145,14 +2154,15 @@ function _updateBtnSimpan() {
   const role = _prodRole();
   // Pada alur batch, Qty bukan input manual. Gunakan total rincian produksi
   // agar kartu ringkasan tidak kembali kosong saat validasi tombol berjalan.
-  const qty =
-    role === 'linked'
+  const qty = _isMaklunMode()
+    ? _maklunQty(role)
+    : role === 'linked'
       ? Math.max(0, Number($('prod_linked_baik')?.value || 0))
       : parseInt($('p_qty').value) || 0;
   if (role && $('p_qty')) $('p_qty').value = qty > 0 ? String(qty) : '';
   const harga = hargaProduksiFor(brand, (MASTER.pegawaiData[nama] || {}).bagian, jenis);
   let linkedOk = true;
-  if (role === 'linked') {
+  if (role === 'linked' && !_isMaklunMode()) {
     const batchId = Number($('prod_batch_linked')?.value || 0),
       batch = _prodBatches.find((b) => Number(b.id) === batchId);
     const available = _linkedBatchRemaining(batch);
@@ -2279,8 +2289,9 @@ window.simpanData = async () => {
       // sumber stok. Detail stok tetap hanya berada di database Inventory.
       try {
         const role = _prodRole();
-        const qty =
-          role === 'cutting'
+        const qty = _isMaklunMode()
+          ? _maklunQty(role)
+          : role === 'cutting'
             ? [...document.querySelectorAll('.prod-size-qty')].reduce(
                 (s, x) => s + Number(x.value || 0),
                 0,
@@ -2312,17 +2323,14 @@ window.simpanData = async () => {
         const hargaDariTampilan =
           Number((hargaHintText.match(/[0-9][0-9.]*/) || ['0'])[0].replace(/\./g, '')) || 0;
         const hargaProduksi = hargaMaster || hargaDariTampilan;
-        const productionStage =
-          role === 'jahit' && $('prod_source')?.value === 'maklun' ? 'maklun' : role;
+        const productionStage = _isMaklunMode() ? _currentLinkedStage() || role : role;
         const productionItems =
           role === 'cutting'
             ? [...document.querySelectorAll('.prod-size-qty')]
                 .map((x) => ({ ukuran: x.dataset.size, qty: Number(x.value || 0) }))
                 .filter((x) => x.qty > 0)
-            : productionStage === 'maklun'
-              ? [...document.querySelectorAll('.prod-maklun-size-qty')]
-                  .map((x) => ({ ukuran: x.dataset.size, qty: Number(x.value || 0) }))
-                  .filter((x) => x.qty > 0)
+            : _isMaklunMode()
+              ? [{ ukuran: 'ALL', qty: _maklunQty(role) }]
               : role === 'packing'
                 ? [...document.querySelectorAll('.prod-final-qty')].map((x) => ({
                     ukuran: x.dataset.size,
@@ -2335,34 +2343,36 @@ window.simpanData = async () => {
                   }))
                 : [];
         const productionBatchCode =
-          productionStage === 'cutting' || productionStage === 'maklun'
-            ? (message.match(/(?:CUT|MKL)-[A-Z0-9-]+/) || [])[0] || ''
-            : '';
-        const productionBatchId =
-          role === 'jahit'
+          productionStage === 'cutting' ? (message.match(/CUT-[A-Z0-9-]+/) || [])[0] || '' : '';
+        const productionBatchId = _isMaklunMode()
+          ? 0
+          : role === 'jahit'
             ? Number($('prod_batch_jahit')?.value || 0)
             : role === 'packing'
               ? Number($('prod_batch_packing')?.value || 0)
               : role === 'linked'
                 ? Number($('prod_batch_linked')?.value || 0)
                 : 0;
-        const productionGoodQty =
-          role === 'jahit'
+        const productionGoodQty = _isMaklunMode()
+          ? _maklunQty(role)
+          : role === 'jahit'
             ? Number($('prod_jahit_baik')?.value || 0)
             : role === 'linked'
               ? Number($('prod_linked_baik')?.value || 0)
               : 0;
         // Retur produksi dicatat pada tahapnya; pengurangan stok tetap dilakukan satu kali saat Packing.
-        const productionRejectQty =
-          role === 'linked'
+        const productionRejectQty = _isMaklunMode()
+          ? 0
+          : role === 'linked'
             ? _stageIsSecondary(_currentLinkedStage())
               ? 0
               : Number($('prod_linked_retur')?.value || 0)
             : role === 'jahit'
               ? Number($('prod_jahit_retur')?.value || 0)
               : 0;
-        const productionRejectReason =
-          role === 'linked'
+        const productionRejectReason = _isMaklunMode()
+          ? ''
+          : role === 'linked'
             ? _stageIsSecondary(_currentLinkedStage())
               ? ''
               : String($('prod_linked_retur_reason')?.value || '').trim()
@@ -2382,12 +2392,11 @@ window.simpanData = async () => {
           production_good_qty: productionGoodQty,
           production_reject_qty: productionRejectQty,
           production_reject_reason: productionRejectReason,
-          production_color:
-            productionStage === 'maklun'
-              ? $('prod_maklun_warna')?.value || ''
-              : role === 'linked'
-                ? _prodBatches.find((b) => Number(b.id) === productionBatchId)?.warna || ''
-                : $('prod_warna')?.value || '',
+          production_color: _isMaklunMode()
+            ? _maklunColor(role)
+            : role === 'linked'
+              ? _prodBatches.find((b) => Number(b.id) === productionBatchId)?.warna || ''
+              : $('prod_warna')?.value || '',
           brand: brandProduksi,
           qty,
           harga: hargaProduksi,
@@ -2395,7 +2404,7 @@ window.simpanData = async () => {
           production_stage: productionStage,
           waktu: new Date().toISOString(),
         });
-        if (role === 'linked') {
+        if (role === 'linked' && !_isMaklunMode()) {
           try {
             const stage = _currentLinkedStage();
             await _reserveLinkedBatchAtomic(
