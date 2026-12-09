@@ -1069,16 +1069,8 @@ function _autoRefresh() {
     }
     if (onSetting && _pegMode === 'select') {
       const namaTerpilih = $('set_peg_dropdown').value;
-      const dd = $('set_peg_dropdown');
-      dd.innerHTML = '<option value="">dropdown...</option>';
-      MASTER.pegawai
-        .slice()
-        .sort((a, b) => String(a).localeCompare(String(b), 'id'))
-        .forEach((p) => (dd.innerHTML += `<option value="${p}">${p}</option>`));
-      if (namaTerpilih && MASTER.pegawai.includes(namaTerpilih)) {
-        dd.value = namaTerpilih;
-      } else {
-        dd.value = '';
+      _syncPegawaiDropdown(namaTerpilih);
+      if (!$('set_peg_dropdown').value) {
         $('set_peg_bagian_ro').textContent = '—';
         $('pegRowHapusSave').style.display = 'none';
       }
@@ -3239,19 +3231,129 @@ window.tutupSetting = () => {
 
 function initSettingPegawai() {
   _pegMode = 'select';
-  const dd = $('set_peg_dropdown');
-  dd.innerHTML = '<option value="">dropdown...</option>';
-  MASTER.pegawai.forEach((p) => (dd.innerHTML += `<option value="${p}">${p}</option>`));
-  dd.value = '';
+  _syncPegawaiDropdown('');
+  _initPegawaiDropdownEvents();
   $('set_peg_bagian_ro').textContent = '—';
   _applyPegMode();
 }
+
+function _syncPegawaiDropdown(selectedName = $('set_peg_dropdown').value) {
+  const dropdown = $('set_peg_dropdown');
+  dropdown.replaceChildren(new Option('Pilih pegawai...', ''));
+  MASTER.pegawai
+    .slice()
+    .sort((a, b) => String(a).localeCompare(String(b), 'id'))
+    .forEach((name) => dropdown.add(new Option(name, name)));
+  dropdown.value = MASTER.pegawai.includes(selectedName) ? selectedName : '';
+  _renderPegawaiDropdown();
+}
+
+function _renderPegawaiDropdown() {
+  const dropdown = $('set_peg_dropdown');
+  const button = $('set_peg_dropdown_custom');
+  const options = $('set_peg_dropdown_options');
+  const selectedName = dropdown.value;
+  button.setAttribute(
+    'aria-label',
+    selectedName ? `Nama Pegawai: ${selectedName}` : 'Pilih Nama Pegawai',
+  );
+  button.replaceChildren();
+
+  const label = document.createElement('span');
+  label.textContent = selectedName || 'Pilih pegawai...';
+  if (!selectedName) label.className = 'pegawai-select-placeholder';
+  button.append(label);
+
+  const icon = document.createElement('i');
+  icon.className = 'fa-solid fa-chevron-down';
+  icon.setAttribute('aria-hidden', 'true');
+  button.append(icon);
+
+  options.replaceChildren();
+  const names = [...dropdown.options].filter((option) => option.value);
+  if (!names.length) {
+    const empty = document.createElement('div');
+    empty.className = 'pegawai-select-empty';
+    empty.textContent = 'Belum ada data pegawai';
+    options.append(empty);
+    return;
+  }
+  names.forEach((option) => {
+    const item = document.createElement('button');
+    item.type = 'button';
+    item.className = 'pegawai-select-option';
+    item.setAttribute('role', 'option');
+    item.setAttribute('aria-selected', option.value === selectedName ? 'true' : 'false');
+    item.textContent = option.textContent;
+    item.addEventListener('click', () => {
+      dropdown.value = option.value;
+      _renderPegawaiDropdown();
+      _closePegawaiDropdown();
+      window.onPilihPegawai();
+    });
+    options.append(item);
+  });
+  _filterPegawaiDropdown();
+}
+
+function _filterPegawaiDropdown() {
+  const query = $('set_peg_dropdown_search').value.trim().toLocaleLowerCase('id');
+  let visibleCount = 0;
+  $('set_peg_dropdown_options')
+    .querySelectorAll('.pegawai-select-option')
+    .forEach((item) => {
+      const matches = item.textContent.toLocaleLowerCase('id').includes(query);
+      item.hidden = !matches;
+      if (matches) visibleCount++;
+    });
+  const existingEmpty = $('set_peg_dropdown_options').querySelector('.pegawai-select-empty');
+  if (existingEmpty) existingEmpty.remove();
+  if (!visibleCount) {
+    const empty = document.createElement('div');
+    empty.className = 'pegawai-select-empty';
+    empty.textContent = 'Nama pegawai tidak ditemukan';
+    $('set_peg_dropdown_options').append(empty);
+  }
+}
+
+function _closePegawaiDropdown() {
+  $('set_peg_dropdown_menu').hidden = true;
+  $('set_peg_dropdown_custom').setAttribute('aria-expanded', 'false');
+}
+
+function _initPegawaiDropdownEvents() {
+  const control = $('set_peg_dropdown_control');
+  if (control.dataset.eventsReady) return;
+  control.dataset.eventsReady = 'true';
+  $('set_peg_dropdown_search').addEventListener('input', _filterPegawaiDropdown);
+  $('set_peg_dropdown_search').addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') {
+      _closePegawaiDropdown();
+      $('set_peg_dropdown_custom').focus();
+    }
+  });
+  document.addEventListener('click', (event) => {
+    if (!control.contains(event.target)) _closePegawaiDropdown();
+  });
+}
+
+window.togglePegawaiDropdown = () => {
+  const menu = $('set_peg_dropdown_menu');
+  const opening = menu.hidden;
+  menu.hidden = !opening;
+  $('set_peg_dropdown_custom').setAttribute('aria-expanded', String(opening));
+  if (opening) {
+    $('set_peg_dropdown_search').value = '';
+    _filterPegawaiDropdown();
+    $('set_peg_dropdown_search').focus();
+  }
+};
 
 function _applyPegMode() {
   const isSelect = _pegMode === 'select',
     isEdit = _pegMode === 'edit',
     isTambah = _pegMode === 'tambah';
-  $('set_peg_dropdown').style.display = isTambah ? 'none' : '';
+  $('set_peg_dropdown_control').style.display = isTambah ? 'none' : '';
   $('set_peg_nama').style.display = isTambah ? '' : 'none';
   $('btnTambahPeg').style.display = isTambah ? 'none' : 'flex';
   $('btnBatalTambahPeg').style.display = isTambah ? 'flex' : 'none';
@@ -3271,6 +3373,7 @@ function _applyPegMode() {
 
 window.onPilihPegawai = () => {
   const nama = $('set_peg_dropdown').value;
+  _renderPegawaiDropdown();
   if (!nama) {
     $('set_peg_bagian_ro').textContent = '—';
     $('pegRowHapusSave').style.display = 'none';
@@ -3294,6 +3397,7 @@ window.modeTambahPeg = () => {
 window.modeSelectPeg = () => {
   _pegMode = 'select';
   $('set_peg_dropdown').value = '';
+  _renderPegawaiDropdown();
   $('set_peg_bagian_ro').textContent = '—';
   _applyPegMode();
 };
@@ -3350,6 +3454,7 @@ window.simpanPegawai = async () => {
       const setelah = [...dd.options].find((o) => o.value && o.value > nama);
       setelah ? dd.insertBefore(opt, setelah) : dd.appendChild(opt);
       dd.value = '';
+      _renderPegawaiDropdown();
       $('set_peg_nama').value = '';
       $('set_peg_bagian_ro').textContent = '—';
       _pegMode = 'select';
@@ -3380,6 +3485,7 @@ window.simpanPegawai = async () => {
       await sbUpdate(sbDoc(db, COL.master, docId), { bagian, subbagian });
       showToast('✅ Data pegawai diupdate!');
       $('set_peg_dropdown').value = '';
+      _renderPegawaiDropdown();
       $('set_peg_bagian_ro').textContent = '—';
       _pegMode = 'select';
       _applyPegMode();
@@ -3394,6 +3500,7 @@ window.simpanPegawai = async () => {
 window.clearFormPegawai = () => {
   _pegMode = 'select';
   $('set_peg_dropdown').value = '';
+  _renderPegawaiDropdown();
   $('set_peg_nama').value = '';
   $('set_peg_bagian_ro').textContent = '—';
   _applyPegMode();
@@ -3497,6 +3604,7 @@ window.hapusPegawai = async () => {
           const opt = dd.querySelector(`option[value="${nama}"]`);
           if (opt) opt.remove();
           dd.value = '';
+          _renderPegawaiDropdown();
           $('set_peg_bagian_ro').textContent = '—';
           $('pegRowHapusSave').style.display = 'none';
           _pegMode = 'select';
