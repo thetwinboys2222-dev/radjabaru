@@ -3219,7 +3219,7 @@
     #settingPage .list-btn{background:rgba(104,230,163,.16)!important;color:#68e6a3!important;border:1px solid rgba(104,230,163,.34)!important;font-weight:800}
     #settingPage .setting-form-box>div[style*="linear-gradient"]{background:linear-gradient(135deg,rgba(16,65,80,.98),rgba(27,103,100,.98))!important;border:1px solid rgba(104,230,163,.28)!important}
     #settingPage .setting-form-box>div[style*="linear-gradient"] span{color:#f8fbff!important}
-    #settingPage .setting-form-box>div[style*="var(--card2)"],#settingPage #set_peg_bagian_ro{background:rgba(38,82,116,.96)!important;border-color:rgba(151,190,219,.5)!important;color:#f8fbff!important}
+    #settingPage .setting-form-box>div[style*="var(--card2)"],#settingPage #set_peg_bagian_ro,#settingPage #set_peg_kelompok_ro{background:rgba(38,82,116,.96)!important;border:1.5px solid rgba(151,190,219,.5)!important;color:#f8fbff!important}
     #settingPage .form-group label{color:#e4eff8!important}
     #settingPage #setting-bagian-group{margin-top:18px!important}
     #settingPage #setting-kelompok-group{margin-top:18px!important}
@@ -8491,6 +8491,7 @@ window.hapusPegawai = async () => {
           dd.value = '';
           _renderPegawaiDropdown();
           $('set_peg_bagian_ro').textContent = '—';
+          $('set_peg_kelompok_ro').textContent = '—';
           $('pegRowHapusSave').style.display = 'none';
           _pegMode = 'select';
           _applyPegMode();

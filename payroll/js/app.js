@@ -3655,6 +3655,7 @@ window.hapusPegawai = async () => {
           dd.value = '';
           _renderPegawaiDropdown();
           $('set_peg_bagian_ro').textContent = '—';
+          $('set_peg_kelompok_ro').textContent = '—';
           $('pegRowHapusSave').style.display = 'none';
           _pegMode = 'select';
           _applyPegMode();
