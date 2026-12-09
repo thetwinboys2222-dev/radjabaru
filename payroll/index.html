@@ -5425,6 +5425,17 @@ const resetSelect = (id, items, ph, dis = false) => {
   el.style.color = '#7B8DB0';
   el.style.fontWeight = '600';
 };
+const refreshBagianSelect = () => {
+  const el = $('set_peg_bagian');
+  if (!el) return;
+  const selected = el.value;
+  resetSelect('set_peg_bagian', MASTER.bagian, '-- Pilih Bagian --', false);
+  if (selected && MASTER.bagian.includes(selected)) {
+    el.value = selected;
+    el.style.color = 'var(--text)';
+    el.style.fontWeight = '700';
+  }
+};
 const _getISO = (key) => {
   const v = _tgl[key] || '';
   if (!v) return '';
@@ -5609,6 +5620,7 @@ function initMasterListener() {
       MASTER.pegawai = m.pegawai.sort();
       MASTER.pegawaiData = m.pegawaiData;
       MASTER.bagian = m.bagian.sort();
+      refreshBagianSelect();
       MASTER.brand = [..._inventoryPayrollBrands];
       MASTER.subBagian = m.subBagian;
       MASTER.jenisPinjaman = m.jenisPinjaman.sort();
@@ -9370,9 +9382,20 @@ window.tambahListItem = async () => {
         showToast('⚠ Data sudah ada!');
         return;
       }
-      await sbInsert(sbTable(db, COL.master), { type: listType, nama: val, waktu: sbTimestamp() });
+      const inserted = await sbInsert(sbTable(db, COL.master), {
+        type: listType,
+        nama: val,
+        waktu: sbTimestamp(),
+      });
+      _masterDocIds[listType + '|' + val] = inserted.id;
+      if (listType === 'bagian') {
+        if (!MASTER.bagian.includes(val)) MASTER.bagian.push(val);
+        MASTER.bagian.sort((a, b) => String(a).localeCompare(String(b), 'id'));
+        refreshBagianSelect();
+      }
     }
     $('listAddInput').value = '';
+    renderListBody();
     showToast('✅ Ditambahkan');
   } catch (e) {
     showToast('❌ Gagal');
