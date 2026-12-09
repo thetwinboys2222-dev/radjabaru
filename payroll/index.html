@@ -3322,6 +3322,10 @@
     html, body { background: #06142B !important; background-image: none !important; }
     .page { background: #06142B !important; background-image: none !important; }
   </style>
+
+  <style id="summary-icon-fallback">
+    .sc-icon svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.9; }
+  </style>
 </head>
 <body>
     <style>
@@ -3405,12 +3409,12 @@
       <!-- Summary Cards -->
       <div class="summary-row">
         <div class="summary-card blue-card">
-          <div class="sc-icon"><i class="fa-solid fa-vault"></i></div>
+          <div class="sc-icon" aria-hidden="true"><svg viewBox="0 0 24 24" role="img"><path d="M4 8.5h16v10H4z"/><path d="M3 8.5h18L12 4 3 8.5ZM8 12v3M12 12v3M16 12v3"/><circle cx="12" cy="10" r="1"/></svg></div>
           <div class="sc-val" id="dashTotalDana">Menghitung...</div>
           <div class="sc-label">Total Dana Disiapkan</div>
         </div>
         <div class="summary-card green-card">
-          <div class="sc-icon"><i class="fa-solid fa-circle-check"></i></div>
+          <div class="sc-icon" aria-hidden="true"><svg viewBox="0 0 24 24" role="img"><circle cx="12" cy="12" r="8.5"/><path d="m8 12 2.6 2.6L16.5 9"/></svg></div>
           <div class="sc-val" id="dashDanaBersih">-</div>
           <div class="sc-label">Dana Bersih Disiapkan</div>
         </div>
