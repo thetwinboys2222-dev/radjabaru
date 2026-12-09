@@ -151,6 +151,9 @@ const LINKED_PRODUCTION_SECTIONS = [
   'aksesori',
 ];
 const PRIMARY_PRODUCTION_STAGES = ['jahit', 'overdek', 'obras'];
+// QC memakai form Packing, tetapi tidak memiliki hak koreksi stok.
+const PACKING_FORM_SECTIONS = ['packing', 'qc'];
+const PACKING_STOCK_SECTIONS = ['packing'];
 const SECONDARY_PRODUCTION_STAGES = [
   'bb',
   'buang benang',
@@ -190,6 +193,15 @@ function _isMaklunSource(role = _prodRole()) {
 }
 function _isMaklunMode() {
   return _isMaklunSource(_prodRole());
+}
+function _currentEmployeeSection() {
+  return String((MASTER.pegawaiData[$('p_nama')?.value] || {}).bagian || '')
+    .toLowerCase()
+    .trim();
+}
+function _isPackingStockSection() {
+  const section = _currentEmployeeSection();
+  return PACKING_STOCK_SECTIONS.some((name) => section === name || section.includes(name));
 }
 function _maklunQty(role = _prodRole()) {
   return Math.max(
@@ -246,7 +258,7 @@ function _prodRole() {
   const bagian = String((MASTER.pegawaiData[$('p_nama')?.value] || {}).bagian || '').toLowerCase();
   if (bagian.includes('cut')) return 'cutting';
   if (bagian.includes('jahit') || bagian.includes('sew')) return 'jahit';
-  if (bagian.includes('pack')) return 'packing';
+  if (PACKING_FORM_SECTIONS.some((x) => bagian.includes(x))) return 'packing';
   if (LINKED_PRODUCTION_SECTIONS.some((x) => bagian.includes(x))) return 'linked';
   return '';
 }
@@ -1280,6 +1292,8 @@ async function _saveProductionData(nama, bagian) {
   const upstreamTotal = _batchForwardQty(batch);
   if (totalFinal + totalRetur !== upstreamTotal)
     throw new Error(`Total Packing harus ${upstreamTotal} pcs (baik + retur packing).`);
+  if (!_isPackingStockSection())
+    return `✅ QC selesai dicatat: ${totalFinal} baik + ${totalRetur} retur. Stok tetap dikelola Packing.`;
   const now = new Date(),
     { data: ri, error: re } = await invSb
       .from('riwayat_input')
@@ -1369,7 +1383,9 @@ function _refreshProductionForm() {
           ? 'Jahit mengisi hasil sesuai sisa pekerjaan; retur dicatat hanya di Packing.'
           : role === 'linked'
             ? 'Pekerjaan ini memakai batch Cutting dan mengurangi sisa pekerjaan.'
-            : 'Packing melakukan verifikasi final dan mencatat retur.';
+            : _isPackingStockSection()
+              ? 'Packing melakukan verifikasi final, mencatat retur, dan memperbarui stok.'
+              : 'QC memakai form Packing untuk verifikasi final; hasil dicatat tanpa mengubah stok.';
   _prodSetVisible('produksiCuttingFields', role === 'cutting');
   _prodSetVisible('produksiLinkedFields', role === 'linked');
   _prodSetVisible('produksiLinkedDetails', role === 'linked');
