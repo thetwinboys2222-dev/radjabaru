@@ -55,7 +55,9 @@
 
     .workspace-hero {
       position: relative;
-      min-height: 492px;
+      width: 100vw;
+      min-height: 430px;
+      margin-left: calc(50% - 50vw);
       overflow: hidden;
       background-color: var(--navy);
       background-image:
@@ -77,17 +79,6 @@
       content: '';
       opacity: .55;
     }
-    .workspace-hero::after {
-      position: absolute;
-      right: 0;
-      bottom: 0;
-      left: 0;
-      z-index: 0;
-      height: 128px;
-      background: linear-gradient(to bottom, rgba(6, 27, 58, 0), var(--navy) 38%);
-      content: '';
-      pointer-events: none;
-    }
     .workspace-topbar {
       position: relative;
       z-index: 2;
@@ -97,7 +88,7 @@
       justify-content: space-between;
       gap: 16px;
       margin: 0 auto;
-      padding: 30px 8px 0;
+      padding: 30px 30px 0;
     }
     .brand { display: grid; justify-items: start; gap: 5px; }
     .brand-logo { display: block; width: min(220px, 58vw); height: auto; }
@@ -124,7 +115,7 @@
       z-index: 1;
       width: min(100%, 1160px);
       margin: 0 auto;
-      padding: 54px 8px 90px;
+      padding: 54px 30px 54px;
     }
     .hero-kicker {
       display: flex;
@@ -163,27 +154,6 @@
       line-height: 1.52;
       text-wrap: pretty;
     }
-    .hero-transition {
-      position: absolute;
-      right: 0;
-      bottom: -1px;
-      left: 0;
-      z-index: 1;
-      width: 100%;
-      height: 112px;
-      pointer-events: none;
-    }
-    .hero-transition-fill { fill: var(--navy); }
-    .hero-transition-contour {
-      fill: none;
-      stroke: var(--orange);
-      stroke-width: 3;
-      stroke-linecap: round;
-      stroke-linejoin: round;
-      vector-effect: non-scaling-stroke;
-      filter: drop-shadow(0 1px 3px rgba(255, 173, 47, .2));
-    }
-
     .dashboard-content { position: relative; z-index: 2; width: min(100%, 1100px); margin: -6px auto 0; }
     .section-intro {
       display: flex;
@@ -283,17 +253,16 @@
 
     @media (max-width: 760px) {
       .shell { padding: 0 20px 22px; }
-      .workspace-hero { min-height: 378px; background-position: center, center, 62% 43%; }
-      .workspace-topbar { padding: 25px 2px 0; }
+      .workspace-hero { min-height: 340px; background-position: center, center, 62% 43%; }
+      .workspace-topbar { padding: 25px 22px 0; }
       .brand-logo { width: min(190px, 57vw); }
       .brand-caption { font-size: 9px; letter-spacing: .17em; }
-      .hero-copy { padding: 47px 2px 76px; }
+      .hero-copy { padding: 47px 22px 28px; }
       .hero-kicker { gap: 10px; margin-bottom: 14px; font-size: 11px; }
       .hero-kicker::before { width: 44px; height: 3px; }
       h1 { display: block; font-size: clamp(36px, 9.8vw, 49px); line-height: .98; }
       h1 strong { display: block; }
       .hero-description { max-width: 36ch; margin-top: 14px; font-size: 14px; line-height: 1.48; }
-      .hero-transition { height: 88px; }
       .dashboard-content { margin-top: -7px; }
       .section-intro { align-items: start; flex-direction: column; gap: 5px; margin-bottom: 14px; }
       .section-intro h2 { font-size: 20px; }
@@ -311,6 +280,8 @@
     }
     @media (max-width: 360px) {
       .shell { padding-right: 14px; padding-left: 14px; }
+      .workspace-topbar { padding-right: 16px; padding-left: 16px; }
+      .hero-copy { padding-right: 16px; padding-left: 16px; }
       .app-card { grid-template-columns: 62px 1px minmax(0, 1fr) 34px; gap: 9px; padding: 14px 10px; }
       .app-icon { width: 58px; height: 58px; border-radius: 17px; }
       .app-icon svg { width: 33px; height: 33px; }
@@ -345,10 +316,6 @@
         <h1 id="page-title"><span>RADJA</span><strong>PRODUCTION</strong></h1>
         <p class="hero-description">Pilih ruang kerja yang Anda perlukan untuk mengelola stok, payroll, input produksi, dan pesanan harian.</p>
       </div>
-      <svg class="hero-transition" viewBox="0 0 1440 180" preserveAspectRatio="none" aria-hidden="true">
-        <path class="hero-transition-fill" d="M0 72 C130 76 205 105 355 104 C500 103 555 47 700 46 C845 45 930 96 1075 104 C1220 112 1325 88 1440 76 V180 H0 Z"/>
-        <path class="hero-transition-contour" d="M0 72 C130 76 205 105 355 104 C500 103 555 47 700 46 C845 45 930 96 1075 104 C1220 112 1325 88 1440 76"/>
-      </svg>
     </section>
 
     <div class="dashboard-content">
