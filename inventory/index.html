@@ -1984,6 +1984,11 @@ color:#64b5f6!important;}@media (max-width:360px){
 <style id="inventory-ui-ux-polish">
   :where(button,input,select,textarea,[tabindex]):focus-visible{outline:3px solid #68e6a3!important;outline-offset:3px}
   @media (max-width:640px){button.w-5.h-5,button.w-7.h-7,button.w-8.h-8{min-width:44px!important;min-height:44px!important}}
+  /* Sisakan area aman agar kartu dan catatan stok tidak tertutup FAB/navbar. */
+  @media (max-width:640px){#tab-stok.rp-stock-screen .rp-stock-detail-compact-screen{padding-bottom:calc(160px + env(safe-area-inset-bottom))!important}}
+  /* Navigasi bawah harus berada di atas konten ketika menu dibuka. */
+  #bottom-navbar{z-index:120!important}
+  #bottom-navbar.rp-navbar-hidden{pointer-events:none!important}
 </style>
 </head>
 <body class="w-full min-h-screen overflow-x-hidden bg-light">
@@ -6997,6 +7002,8 @@ function updateSSK(tab, rowId) {
             document.getElementById('tab-' + t).classList.add('hidden');
             document.getElementById('tab-' + t).classList.remove('flex');
             let btn = document.getElementById('nav-btn-' + t);
+            btn.classList.toggle('active', t === tabName);
+            btn.classList.toggle('inactive', t !== tabName);
             btn.querySelector('.icon-box').className = "icon-box text-[#000000]/60 w-12 h-12 rounded-full flex items-center justify-center";
             btn.querySelector('.nav-text').className = "nav-text text-[10px] text-[#000000]/60 font-normal";
         });
