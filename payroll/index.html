@@ -3546,7 +3546,7 @@
         <button class="list-btn" onclick="event.stopPropagation();bukaList('bagian')">LIST</button>
       </div>
       <div class="setting-row" onclick="bukaList('brand')">
-        <div class="setting-row-label"><i class="fa-solid fa-tag"></i> Brand</div>
+        <div class="setting-row-label"><i class="fa-solid fa-tag"></i> Brand dari Inventory</div>
         <button class="list-btn" onclick="event.stopPropagation();bukaList('brand')">LIST</button>
       </div>
       <div class="setting-row" onclick="bukaList('jenisPinjaman')">
@@ -4842,7 +4842,8 @@ let MASTER = {
 };
 let _inventoryPayrollBrands = [],
   _inventoryPayrollModels = [],
-  _inventoryPayrollModelsLoaded = false;
+  _inventoryPayrollModelsLoaded = false,
+  _inventoryPayrollModelsPromise = null;
 const _normHargaPart = (value) =>
   String(value == null ? '' : value)
     .trim()
@@ -5264,7 +5265,6 @@ function initMasterListener() {
         pegawai: [],
         pegawaiData: {},
         bagian: [],
-        brand: [],
         subBagian: {},
         jenisPinjaman: [],
       };
@@ -5299,7 +5299,6 @@ function initMasterListener() {
           m.pegawaiData[data.nama] = { bagian: data.bagian || '', subbagian: data.subbagian || '' };
         }
         if (data.type === 'bagian') m.bagian.push(data.nama);
-        if (data.type === 'brand') m.brand.push(data.nama);
         if (data.type === 'jenisPinjaman') m.jenisPinjaman.push(data.nama);
         if (data.type === 'subbagian') {
           if (!m.subBagian[data.bagianInduk]) m.subBagian[data.bagianInduk] = [];
@@ -5309,7 +5308,7 @@ function initMasterListener() {
       MASTER.pegawai = m.pegawai.sort();
       MASTER.pegawaiData = m.pegawaiData;
       MASTER.bagian = m.bagian.sort();
-      MASTER.brand = m.brand.sort();
+      MASTER.brand = [..._inventoryPayrollBrands];
       MASTER.subBagian = m.subBagian;
       MASTER.jenisPinjaman = m.jenisPinjaman.sort();
       MASTER.brands = MASTER.brand;
@@ -6494,7 +6493,11 @@ window.onInpNama = () => {
   const brandsForBagian = [
     ...new Set(
       MASTER.hargaList
-        .filter((h) => !pegawaiBagian || !h.bagian || h.bagian === pegawaiBagian)
+        .filter(
+          (h) =>
+            _inventoryPayrollBrands.includes(h.brand) &&
+            (!pegawaiBagian || !h.bagian || h.bagian === pegawaiBagian),
+        )
         .map((h) => h.brand),
     ),
   ]
@@ -6849,7 +6852,12 @@ window.tambahKeStaging = () => {
     [
       ...new Set(
         MASTER.hargaList
-          .filter((h) => (!bagianNorm || !h.bagian || h.bagian === bagianNorm) && h.brand)
+          .filter(
+            (h) =>
+              _inventoryPayrollBrands.includes(h.brand) &&
+              (!bagianNorm || !h.bagian || h.bagian === bagianNorm) &&
+              h.brand,
+          )
           .map((h) => h.brand),
       ),
     ].sort(),
@@ -8086,21 +8094,7 @@ function _populateHrgBrandSelect() {
     .trim()
     .toUpperCase();
   sel.innerHTML = '<option value="">--- PILIH ---</option>';
-  const brands = [
-    ...new Set(
-      [
-        ...(MASTER.brands || []),
-        ..._inventoryPayrollBrands,
-        ..._inventoryPayrollModels.map((m) => m.brand).filter(Boolean),
-      ]
-        .map((b) =>
-          String(b || '')
-            .trim()
-            .toUpperCase(),
-        )
-        .filter(Boolean),
-    ),
-  ].sort((a, b) => a.localeCompare(b, 'id'));
+  const brands = [...new Set(_inventoryPayrollBrands)].sort((a, b) => a.localeCompare(b, 'id'));
   brands.forEach((b) => (sel.innerHTML += `<option value="${b}">${b}</option>`));
   // Jangan menghapus pilihan user ketika listener master/inventory
   // selesai memuat dan dropdown dirender ulang.
@@ -8114,41 +8108,66 @@ function _escapeHtmlHarga(value) {
   );
 }
 
-async function _loadInventoryPayrollModels() {
-  if (_inventoryPayrollModelsLoaded) {
+async function _loadInventoryPayrollModels(forceRefresh = false) {
+  if (_inventoryPayrollModelsLoaded && !forceRefresh) {
+    _applyInventoryPayrollBrands();
     _refreshHrgModelSelects();
     return;
   }
-  try {
-    const headers = { apikey: INVENTORY_ANON_KEY, Authorization: `Bearer ${INVENTORY_ANON_KEY}` };
-    const [brandRes, modelRes] = await Promise.all([
-      fetch(`${INVENTORY_URL}/rest/v1/brand?select=id,nama&order=nama.asc`, { headers }),
-      fetch(
-        `${INVENTORY_URL}/rest/v1/model?select=id,nama,brand_nama,brand:brand_id(nama)&order=nama.asc`,
-        { headers },
-      ),
-    ]);
-    if (!brandRes.ok) throw new Error('Brand HTTP ' + brandRes.status);
-    if (!modelRes.ok) throw new Error('Model HTTP ' + modelRes.status);
-    const [brandRows, modelRows] = await Promise.all([brandRes.json(), modelRes.json()]);
-    _inventoryPayrollBrands = (brandRows || [])
-      .filter((x) => x.nama)
-      .map((x) => String(x.nama).trim().toUpperCase());
-    _inventoryPayrollModels = (modelRows || [])
-      .filter((x) => x.nama)
-      .map((x) => ({
-        id: x.id,
-        nama: String(x.nama).toUpperCase(),
-        brand: String(x.brand?.nama || x.brand_nama || '')
-          .trim()
-          .toUpperCase(),
-      }));
-    _inventoryPayrollModelsLoaded = true;
-    _populateHrgBrandSelect();
-    _refreshHrgModelSelects();
-  } catch (e) {
-    console.warn('Model Inventory Payroll gagal dimuat:', e);
-    showToast('⚠ Model Inventory belum dapat dimuat. Coba buka ulang halaman Harga.');
+  if (_inventoryPayrollModelsPromise) return _inventoryPayrollModelsPromise;
+  _inventoryPayrollModelsPromise = (async () => {
+    try {
+      const headers = { apikey: INVENTORY_ANON_KEY, Authorization: `Bearer ${INVENTORY_ANON_KEY}` };
+      const [brandRes, modelRes] = await Promise.all([
+        fetch(`${INVENTORY_URL}/rest/v1/brand?select=id,nama&order=nama.asc`, { headers }),
+        fetch(
+          `${INVENTORY_URL}/rest/v1/model?select=id,nama,brand_nama,brand:brand_id(nama)&order=nama.asc`,
+          { headers },
+        ),
+      ]);
+      if (!brandRes.ok) throw new Error('Brand HTTP ' + brandRes.status);
+      if (!modelRes.ok) throw new Error('Model HTTP ' + modelRes.status);
+      const [brandRows, modelRows] = await Promise.all([brandRes.json(), modelRes.json()]);
+      _inventoryPayrollBrands = [
+        ...new Set(
+          (brandRows || []).filter((x) => x.nama).map((x) => String(x.nama).trim().toUpperCase()),
+        ),
+      ].sort((a, b) => a.localeCompare(b, 'id'));
+      _inventoryPayrollModels = (modelRows || [])
+        .filter((x) => x.nama)
+        .map((x) => ({
+          id: x.id,
+          nama: String(x.nama).toUpperCase(),
+          brand: String(x.brand?.nama || x.brand_nama || '')
+            .trim()
+            .toUpperCase(),
+        }));
+      _inventoryPayrollModelsLoaded = true;
+      _applyInventoryPayrollBrands();
+      _populateHrgBrandSelect();
+      _refreshHrgModelSelects();
+    } catch (e) {
+      console.warn('Model Inventory Payroll gagal dimuat:', e);
+      showToast('⚠ Data Brand dan Model Inventory belum dapat dimuat. Coba buka ulang halaman.');
+    } finally {
+      _inventoryPayrollModelsPromise = null;
+    }
+  })();
+  return _inventoryPayrollModelsPromise;
+}
+
+function _applyInventoryPayrollBrands() {
+  MASTER.brand = [..._inventoryPayrollBrands];
+  MASTER.brands = MASTER.brand;
+  if ($('listPopup')?.classList.contains('active') && listType === 'brand') renderListBody();
+  if ($('hargaPage')?.classList.contains('active')) _populateHrgBrandSelect();
+  const selectedInputBrand = _normHargaPart($('inp_brand')?.value);
+  if (
+    $('inputPage')?.classList.contains('active') &&
+    $('inp_nama')?.value &&
+    (!selectedInputBrand || !_inventoryPayrollBrands.includes(selectedInputBrand))
+  ) {
+    window.onInpNama();
   }
 }
 
@@ -8156,7 +8175,7 @@ function _refreshHrgModelSelects() {
   const brand = ($('hrg_brand')?.value || '').toUpperCase();
   const seen = new Set();
   const models = _inventoryPayrollModels
-    .filter((m) => !brand || !m.brand || m.brand === brand)
+    .filter((m) => !brand || m.brand === brand)
     .filter((m) => {
       const key = m.nama.trim().toUpperCase();
       if (seen.has(key)) return false;
@@ -8186,7 +8205,7 @@ function _newHrgRowHtml() {
 }
 
 function initHargaPage() {
-  _loadInventoryPayrollModels();
+  _loadInventoryPayrollModels(true);
   _populateHrgBrandSelect();
   const selBag = $('hrg_bagian');
   if (selBag) {
@@ -8259,6 +8278,10 @@ window.simpanSemuaHarga = async () => {
     showToast('⚠ Pilih Brand terlebih dahulu!');
     return;
   }
+  if (!_inventoryPayrollBrands.includes(_normHargaPart(brand))) {
+    showToast('⚠ Brand tidak tersedia di Inventory. Pilih Brand dari daftar Inventory.');
+    return;
+  }
   if (!bagian) {
     showToast('⚠ Pilih Bagian terlebih dahulu!');
     return;
@@ -8271,6 +8294,18 @@ window.simpanSemuaHarga = async () => {
   });
   if (!rows.length) {
     showToast('⚠ Isi minimal satu pekerjaan & harga!');
+    return;
+  }
+  if (
+    rows.some(
+      (row) =>
+        !_inventoryPayrollModels.some(
+          (model) =>
+            model.brand === _normHargaPart(brand) && model.nama === _normHargaPart(row.pekerjaan),
+        ),
+    )
+  ) {
+    showToast('⚠ Model harus terdaftar pada Brand yang dipilih di Inventory.');
     return;
   }
   showLoading('Menyimpan harga...');
@@ -8780,6 +8815,8 @@ window.bukaList = (type) => {
   listType = type;
   $('listPopupTitle').textContent = listTitles[type] || type;
   $('listAddInput').value = '';
+  const addRow = $('listAddInput').closest('.list-add-row');
+  if (addRow) addRow.style.display = type === 'brand' ? 'none' : '';
   const indukEl = $('listSubBagianInduk');
   if (type === 'subbagian') {
     indukEl.style.display = 'block';
@@ -8797,6 +8834,7 @@ window.bukaList = (type) => {
     renderListBody();
   }
   $('listPopup').classList.add('active');
+  if (type === 'brand') _loadInventoryPayrollModels(true);
 };
 
 window.onPilihBagianInduk = () => {
@@ -8823,6 +8861,10 @@ function getListData() {
 
 function renderListBody() {
   const bodyEl = $('listPopupBody');
+  const brandSourceNote =
+    listType === 'brand'
+      ? '<div style="color:var(--muted);text-align:center;padding:10px;font-size:12px;">Brand dikelola di Inventory → Master → Brand. Daftar ini hanya untuk melihat.</div>'
+      : '';
   if (listType === 'subbagian' && !$('listSubBagianInduk').value) {
     bodyEl.innerHTML =
       '<div style="color:var(--muted);text-align:center;padding:20px 16px;font-size:13px;">Pilih Bagian Induk terlebih dahulu</div>';
@@ -8831,18 +8873,25 @@ function renderListBody() {
   const items = getListData();
   if (!items.length) {
     bodyEl.innerHTML =
+      brandSourceNote +
       '<div style="color:var(--muted);text-align:center;padding:16px;font-size:13px">Belum ada data</div>';
     return;
   }
-  bodyEl.innerHTML = items
-    .map(
-      (item, i) =>
-        `<div class="list-item"><span class="list-item-name">${item}</span><button class="list-item-del" onclick="hapusListItem(${i})">Hapus</button></div>`,
-    )
-    .join('');
+  bodyEl.innerHTML =
+    brandSourceNote +
+    items
+      .map(
+        (item, i) =>
+          `<div class="list-item"><span class="list-item-name">${item}</span>${listType === 'brand' ? '' : `<button class="list-item-del" onclick="hapusListItem(${i})">Hapus</button>`}</div>`,
+      )
+      .join('');
 }
 
 window.hapusListItem = async (idx) => {
+  if (listType === 'brand') {
+    showToast('Brand hanya dapat dikelola di Inventory → Master → Brand.');
+    return;
+  }
   const value = getListData()[idx];
   if (!value) return;
   showLoading('Menghapus...');
@@ -8858,6 +8907,10 @@ window.hapusListItem = async (idx) => {
 };
 
 window.tambahListItem = async () => {
+  if (listType === 'brand') {
+    showToast('Brand hanya dapat dikelola di Inventory → Master → Brand.');
+    return;
+  }
   const val = $('listAddInput').value.trim().toUpperCase();
   if (!val) {
     showToast('⚠ Isi nama terlebih dahulu!');
@@ -12047,6 +12100,7 @@ document.getElementById('pwaSkipBtn')?.addEventListener('click', () => {
   }, 12000);
   _initWeeklyReset();
   _loadTambahanFromSession();
+  _loadInventoryPayrollModels();
   initMasterListener();
   initDataListeners();
   history.replaceState({ page: 'home' }, '');
