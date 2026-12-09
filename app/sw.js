@@ -1,11 +1,12 @@
-const CACHE_NAME = 'radja-owner-v8.4';
+const CACHE_NAME = 'radja-owner-v8.5';
 const APP_SHELL = [
   './',
   './index.html',
   './manifest.json',
   './icon-192.png',
   './icon-512.png',
-  './radja-kids-bg.webp',
+  './workspace-industrial.webp',
+  '../payroll/LOGORD2.png',
 ];
 
 self.addEventListener('install', (event) => {
@@ -34,7 +35,7 @@ self.addEventListener('fetch', (event) => {
   const requestUrl = new URL(event.request.url);
   if (requestUrl.origin !== self.location.origin) return;
 
-  if (requestUrl.pathname.endsWith('/radja-kids-bg.webp')) {
+  if (requestUrl.pathname.endsWith('/workspace-industrial.webp')) {
     const cachedResponse = caches.match(event.request);
     const networkResponse = fetch(new Request(event.request, { cache: 'no-store' })).then(
       (response) => {
