@@ -767,7 +767,14 @@
     :root { --bg: #06142B; }
     html { background: #06142B !important; }
     body { background: #06142B !important; }
-    body::before { background: #06142B !important; background-image: none !important; }
+    body::before {
+      background-color: #06142B !important;
+      background-image: linear-gradient(180deg, rgba(3,22,49,.52) 0%, rgba(3,22,49,.72) 55%, rgba(6,20,43,1) 100%), url('./factory-background.jpg') !important;
+      background-position: center top; background-size: cover; background-repeat: no-repeat;
+      height: min(430px, 48vh) !important; bottom: auto !important;
+      -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 58%, transparent 100%);
+      mask-image: linear-gradient(to bottom, #000 0%, #000 58%, transparent 100%);
+    }
   </style>
 
   <style id="main-menu-card-theme">
