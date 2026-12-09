@@ -3643,10 +3643,10 @@ function _refreshHrgModelSelects() {
 }
 
 function _newHrgRowHtml() {
-  return `<div class="hrg-row" style="display:grid;grid-template-columns:1fr 1fr auto;gap:8px;align-items:center;margin-bottom:8px;">
-        <select class="hrg-model-select" onchange="cekSimpanHargaBaru()" style="padding:11px 12px;border:1.5px solid var(--muted);border-radius:12px;background:var(--card2);font-size:13px;font-family:inherit;color:var(--text);outline:none;width:100%;"><option value="">Pilih model inventory...</option></select>
-        <input type="number" class="hrg-harga-inp" placeholder="Harga (Rp)" inputmode="numeric" oninput="cekSimpanHargaBaru()" style="padding:11px 12px;border:1.5px solid var(--muted);border-radius:12px;background:var(--card2);font-size:13px;font-family:inherit;color:var(--text);outline:none;width:100%;">
-        <button onclick="hapusHrgRow(this)" style="width:36px;height:36px;border-radius:10px;border:1.5px solid var(--muted);background:var(--card2);color:var(--muted);font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;"><i class="fa-solid fa-xmark"></i></button>
+  return `<div class="hrg-row">
+        <select class="hrg-model-select" aria-label="Model Inventory" onchange="cekSimpanHargaBaru()"><option value="">Pilih model inventory...</option></select>
+        <input type="number" class="hrg-harga-inp" aria-label="Tarif upah dalam rupiah" placeholder="Tarif upah (Rp)" inputmode="numeric" oninput="cekSimpanHargaBaru()">
+        <button class="hrg-row-remove" aria-label="Hapus model" onclick="hapusHrgRow(this)"><i class="fa-solid fa-xmark"></i></button>
       </div>`;
 }
 
