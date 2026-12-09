@@ -3326,6 +3326,51 @@
   <style id="summary-icon-fallback">
     .sc-icon svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.9; }
   </style>
+
+  <style id="main-menu-card-theme">
+    :root {
+      --menu-blue: #42A5FF;
+      --menu-orange: #FFB11A;
+      --menu-green: #45D58B;
+      --menu-red: #EF4444;
+      --menu-panel: linear-gradient(112deg, rgba(13,48,91,.98), rgba(8,36,74,.96) 58%, rgba(6,31,66,.98));
+    }
+    .home-header { background: linear-gradient(145deg, rgba(3,20,46,.98), rgba(9,39,80,.96)) !important; border-bottom: 1px solid rgba(69,213,139,.42); }
+    .brand-icon { background: var(--menu-green) !important; color: #06251a !important; box-shadow: 0 8px 20px rgba(69,213,139,.26); }
+    .summary-card {
+      position: relative; overflow: hidden;
+      background: var(--menu-panel) !important;
+      border: 1px solid rgba(223,234,248,.2) !important;
+      border-left: 4px solid var(--menu-blue) !important;
+      border-radius: 24px !important;
+      box-shadow: 0 10px 26px rgba(0,8,24,.28), inset 0 1px rgba(255,255,255,.08) !important;
+    }
+    .summary-card.green-card { border-left-color: var(--menu-green) !important; }
+    .summary-card.blue-card .sc-icon { background: var(--menu-blue) !important; color: #071a36 !important; box-shadow: 0 8px 18px rgba(66,165,255,.22); }
+    .summary-card.green-card .sc-icon { background: var(--menu-green) !important; color: #06251a !important; box-shadow: 0 8px 18px rgba(69,213,139,.22); }
+    .sc-icon svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.9; }
+    .summary-card .sc-val { color: #f7f9ff !important; }
+    .summary-card .sc-label { color: #d7e5f5 !important; }
+    .menu-card {
+      background: var(--menu-panel) !important;
+      border: 1px solid rgba(223,234,248,.2) !important;
+      border-left: 4px solid var(--menu-blue) !important;
+      border-radius: 24px !important;
+      box-shadow: 0 10px 26px rgba(0,8,24,.28), inset 0 1px rgba(255,255,255,.08) !important;
+    }
+    .menu-card.card-input { border-left-color: var(--menu-blue) !important; }
+    .menu-card.card-pinjaman { border-left-color: var(--menu-red) !important; }
+    .menu-card.card-bayar { border-left-color: var(--menu-green) !important; }
+    .menu-card.card-rekap { border-left-color: var(--menu-orange) !important; }
+    .menu-card.card-input .m-icon, .menu-card.card-input .m-arrow { background: rgba(66,165,255,.18) !important; color: var(--menu-blue) !important; }
+    .menu-card.card-pinjaman .m-icon, .menu-card.card-pinjaman .m-arrow { background: rgba(239,68,68,.16) !important; color: #ff8c9a !important; }
+    .menu-card.card-bayar .m-icon, .menu-card.card-bayar .m-arrow { background: rgba(69,213,139,.16) !important; color: var(--menu-green) !important; }
+    .menu-card.card-rekap .m-icon, .menu-card.card-rekap .m-arrow { background: rgba(255,177,26,.16) !important; color: var(--menu-orange) !important; }
+    .menu-card.card-input .m-label, .menu-card.card-input .m-watermark { color: var(--menu-blue) !important; }
+    .menu-card.card-pinjaman .m-label, .menu-card.card-pinjaman .m-watermark { color: #ff8c9a !important; }
+    .menu-card.card-bayar .m-label, .menu-card.card-bayar .m-watermark { color: var(--menu-green) !important; }
+    .menu-card.card-rekap .m-label, .menu-card.card-rekap .m-watermark { color: var(--menu-orange) !important; }
+  </style>
 </head>
 <body>
     <style>
