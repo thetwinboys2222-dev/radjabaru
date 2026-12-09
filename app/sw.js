@@ -1,4 +1,4 @@
-const CACHE_NAME = 'radja-owner-v8.7';
+const CACHE_NAME = 'radja-owner-v8.8';
 const APP_SHELL = [
   './',
   './index.html',
@@ -16,12 +16,23 @@ self.addEventListener('install', (event) => {
 
 self.addEventListener('activate', (event) => {
   event.waitUntil(
-    caches
-      .keys()
-      .then((keys) =>
-        Promise.all(keys.filter((key) => key !== CACHE_NAME).map((key) => caches.delete(key))),
-      )
-      .then(() => self.clients.claim()),
+    caches.keys().then((keys) => {
+      const hasPreviousOwnerCache = keys.some(
+        (key) => key !== CACHE_NAME && key.startsWith('radja-owner-v'),
+      );
+      return Promise.all(keys.filter((key) => key !== CACHE_NAME).map((key) => caches.delete(key)))
+        .then(() => self.clients.claim())
+        .then(async () => {
+          if (!hasPreviousOwnerCache) return;
+          const scopePath = new URL(self.registration.scope).pathname;
+          const windows = await self.clients.matchAll({ type: 'window' });
+          await Promise.all(
+            windows
+              .filter((client) => new URL(client.url).pathname.startsWith(scopePath))
+              .map((client) => client.navigate(client.url)),
+          );
+        });
+    }),
   );
 });
 
