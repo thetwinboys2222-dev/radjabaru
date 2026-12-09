@@ -518,6 +518,7 @@
   .qty-limit-hint.show{display:block}
   .qty-trigger{opacity:.5}
   .qty-trigger.qty-invalid .f-input{background:#fff0ed!important;border-color:#c84a34!important;color:#b54727!important;box-shadow:0 0 0 3px rgba(200,74,52,.14)!important}
+  .production-stage-note{margin:0 0 12px;padding:10px 12px;border:1px solid rgba(66,165,255,.24);border-radius:12px;background:rgba(66,165,255,.08);color:var(--muted);font-size:10.5px;line-height:1.45;font-weight:700}.production-stage-note::before{content:'\f05a';font-family:'Font Awesome 6 Free';font-weight:900;margin-right:6px;color:var(--primary3)}
   .linked-return-note{font-size:10px;color:#8b6b52;line-height:1.4;margin-top:7px}
   .linked-total-hint{display:none;font-size:10px;font-weight:800;line-height:1.4;margin-top:8px;color:#607180}
   .linked-total-hint.show{display:block}
@@ -982,10 +983,12 @@
         </div>
       </div>
       <div id="produksiLinkedDetails" style="display:none;">
+        <div class="production-stage-note">Warna mengikuti batch Cutting. Isi hasil baik dan retur/cacat dari pekerjaan ini.</div>
         <div class="field-row2 field-group" id="prod_linked_qty_fields">
-          <div><label class="card-label" for="prod_linked_baik">Hasil pekerjaan</label><input class="f-input" id="prod_linked_baik" type="number" min="0" placeholder="0" data-inline-input="this.value=this.value.replace(/\D/g,&#x27;&#x27;);_syncLinkedReturnFromGood();_updateProductionTotal()" data-inline-keydown="if([&#x27;e&#x27;,&#x27;E&#x27;,&#x27;+&#x27;,&#x27;-&#x27;,&#x27;.&#x27;,&#x27;,&#x27;].includes(event.key))event.preventDefault()"></div>
-          <div><label class="card-label" for="prod_linked_retur">Sisa pekerjaan <span style="color:#607180">(otomatis)</span></label><input class="f-input" id="prod_linked_retur" type="number" min="0" placeholder="0" readonly data-inline-keydown="event.preventDefault()"></div>
+          <div><label class="card-label" for="prod_linked_baik">Hasil baik</label><input class="f-input" id="prod_linked_baik" type="number" min="0" placeholder="0" data-inline-input="this.value=this.value.replace(/\D/g,&#x27;&#x27;);_updateProductionTotal()" data-inline-keydown="if([&#x27;e&#x27;,&#x27;E&#x27;,&#x27;+&#x27;,&#x27;-&#x27;,&#x27;.&#x27;,&#x27;,&#x27;].includes(event.key))event.preventDefault()"></div>
+          <div><label class="card-label" for="prod_linked_retur">Retur / cacat</label><input class="f-input" id="prod_linked_retur" type="number" min="0" placeholder="0" data-inline-input="this.value=this.value.replace(/\D/g,&#x27;&#x27;);_updateProductionTotal()" data-inline-keydown="if([&#x27;e&#x27;,&#x27;E&#x27;,&#x27;+&#x27;,&#x27;-&#x27;,&#x27;.&#x27;,&#x27;,&#x27;].includes(event.key))event.preventDefault()"></div>
         </div>
+        <div class="field-group"><label class="card-label" for="prod_linked_retur_reason">Alasan retur / cacat</label><input class="f-input" id="prod_linked_retur_reason" placeholder="wajib jika ada retur"></div>
         <div id="prod_linked_total_hint" class="linked-total-hint" aria-live="polite"></div>
       </div>
       <div class="field-group" id="p_payroll_qty_field">
@@ -1012,7 +1015,7 @@
         <div class="field-group"><label class="card-label">Sumber pekerjaan</label><select class="f-input" id="prod_source" data-inline-change="onProductionSourceChange()"><option value="cutting">Dari Cutting</option><option value="maklun">Maklun / Non-Cutting</option></select></div>
         <div id="prodJahitCuttingFields">
         <div class="field-group"><label class="card-label">Batch Cutting</label><select class="f-input" id="prod_batch_jahit" data-inline-change="onProductionJahitBatchChange()" aria-hidden="true" tabindex="-1" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;"><option value="">-- pilih batch --</option></select><button type="button" class="batch-picker-trigger" id="prod_batch_jahit_trigger" data-inline-click="openProductionBatchPicker(&#x27;jahit&#x27;)" disabled aria-haspopup="dialog" aria-controls="batchPickerOverlay"><span class="batch-picker-trigger-icon"><i class="fa-solid fa-scissors"></i></span><span class="batch-picker-trigger-copy"><span class="batch-picker-trigger-title">Pilih batch Cutting</span><span class="batch-picker-trigger-sub">Tentukan batch untuk proses Jahit</span></span><i class="fa-solid fa-chevron-right batch-picker-trigger-chevron"></i></button></div>
-        <div class="field-row2 field-group"><div><label class="card-label">Hasil jahit</label><input class="f-input" id="prod_jahit_baik" data-inline-input="this.value=this.value.replace(/\D/g,&#x27;&#x27;);_syncJahitRemainingFromGood();_updateProductionTotal()" data-inline-keydown="if([&#x27;e&#x27;,&#x27;E&#x27;,&#x27;+&#x27;,&#x27;-&#x27;,&#x27;.&#x27;,&#x27;,&#x27;].includes(event.key))event.preventDefault()" type="number" min="0" placeholder="0"></div><div><label class="card-label" for="prod_jahit_retur">Sisa pekerjaan <span style="color:#607180">(otomatis)</span></label><input class="f-input" id="prod_jahit_retur" type="number" min="0" placeholder="0" readonly data-inline-keydown="event.preventDefault()"></div></div>
+        <div class="field-row2 field-group"><div><label class="card-label">Hasil jahit</label><input class="f-input" id="prod_jahit_baik" data-inline-input="this.value=this.value.replace(/\D/g,&#x27;&#x27;);_syncJahitRemainingFromGood();_updateProductionTotal()" data-inline-keydown="if([&#x27;e&#x27;,&#x27;E&#x27;,&#x27;+&#x27;,&#x27;-&#x27;,&#x27;.&#x27;,&#x27;,&#x27;].includes(event.key))event.preventDefault()" type="number" min="0" placeholder="0"></div><div><label class="card-label" for="prod_jahit_retur">Retur / cacat</label><input class="f-input" id="prod_jahit_retur" type="number" min="0" placeholder="0" data-inline-input="this.value=this.value.replace(/\D/g,'');_updateProductionTotal()" data-inline-keydown="if(['e','E','+','-','.',','].includes(event.key))event.preventDefault()"></div></div>
         <div class="field-group"><label class="card-label">Keterangan pekerjaan</label><input class="f-input" id="prod_jahit_ket" placeholder="opsional"></div>
         </div>
         <div id="prodMaklunFields" style="display:none;">
@@ -1301,7 +1304,30 @@ const PROD_SIZES = ['XS', 'S', 'M', 'L', 'XL', 'XXL'];
 let _prodModels = [];
 let _prodBatches = [];
 let _prodBatchUsage = new Map();
-const LINKED_PRODUCTION_SECTIONS = ['overdek', 'obras', 'sablon', 'bordir', 'finishing'];
+let _prodBatchGood = new Map();
+const LINKED_PRODUCTION_SECTIONS = [
+  'overdek',
+  'obras',
+  'sablon',
+  'bordir',
+  'finishing',
+  'bb',
+  'buang benang',
+  'steam',
+  'aksesoris',
+  'aksesori',
+];
+const PRIMARY_PRODUCTION_STAGES = ['jahit', 'overdek', 'obras'];
+const SECONDARY_PRODUCTION_STAGES = [
+  'bb',
+  'buang benang',
+  'steam',
+  'aksesoris',
+  'aksesori',
+  'sablon',
+  'bordir',
+  'finishing',
+];
 function _prodStageKey(value) {
   const parts = String(value || '')
     .toLowerCase()
@@ -1317,16 +1343,34 @@ function _prodStageKey(value) {
 function _currentLinkedStage() {
   return _prodStageKey((MASTER.pegawaiData[$('p_nama')?.value] || {}).bagian || '');
 }
-function _linkedBatchUsed(batchId) {
-  // linked_used adalah counter legacy global dan tidak boleh dipakai untuk
-  // membatasi Obras berdasarkan pekerjaan Overdek (atau sebaliknya).
-  const stage = _currentLinkedStage();
+function _stageIsSecondary(stage) {
+  return SECONDARY_PRODUCTION_STAGES.includes(String(stage || '').toLowerCase());
+}
+function _linkedBatchUsed(batchId, stage) {
   return Number(_prodBatchUsage.get(`${String(batchId)}|${stage}`) || 0);
 }
+function _linkedBatchGood(batchId, stage) {
+  return Number(_prodBatchGood.get(`${String(batchId)}|${stage}`) || 0);
+}
+function _batchForwardQty(batch) {
+  if (!batch) return 0;
+  const id = String(batch.id);
+  const primary = PRIMARY_PRODUCTION_STAGES.map((stage) =>
+    stage === 'jahit' ? Math.max(0, Number(batch.jahit_baik || 0)) : _linkedBatchGood(id, stage),
+  ).filter((qty) => qty > 0);
+  const secondary = SECONDARY_PRODUCTION_STAGES.map((stage) => _linkedBatchGood(id, stage)).filter(
+    (qty) => qty > 0,
+  );
+  const source = secondary.length ? secondary : primary;
+  return source.length ? Math.min(...source) : Number(batch.cutting_total || 0);
+}
 function _linkedBatchRemaining(batch) {
-  return batch
-    ? Math.max(0, Number(batch.cutting_total || 0) - _linkedBatchUsed(batch.id, batch))
-    : 0;
+  if (!batch) return 0;
+  const stage = _currentLinkedStage();
+  const available = _stageIsSecondary(stage)
+    ? _batchForwardQty(batch)
+    : Number(batch.cutting_total || 0);
+  return Math.max(0, available - _linkedBatchUsed(batch.id, stage));
 }
 function _prodRole() {
   const bagian = String((MASTER.pegawaiData[$('p_nama')?.value] || {}).bagian || '').toLowerCase();
@@ -1950,6 +1994,7 @@ async function _loadProductionBatches() {
   try {
     const payrollRows = await sbGetAllRows(COL.input);
     _prodBatchUsage = new Map();
+    _prodBatchGood = new Map();
     (payrollRows || []).forEach((row) => {
       const d = row.data || {};
       if (String(d.production_stage || '').toLowerCase() !== 'linked') return;
@@ -1963,11 +2008,14 @@ async function _loadProductionBatches() {
       if (id && stage) {
         const key = `${id}|${stage}`;
         _prodBatchUsage.set(key, (_prodBatchUsage.get(key) || 0) + usedQty);
+        const goodQty = Math.max(0, Number(d.production_good_qty || 0));
+        _prodBatchGood.set(key, (_prodBatchGood.get(key) || 0) + goodQty);
       }
     });
   } catch (e) {
     console.warn('Pemakaian batch belum termuat:', e);
     _prodBatchUsage = new Map();
+    _prodBatchGood = new Map();
   }
   ['prod_batch_jahit', 'prod_batch_packing', 'prod_batch_linked'].forEach((id) => {
     const el = $(id);
@@ -2042,32 +2090,23 @@ window._syncLinkedReturnFromGood = () => {
   const batchId = Number($('prod_batch_linked')?.value || 0);
   const batch = _prodBatches.find((b) => Number(b.id) === batchId);
   const good = Math.max(0, Number($('prod_linked_baik')?.value || 0));
-  const retur = $('prod_linked_retur');
-  if (!retur) return;
-  if (!batchId || !batch) {
-    retur.value = '';
-    window._toggleLinkedReturReason();
-    return;
-  }
-  const available = _linkedBatchRemaining(batch);
-  retur.value = String(Math.max(0, available - good));
+  const retur = Math.max(0, Number($('prod_linked_retur')?.value || 0));
+  const reason = $('prod_linked_retur_reason');
+  const available = batch ? _linkedBatchRemaining(batch) : 0;
+  const total = good + retur;
+  const hint = $('prod_linked_total_hint');
+  if (hint)
+    hint.textContent = batch
+      ? `Batas bagian ini ${fmt(available)} pcs · terpakai ${fmt(total)} pcs · diteruskan ${fmt(good)} pcs`
+      : '';
+  if (reason) reason.required = retur > 0;
   window._toggleLinkedReturReason();
 };
 window._syncJahitRemainingFromGood = () => {
   if (_prodRole() !== 'jahit') return;
-  const batchId = Number($('prod_batch_jahit')?.value || 0);
-  const batch = _prodBatches.find((b) => Number(b.id) === batchId);
-  const good = Math.max(0, Number($('prod_jahit_baik')?.value || 0));
-  const sisa = $('prod_jahit_retur');
-  if (!sisa) return;
-  if (!batchId || !batch) {
-    sisa.value = '';
-    return;
-  }
-  const used =
-    Math.max(0, Number(batch.jahit_baik || 0)) + Math.max(0, Number(batch.jahit_retur || 0));
-  const available = Math.max(0, Number(batch.cutting_total || 0) - used);
-  sisa.value = String(Math.max(0, available - good));
+  // Retur/cacat sekarang diisi manual. Batas hasil baik + retur divalidasi
+  // kembali di server saat penyimpanan.
+  _updateProductionTotal();
 };
 window.onProductionBatchLinkedChange = () => {
   const id = Number($('prod_batch_linked')?.value || 0),
@@ -2315,8 +2354,12 @@ async function _saveProductionData(nama, bagian) {
   if (role === 'linked') {
     const batchId = Number($('prod_batch_linked')?.value || 0);
     const baik = Math.max(0, Number($('prod_linked_baik')?.value || 0));
-    const qty = baik;
+    const retur = Math.max(0, Number($('prod_linked_retur')?.value || 0));
+    const qty = baik + retur;
+    const returReason = String($('prod_linked_retur_reason')?.value || '').trim();
     if (!batchId) throw new Error('Pilih batch Cutting terlebih dahulu.');
+    if (baik < 1 && retur < 1) throw new Error('Isi hasil baik atau retur terlebih dahulu.');
+    if (retur > 0 && !returReason) throw new Error('Alasan retur/cacat wajib diisi.');
     const { data: batch, error: be } = await invSb
       .from('produksi_batch')
       .select('id,batch_code,brand,model,cutting_total')
@@ -2326,7 +2369,9 @@ async function _saveProductionData(nama, bagian) {
     const available = _linkedBatchRemaining(batch);
     if (qty < 1) throw new Error('Isi hasil pekerjaan terlebih dahulu.');
     if (qty > available) throw new Error(`Qty melebihi sisa batch. Maksimal ${available} pcs.`);
-    return `✅ ${bagian} tersimpan pada batch ${batch.batch_code}: ${qty} pcs (sisa ${available - qty} pcs)`;
+    if (qty > available)
+      throw new Error(`Total hasil + retur melebihi sisa batch. Maksimal ${available} pcs.`);
+    return `✅ ${bagian} tersimpan pada batch ${batch.batch_code}: ${baik} baik + ${retur} retur (diteruskan ${baik} pcs)`;
   }
   const batchId = Number(
     $(role === 'jahit' ? 'prod_batch_jahit' : 'prod_batch_packing')?.value || 0,
@@ -2342,15 +2387,18 @@ async function _saveProductionData(nama, bagian) {
     const baik = Math.max(0, Number($('prod_jahit_baik').value || 0));
     const sudahDikerjakan =
       Math.max(0, Number(batch.jahit_baik || 0)) + Math.max(0, Number(batch.jahit_retur || 0));
+    const retur = Math.max(0, Number($('prod_jahit_retur').value || 0));
     const sisaBatch = Math.max(0, Number(batch.cutting_total || 0) - sudahDikerjakan);
-    if (baik < 1) throw new Error('Isi hasil jahit terlebih dahulu.');
-    if (baik > sisaBatch)
-      throw new Error(`Hasil melebihi sisa pekerjaan. Maksimal ${sisaBatch} pcs.`);
-    const totalJahit = sudahDikerjakan + baik;
+    if (baik + retur < 1) throw new Error('Isi hasil baik atau retur Jahit terlebih dahulu.');
+    if (baik + retur > sisaBatch)
+      throw new Error(`Hasil baik + retur melebihi sisa pekerjaan. Maksimal ${sisaBatch} pcs.`);
+    if (retur > 0 && !$('prod_jahit_ket').value.trim())
+      throw new Error('Alasan retur/cacat wajib diisi.');
+    const totalJahit = sudahDikerjakan + baik + retur;
     const { error } = await invSb.from('produksi_jahit_log').insert({
       batch_id: batchId,
       qty_baik: baik,
-      qty_retur: 0,
+      qty_retur: retur,
       keterangan: $('prod_jahit_ket').value.trim(),
     });
     if (error) throw error;
@@ -2359,31 +2407,30 @@ async function _saveProductionData(nama, bagian) {
       .update({
         status: totalJahit >= Number(batch.cutting_total || 0) ? 'jahit' : 'cutting',
         jahit_baik: Number(batch.jahit_baik || 0) + baik,
-        jahit_retur: Number(batch.jahit_retur || 0),
+        jahit_retur: Number(batch.jahit_retur || 0) + retur,
         updated_at: new Date().toISOString(),
       })
       .eq('id', batchId);
     if (up) throw up;
-    return `✅ Hasil Jahit tersimpan: ${baik} pcs (sisa ${sisaBatch - baik} pcs).`;
+    return `✅ Hasil Jahit tersimpan: ${baik} baik + ${retur} retur.`;
   }
   const finals = [...document.querySelectorAll('.prod-final-qty')],
     packs = [...document.querySelectorAll('.prod-pack-retur')];
   if (!finals.length) throw new Error('Rincian ukuran belum tersedia.');
   let totalFinal = 0,
-    totalRetur = 0;
+    totalRetur = 0,
+    totalKoreksiStok = 0;
   for (const f of finals) {
     const p = packs.find((x) => x.dataset.size === f.dataset.size),
       baik = Number(f.value || 0),
-      rp = Number(p?.value || 0),
-      rj = Number(f.dataset.jahitRetur || 0),
-      cut = Number(f.dataset.cut || 0);
-    if (baik + rp + rj !== cut)
-      throw new Error(
-        `Ukuran ${f.dataset.size}: final + retur packing + retur jahit harus ${cut} pcs.`,
-      );
+      rp = Number(p?.value || 0);
     totalFinal += baik;
     totalRetur += rp;
+    totalKoreksiStok += Math.max(0, Number(f.dataset.cut || 0) - baik);
   }
+  const upstreamTotal = _batchForwardQty(batch);
+  if (totalFinal + totalRetur !== upstreamTotal)
+    throw new Error(`Total Packing harus ${upstreamTotal} pcs (baik + retur packing).`);
   const now = new Date(),
     { data: ri, error: re } = await invSb
       .from('riwayat_input')
@@ -2391,7 +2438,7 @@ async function _saveProductionData(nama, bagian) {
         mode: 'retur',
         brand: batch.brand,
         model: batch.model,
-        keterangan: `PACKING batch ${batch.batch_code} | retur jahit ${batch.jahit_retur || 0} pcs + retur packing ${totalRetur} pcs | ${$('prod_packing_ket').value.trim()}`,
+        keterangan: `PACKING batch ${batch.batch_code} | koreksi stok ${totalKoreksiStok} pcs | retur packing ${totalRetur} pcs | ${$('prod_packing_ket').value.trim()}`,
         tanggal: now.toLocaleDateString('id-ID'),
         jam: now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }),
       })
@@ -2403,9 +2450,7 @@ async function _saveProductionData(nama, bagian) {
       riwayat_input_id: ri.id,
       warna: batch.warna,
       ukuran: f.dataset.size,
-      qty:
-        Number(f.dataset.jahitRetur || 0) +
-        Number(packs.find((x) => x.dataset.size === f.dataset.size)?.value || 0),
+      qty: Math.max(0, Number(f.dataset.cut || 0) - Number(f.value || 0)),
     }))
     .filter((x) => x.qty > 0);
   if (retItems.length) {
@@ -3393,7 +3438,8 @@ window.simpanData = async () => {
                     0,
                   )
                 : role === 'linked'
-                  ? Number($('prod_linked_baik')?.value || 0)
+                  ? Number($('prod_linked_baik')?.value || 0) +
+                    Number($('prod_linked_retur')?.value || 0)
                   : Number($('p_qty')?.value || 0);
         const tanggalISO = todayISO(),
           tanggal =
@@ -3449,11 +3495,17 @@ window.simpanData = async () => {
             : role === 'linked'
               ? Number($('prod_linked_baik')?.value || 0)
               : 0;
-        // Retur hanya berasal dari proses Packing. Pada linked/Jahit, field
-        // sebelah kanan adalah sisa pekerjaan dan tidak masuk sebagai retur.
-        const productionRejectQty = 0;
+        // Retur produksi dicatat pada tahapnya; pengurangan stok tetap dilakukan satu kali saat Packing.
+        const productionRejectQty =
+          role === 'linked' || role === 'jahit'
+            ? Number($(role === 'linked' ? 'prod_linked_retur' : 'prod_jahit_retur')?.value || 0)
+            : 0;
         const productionRejectReason =
-          role === 'jahit' ? String($('prod_jahit_ket')?.value || '').trim() : '';
+          role === 'linked'
+            ? String($('prod_linked_retur_reason')?.value || '').trim()
+            : role === 'jahit'
+              ? String($('prod_jahit_ket')?.value || '').trim()
+              : '';
         const payrollRow = await sbInsertRow(COL.input, {
           tanggal,
           tanggalISO,
