@@ -494,6 +494,8 @@ let _weekToggleOn = true;
 let _qsNeedsRefresh = false;
 let _qsLastHash = '';
 let _confirmCallback = null;
+const PAYROLL_LOADING_MIN_MS = 2000;
+const PAYROLL_LOADING_STARTED_AT = performance.now();
 
 // ===== HELPERS =====
 const $ = (id) => document.getElementById(id);
@@ -501,7 +503,21 @@ const showLoading = (t) => {
   $('loadingText').textContent = t || 'Memuat...';
   $('loadingOverlay').classList.add('active');
 };
-const hideLoading = () => $('loadingOverlay').classList.remove('active');
+let _payrollInitialLoading = true;
+const hideLoading = () => {
+  const overlay = $('loadingOverlay');
+  if (!overlay) return;
+  if (!_payrollInitialLoading) {
+    overlay.classList.remove('active');
+    return;
+  }
+  _payrollInitialLoading = false;
+  const remaining = Math.max(
+    0,
+    PAYROLL_LOADING_MIN_MS - (performance.now() - PAYROLL_LOADING_STARTED_AT),
+  );
+  setTimeout(() => overlay.classList.remove('active'), remaining);
+};
 const showToast = (msg, dur = 3000) => {
   const t = $('toast');
   t.textContent = msg;

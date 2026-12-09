@@ -55,11 +55,27 @@ const DEVICE_ID = _getDeviceId();
 
 const $ = (id) => document.getElementById(id);
 const fmt = (n) => Number(n || 0).toLocaleString('id-ID');
+const PEGAWAI_LOADING_MIN_MS = 2000;
+const PEGAWAI_LOADING_STARTED_AT = performance.now();
 const showLoading = (t) => {
   $('loadingText').textContent = t || 'MEMUAT DATA...';
   $('loadingOverlay').classList.add('active');
 };
-const hideLoading = () => $('loadingOverlay').classList.remove('active');
+let _pegawaiInitialLoading = true;
+const hideLoading = () => {
+  const overlay = $('loadingOverlay');
+  if (!overlay) return;
+  if (!_pegawaiInitialLoading) {
+    overlay.classList.remove('active');
+    return;
+  }
+  _pegawaiInitialLoading = false;
+  const remaining = Math.max(
+    0,
+    PEGAWAI_LOADING_MIN_MS - (performance.now() - PEGAWAI_LOADING_STARTED_AT),
+  );
+  setTimeout(() => overlay.classList.remove('active'), remaining);
+};
 const showToast = (msg, dur = 3000) => {
   const t = $('toast');
   if (!t) return;
