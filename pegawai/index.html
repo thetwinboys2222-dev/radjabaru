@@ -829,6 +829,9 @@
     .batch-picker-trigger-icon { background: rgba(255,177,26,.16) !important; color: var(--menu-orange) !important; }
     .batch-picker-trigger-icon svg { width: 19px; height: 19px; display: block; stroke: currentColor; }
     .batch-picker-trigger-chevron { width: 16px; height: 16px; display: block; color: var(--menu-orange) !important; stroke: currentColor; }
+    .batch-picker-head-icon svg { width: 21px; height: 21px; display: block; stroke: currentColor; }
+    .batch-picker-close svg { width: 16px; height: 16px; display: block; margin: auto; stroke: currentColor; }
+    .batch-picker-empty svg { width: 24px; height: 24px; display: block; margin: 0 auto 8px; stroke: currentColor; }
     #prod_linked_batch_field, #prod_jahit_batch_field, #prod_packing_batch_field { margin-top: 20px !important; }
     .btn-simpan.active { background: linear-gradient(135deg, #45D58B, #1EAA6A) !important; color: #06251a !important; box-shadow: 0 8px 20px rgba(69,213,139,.24) !important; }
     .ringkasan-cancel-btn { background: rgba(239,68,68,.16) !important; color: #ff8c9a !important; }
@@ -1122,9 +1125,9 @@
 <div class="popup" id="batchPickerOverlay" role="dialog" aria-modal="true" aria-labelledby="batchPickerTitle" data-inline-click="if(event.target===this)closeProductionBatchPicker()">
   <div class="popup-sheet batch-picker-sheet">
     <div class="batch-picker-head">
-      <div class="batch-picker-head-icon"><i class="fa-solid fa-scissors"></i></div>
+      <div class="batch-picker-head-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="6" r="2"></circle><circle cx="6" cy="18" r="2"></circle><path d="M8 8l11 11"></path><path d="M8 16L19 5"></path></svg></div>
       <div class="batch-picker-head-copy"><div class="batch-picker-head-title" id="batchPickerTitle">Pilih batch Cutting</div><div class="batch-picker-head-sub" id="batchPickerSubtitle">Pilih sumber pekerjaan yang sesuai</div></div>
-      <button type="button" class="batch-picker-close" data-inline-click="closeProductionBatchPicker()" aria-label="Tutup pilihan batch"><i class="fa-solid fa-xmark"></i></button>
+      <button type="button" class="batch-picker-close" data-inline-click="closeProductionBatchPicker()" aria-label="Tutup pilihan batch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12"></path><path d="M18 6L6 18"></path></svg></button>
     </div>
     <div class="batch-picker-list" id="batchPickerList"></div>
   </div>
@@ -1604,7 +1607,7 @@ function _renderProductionBatchPicker() {
       : 'Tidak ada batch dengan sisa pekerjaan';
   if (!available.length) {
     list.innerHTML =
-      '<div class="batch-picker-empty"><i class="fa-solid fa-box-open" style="font-size:22px;display:block;margin-bottom:8px;"></i>Belum ada batch Cutting yang tersedia.</div>';
+      '<div class="batch-picker-empty"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 7 9-4 9 4-9 4-9-4Z"></path><path d="M3 7v10l9 4 9-4V7"></path><path d="M12 11v10"></path></svg>Belum ada batch Cutting yang tersedia.</div>';
     return;
   }
   const selected = String(
