@@ -210,7 +210,7 @@ ui/
 - [x] Maintenance data korup dan toggle riwayat transaksi lama memakai event delegation.
 - [x] Aksi foto/hapus riwayat beban, input masuk, dan retur memakai event delegation.
 - [x] Kontrol pagination riwayat memakai event delegation dengan action map terbatas.
-- [x] Popup pesanan, lightbox foto, dan PIN laba memakai event delegation.
+- [x] Popup pesanan dan lightbox foto memakai event delegation.
 - [x] Kontrol pembayaran sebagian dan pelunasan terpilih memakai event delegation.
 - [x] Penghapusan item pesanan dan koreksi stok dinamis memakai event delegation.
 - [x] Kontrol naik/turun quantity pada edit transaksi memakai event delegation.

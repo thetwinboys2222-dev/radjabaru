@@ -5,9 +5,8 @@
     <meta charset="UTF-8">
     <style>:root{
 --rp-card-bg:rgba(10,28,56,.85);--rp-card-border:rgba(118,153,201,.22);--rp-card-radius:14px;--rp-card-lunas-bg:rgba(34,197,94,.07);--rp-card-lunas-border:rgba(34,197,94,.40);--rp-card-kredit-bg:rgba(255,140,0,.08);--rp-card-kredit-border:rgba(255,140,0,.42);--rp-card-retur-bg:rgba(239,68,68,.07);--rp-card-retur-border:rgba(239,68,68,.40);}
-.rp-card,.rp-card-lunas,.rp-card-kredit,.rp-card-retur{border-radius:var(--rp-card-radius);overflow:hidden;}.rp-card{background:var(--rp-card-bg);border:1.5px solid var(--rp-card-border);transition:border-color .15s ease;}.rp-card-lunas{background:var(--rp-card-lunas-bg);border:1.5px solid var(--rp-card-lunas-border);}.rp-card-kredit{background:var(--rp-card-kredit-bg);border:1.5px solid var(--rp-card-kredit-border);}.rp-card-retur{background:var(--rp-card-retur-bg);border:1.5px solid var(--rp-card-retur-border);}.rp-card-head{padding:10px 12px;display:flex;align-items:center;justify-content:space-between;gap:8px;}.rp-card-body{padding:10px 12px;border-top:1px solid rgba(118,153,201,.14);}.rp-trx-detail-wrap{margin-top:2px;border:1px solid rgba(118,153,201,.22);border-radius:10px;overflow:hidden;background:rgba(6,20,43,.52);}.rp-trx-detail-table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:9px;}.rp-trx-detail-table th{padding:6px 5px;background:rgba(118,153,201,.14);color:#b9c8dc;text-align:center;font-size:8px;font-weight:900;letter-spacing:.25px;white-space:nowrap;}.rp-trx-detail-table th:nth-child(1){text-align:left;}.rp-trx-detail-table td{padding:6px 5px;color:#f4f7fb;border-top:1px solid rgba(118,153,201,.12);vertical-align:middle;overflow:hidden;text-align:center;}.rp-trx-detail-table td:nth-child(1){text-align:left;}.rp-trx-detail-table th:nth-child(1){width:29%;}.rp-trx-detail-table th:nth-child(2){width:18%;}.rp-trx-detail-table th:nth-child(3){width:12%;}.rp-trx-detail-table th:nth-child(4){width:10%;}.rp-trx-detail-table th:nth-child(5){width:15%;}.rp-trx-detail-table th:nth-child(6){width:16%;}.rp-trx-detail-table .rp-trx-product{display:block;font-weight:900;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;}.rp-trx-detail-table .rp-trx-brand{display:block;color:#ffad2f;font-size:7.5px;font-weight:900;text-transform:uppercase;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;}.rp-trx-detail-table .rp-trx-num{text-align:center;white-space:nowrap;font-variant-numeric:tabular-nums;}.rp-trx-detail-total{display:flex;justify-content:flex-end;gap:9px;padding:7px 6px;border-top:1px solid rgba(255,140,0,.35);background:rgba(255,140,0,.09);color:#f4f7fb;font-size:9px;}.rp-trx-detail-total b{color:#ffad2f;}.rp-pin-dots{display:flex;align-items:center;justify-content:center;gap:16px;margin:4px 0 6px;}.rp-pin-dot{width:16px;height:16px;border-radius:50%;border:2px solid rgba(118,153,201,.55);background:transparent;transition:background-color .12s ease,border-color .12s ease,transform .12s ease;}.rp-pin-dot.filled{background:#ff8c00;border-color:#ff8c00;transform:scale(1.08);}.rp-pin-dots.shake{animation:rpPinShake .38s ease;}.rp-pin-dots.shake .rp-pin-dot{border-color:#ef4444;}@keyframes rpPinShake{
-10%,90%{transform:translateX(-1px);}20%,80%{transform:translateX(2px);}30%,50%,70%{transform:translateX(-6px);}40%,60%{transform:translateX(6px);}}
-.rp-pin-keypad{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:8px;}.rp-pin-key{aspect-ratio:1/1;border-radius:50%;border:1.5px solid rgba(118,153,201,.28);background:#0A1C38;color:#fff;font-family:Montserrat,sans-serif;font-weight:800;font-size:18px;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:background-color .12s ease,transform .08s ease;user-select:none;}.rp-pin-key:active{transform:scale(.92);background:#133a66;}.rp-pin-key.rp-pin-key-ghost{background:transparent;border:none;box-shadow:none;cursor:default;}.rp-pin-key.rp-pin-key-action{color:#ff8c00;font-size:16px;}@media screen {
+.rp-card,.rp-card-lunas,.rp-card-kredit,.rp-card-retur{border-radius:var(--rp-card-radius);overflow:hidden;}.rp-card{background:var(--rp-card-bg);border:1.5px solid var(--rp-card-border);transition:border-color .15s ease;}.rp-card-lunas{background:var(--rp-card-lunas-bg);border:1.5px solid var(--rp-card-lunas-border);}.rp-card-kredit{background:var(--rp-card-kredit-bg);border:1.5px solid var(--rp-card-kredit-border);}.rp-card-retur{background:var(--rp-card-retur-bg);border:1.5px solid var(--rp-card-retur-border);}.rp-card-head{padding:10px 12px;display:flex;align-items:center;justify-content:space-between;gap:8px;}.rp-card-body{padding:10px 12px;border-top:1px solid rgba(118,153,201,.14);}.rp-trx-detail-wrap{margin-top:2px;border:1px solid rgba(118,153,201,.22);border-radius:10px;overflow:hidden;background:rgba(6,20,43,.52);}.rp-trx-detail-table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:9px;}.rp-trx-detail-table th{padding:6px 5px;background:rgba(118,153,201,.14);color:#b9c8dc;text-align:center;font-size:8px;font-weight:900;letter-spacing:.25px;white-space:nowrap;}.rp-trx-detail-table th:nth-child(1){text-align:left;}.rp-trx-detail-table td{padding:6px 5px;color:#f4f7fb;border-top:1px solid rgba(118,153,201,.12);vertical-align:middle;overflow:hidden;text-align:center;}.rp-trx-detail-table td:nth-child(1){text-align:left;}.rp-trx-detail-table th:nth-child(1){width:29%;}.rp-trx-detail-table th:nth-child(2){width:18%;}.rp-trx-detail-table th:nth-child(3){width:12%;}.rp-trx-detail-table th:nth-child(4){width:10%;}.rp-trx-detail-table th:nth-child(5){width:15%;}.rp-trx-detail-table th:nth-child(6){width:16%;}.rp-trx-detail-table .rp-trx-product{display:block;font-weight:900;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;}.rp-trx-detail-table .rp-trx-brand{display:block;color:#ffad2f;font-size:7.5px;font-weight:900;text-transform:uppercase;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;}.rp-trx-detail-table .rp-trx-num{text-align:center;white-space:nowrap;font-variant-numeric:tabular-nums;}.rp-trx-detail-total{display:flex;justify-content:flex-end;gap:9px;padding:7px 6px;border-top:1px solid rgba(255,140,0,.35);background:rgba(255,140,0,.09);color:#f4f7fb;font-size:9px;}.rp-trx-detail-total b{color:#ffad2f;}
+@media screen {
 html,body{background-color:#06142B !important;}.bg-darkBg{background-color:#06142B !important;}.bg-cardBg{background-color:#0A1C38 !important;}.border-borderDark{border-color:#7699C9 !important;}.bg-\[\#06142B\]{background-color:#06142B !important;}.bg-\[\#133a66\]{background-color:#133a66 !important;}.bg-\[\#ffffff\],.bg-white{background-color:#ffffff !important;}.bg-\[\#f8f8fa\]{background-color:#f8f8fa !important;}.bg-\[\#f0faf2\]{background-color:#f0faf2 !important;}.bg-\[\#ff8c00\]{background-color:#ff8c00 !important;}.bg-\[\#2563eb\]{background-color:#2563eb !important;}.bg-\[\#ef4444\]{background-color:#ef4444 !important;}.bg-\[\#d946ef\]{background-color:#d946ef !important;}.bg-\[\#3a1c1c\]{background-color:#3a1c1c !important;}.bg-\[\#4a2020\]{background-color:#4a2020 !important;}}
 .rp-tab-nav-backdrop,.rp-tab-nav-backdrop-h{position:fixed;bottom:0;left:0;right:0;z-index:35;height:calc(var(--nav-backdrop-h) + env(safe-area-inset-bottom));pointer-events:none;background:linear-gradient(to bottom,rgba(6,20,43,0) 0%,#06142B 28px,#06142B 100%);}.rp-tab-nav-backdrop-h{display:none;}@media print {
 html, body { background: #ffffff !important; }}</style>
@@ -344,7 +343,21 @@ html, body { background: #ffffff !important; }}</style>
                 { table: 'vendor', primaryKey: 'id' },
                 { table: 'warna', primaryKey: 'id' },
                 { table: 'ukuran', primaryKey: 'id' },
+                { table: 'pengaturan', primaryKey: 'id' },
             ];
+
+            const PAYROLL_RESET_TABLES = [
+                'payroll_bayar',
+                'payroll_pinjaman',
+                'payroll_input',
+                'tambahan',
+                'payroll_harga',
+                'payroll_master',
+            ];
+
+            function errorText(error) {
+                return (error && error.message) || 'gagal menghapus data.';
+            }
 
             function create(repository) {
                 if (!repository?.writes || typeof repository.rpc !== 'function')
@@ -359,21 +372,66 @@ html, body { background: #ffffff !important; }}</style>
                     }
                 }
 
-                async function resetOperationalData() {
-                    const cleared = [];
-                    for (const entry of RESET_TABLES) {
-                        const { error } = await repository.writes.removeWhere(entry.table, [
-                            { column: entry.primaryKey, op: 'not.is', value: null },
-                        ]);
-                        if (error) {
+                async function resetAllApplicationData(payrollClient) {
+                    const clearedTables = { inventory: [], payroll: [] };
+                    if (!payrollClient || typeof payrollClient.from !== 'function') {
+                        const error = new Error(
+                            'Koneksi database Payroll belum tersedia. Tidak ada tabel yang dihapus.',
+                        );
+                        error.clearedTables = clearedTables;
+                        throw error;
+                    }
+
+                    try {
+                        for (const entry of RESET_TABLES) {
+                            try {
+                                const result = await repository.writes.removeWhere(entry.table, [
+                                    { column: entry.primaryKey, op: 'not.is', value: null },
+                                ]);
+                                if (result && result.error) throw result.error;
+                                clearedTables.inventory.push(entry.table);
+                            } catch (error) {
+                                throw new Error(
+                                    `Reset Inventory berhenti pada tabel ${entry.table}: ${errorText(error)}`,
+                                    { cause: error },
+                                );
+                            }
+                        }
+
+                        for (const table of PAYROLL_RESET_TABLES) {
+                            try {
+                                const result = await payrollClient
+                                    .from(table)
+                                    .delete()
+                                    .not('id', 'is', null);
+                                if (result && result.error) throw result.error;
+                                clearedTables.payroll.push(table);
+                            } catch (error) {
+                                throw new Error(
+                                    `Reset Payroll berhenti pada tabel ${table}: ${errorText(error)}`,
+                                    { cause: error },
+                                );
+                            }
+                        }
+
+                        try {
+                            await repository.rpc('fix_id_sequences');
+                        } catch (error) {
                             throw new Error(
-                                `Reset berhenti pada tabel ${entry.table}: ${error.message || 'gagal menghapus data.'}`,
+                                `Gagal mengembalikan urutan ID Inventory: ${errorText(error)}`,
+                                {
+                                    cause: error,
+                                },
                             );
                         }
-                        cleared.push(entry.table);
+                        return clearedTables;
+                    } catch (error) {
+                        error.clearedTables = {
+                            inventory: [...clearedTables.inventory],
+                            payroll: [...clearedTables.payroll],
+                        };
+                        throw error;
                     }
-                    await repository.rpc('fix_id_sequences');
-                    return cleared;
                 }
 
                 async function insertBatch(table, rows, chunkSize = 100) {
@@ -389,7 +447,7 @@ html, body { background: #ffffff !important; }}</style>
 
                 return {
                     clearForRestore,
-                    resetOperationalData,
+                    resetAllApplicationData,
                     insertBatch,
                     upsertSettings: (rows) =>
                         repository.writes.upsert('pengaturan', rows, { onConflict: 'key' }),
@@ -401,6 +459,7 @@ html, body { background: #ffffff !important; }}</style>
                 create,
                 RESTORE_TABLES: [...RESTORE_TABLES],
                 RESET_TABLES: RESET_TABLES.map((entry) => entry.table),
+                PAYROLL_RESET_TABLES: [...PAYROLL_RESET_TABLES],
             };
         })(window);
     </script>
@@ -2907,9 +2966,6 @@ END $$;</textarea>
                     <h1>Laba <span>Rugi</span></h1>
                     <p>Pantau laba bersih, beban, dan payroll.</p>
                 </div>
-                <button data-rp-change-laba-pin title="Ubah PIN" style="background:rgba(255,140,0,.12);border:1.5px solid rgba(255,140,0,.4);color:#ff8c00;width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;font-size:14px;">
-                    <i class="fa-solid fa-lock"></i>
-                </button>
             </div>
             </div>
             <div id="tab-laba-scroll-wrap" class="rp-sw">
@@ -3373,10 +3429,10 @@ END $$;</textarea>
                     <div class="bg-darkBg rounded-xl p-3 border-2 border-red-500/40 flex flex-col gap-3">
                         <div class="text-[11px] font-black text-red-400 flex items-center gap-1.5"><i class="fa-solid fa-triangle-exclamation text-[10px]"></i> KOSONGKAN DATA APLIKASI</div>
                         <div class="bg-red-500/10 border-2 border-red-500/20 rounded-lg px-3 py-2">
-                            <p class="text-[9px] text-red-300 leading-relaxed">Menghapus data master, stok, transaksi, pelunasan, beban, katalog, pesanan, dan produksi di database Inventory <b>radjabaru</b>. Pengaturan/PIN tetap dipertahankan dan database payroll terpisah tidak disentuh. Tindakan ini permanen; unduh backup sebelum melanjutkan.</p>
+                            <p class="text-[9px] text-red-300 leading-relaxed">Menghapus permanen seluruh data Inventory <b>radjabaru</b>, termasuk pengaturan, dan seluruh data Payroll <b>radjabaru2</b> (pegawai, tarif, input, pinjaman, pembayaran, dan tambahan). ID Inventory kembali mulai dari 1. Kredensial dan konfigurasi koneksi Supabase tetap disimpan. Reset dapat berhenti sebagian bila salah satu koneksi atau izin gagal; pastikan cadangan kedua database tersedia.</p>
                         </div>
                         <button data-rp-reset-data id="btn-reset-data" class="w-full py-3 bg-red-600 text-white font-black text-[11px] rounded-xl flex justify-center items-center gap-2 hover:bg-red-700 transition-colors">
-                            <i class="fa-solid fa-trash-can"></i> RESET SEMUA DATA OPERASIONAL
+                            <i class="fa-solid fa-trash-can"></i> RESET SEMUA DATA INVENTORY + PAYROLL
                         </button>
                     </div>
 
@@ -3587,10 +3643,10 @@ END $$;</textarea>
     const SUPABASE_KEY = 'sb_publishable_3sXr47QVZJgN26MDELyc5A_99WcLLOt';
     // ================================================================
 
-    // ==================== KONEKSI KEDUA: APLIKASI PAYROLL (read-only) ====================
+    // ==================== KONEKSI KEDUA: APLIKASI PAYROLL ====================
     // Project Supabase TERPISAH milik app Payroll — sengaja tidak digabung ke project
     // Inventory di atas (datanya beda skema: payroll_input & tambahan berbentuk JSON).
-    // Dipakai HANYA untuk menarik total payroll ke kartu "PAYROLL" di TAB LABA RUGI.
+    // Dipakai untuk kartu payroll di Laba Rugi dan reset penuh saat diminta pengguna.
     const PAY_URL = 'https://zekapkummftbpgyfcemr.supabase.co';
     const PAY_KEY = 'sb_publishable_uhI2424t32ar_rVLkAfZ5w_FnsTU_YL';
     let sbPay = null;
@@ -3869,6 +3925,12 @@ END $$;</textarea>
 
     // ==================== INISIALISASI APP ====================
     async function initApp() {
+        try {
+            window.localStorage.removeItem('rp_laba_pin');
+        } catch (error) {
+            console.warn('Pembersihan key PIN lokal lama dilewati:', error);
+        }
+
         let url = SUPABASE_URL || RPStorage.get('sb_url', '');
         let key = SUPABASE_KEY || RPStorage.get('sb_key', '');
 
@@ -6837,173 +6899,9 @@ function updateSSK(tab, rowId) {
 
     let _tabHistoryStack = [];
 
-    // ==================== PIN LOGIN — GERBANG TAB LABA RUGI ====================
-    // PIN disimpan di localStorage (per-perangkat, bukan per-akun/server) supaya owner
-    // bisa ganti sendiri tanpa perlu update kode. Default '1234' kalau belum pernah diset.
-    // _labaPinUnlocked cuma hidup selama app terbuka (di-reset tiap reload/refresh) --
-    // jadi perilakunya senada "login per sesi", bukan sekali buka lalu terbuka selamanya.
-    const LABA_PIN_STORAGE_KEY = 'rp_laba_pin';
-    const LABA_PIN_DEFAULT = '1234';
-    let _labaPinUnlocked = false;
-    let _pinLabaState = null;   // 'verify' | 'change-old' | 'change-new' | 'change-confirm' | null (modal tertutup)
-    let _pinLabaBuffer = '';
-    let _pinLabaNewValue = '';  // dipakai sementara saat alur ganti PIN (langkah baru -> konfirmasi)
-    let _pinLabaOnSuccess = null;
-
-    function _getLabaPin() {
-        const saved = RPStorage.get(LABA_PIN_STORAGE_KEY, '');
-        return (saved && /^\d{4}$/.test(saved)) ? saved : LABA_PIN_DEFAULT;
-    }
-
-    // mode: 'verify' (dipanggil otomatis oleh switchTab saat masuk tab Laba Rugi terkunci)
-    //       'change' (dipanggil dari tombol gembok di header tab Laba Rugi)
-    function _buildPinKeypad() {
-        const pad = document.getElementById('pin-laba-keypad');
-        if (!pad || pad.children.length > 0) return;
-        [1,2,3,4,5,6,7,8,9,'ghost',0,'del'].forEach(k => {
-            if (k === 'ghost') {
-                const d = document.createElement('div');
-                d.className = 'rp-pin-key rp-pin-key-ghost';
-                pad.appendChild(d);
-            } else if (k === 'del') {
-                const b = document.createElement('button');
-                b.type = 'button';
-                b.className = 'rp-pin-key rp-pin-key-action';
-                b.onclick = pinLabaBackspace;
-                b.innerHTML = '<i class="fa-solid fa-delete-left"></i>';
-                pad.appendChild(b);
-            } else {
-                const b = document.createElement('button');
-                b.type = 'button';
-                b.className = 'rp-pin-key';
-                b.textContent = k;
-                b.onclick = () => pinLabaInput(String(k));
-                pad.appendChild(b);
-            }
-        });
-    }
-
-    function bukaPinLaba(mode, onSuccess) {
-        _pinLabaState = (mode === 'change') ? 'change-old' : 'verify';
-        _pinLabaBuffer = '';
-        _pinLabaNewValue = '';
-        _pinLabaOnSuccess = onSuccess || null;
-        _buildPinKeypad();
-        _renderPinLabaHeader();
-        _renderPinLabaDots();
-        const popup = document.getElementById('popup-pin-laba');
-        popup.classList.remove('hidden');
-        popup.classList.add('flex');
-    }
-
-    function tutupPinLaba() {
-        const popup = document.getElementById('popup-pin-laba');
-        popup.classList.add('hidden');
-        popup.classList.remove('flex');
-        _pinLabaState = null;
-        _pinLabaBuffer = '';
-        _pinLabaNewValue = '';
-        _pinLabaOnSuccess = null;
-    }
-
-    function _renderPinLabaHeader() {
-        const title = document.getElementById('pin-laba-title');
-        const sub = document.getElementById('pin-laba-subtitle');
-        if (_pinLabaState === 'verify') {
-            title.textContent = 'LABA RUGI TERKUNCI';
-            sub.textContent = 'Masukkan 4 digit PIN untuk membuka bagian ini.';
-        } else if (_pinLabaState === 'change-old') {
-            title.textContent = 'UBAH PIN';
-            sub.textContent = 'Masukkan PIN yang sedang aktif.';
-        } else if (_pinLabaState === 'change-new') {
-            title.textContent = 'UBAH PIN';
-            sub.textContent = 'Masukkan PIN baru (4 digit).';
-        } else if (_pinLabaState === 'change-confirm') {
-            title.textContent = 'UBAH PIN';
-            sub.textContent = 'Ulangi PIN baru untuk konfirmasi.';
-        }
-    }
-
-    function _renderPinLabaDots() {
-        const dotsWrap = document.getElementById('pin-laba-dots');
-        const dots = dotsWrap.querySelectorAll('.rp-pin-dot');
-        dots.forEach((dot, i) => dot.classList.toggle('filled', i < _pinLabaBuffer.length));
-    }
-
-    function _pinLabaShakeAndReset(msg) {
-        const dotsWrap = document.getElementById('pin-laba-dots');
-        try { if (navigator.vibrate) navigator.vibrate([120, 60, 120]); } catch (e) {}
-        dotsWrap.classList.add('shake');
-        showToast(msg);
-        setTimeout(() => {
-            dotsWrap.classList.remove('shake');
-            _pinLabaBuffer = '';
-            _renderPinLabaDots();
-        }, 380);
-    }
-
-    function pinLabaInput(digit) {
-        if (_pinLabaBuffer.length >= 4) return;
-        _pinLabaBuffer += digit;
-        _renderPinLabaDots();
-        if (_pinLabaBuffer.length < 4) return;
-
-        // Buffer genap 4 digit -> proses sesuai step yang aktif.
-        if (_pinLabaState === 'verify') {
-            if (_pinLabaBuffer === _getLabaPin()) {
-                _labaPinUnlocked = true;
-                const cb = _pinLabaOnSuccess;
-                tutupPinLaba();
-                if (typeof cb === 'function') cb();
-            } else {
-                _pinLabaShakeAndReset('❌ PIN salah, coba lagi.');
-            }
-        } else if (_pinLabaState === 'change-old') {
-            if (_pinLabaBuffer === _getLabaPin()) {
-                _pinLabaBuffer = '';
-                _pinLabaState = 'change-new';
-                _renderPinLabaHeader();
-                _renderPinLabaDots();
-            } else {
-                _pinLabaShakeAndReset('❌ PIN saat ini salah.');
-            }
-        } else if (_pinLabaState === 'change-new') {
-            _pinLabaNewValue = _pinLabaBuffer;
-            _pinLabaBuffer = '';
-            _pinLabaState = 'change-confirm';
-            _renderPinLabaHeader();
-            _renderPinLabaDots();
-        } else if (_pinLabaState === 'change-confirm') {
-            if (_pinLabaBuffer === _pinLabaNewValue) {
-                RPStorage.set(LABA_PIN_STORAGE_KEY, _pinLabaNewValue);
-                tutupPinLaba();
-                showToast('✅ PIN berhasil diubah.');
-            } else {
-                // Konfirmasi tidak cocok -> ulang dari input PIN baru, bukan dari PIN lama,
-                // supaya tidak perlu re-verify identitas dua kali.
-                _pinLabaNewValue = '';
-                _pinLabaState = 'change-new';
-                _pinLabaShakeAndReset('❌ Konfirmasi tidak cocok, ulangi PIN baru.');
-                _renderPinLabaHeader();
-            }
-        }
-    }
-
-    function pinLabaBackspace() {
-        _pinLabaBuffer = _pinLabaBuffer.slice(0, -1);
-        _renderPinLabaDots();
-    }
-
     function switchTab(tabName, _fromBack) {
         if (_trxIsSaving && tabName !== 'transaksi') {
             showToast('⏳ Sedang menyimpan transaksi, harap tunggu...');
-            return;
-        }
-        // Gerbang PIN: kalau menuju tab Laba Rugi dan belum unlock di sesi ini, tahan dulu --
-        // seluruh logika switchTab (termasuk push history) baru jalan SETELAH PIN benar,
-        // supaya batal/cancel tidak meninggalkan jejak history yang aneh.
-        if (tabName === 'laba' && !_labaPinUnlocked) {
-            bukaPinLaba('verify', () => switchTab('laba', _fromBack));
             return;
         }
         if (!_fromBack && tabName !== _activeTab) {
@@ -8094,7 +7992,6 @@ function updateSSK(tab, rowId) {
     RPDom.delegate(document, 'click', '[data-rp-cancel-selected]', () => batalPilihSemua());
     RPDom.delegate(document, 'click', '[data-rp-create-invoice]', () => buatSuratTagihan());
     RPDom.delegate(document, 'click', '[data-rp-print-selected]', () => cetakTerpilih());
-    RPDom.delegate(document, 'click', '[data-rp-change-laba-pin]', () => bukaPinLaba('change'));
     RPDom.delegate(document, 'click', '[data-rp-laba-quick]', (event, target) => {
         const actions = {
             'minggu-ini': setLabaFilterMingguIni,
@@ -8181,15 +8078,11 @@ function updateSSK(tab, rowId) {
     RPDom.delegate(document, 'click', '[data-rp-save-edit-order]', () => simpanEditPesanan(false));
     RPDom.delegate(document, 'click', '[data-rp-confirm-edit-order]', () => simpanEditPesanan(true));
     RPDom.delegate(document, 'click', '[data-rp-close-expense-lightbox]', () => tutupFotoBebanLightbox());
-    RPDom.delegate(document, 'click', '[data-rp-close-laba-pin]', () => tutupPinLaba());
     RPDom.on(document.getElementById('popup-edit-pesanan'), 'click', event => {
         if (event.target.id === 'popup-edit-pesanan') tutupEditPesanan();
     });
     RPDom.on(document.getElementById('foto-beban-lightbox'), 'click', event => {
         if (event.target.id === 'foto-beban-lightbox') tutupFotoBebanLightbox();
-    });
-    RPDom.on(document.getElementById('popup-pin-laba'), 'click', event => {
-        if (event.target.id === 'popup-pin-laba') tutupPinLaba();
     });
     RPDom.delegate(document, 'click', '[data-rp-close-payment-method]', () => document.getElementById('popup-pilih-metode')?.remove());
     RPDom.delegate(document, 'click', '[data-rp-close-partial-payment]', () => document.getElementById('popup-bayar-sebagian-form')?.remove());
@@ -15009,7 +14902,7 @@ function updateSSK(tab, rowId) {
     function jalankanResetData() {
         if (_resetDataRunning) return;
         showConfirm(
-            'Reset akan menghapus permanen data master, stok, transaksi, pelunasan, beban, katalog, pesanan, dan alur produksi pada database Inventory yang sedang terhubung. Pengaturan/PIN aplikasi dan database payroll terpisah tetap aman. Jika koneksi gagal di tengah proses, sebagian tabel mungkin sudah kosong; buat backup terlebih dahulu. Lanjutkan ke konfirmasi akhir?',
+            'Reset menghapus permanen semua data pada Inventory radjabaru dan Payroll radjabaru2, termasuk pengaturan. ID Inventory kembali mulai dari 1; kredensial dan konfigurasi koneksi Supabase tidak dihapus. Reset dapat berhenti sebagian jika salah satu koneksi atau izin gagal. Pastikan cadangan kedua database tersedia. Lanjutkan ke konfirmasi akhir?',
             async function() {
                 _resetDataRunning = true;
                 const phrase = window.prompt('Untuk menghapus data, ketik persis: RESET RADJABARU');
@@ -15024,15 +14917,16 @@ function updateSSK(tab, rowId) {
                 try {
                     if (btn) {
                         btn.disabled = true;
-                        btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> MENGOSONGKAN DATA...';
+                        btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> MENGOSONGKAN SEMUA DATA...';
                     }
-                    const clearedTables = await maintenanceRepository.resetOperationalData();
-                    showToast(`✅ Reset selesai: ${clearedTables.length} tabel data operasional dikosongkan. Memuat ulang...`);
+                    const clearedTables = await maintenanceRepository.resetAllApplicationData(sbPay);
+                    showToast(`Reset selesai: ${clearedTables.inventory.length} tabel Inventory dan ${clearedTables.payroll.length} tabel Payroll dikosongkan. ID Inventory dimulai ulang. Memuat ulang...`);
                     setTimeout(() => window.location.reload(), 1000);
                 } catch (error) {
                     console.error('Reset data aplikasi gagal:', error);
+                    const cleared = error.clearedTables || { inventory: [], payroll: [] };
                     showAlert(
-                        `${error.message || 'Terjadi kesalahan saat reset.'}\nSebagian tabel mungkin sudah dikosongkan. Periksa koneksi/izin database, lalu jalankan ulang setelah masalah diperbaiki.`,
+                        `${error.message || 'Terjadi kesalahan saat reset.'}\nSudah dikosongkan sebelum proses berhenti: ${cleared.inventory.length} tabel Inventory dan ${cleared.payroll.length} tabel Payroll. Periksa koneksi/izin lalu jalankan reset kembali untuk menuntaskan sisanya.`,
                         { title: 'RESET TIDAK TUNTAS', type: 'danger', icon: '⚠️' },
                     );
                 } finally {
@@ -15670,26 +15564,5 @@ function updateSSK(tab, rowId) {
         <img id="foto-beban-lightbox-img" src="" style="max-width:92vw;max-height:88vh;object-fit:contain;border-radius:8px;">
     </div>
 
-    <!-- POPUP PIN LOGIN — gerbang akses tab LABA RUGI. Satu modal dipakai untuk 3 mode
-         (lihat state _pinLabaState di script): 'verify' (buka tab), 'change-old'/'change-new'/
-         'change-confirm' (ubah PIN dari tombol gembok di header tab Laba Rugi). -->
-    <div id="popup-pin-laba" class="hidden fixed inset-0 z-[99999] items-center justify-center" style="background:rgba(6,20,43,0.88);backdrop-filter:blur(3px);padding:16px;">
-        <div style="background:#0A1C38;border-radius:22px;width:100%;max-width:340px;border:1.5px solid rgba(118,153,201,.28);overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.5);">
-            <div style="background:linear-gradient(90deg,#ff8c00,#ffb347);padding:18px 20px;display:flex;align-items:center;justify-content:space-between;">
-                <div style="display:flex;align-items:center;gap:10px;">
-                    <div style="width:34px;height:34px;background:rgba(0,0,0,0.18);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0;"><i class="fa-solid fa-lock"></i></div>
-                    <span id="pin-laba-title" style="font-family:Montserrat,sans-serif;font-weight:900;font-size:13px;color:#000;letter-spacing:0.5px;">LABA RUGI TERKUNCI</span>
-                </div>
-                <button data-rp-close-laba-pin style="width:32px;height:32px;background:rgba(0,0,0,0.18);border:none;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;color:#000;font-size:14px;"><i class="fa-solid fa-xmark"></i></button>
-            </div>
-            <div style="padding:24px 22px 22px;display:flex;flex-direction:column;align-items:center;">
-                <p id="pin-laba-subtitle" style="margin:0 0 14px;color:#b7c3d6;font-size:11px;font-weight:600;text-align:center;line-height:1.6;">Masukkan 4 digit PIN untuk membuka bagian ini.</p>
-                <div id="pin-laba-dots" class="rp-pin-dots">
-                    <div class="rp-pin-dot"></div><div class="rp-pin-dot"></div><div class="rp-pin-dot"></div><div class="rp-pin-dot"></div>
-                </div>
-                <div id="pin-laba-keypad" class="rp-pin-keypad" style="width:100%;max-width:230px;"></div>
-            </div>
-        </div>
-    </div>
 </body>
 </html>

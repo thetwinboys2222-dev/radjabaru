@@ -82,15 +82,16 @@ test('supabase repository can target every row by a non-null primary key', async
   assert.deepEqual(JSON.parse(JSON.stringify(filters)), [['request_id', 'is', null]]);
 });
 
-test('maintenance reset clears app data in dependency order and preserves settings', async () => {
+test('maintenance reset clears every Inventory and Payroll table and restarts IDs', async () => {
   const calls = [];
+  const payrollCalls = [];
   const events = [];
   const { RPMaintenanceRepository } = loadBrowserModule('js/data/maintenance-repository.js');
   const maintenance = RPMaintenanceRepository.create({
     writes: {
       removeWhere: async (table, filters) => {
         calls.push({ table, filters });
-        events.push(`delete:${table}`);
+        events.push(`inventory:${table}`);
         return { error: null };
       },
     },
@@ -99,24 +100,55 @@ test('maintenance reset clears app data in dependency order and preserves settin
       return null;
     },
   });
+  const payrollClient = {
+    from: (table) => ({
+      delete() {
+        return this;
+      },
+      not(column, operator, value) {
+        payrollCalls.push({ table, column, operator, value });
+        events.push(`payroll:${table}`);
+        return Promise.resolve({ error: null });
+      },
+    }),
+  };
 
-  const cleared = await maintenance.resetOperationalData();
-  const tables = calls.map((call) => call.table);
+  const cleared = await maintenance.resetAllApplicationData(payrollClient);
+  const inventoryTables = calls.map((call) => call.table);
+  const payrollTables = payrollCalls.map((call) => call.table);
 
   assert.deepEqual(
-    JSON.parse(JSON.stringify(cleared)),
+    JSON.parse(JSON.stringify(inventoryTables)),
     JSON.parse(JSON.stringify(RPMaintenanceRepository.RESET_TABLES)),
   );
-  assert.equal(tables[0], 'produksi_batch_linked_claim');
-  assert.ok(tables.indexOf('transaksi_item') < tables.indexOf('transaksi'));
-  assert.ok(tables.indexOf('model') < tables.indexOf('brand'));
-  assert.ok(!tables.includes('pengaturan'));
-  assert.ok(!tables.includes('payroll_input'));
+  assert.deepEqual(
+    JSON.parse(JSON.stringify(payrollTables)),
+    JSON.parse(JSON.stringify(RPMaintenanceRepository.PAYROLL_RESET_TABLES)),
+  );
+  assert.deepEqual(
+    JSON.parse(JSON.stringify(cleared.inventory)),
+    JSON.parse(JSON.stringify(RPMaintenanceRepository.RESET_TABLES)),
+  );
+  assert.deepEqual(
+    JSON.parse(JSON.stringify(cleared.payroll)),
+    JSON.parse(JSON.stringify(RPMaintenanceRepository.PAYROLL_RESET_TABLES)),
+  );
+  assert.equal(inventoryTables[0], 'produksi_batch_linked_claim');
+  assert.ok(inventoryTables.indexOf('transaksi_item') < inventoryTables.indexOf('transaksi'));
+  assert.ok(inventoryTables.indexOf('model') < inventoryTables.indexOf('brand'));
+  assert.ok(inventoryTables.includes('pengaturan'));
+  assert.ok(payrollTables.includes('payroll_input'));
   assert.ok(calls.every((call) => call.filters[0].op === 'not.is'));
+  assert.ok(
+    payrollCalls.every(
+      (call) => call.column === 'id' && call.operator === 'is' && call.value === null,
+    ),
+  );
+  assert.ok(events.indexOf('inventory:pengaturan') < events.indexOf('payroll:payroll_bayar'));
   assert.equal(events.at(-1), 'rpc:fix_id_sequences');
 });
 
-test('maintenance reset stops and identifies the first failed table', async () => {
+test('maintenance reset stops on the first failed Inventory table', async () => {
   const calls = [];
   const { RPMaintenanceRepository } = loadBrowserModule('js/data/maintenance-repository.js');
   const maintenance = RPMaintenanceRepository.create({
@@ -133,11 +165,70 @@ test('maintenance reset stops and identifies the first failed table', async () =
       return null;
     },
   });
+  const payrollClient = { from: () => ({}) };
 
-  await assert.rejects(maintenance.resetOperationalData(), /produksi_batch: permission denied/);
+  await assert.rejects(
+    maintenance.resetAllApplicationData(payrollClient),
+    /produksi_batch: permission denied/,
+  );
   assert.equal(calls.at(-1), 'produksi_batch');
   assert.equal(calls.includes('produksi_orders'), false);
   assert.equal(calls.includes('rpc:fix_id_sequences'), false);
+});
+
+test('maintenance reset reports completed tables when Payroll fails partway through', async () => {
+  const { RPMaintenanceRepository } = loadBrowserModule('js/data/maintenance-repository.js');
+  const maintenance = RPMaintenanceRepository.create({
+    writes: {
+      removeWhere: async () => ({ error: null }),
+    },
+    rpc: async () => null,
+  });
+  const payrollClient = {
+    from: (table) => ({
+      delete() {
+        return this;
+      },
+      not() {
+        return Promise.resolve(
+          table === 'payroll_input' ? { error: { message: 'permission denied' } } : { error: null },
+        );
+      },
+    }),
+  };
+
+  await assert.rejects(maintenance.resetAllApplicationData(payrollClient), (error) => {
+    assert.match(
+      error.message,
+      /Reset Payroll berhenti pada tabel payroll_input: permission denied/,
+    );
+    assert.deepEqual(
+      JSON.parse(JSON.stringify(error.clearedTables.inventory)),
+      JSON.parse(JSON.stringify(RPMaintenanceRepository.RESET_TABLES)),
+    );
+    assert.deepEqual(JSON.parse(JSON.stringify(error.clearedTables.payroll)), [
+      'payroll_bayar',
+      'payroll_pinjaman',
+    ]);
+    return true;
+  });
+});
+
+test('maintenance reset does not delete Inventory when Payroll connection is unavailable', async () => {
+  let inventoryDeletes = 0;
+  const { RPMaintenanceRepository } = loadBrowserModule('js/data/maintenance-repository.js');
+  const maintenance = RPMaintenanceRepository.create({
+    writes: {
+      removeWhere: async () => {
+        inventoryDeletes += 1;
+        return { error: null };
+      },
+    },
+    rpc: async () => null,
+  });
+
+  await assert.rejects(maintenance.resetAllApplicationData(null), /Tidak ada tabel yang dihapus/);
+  assert.equal(inventoryDeletes, 0);
 });
 
 test('stock calculator applies input, return, packing, and transaction signs', () => {
