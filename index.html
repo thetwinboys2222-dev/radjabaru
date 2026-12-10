@@ -9,6 +9,7 @@
   if (!getRadjaProfile() || !loginComplete)
     location.replace(radjaUrls().login);
   else {
+    window.clearTimeout(window.radjaBootFallback);
     dispatchRadjaHub();
     if (location.pathname === new URL(radjaUrls().home).pathname)
       document.documentElement.classList.remove('app-booting');
@@ -383,6 +384,11 @@
         location.replace('./login.html');
       }
     }, 80);
+    window.radjaBootFallback = window.setTimeout(() => {
+      if (!document.documentElement.classList.contains('app-booting')) return;
+      try { sessionStorage.removeItem('radja_login_complete'); } catch {}
+      location.replace('./login.html');
+    }, 2500);
   </script>
   <main class="shell">
     <section class="workspace-hero" aria-labelledby="page-title">
