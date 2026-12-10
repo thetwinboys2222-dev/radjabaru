@@ -77,6 +77,10 @@
     #register-panel .custom-field::placeholder{color:rgba(255,255,255,.72)!important}#register-panel select.custom-field{appearance:none!important;padding-right:48px!important;background-image:linear-gradient(45deg,transparent 50%,#f1c7ff 50%),linear-gradient(135deg,#f1c7ff 50%,transparent 50%)!important;background-position:calc(100% - 23px) 21px,calc(100% - 16px) 21px!important;background-size:7px 7px!important;background-repeat:no-repeat!important}
     #register-panel .field-group{display:grid;gap:5px;margin-top:9px}.register-panel .field-group:first-child{margin-top:0}.register-panel .field-group label{margin:0;padding:0}.register-panel .field-group .custom-field{margin-bottom:0}.register-panel .field-group .hint{margin:0}
     @media(max-width:520px){.form-surface.register-mode{margin-top:10px;padding-top:14px}}
+    @keyframes login-enter{from{opacity:0;translate:0 10px}to{opacity:1;translate:0 0}}
+    .intro{animation:login-enter 420ms cubic-bezier(.2,.7,.25,1) both}
+    .form-surface{animation:login-enter 480ms cubic-bezier(.2,.7,.25,1) 60ms both}
+    @media(prefers-reduced-motion:reduce){.intro,.form-surface{animation:none}}
   </style>
 </head>
 <body>
