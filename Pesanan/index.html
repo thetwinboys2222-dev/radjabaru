@@ -3,6 +3,10 @@
 <head>
 <script type="module">
   import { guardRadjaRoute } from '../shared/route-guard.js';
+  import { logoutRadja } from '../shared/radja-access.js';
+  window.logoutPesanan = async function () {
+    try { await logoutRadja(); } finally { window.location.replace('../login.html'); }
+  };
   guardRadjaRoute();
 </script>
 
@@ -722,15 +726,14 @@ body.boot-lock{overflow:hidden}
 </head>
 <body data-inline-click="" class="boot-lock">
 <style>
-  #return-to-main-menu{position:fixed;bottom:calc(18px + env(safe-area-inset-bottom));left:16px;z-index:9998;width:42px;height:42px;border:1px solid rgba(255,255,255,.42);border-radius:50%;background:rgba(116,24,52,.96);color:#fff;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:800;line-height:1;cursor:pointer;box-shadow:0 5px 18px rgba(0,0,0,.5),0 0 0 3px rgba(255,255,255,.08)}
-  #return-to-main-menu:hover{background:#d43d68}#return-to-main-menu:active{transform:scale(.92)}
-  @media print{#return-to-main-menu{display:none!important}}
+  #pesanan-logout{position:fixed;bottom:calc(18px + env(safe-area-inset-bottom));right:max(18px,calc((100vw - 1180px)/2 + 18px));z-index:9998;width:42px;height:42px;padding:0;border:1px solid rgba(255,255,255,.42);border-radius:50%;background:rgba(116,24,52,.96);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 5px 18px rgba(0,0,0,.5),0 0 0 3px rgba(255,255,255,.08)}
+  #pesanan-logout:hover{background:#d43d68}#pesanan-logout:active{transform:scale(.92)}
+  #pesanan-logout svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+  @media print{#pesanan-logout{display:none!important}}
 </style>
-<button id="return-to-main-menu" type="button" aria-label="Kembali ke menu utama" title="Kembali ke menu utama">✕</button>
-<script>
-  function kembaliKeMenuUtama(){try{if(window.parent!==window&&typeof window.parent.closeModule==='function'){window.parent.closeModule();return}}catch(error){}window.location.href='../'}
-  document.getElementById('return-to-main-menu').addEventListener('click',kembaliKeMenuUtama);
-</script>
+<button id="pesanan-logout" type="button" data-inline-click="logoutPesanan()" aria-label="Keluar dari akun" title="Keluar dari akun">
+  <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M10 17l5-5-5-5M15 12H3"/><path d="M12 3h6a2 2 0 012 2v14a2 2 0 01-2 2h-6"/></svg>
+</button>
 
 <div id="boot-overlay">
   <div class="boot-weave"></div>
