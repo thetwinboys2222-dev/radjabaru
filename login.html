@@ -7,7 +7,6 @@
   <meta name="description" content="Masuk ke aplikasi operasional Radja Production">
   <title>Masuk · RadjaBaru</title>
   <style>html,body{background:#071b36}</style>
-  <script>if('serviceWorker' in navigator){navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(registration=>registration.update().catch(()=>{})).catch(()=>{});}</script>
   <link rel="icon" type="image/png" href="./pegawai/icon-192.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -153,6 +152,17 @@
     loginForm.addEventListener('submit',async event=>{ event.preventDefault(); if(loginInFlight)return; if(!/^\d{6}$/.test(pinInput.value)){showMessage('PIN harus terdiri dari tepat 6 digit angka.','error');pinInput.focus();return;} setLoginBusy(true); showChecking(); try { const profile=await loginRadja(pinInput.value); sessionStorage.setItem('radja_login_complete','1'); const next=new URLSearchParams(location.search).get('next'); const allowNext=next&&next.startsWith(RADJA_BASE_PATH)&&!next.startsWith('//')?next:null; location.replace(allowNext?new URL(allowNext,location.origin).href:radjaHomeForRole(profile.role)); } catch(error) { showMessage(error.message||'Tidak dapat masuk. Coba lagi.','error'); } finally { setLoginBusy(false); } });
     registerForm.addEventListener('submit',async event=>{event.preventDefault();if(!/^\d{8,72}$/.test(registerPassword.value)){showMessage('PIN signup harus terdiri dari minimal 8 digit angka.','error');registerPassword.focus();return;}setBusy(registerForm,true,'Mengirim…');try{await registerEmployee(Object.fromEntries(new FormData(registerForm)));registerForm.reset();showMessage('Pendaftaran berhasil dikirim dan menunggu persetujuan Owner di Payroll Settings.','success');}catch(error){showMessage(error.message||'Pendaftaran gagal. Coba lagi.','error');}finally{setBusy(registerForm,false);}});
     requestAnimationFrame(syncSurfaceHeight);
+  </script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        window.setTimeout(() => {
+          navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' })
+            .then((registration) => registration.update().catch(() => {}))
+            .catch(() => {});
+        }, 800);
+      }, { once: true });
+    }
   </script>
 </body>
 </html>
