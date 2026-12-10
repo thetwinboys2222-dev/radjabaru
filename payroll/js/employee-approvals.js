@@ -1,0 +1,188 @@
+import {
+  getRadjaProfile,
+  listEmployees,
+  editEmployee,
+  approveEmployee,
+} from '../../shared/radja-access.js';
+
+const groups = [
+  ['cutting', 'CUTTING'],
+  ['primary', 'PRODUKSI'],
+  ['secondary', 'QC'],
+  ['packing', 'PACKING'],
+];
+const el = (tag, text, className) => {
+  const node = document.createElement(tag);
+  if (text != null) node.textContent = text;
+  if (className) node.className = className;
+  return node;
+};
+
+function field(label, value, options) {
+  const wrap = el('label');
+  wrap.style.cssText = 'display:grid;gap:5px;font-size:11px;font-weight:800;color:#d5e5f3';
+  wrap.append(el('span', label));
+  const input = options ? el('select') : el('input');
+  input.style.cssText =
+    'min-height:40px;width:100%;box-sizing:border-box;border:1px solid #54758e;border-radius:9px;padding:8px 10px;background:#102b45;color:#fff;font:600 13px inherit';
+  if (options) {
+    for (const [value, title] of options) {
+      const option = el('option', title);
+      option.value = value;
+      input.append(option);
+    }
+  } else {
+    input.value = value || '';
+    input.maxLength = 120;
+    input.autocomplete = 'off';
+  }
+  if (options) input.value = value || '';
+  wrap.append(input);
+  return { wrap, input };
+}
+
+function mount() {
+  const profile = getRadjaProfile();
+  const settings = document.getElementById('settingPage');
+  if (profile?.role !== 'owner' || !settings || document.getElementById('radjaEmployeeApprovals'))
+    return;
+
+  const panel = el('section');
+  panel.id = 'radjaEmployeeApprovals';
+  panel.style.cssText =
+    'margin:16px 0;padding:16px;border:1px solid rgba(104,230,163,.35);border-radius:16px;background:linear-gradient(145deg,#102e48,#0b2138);color:#f8fbff';
+  const heading = el('div');
+  heading.style.cssText =
+    'display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px';
+  const title = el('strong', 'Pendaftaran Pegawai');
+  title.style.cssText = 'font-size:14px;letter-spacing:.03em';
+  const reload = el('button', 'Muat ulang');
+  reload.type = 'button';
+  reload.style.cssText =
+    'border:1px solid #68e6a3;border-radius:9px;padding:8px 11px;background:#173f4a;color:#baf5d5;font-weight:800;cursor:pointer';
+  heading.append(title, reload);
+  const hint = el(
+    'p',
+    'Periksa dan edit data pendaftar. Tombol OK menyetujui akun di Payroll dan Inventory.',
+  );
+  hint.style.cssText = 'margin:0 0 12px;color:#c0d2e2;font-size:11px;line-height:1.5';
+  const status = el('div', 'Tekan “Muat ulang” untuk melihat pendaftar.');
+  status.setAttribute('role', 'status');
+  status.style.cssText = 'margin:8px 0;color:#c0d2e2;font-size:11px';
+  const list = el('div');
+  list.style.cssText = 'display:grid;gap:10px';
+  panel.append(heading, hint, status, list);
+  settings.append(panel);
+
+  const load = async () => {
+    reload.disabled = true;
+    status.textContent = 'Memuat pendaftaran…';
+    list.replaceChildren();
+    try {
+      const employees = (await listEmployees()).filter((item) => item.role === 'employee');
+      employees.sort(
+        (a, b) => (a.status === 'pending' ? -1 : 1) - (b.status === 'pending' ? -1 : 1),
+      );
+      if (!employees.length) {
+        status.textContent = 'Belum ada pendaftaran pegawai.';
+        return;
+      }
+      status.textContent = `${employees.filter((item) => item.status === 'pending').length} menunggu persetujuan · ${employees.length} akun pegawai`;
+      for (const employee of employees) {
+        const card = el('article');
+        card.style.cssText =
+          'padding:12px;border:1px solid #365a76;border-radius:12px;background:rgba(5,20,38,.55)';
+        const top = el('div');
+        top.style.cssText =
+          'display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px';
+        const name = el('strong', employee.name || 'Tanpa nama');
+        name.style.cssText = 'font-size:12px';
+        const badge = el(
+          'span',
+          employee.status === 'pending'
+            ? 'MENUNGGU'
+            : employee.status === 'active'
+              ? 'AKTIF'
+              : 'DITOLAK',
+        );
+        badge.style.cssText = `font-size:9px;font-weight:900;letter-spacing:.07em;padding:5px 8px;border-radius:999px;color:${employee.status === 'pending' ? '#ffe2a3' : employee.status === 'active' ? '#baf5d5' : '#ffd0d0'};background:${employee.status === 'pending' ? '#664a1a' : employee.status === 'active' ? '#174d39' : '#632d32'}`;
+        top.append(name, badge);
+        const fields = el('div');
+        fields.style.cssText =
+          'display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px';
+        const n = field('NAMA', employee.name);
+        const b = field('BAGIAN', employee.bagian);
+        const g = field('KELOMPOK FORM', employee.kelompok_form, groups);
+        fields.append(n.wrap, b.wrap, g.wrap);
+        const actions = el('div');
+        actions.style.cssText = 'display:flex;gap:8px;margin-top:10px';
+        const save = el('button', 'Simpan perubahan');
+        save.type = 'button';
+        save.style.cssText =
+          'border:1px solid #6b88a2;border-radius:9px;padding:9px 11px;background:#183551;color:#fff;font-weight:800;cursor:pointer';
+        const approve = el(
+          'button',
+          employee.status === 'active' ? 'Sudah disetujui' : 'OK · Setujui',
+        );
+        approve.type = 'button';
+        approve.disabled = employee.status === 'active';
+        approve.style.cssText =
+          'border:0;border-radius:9px;padding:9px 13px;background:#45d58b;color:#082416;font-weight:900;cursor:pointer';
+        const message = el('span');
+        message.style.cssText = 'align-self:center;color:#c0d2e2;font-size:10px';
+        const updates = () => ({
+          name: n.input.value.trim(),
+          bagian: b.input.value.trim(),
+          kelompok_form: g.input.value,
+        });
+        save.addEventListener('click', async () => {
+          save.disabled = true;
+          message.textContent = 'Menyimpan…';
+          try {
+            await editEmployee(employee.id, updates());
+            message.textContent = 'Perubahan tersimpan.';
+            await load();
+          } catch (error) {
+            message.textContent = error.message || 'Gagal menyimpan.';
+          } finally {
+            save.disabled = false;
+          }
+        });
+        approve.addEventListener('click', async () => {
+          approve.disabled = true;
+          save.disabled = true;
+          message.textContent = 'Menyimpan dan menyetujui…';
+          try {
+            await editEmployee(employee.id, updates());
+            await approveEmployee(employee.id);
+            message.textContent = 'Akun disetujui di kedua aplikasi.';
+            await load();
+          } catch (error) {
+            message.textContent = error.message || 'Gagal menyetujui akun.';
+            approve.disabled = false;
+            save.disabled = false;
+          }
+        });
+        actions.append(save, approve, message);
+        card.append(top, fields, actions);
+        list.append(card);
+      }
+    } catch (error) {
+      status.textContent = error.message || 'Tidak dapat memuat daftar pegawai.';
+    } finally {
+      reload.disabled = false;
+    }
+  };
+  reload.addEventListener('click', load);
+  load();
+}
+
+const waitForPayroll = () => {
+  if (!document.getElementById('settingPage')) return;
+  if (window.__payrollBooted) {
+    mount();
+    return;
+  }
+  setTimeout(waitForPayroll, 80);
+};
+waitForPayroll();

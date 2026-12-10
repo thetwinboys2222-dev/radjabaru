@@ -1,0 +1,42 @@
+# Radja access dan RLS
+
+Portal login tunggal memakai Edge Function `radja-access` pada dua project: Inventory `lkguasmeqbucsserqujd` dan Payroll `zekapkummftbpgyfcemr`. Fungsi membaca URL, anon key, dan service-role key dari environment project masing-masing. Jangan menyalin key ke frontend atau repo.
+
+## Hak akses
+
+- Owner masuk ke Inventory dan Payroll dengan UUID akun yang sama dan dapat memakai seluruh aplikasi.
+- Buyer hanya masuk ke Inventory. Ia dapat membaca katalog yang aman, stok ringkas, metadata produk, serta membuat dan melihat pesanan. Buyer tidak membaca data transaksi, harga modal, atau Payroll.
+- Pegawai mendaftar pada satu formulir, lalu menunggu persetujuan Owner di Pengaturan Payroll. Setelah disetujui, pegawai hanya memakai Input Pegawai. Entri input, pinjaman, pembayaran, dan tambahan Payroll terikat ke pemiliknya.
+- Batch produksi boleh dibaca lintas bagian agar alur berlanjut. Cutting, Jahit, Packing, dan stage linked memiliki kolom tulis yang berbeda. Riwayat dan log terikat pada akun pembuat.
+
+Route guard hanya menyaring navigasi di browser. RLS, trigger, RPC, dan pemeriksaan server pada Edge Function adalah batas keamanan sebenarnya.
+
+## Skema dan deployment
+
+Jalankan `schema.sql` satu kali pada masing-masing project sebelum fungsi di-deploy. Skema membuat `app_access_accounts`, rate-limit, dan RPC autentikasi bcrypt. Tabel akun dan RPC lookup/registrasi hanya dapat dipakai `service_role`. RLS Payroll dan Inventory memvalidasi role serta status aktif terhadap registry tersebut.
+
+Setelah bootstrap akun, deploy `supabase/functions/radja-access/index.ts` dengan nama `radja-access` di kedua project. Gunakan `verify_jwt=false` karena endpoint login belum memiliki JWT; semua aksi Owner tetap memverifikasi Bearer token dan `app_metadata.role` di dalam fungsi. Deploy dari file lokal yang sama, tetapi biarkan environment secrets tetap berasal dari project tujuan.
+
+Terapkan `rls_payroll.sql` hanya ke Payroll setelah skema akun dan Edge Function tersedia. Terapkan `rls_inventory.sql` hanya ke Inventory. Kebijakan menghapus policy lama yang permisif, mengunci seluruh tabel, menambahkan actor/creator tepercaya, dan membatasi RPC yang dapat melewati RLS. Payroll input, pinjaman, pembayaran, dan tambahan dibatasi ke `auth.uid()` pemilik baris; baris lama tanpa pemilik hanya terlihat Owner. Owner tetap memakai RPC dashboard melalui wrapper yang memeriksa role.
+
+## Bootstrap Owner dan Buyer
+
+Owner belum dibuat otomatis oleh migrasi. Buat satu UUID acak di lingkungan tepercaya. Masukkan akun Owner sebagai `role='owner'`, `status='active'`, `employee_id=NULL`, dan `auth_email='<uuid>@access.radja.invalid'` ke kedua project memakai UUID yang sama. Buat hash bcrypt secara terpisah di database dengan `extensions.crypt(PIN, extensions.gen_salt('bf', 12))`; jangan menyimpan PIN mentah atau hash PIN di file frontend, migrasi, log, atau commit. Login pertama membuat user Auth lokal untuk tiap project.
+
+Buat tepat satu akun Buyer aktif di Inventory dengan UUID baru dan email sintetis yang sama polanya. Jangan membuat akun Buyer di Payroll. PIN Owner dan Buyer mengikuti nilai yang dipilih pemilik sistem. PIN pegawai minimal 8 karakter dan maksimum 72 byte karena batas bcrypt. PIN pegawai harus unik pada masing-masing project.
+
+## Pendaftaran dan persetujuan pegawai
+
+Portal mengirim pendaftaran lebih dulu ke Payroll. Payroll membuat UUID dan mengembalikannya; portal memakai UUID yang sama saat mendaftarkan akun Inventory. Pendaftaran menerima kelompok `cutting`, `primary`, `secondary`, atau `packing`, dan selalu membuat akun berstatus `pending`.
+
+Di Pengaturan Payroll, Owner dapat mengubah nama, bagian, dan kelompok form, lalu menyetujui akun. Fungsi menyinkronkan profil pegawai ke `payroll_master` dan mengaktifkan akun. Perubahan identitas, role, atau status tidak dapat dilakukan melalui endpoint edit biasa. Approval lokal dijalankan pada kedua project.
+
+## PIN dan pembatasan percobaan
+
+PIN disimpan sebagai hash bcrypt bersalt. Raw PIN hanya dipakai sementara saat login atau pendaftaran dan tidak dikirim ke browser untuk pencocokan database. Login mencari kecocokan hash, menolak PIN ambigu, memeriksa status aktif, lalu membuat sesi Auth project-local. Owner dan Buyer memakai PIN yang sudah ditetapkan oleh pemilik sistem; pegawai menentukan PIN saat mendaftar.
+
+RPC rate-limit membatasi login per jendela lima menit dan pendaftaran per jam berdasarkan alamat client dari gateway Supabase. Jangan mengekspos service-role key atau memberi hak langsung pada tabel akun.
+
+## Pemeriksaan setelah penerapan
+
+Pastikan RLS aktif pada seluruh tabel Inventory dan Payroll. Verifikasi tidak ada policy permisif lama atau grant `anon` pada tabel sensitif. Uji login Owner pada kedua project, Buyer hanya pada Inventory, pendaftaran pegawai yang tetap pending sampai disetujui, serta akses Payroll yang hanya menampilkan baris pegawai sendiri. Uji juga bahwa Buyer dan Pegawai tidak dapat membaca tabel transaksi atau `harga_modal` melalui REST API.

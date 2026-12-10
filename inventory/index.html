@@ -1,6 +1,11 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
+<script type="module">
+  import { guardRadjaRoute } from '../shared/route-guard.js';
+  guardRadjaRoute();
+</script>
+
 <script>window.__radjaDebugLog = window.__radjaDebugLog || function () {}; window.__radjaDebugDebug = window.__radjaDebugDebug || function () {};</script>
     <meta charset="UTF-8">
     <style>:root{
@@ -5131,8 +5136,7 @@ async function fetchBayarSebagianData() {
             }
         }
 
-        const { data: stockRows, error: stockError } = await sbClient
-            .from('v_stok_ringkas').select('brand,model,warna,ukuran,stok');
+        const { data: stockRows, error: stockError } = await sbClient.rpc('radja_pesanan_stock_summary');
         if (stockError) throw stockError;
         const available = new Map((stockRows || []).map(row => [
             [row.brand, row.model, row.warna, row.ukuran]

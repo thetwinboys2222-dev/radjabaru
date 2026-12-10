@@ -85,7 +85,7 @@ if (!orders) {
 }
 const SUPABASE_URL = 'https://lkguasmeqbucsserqujd.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_3sXr47QVZJgN26MDELyc5A_99WcLLOt';
-let settings = LS.get('rj_settings', { table: 'inventory', pin: '1234' });
+let settings = LS.get('rj_settings', { table: 'inventory' });
 settings.url = SUPABASE_URL;
 settings.key = SUPABASE_KEY;
 let state = {
@@ -796,10 +796,10 @@ async function loadInventoryData() {
   try {
     const [b, m, w, u, s, pm] = await Promise.all([
       sb.from('brand').select('*').order('nama'),
-      sb.from('model').select('*, brand:brand_id(nama)').order('nama'),
+      sb.from('radja_model_catalog').select('*').order('nama'),
       sb.from('warna').select('*'),
       sb.from('ukuran').select('*'),
-      sb.from('v_stok_ringkas').select('*'),
+      sb.rpc('radja_pesanan_stock_summary'),
       sb.from('pesanan_produk_meta').select('*'),
     ]);
     const failedQuery = [b, m, w, u, s, pm].find((result) => result.error);
@@ -812,7 +812,7 @@ async function loadInventoryData() {
       if (!Number.isFinite(price)) return;
       const modelId = String(model.id);
       const modelName = (model.nama || '').trim().toUpperCase();
-      const brandName = (model.brand?.nama || '').trim().toUpperCase();
+      const brandName = (model.brand_nama || model.brand?.nama || '').trim().toUpperCase();
       inventoryModelPricesById.set(modelId, price);
       const brandModelKey = brandName + '||' + modelName;
       inventoryModelPricesByBrandAndName.set(brandModelKey, price);
@@ -827,7 +827,7 @@ async function loadInventoryData() {
       .map((x) => ({
         id: x.id,
         brandId: x.brand_id,
-        brandNama: x.brand?.nama || '',
+        brandNama: x.brand_nama || x.brand?.nama || '',
         nama: x.nama,
         harga: x.harga || 0,
       }))
@@ -896,7 +896,7 @@ async function checkInventoryPriceChanges() {
   if (!sb || _priceCheckInProgress || document.visibilityState !== 'visible') return;
   _priceCheckInProgress = true;
   try {
-    const { data, error } = await sb.from('model').select('id,harga').order('id');
+    const { data, error } = await sb.from('radja_model_catalog').select('id,harga').order('id');
     if (error) throw error;
     const signature = inventoryPriceSignature(data);
     if (_inventoryPriceSignature === null) {
@@ -3501,10 +3501,20 @@ function previewInvoice(code) {
 function renderAdmin() {
   const w = $('adminWrap');
   setCrumb('Beranda / <b>Admin Dashboard</b>');
-  if (!state.unlocked) {
-    w.innerHTML = renderPinGateHTML();
+  let role = null;
+  try { role = JSON.parse(localStorage.getItem('radja_access_profile') || 'null')?.role || null; } catch {}
+  if (role === 'buyer') {
+    state.unlocked = false;
+    toast('Akses admin hanya untuk Owner.');
+    go('home');
     return;
   }
+  if (role !== 'owner') {
+    state.unlocked = false;
+    w.innerHTML = '<div class="gate"><h2>Silakan masuk</h2><p>Akun Owner diperlukan untuk panel ini.</p><a href="../login.html">Login</a></div>';
+    return;
+  }
+  state.unlocked = true;
   // Simpan id accordion yang sedang terbuka agar bisa di-restore setelah innerHTML diganti
   const _openAccIds = new Set(
     [...document.querySelectorAll('.order-card .acc-body.open')].map((el) => el.id),
@@ -3572,65 +3582,6 @@ function renderAdmin() {
         btn.classList.add('open');
       }
     });
-  }
-}
-let pinBuf = '';
-function renderPinGateHTML() {
-  const len = settings.pin.length;
-  let dots = '';
-  for (let i = 0; i < len; i++)
-    dots += '<span class="pin-dot' + (i < pinBuf.length ? ' fill' : '') + '"></span>';
-  const keys = ['1', '2', '3', '4', '5', '6', '7', '8', '9'];
-  return (
-    '<div class="gate"><div class="lock">🔒</div><h2 style="color:var(--navy-900)">Admin / Owner</h2><p style="color:var(--muted);font-size:12.5px;margin-top:6px">Masukkan PIN untuk membuka dashboard.</p>' +
-    '<div id="pinDots" class="pin-dots">' +
-    dots +
-    '</div>' +
-    '<div class="numpad">' +
-    keys.map((k) => '<button onclick="pinKey(\'' + k + '\')">' + k + '</button>').join('') +
-    '<button class="np-clear" onclick="pinKey(\'clear\')">Hapus</button>' +
-    '<button onclick="pinKey(\'0\')">0</button>' +
-    '<button class="np-back" onclick="pinKey(\'back\')">⌫</button></div>' +
-    '<p style="font-size:11px;color:var(--muted);margin-top:12px">PIN default: 1234</p></div>'
-  );
-}
-function pinKey(k) {
-  if (k === 'back') {
-    pinBuf = pinBuf.slice(0, -1);
-  } else if (k === 'clear') {
-    pinBuf = '';
-  } else if (pinBuf.length < settings.pin.length) {
-    pinBuf += k;
-  }
-  const dotsEl = $('pinDots');
-  if (dotsEl) {
-    let dots = '';
-    for (let i = 0; i < settings.pin.length; i++)
-      dots += '<span class="pin-dot' + (i < pinBuf.length ? ' fill' : '') + '"></span>';
-    dotsEl.innerHTML = dots;
-  }
-  if (pinBuf.length >= settings.pin.length) {
-    if (pinBuf === settings.pin) {
-      state.unlocked = true;
-      pinBuf = '';
-      renderAdmin();
-      toast('👋 Selamat datang, Admin!');
-    } else {
-      toast('❌ PIN salah');
-      pinBuf = '';
-      if (dotsEl) {
-        dotsEl.classList.add('shake');
-        setTimeout(() => dotsEl.classList.remove('shake'), 400);
-      }
-      setTimeout(() => {
-        const d = $('pinDots');
-        if (d) {
-          let dots = '';
-          for (let i = 0; i < settings.pin.length; i++) dots += '<span class="pin-dot"></span>';
-          d.innerHTML = dots;
-        }
-      }, 400);
-    }
   }
 }
 function payBadge(o) {
@@ -5250,23 +5201,10 @@ function adminSettings() {
     '<button class="btn btn-outline btn-sm" id="btnBatchCompress" onclick="batchRecompressImages()">🗜️ Kompres Ulang Gambar Lama</button>' +
     '<button class="btn btn-outline btn-sm" onclick="syncOrderPeriod(\'2026-09-12\',\'2026-09-19\')">🔄 Sinkronkan Order 12–18 Sep 2026</button>' +
     '<pre id="batchCompressLog" style="display:none;margin-top:12px;max-height:220px;overflow:auto;background:var(--navy-950);color:#DCE4F7;font-size:11px;line-height:1.6;padding:10px 12px;border-radius:8px;white-space:pre-wrap"></pre></div>' +
-    '<div class="panel"><h2>🔐 Ganti PIN Admin</h2><div class="form-grid" style="max-width:340px">' +
-    '<div><label>PIN Baru</label><input id="sPin" maxlength="6" placeholder="4–6 digit"></div></div>' +
-    '<button class="btn btn-accent btn-sm" style="margin-top:12px" onclick="changePin()">Ganti PIN</button></div>' +
     '<textarea id="sqlBox" style="position:fixed;left:-9999px">' +
     SQL +
     '</textarea>'
   );
-}
-function changePin() {
-  const v = $('sPin').value.trim();
-  if (v.length < 4) {
-    toast('⚠️ PIN minimal 4 digit');
-    return;
-  }
-  settings.pin = v;
-  LS.set('rj_settings', settings);
-  toast('🔐 PIN berhasil diganti');
 }
 async function syncOrderPeriod(fromDate, toDateExclusive) {
   if (!sb) {

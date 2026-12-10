@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#06142B">
+  <meta name="description" content="Masuk ke aplikasi operasional Radja Production">
+  <title>Masuk · RadjaBaru</title>
+  <link rel="icon" type="image/png" href="./pegawai/icon-192.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@700;800&family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root{color-scheme:dark;--navy:#061b3a;--deep:#03142e;--panel:#092750;--text:#f7f9ff;--muted:#c5d3e6;--orange:#ffb11a;--line:#28456a;--green:#45d58b}
+    *{box-sizing:border-box} body{margin:0;min-width:320px;min-height:100dvh;padding:24px 16px;display:grid;place-items:center;color:var(--text);font-family:'DM Sans',sans-serif;background:radial-gradient(ellipse at 78% 15%,rgba(25,109,202,.23),transparent 45%),linear-gradient(180deg,var(--navy),var(--deep))}
+    .card{width:min(100%,460px);padding:clamp(24px,7vw,42px);border:1px solid rgba(174,201,235,.18);border-radius:24px;background:rgba(6,27,58,.94);box-shadow:0 24px 80px #010b1c99}
+    .brand{font:800 1.2rem Barlow,sans-serif;letter-spacing:.08em;color:var(--orange)}h1{font:800 clamp(2rem,8vw,2.7rem)/1 Barlow,sans-serif;margin:22px 0 10px}p{color:var(--muted);line-height:1.55;margin:0 0 24px}.tabs{display:flex;gap:8px;border-bottom:1px solid var(--line);margin-bottom:22px}.tab{background:none;border:0;color:var(--muted);padding:12px 14px;cursor:pointer;font:700 .95rem inherit;border-bottom:2px solid transparent}.tab[aria-selected=true]{color:var(--orange);border-color:var(--orange)}
+    label{display:block;font-size:.9rem;font-weight:700;margin:0 0 7px}input,select{width:100%;min-height:48px;margin:0 0 17px;padding:12px 14px;border:1px solid var(--line);border-radius:11px;background:#031631;color:var(--text);font:inherit}input:focus,select:focus{outline:2px solid var(--orange);outline-offset:1px}button.primary{width:100%;min-height:50px;border:0;border-radius:11px;background:var(--orange);color:#1d1b16;font-weight:800;font-size:1rem;cursor:pointer}button:disabled{opacity:.65;cursor:wait}.notice{display:none;margin:16px 0 0;padding:12px 14px;border-radius:10px;background:#102e50;color:var(--text);line-height:1.45}.notice[data-kind=success]{display:block;border:1px solid #45d58b66;color:#baf5d5}.notice[data-kind=error]{display:block;border:1px solid #ff747466;color:#ffd0d0}.hint{font-size:.84rem;margin-top:18px;margin-bottom:0}.hidden{display:none!important}.back{display:inline-block;margin-top:16px;color:var(--orange);font-weight:700}
+    @media(min-width:600px){body{padding:36px}.card{padding:42px}}
+  </style>
+</head>
+<body>
+  <main class="card">
+    <div class="brand">RADJA PRODUCTION</div>
+    <h1>Selamat datang</h1>
+    <p>Akses aplikasi operasional Anda dengan kata sandi.</p>
+    <div class="tabs" role="tablist" aria-label="Jenis akses">
+      <button class="tab" id="login-tab" role="tab" aria-selected="true" aria-controls="login-panel">Masuk</button>
+      <button class="tab" id="register-tab" role="tab" aria-selected="false" aria-controls="register-panel">Daftar karyawan</button>
+    </div>
+    <section id="login-panel" role="tabpanel" aria-labelledby="login-tab">
+      <form id="login-form">
+        <label for="login-password">PIN</label>
+        <input id="login-password" name="password" type="password" autocomplete="current-password" minlength="6" maxlength="72" required>
+        <button class="primary" type="submit">Masuk</button>
+      </form>
+    </section>
+    <section id="register-panel" class="hidden" role="tabpanel" aria-labelledby="register-tab">
+      <form id="register-form">
+        <label for="name">Nama</label><input id="name" name="name" autocomplete="name" required>
+        <label for="bagian">Bagian</label><input id="bagian" name="bagian" required>
+        <label for="kelompok_form">Kelompok form</label>
+        <select id="kelompok_form" name="kelompok_form" required>
+          <option value="" selected disabled>Pilih kelompok</option>
+          <option value="cutting">Cutting</option><option value="primary">Produksi</option><option value="secondary">QC</option><option value="packing">Packing</option>
+        </select>
+        <label for="register-password">PIN</label><input id="register-password" name="password" type="password" autocomplete="new-password" minlength="8" maxlength="72" required>
+        <button class="primary" type="submit">Kirim pendaftaran</button>
+      </form>
+    </section>
+    <div id="notice" class="notice" role="status" aria-live="polite"></div>
+    <p class="hint">Karyawan baru perlu persetujuan Owner sebelum dapat masuk.</p>
+    <a class="back" href="./">Kembali ke beranda</a>
+  </main>
+  <script type="module">
+    import { loginRadja, registerEmployee, getRadjaProfile, radjaHomeForRole, radjaUrls, RADJA_BASE_PATH } from './shared/radja-access.js';
+    const notice = document.querySelector('#notice');
+    const loginForm = document.querySelector('#login-form');
+    const registerForm = document.querySelector('#register-form');
+    const showMessage = (text, kind) => { notice.textContent = text; notice.dataset.kind = kind; };
+    const setBusy = (form, busy, label) => { const button=form.querySelector('button[type=submit]'); button.disabled=busy; if(busy){button.dataset.label=button.textContent;button.textContent=label;} else if(button.dataset.label){button.textContent=button.dataset.label;delete button.dataset.label;} };
+    document.querySelectorAll('.tab').forEach((tab) => tab.addEventListener('click', () => {
+      const login = tab.id === 'login-tab';
+      document.querySelector('#login-tab').setAttribute('aria-selected', String(login));
+      document.querySelector('#register-tab').setAttribute('aria-selected', String(!login));
+      document.querySelector('#login-panel').classList.toggle('hidden', !login);
+      document.querySelector('#register-panel').classList.toggle('hidden', login);
+      notice.removeAttribute('data-kind'); notice.textContent='';
+    }));
+    loginForm.addEventListener('submit', async (event) => {
+      event.preventDefault(); setBusy(loginForm,true,'Memeriksa…');
+      try {
+        const profile = await loginRadja(new FormData(loginForm).get('password'));
+        const next = new URLSearchParams(location.search).get('next');
+        const allowNext = next && next.startsWith(RADJA_BASE_PATH) && !next.startsWith('//') ? next : null;
+        location.replace(allowNext ? new URL(allowNext, location.origin).href : radjaHomeForRole(profile.role));
+      } catch (error) { showMessage(error.message || 'Tidak dapat masuk. Coba lagi.','error'); }
+      finally { setBusy(loginForm,false); }
+    });
+    registerForm.addEventListener('submit', async (event) => {
+      event.preventDefault(); setBusy(registerForm,true,'Mengirim…');
+      try {
+        await registerEmployee(Object.fromEntries(new FormData(registerForm)));
+        registerForm.reset(); showMessage('Pendaftaran berhasil dikirim dan menunggu persetujuan Owner di Payroll Settings.','success');
+      } catch (error) { showMessage(error.message || 'Pendaftaran gagal. Coba lagi.','error'); }
+      finally { setBusy(registerForm,false); }
+    });
+    // Existing valid profile can bypass the sign-in screen for convenience only.
+    const existing = getRadjaProfile();
+    if (existing) location.replace(radjaHomeForRole(existing.role));
+  </script>
+</body>
+</html>

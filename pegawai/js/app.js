@@ -749,7 +749,7 @@ async function _loadProductionMasters() {
   if (!$('produksiFormCard')) return;
   try {
     const [models, colors, sizes, brands] = await Promise.all([
-      invSb.from('model').select('id,nama,brand_nama,brand:brand_id(nama)').order('nama'),
+      invSb.from('radja_model_catalog').select('id,nama,brand_nama,brand_id').order('nama'),
       invSb.from('warna').select('nama').order('nama'),
       invSb.from('ukuran').select('nama').order('id'),
       invSb.from('brand').select('nama').order('nama'),
@@ -1346,17 +1346,17 @@ async function _saveProductionData(nama, bagian) {
     .update({ status: 'packing', packing_total: totalFinal, updated_at: new Date().toISOString() })
     .eq('id', batchId);
   if (up) throw up;
-  await invSb.from('produksi_batch_item').upsert(
-    finals.map((f) => ({
-      batch_id: batchId,
-      ukuran: f.dataset.size,
-      qty_cutting: Number(f.dataset.cut),
-      qty_final: Number(f.value || 0),
-      retur_jahit: Number(f.dataset.jahitRetur || 0),
-      retur_packing: Number(packs.find((x) => x.dataset.size === f.dataset.size)?.value || 0),
-    })),
-    { onConflict: 'batch_id,ukuran' },
-  );
+  for (const f of finals) {
+    const { error } = await invSb
+      .from('produksi_batch_item')
+      .update({
+        qty_final: Number(f.value || 0),
+        retur_packing: Number(packs.find((x) => x.dataset.size === f.dataset.size)?.value || 0),
+      })
+      .eq('batch_id', batchId)
+      .eq('ukuran', f.dataset.size);
+    if (error) throw error;
+  }
   return `✅ Packing selesai. Stok final: ${totalFinal} pcs.`;
 }
 function _refreshProductionForm() {

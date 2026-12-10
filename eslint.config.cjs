@@ -46,6 +46,10 @@ module.exports = [
     },
   },
   {
+    files: ['shared/**/*.js'],
+    ...sourceTypeAndGlobals('module', { ...globals.browser }),
+  },
+  {
     files: ['Pesanan/js/**/*.js'],
     ...sourceTypeAndGlobals('script', {
       ...globals.browser,

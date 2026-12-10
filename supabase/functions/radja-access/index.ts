@@ -1,0 +1,216 @@
+import { createClient, type SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2";
+
+const corsHeaders = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-client-info",
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
+  "Access-Control-Max-Age": "86400",
+};
+const TABLE = "app_access_accounts";
+const MAX_PIN_LENGTH = 72;
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
+type Json = Record<string, unknown>;
+type Account = {
+  id: string;
+  name: string;
+  bagian: string | null;
+  kelompok_form: string | null;
+  role: "owner" | "buyer" | "employee";
+  status: "pending" | "active" | "rejected";
+  employee_id: string | null;
+  auth_email: string;
+  created_at?: string;
+  updated_at?: string;
+};
+
+const response = (body: Json, status = 200) => new Response(JSON.stringify(body), {
+  status,
+  headers: { ...corsHeaders, "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" },
+});
+const fail = (message: string, status = 400) => response({ error: message }, status);
+const text = (value: unknown, max = 160): string | null => typeof value === "string" && value.trim().length > 0 && value.trim().length <= max ? value.trim() : null;
+const optionalText = (value: unknown, max = 160): string | null | undefined => value === null || value === "" ? null : text(value, max) ?? undefined;
+const validPin = (pin: unknown): pin is string => typeof pin === "string" && pin.length >= 6 && pin.length <= MAX_PIN_LENGTH && new TextEncoder().encode(pin).length <= MAX_PIN_LENGTH && !/[\r\n\0]/.test(pin);
+const validRegistrationPin = (pin: unknown): pin is string => typeof pin === "string" && pin.length >= 8 && pin.length <= MAX_PIN_LENGTH && new TextEncoder().encode(pin).length <= MAX_PIN_LENGTH && !/[\r\n\0]/.test(pin);
+
+async function sha256(value: string): Promise<string> {
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value));
+  return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+function clients() {
+  const url = Deno.env.get("SUPABASE_URL");
+  const anonKey = Deno.env.get("SUPABASE_ANON_KEY");
+  const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+  if (!url || !anonKey || !serviceKey) throw new Error("Missing Supabase environment configuration");
+  return {
+    admin: createClient(url, serviceKey, { auth: { persistSession: false, autoRefreshToken: false } }),
+    anon: createClient(url, anonKey, { auth: { persistSession: false, autoRefreshToken: false } }),
+  };
+}
+
+async function rateLimit(admin: SupabaseClient, action: string, key: string): Promise<boolean> {
+  const { data, error } = await admin.rpc("radja_access_rate_limit", {
+    p_action: action,
+    p_key: await sha256(key),
+    p_window_seconds: action === "login" ? 300 : 3600,
+    p_max_requests: action === "login" ? 8 : 12,
+  });
+  if (error) throw new Error("Rate-limit RPC is unavailable");
+  return data === true;
+}
+
+async function ensureAuthUser(admin: SupabaseClient, account: Account, pin: string) {
+  const attributes = {
+    email: account.auth_email,
+    password: pin,
+    email_confirm: true,
+    app_metadata: { role: account.role, employee_id: account.employee_id, access_account_id: account.id },
+    user_metadata: { name: account.name, bagian: account.bagian, kelompok_form: account.kelompok_form },
+  };
+  const { data, error } = await admin.auth.admin.createUser(attributes);
+  if (!error && data.user) return data.user;
+  // A concurrent/retried request may have created the synthetic-email user already.
+  const { data: listed, error: lookupError } = await admin.auth.admin.listUsers({ page: 1, perPage: 1000 });
+  const existing = listed?.users?.find((user) => user.email === account.auth_email);
+  if (lookupError || !existing) throw new Error("Could not provision account");
+  const { data: updated, error: updateError } = await admin.auth.admin.updateUserById(existing.id, {
+    password: pin,
+    app_metadata: attributes.app_metadata,
+    user_metadata: attributes.user_metadata,
+    email_confirm: true,
+  });
+  if (updateError || !updated.user) throw new Error("Could not provision account");
+  return updated.user;
+}
+
+async function readAccount(admin: SupabaseClient, id: string) {
+  return await admin.from(TABLE).select("id,name,bagian,kelompok_form,role,status,employee_id,auth_email,created_at,updated_at").eq("id", id).maybeSingle();
+}
+
+async function syncPayrollEmployeeMaster(admin: SupabaseClient, account: Account) {
+  const id = `radja-employee-${account.id}`;
+  const data = {
+    type: "pegawai",
+    nama: account.name,
+    bagian: account.bagian,
+    kelompok_form: account.kelompok_form,
+    subbagian: "",
+    employee_id: account.id,
+    waktu: new Date().toISOString(),
+  };
+  const { error } = await admin.from("payroll_master").upsert({ id, data }, { onConflict: "id" });
+  if (error) throw new Error("Could not synchronize employee payroll profile");
+}
+
+async function requireOwner(req: Request, anon: SupabaseClient) {
+  const authorization = req.headers.get("Authorization") ?? "";
+  const match = authorization.match(/^Bearer\s+(.+)$/i);
+  if (!match) return null;
+  const { data, error } = await anon.auth.getUser(match[1]);
+  if (error || !data.user || data.user.app_metadata?.role !== "owner") return null;
+  return data.user;
+}
+
+Deno.serve(async (req) => {
+  if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
+  if (req.method !== "POST") return fail("Method not allowed", 405);
+  if (!req.headers.get("content-type")?.toLowerCase().includes("application/json")) return fail("Content-Type must be application/json", 415);
+
+  try {
+    const parsed: unknown = await req.json();
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return fail("Invalid request body");
+    const body = parsed as Json;
+    const action = text(body.action, 40);
+    if (!action) return fail("Invalid action");
+    const project = text(body.project, 20);
+    if (project !== "inventory" && project !== "payroll") return fail("Invalid project");
+    const { admin, anon } = clients();
+
+    if (action === "login") {
+      const pin = body.password;
+      if (!validPin(pin)) return fail("Invalid PIN", 401);
+      if (!await rateLimit(admin, "login", req.headers.get("x-forwarded-for") ?? "unknown")) return fail("Too many attempts. Try again later.", 429);
+      const { data: matches, error } = await admin.rpc("radja_access_account_by_pin", { p_pin: pin });
+      if (error || !Array.isArray(matches) || matches.length !== 1) return fail("Invalid PIN or account", 401);
+      const account = matches[0];
+      if (account.status === "pending") return response({ ok: false, status: "pending", message: "Akun menunggu persetujuan pemilik." }, 403);
+      if (account.status !== "active") return fail("Invalid PIN or account", 401);
+      if (account.role === "buyer" && project !== "inventory") return fail("Invalid PIN or account", 401);
+      const user = await ensureAuthUser(admin, account as Account, pin);
+      const { data: session, error: signInError } = await anon.auth.signInWithPassword({ email: account.auth_email, password: pin });
+      if (signInError || !session.session) return fail("Invalid PIN or account", 401);
+      return response({ ok: true, project, role: account.role, session: { access_token: session.session.access_token, refresh_token: session.session.refresh_token }, account: { id: account.id, name: account.name, bagian: account.bagian, kelompok_form: account.kelompok_form } });
+    }
+
+    if (action === "register") {
+      const id = text(body.account_id, 36) ?? crypto.randomUUID();
+      const name = text(body.name, 120);
+      const bagian = text(body.bagian, 120);
+      const kelompok = text(body.kelompok_form, 120);
+      const pin = body.password;
+      if (!UUID_RE.test(id) || !name || !bagian || !kelompok || !validRegistrationPin(pin)) return fail("Invalid registration fields; employee PIN must be at least 8 characters");
+      if (!await rateLimit(admin, "register", req.headers.get("x-forwarded-for") ?? "unknown")) return fail("Too many registration attempts. Try again later.", 429);
+      const authEmail = `${id}@access.radja.invalid`;
+      const { data: samePinRows, error: pinError } = await admin.rpc("radja_access_account_by_pin", { p_pin: pin });
+      if (pinError) return fail("Registration unavailable", 500);
+      const samePin = Array.isArray(samePinRows) ? samePinRows[0] : null;
+      if (samePin) {
+        if (samePin.role === "employee" && samePin.name === name && samePin.bagian === bagian && samePin.kelompok_form === kelompok && samePin.status === "pending") {
+          return response({ ok: true, project, account_id: samePin.id, status: samePin.status, message: "Registration is awaiting approval." }, 202);
+        }
+        return fail("PIN already exists", 409);
+      }
+      const { data: registered, error } = await admin.rpc("radja_access_register_employee", {
+        p_id: id,
+        p_name: name,
+        p_bagian: bagian,
+        p_kelompok_form: kelompok,
+        p_auth_email: authEmail,
+        p_pin: pin,
+      });
+      if (error || !Array.isArray(registered) || !registered[0]) return fail("PIN or registration ID already exists", 409);
+      const status = registered[0].status;
+      return response({ ok: true, project, account_id: registered[0].id, status, message: status === "pending" ? "Registration is awaiting approval." : "Registration already exists." }, status === "pending" ? 202 : 200);
+    }
+
+    if (["list-employees", "edit-employee", "approve-employee"].includes(action)) {
+      if (!await requireOwner(req, anon)) return fail("Owner authorization required", 401);
+      if (action === "list-employees") {
+        const { data, error } = await admin.from(TABLE).select("id,name,bagian,kelompok_form,role,status,employee_id,created_at,updated_at").order("created_at", { ascending: false }).limit(500);
+        if (error) return fail("Could not load employees", 500);
+        return response({ employees: data ?? [] });
+      }
+      const id = text(body.id, 36);
+      if (!id || !UUID_RE.test(id)) return fail("Invalid account ID");
+      if (action === "approve-employee") {
+        const { data: row, error: getError } = await readAccount(admin, id);
+        if (getError || !row) return fail("Account not found", 404);
+        if (row.role !== "employee") return fail("Only employee accounts can be approved", 400);
+        if (project === "payroll") await syncPayrollEmployeeMaster(admin, row as Account);
+        if (row.status === "active") return response({ status: "active", id, message: "Account is already approved." });
+        const { data, error } = await admin.from(TABLE).update({ status: "active", updated_at: new Date().toISOString() }).eq("id", id).eq("status", "pending").select("id,status").maybeSingle();
+        if (error) return fail("Could not approve account", 500);
+        return response({ status: data?.status ?? "active", id, message: "Account approved." });
+      }
+      const updates: Record<string, unknown> = {};
+      if (body.name !== undefined) { const v = text(body.name, 120); if (!v) return fail("Invalid name"); updates.name = v; }
+      if (body.bagian !== undefined) { const v = optionalText(body.bagian, 120); if (v === undefined) return fail("Invalid bagian"); updates.bagian = v; }
+      if (body.kelompok_form !== undefined) { const v = optionalText(body.kelompok_form, 120); if (v === undefined) return fail("Invalid kelompok_form"); updates.kelompok_form = v; }
+      if (body.role !== undefined || body.status !== undefined || body.employee_id !== undefined) return fail("Role, status, and employee identity cannot be edited through this action", 400);
+      if (Object.keys(updates).length === 0) return fail("No editable fields supplied");
+      updates.updated_at = new Date().toISOString();
+      const { data, error } = await admin.from(TABLE).update(updates).eq("id", id).eq("role", "employee").select("id,name,bagian,kelompok_form,role,status,employee_id,updated_at").maybeSingle();
+      if (error) return fail("Could not update account", 500);
+      if (!data) return fail("Account not found", 404);
+      if (project === "payroll" && data.status === "active") await syncPayrollEmployeeMaster(admin, data as Account);
+      return response({ account: data });
+    }
+    return fail("Unknown action");
+  } catch (error) {
+    // Never log request bodies, credentials, or exception messages that could contain credentials.
+    console.error("radja-access request failed", error instanceof Error ? error.name : "unknown error");
+    return fail("Access service temporarily unavailable", 500);
+  }
+});

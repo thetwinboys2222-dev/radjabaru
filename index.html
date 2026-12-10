@@ -1,6 +1,12 @@
 <!doctype html>
 <html lang="id">
 <head>
+<script type="module">
+  import { getRadjaProfile, radjaUrls, dispatchRadjaHub } from './shared/radja-access.js';
+  if (!getRadjaProfile()) location.replace(radjaUrls().login);
+  else dispatchRadjaHub();
+</script>
+
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#06142B">

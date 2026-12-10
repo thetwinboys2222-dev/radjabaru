@@ -1,6 +1,11 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
+<script type="module">
+  import { guardRadjaRoute } from '../shared/route-guard.js';
+  guardRadjaRoute();
+</script>
+
 <script id="inline-handler-runtime">
   (function () {
     window.__radjaDebugLog = window.__radjaDebugLog || function () {};
@@ -1608,7 +1613,7 @@ function _renderProductionBatchPicker() {
       : 'Tidak ada batch dengan sisa pekerjaan';
   if (!available.length) {
     list.innerHTML =
-      '<div class="batch-picker-empty"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 7 9-4 9 4-9 4-9-4Z"></path><path d="M3 7v10l9 4 9-4V7"></path><path d="M12 11v10"></path></svg>Belum ada batch Cutting yang tersedia.</div>';
+      '<div class="batch-picker-empty"><i class="fa-solid fa-box-open" style="font-size:22px;display:block;margin-bottom:8px;"></i>Belum ada batch Cutting yang tersedia.</div>';
     return;
   }
   const selected = String(
@@ -1931,7 +1936,7 @@ async function _loadProductionMasters() {
   if (!$('produksiFormCard')) return;
   try {
     const [models, colors, sizes, brands] = await Promise.all([
-      invSb.from('model').select('id,nama,brand_nama,brand:brand_id(nama)').order('nama'),
+      invSb.from('radja_model_catalog').select('id,nama,brand_nama,brand_id').order('nama'),
       invSb.from('warna').select('nama').order('nama'),
       invSb.from('ukuran').select('nama').order('id'),
       invSb.from('brand').select('nama').order('nama'),
@@ -2528,17 +2533,17 @@ async function _saveProductionData(nama, bagian) {
     .update({ status: 'packing', packing_total: totalFinal, updated_at: new Date().toISOString() })
     .eq('id', batchId);
   if (up) throw up;
-  await invSb.from('produksi_batch_item').upsert(
-    finals.map((f) => ({
-      batch_id: batchId,
-      ukuran: f.dataset.size,
-      qty_cutting: Number(f.dataset.cut),
-      qty_final: Number(f.value || 0),
-      retur_jahit: Number(f.dataset.jahitRetur || 0),
-      retur_packing: Number(packs.find((x) => x.dataset.size === f.dataset.size)?.value || 0),
-    })),
-    { onConflict: 'batch_id,ukuran' },
-  );
+  for (const f of finals) {
+    const { error } = await invSb
+      .from('produksi_batch_item')
+      .update({
+        qty_final: Number(f.value || 0),
+        retur_packing: Number(packs.find((x) => x.dataset.size === f.dataset.size)?.value || 0),
+      })
+      .eq('batch_id', batchId)
+      .eq('ukuran', f.dataset.size);
+    if (error) throw error;
+  }
   return `✅ Packing selesai. Stok final: ${totalFinal} pcs.`;
 }
 function _refreshProductionForm() {
@@ -4127,7 +4132,7 @@ window.muatRiwayat = async (manual) => {
             <div class="rw-item-sub">${tgl}${productionQtyDetail}</div>
           </div>
           <div class="rw-item-jum">Rp ${fmt(it.jumlah)}</div>
-          <button data-inline-click="event.stopPropagation();hapusRiwayatPegawai('${_escProd(row.id)}')" title="Hapus riwayat" aria-label="Hapus riwayat" style="width:30px;height:30px;flex-shrink:0;display:flex;align-items:center;justify-content:center;padding:0;border:1px solid rgba(248,113,113,.5);border-radius:8px;background:transparent;color:#ff8585;cursor:pointer;line-height:1;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"></path><path d="M8 6V4h8v2"></path><path d="M19 6l-1 14H6L5 6"></path><path d="M10 11v5"></path><path d="M14 11v5"></path></svg></button>
+          <button data-inline-click="event.stopPropagation();hapusRiwayatPegawai('${_escProd(row.id)}')" title="Hapus riwayat" style="width:30px;height:30px;flex-shrink:0;border:1px solid rgba(248,113,113,.5);border-radius:8px;background:rgba(248,113,113,.12);color:#fecaca;cursor:pointer;"><i class="fa-regular fa-trash-can"></i></button>
         </div>`;
         })
         .join('');
