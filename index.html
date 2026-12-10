@@ -2,9 +2,22 @@
 <html lang="id">
 <head>
 <script type="module">
-  import { getRadjaProfile, radjaUrls, dispatchRadjaHub } from './shared/radja-access.js';
+  import { getRadjaProfile, logoutRadja, radjaUrls, dispatchRadjaHub } from './shared/radja-access.js';
   if (!getRadjaProfile()) location.replace(radjaUrls().login);
-  else dispatchRadjaHub();
+  else {
+    dispatchRadjaHub();
+    document.getElementById('logoutBtn')?.addEventListener('click', async (event) => {
+      const button = event.currentTarget;
+      button.disabled = true;
+      button.setAttribute('aria-busy', 'true');
+      button.querySelector('.logout-label').textContent = 'Keluar...';
+      try {
+        await logoutRadja();
+      } finally {
+        location.replace(radjaUrls().login);
+      }
+    });
+  }
 </script>
 
   <meta charset="utf-8">
@@ -107,6 +120,26 @@
     .brand { display: grid; justify-items: start; gap: 5px; }
     .brand-logo { display: block; width: min(220px, 58vw); height: auto; }
     .brand-caption { color: #d4e0f0; font-size: 10px; font-weight: 600; letter-spacing: .2em; }
+    .topbar-actions { display: flex; align-items: center; justify-content: flex-end; gap: 10px; margin-left: auto; }
+    .logout-btn {
+      display: inline-flex;
+      min-height: 42px;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 0 13px;
+      border: 1px solid rgba(255,255,255,.32);
+      border-radius: 12px;
+      color: var(--text);
+      background: rgba(4, 26, 56, .78);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      backdrop-filter: blur(8px);
+      transition: border-color .18s ease, background-color .18s ease;
+    }
+    .logout-btn:hover { border-color: var(--orange); background: rgba(9, 39, 80, .94); }
+    .logout-btn svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 2; }
     #installBtn {
       display: none;
       min-height: 42px;
@@ -252,14 +285,16 @@
     .app-card:hover .app-icon { transform: rotate(0) scale(1.03); }
     .app-card:hover .card-arrow { background: color-mix(in srgb, var(--accent) 38%, #061b3a); transform: translateX(2px); }
     .app-card:active { transform: scale(.99); }
-    .app-card:focus-visible, #installBtn:focus-visible { outline: 3px solid #fff; outline-offset: 4px; }
+    .app-card:focus-visible, #installBtn:focus-visible, .logout-btn:focus-visible { outline: 3px solid #fff; outline-offset: 4px; }
     .footer { display: flex; justify-content: space-between; gap: 16px; margin-top: 28px; padding: 0 2px 4px; color: #8297b5; font-size: 11px; }
     .footer span:last-child { text-align: right; }
 
     @media (max-width: 760px) {
       .shell { padding: 0 20px 22px; }
       .hero-photo { background-position: 62% 43%; }
-      .workspace-topbar { padding: 25px 22px 0; }
+      .workspace-topbar { flex-wrap: wrap; padding: 25px 22px 0; }
+      .topbar-actions { flex-wrap: wrap; }
+      .logout-btn { min-height: 40px; padding: 0 11px; font-size: 11px; }
       .brand-logo { width: min(190px, 57vw); }
       .brand-caption { font-size: 9px; letter-spacing: .17em; }
       .hero-copy { padding: 47px 22px 28px; }
@@ -341,7 +376,13 @@
           <img class="brand-logo" src="./payroll/LOGORD2.png" alt="Radja Production">
           <span class="brand-caption">PRODUCTION WORKSPACE</span>
         </a>
-        <button id="installBtn" type="button">Pasang aplikasi</button>
+        <div class="topbar-actions">
+          <button id="logoutBtn" class="logout-btn" type="button" aria-label="Logout dari akun">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 17l5-5-5-5M15 12H3m9-7h6a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3h-6"/></svg>
+            <span class="logout-label">Keluar</span>
+          </button>
+          <button id="installBtn" type="button">Pasang aplikasi</button>
+        </div>
       </header>
       <div class="hero-copy">
         <p class="hero-kicker">Pusat operasional</p>
