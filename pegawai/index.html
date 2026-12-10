@@ -1004,7 +1004,7 @@
           <div><label class="card-label" for="prod_linked_baik">Hasil baik</label><input class="f-input" id="prod_linked_baik" type="number" min="0" placeholder="0" data-inline-input="this.value=this.value.replace(/\D/g,&#x27;&#x27;);_updateProductionTotal()" data-inline-keydown="if([&#x27;e&#x27;,&#x27;E&#x27;,&#x27;+&#x27;,&#x27;-&#x27;,&#x27;.&#x27;,&#x27;,&#x27;].includes(event.key))event.preventDefault()"></div>
           <div><label class="card-label" for="prod_linked_retur">Retur / cacat</label><input class="f-input" id="prod_linked_retur" type="number" min="0" placeholder="0" data-inline-input="this.value=this.value.replace(/\D/g,&#x27;&#x27;);_updateProductionTotal()" data-inline-keydown="if([&#x27;e&#x27;,&#x27;E&#x27;,&#x27;+&#x27;,&#x27;-&#x27;,&#x27;.&#x27;,&#x27;,&#x27;].includes(event.key))event.preventDefault()"></div>
         </div>
-        <div class="field-group"><label class="card-label" for="prod_linked_retur_reason">Alasan retur / cacat</label><input class="f-input" id="prod_linked_retur_reason" placeholder="wajib jika ada retur"></div>
+        <div class="field-group" id="prod_linked_retur_reason_field" style="display:none;"><label class="card-label" for="prod_linked_retur_reason">Alasan retur / cacat</label><input class="f-input" id="prod_linked_retur_reason" placeholder="wajib jika ada retur"></div>
         <div id="prod_linked_total_hint" class="linked-total-hint" aria-live="polite"></div>
       </div>
       <div class="field-group" id="p_payroll_qty_field">
@@ -2141,17 +2141,20 @@ function _syncLinkedStageFields() {
   const reason = $('prod_linked_retur_reason');
   const returWrap = retur?.parentElement;
   const reasonWrap = reason?.closest('.field-group');
-  if (returWrap) returWrap.style.display = secondary ? 'none' : '';
-  if (reasonWrap) reasonWrap.style.display = secondary ? 'none' : '';
-  if (secondary) {
+  const maklun = _isMaklunMode();
+  const showRetur = !secondary && !maklun;
+  const showReason = showRetur && Number(retur?.value || 0) > 0;
+  if (returWrap) returWrap.style.display = showRetur ? '' : 'none';
+  if (reasonWrap) reasonWrap.style.display = showReason ? '' : 'none';
+  if (secondary || maklun) {
     if (retur) retur.value = '';
-    if (reason) reason.value = '';
-    if (reason) reason.required = false;
+  }
+  if (reason) {
+    reason.required = showReason;
+    if (!showReason) reason.value = '';
   }
 }
 window._toggleLinkedReturReason = () => {
-  const field = $('prod_linked_retur_reason_field');
-  if (field) field.style.display = 'none';
   _syncLinkedStageFields();
 };
 window._syncLinkedReturnFromGood = () => {

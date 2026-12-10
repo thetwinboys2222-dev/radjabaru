@@ -955,17 +955,20 @@ function _syncLinkedStageFields() {
   const reason = $('prod_linked_retur_reason');
   const returWrap = retur?.parentElement;
   const reasonWrap = reason?.closest('.field-group');
-  if (returWrap) returWrap.style.display = secondary ? 'none' : '';
-  if (reasonWrap) reasonWrap.style.display = secondary ? 'none' : '';
-  if (secondary) {
+  const maklun = _isMaklunMode();
+  const showRetur = !secondary && !maklun;
+  const showReason = showRetur && Number(retur?.value || 0) > 0;
+  if (returWrap) returWrap.style.display = showRetur ? '' : 'none';
+  if (reasonWrap) reasonWrap.style.display = showReason ? '' : 'none';
+  if (secondary || maklun) {
     if (retur) retur.value = '';
-    if (reason) reason.value = '';
-    if (reason) reason.required = false;
+  }
+  if (reason) {
+    reason.required = showReason;
+    if (!showReason) reason.value = '';
   }
 }
 window._toggleLinkedReturReason = () => {
-  const field = $('prod_linked_retur_reason_field');
-  if (field) field.style.display = 'none';
   _syncLinkedStageFields();
 };
 window._syncLinkedReturnFromGood = () => {
