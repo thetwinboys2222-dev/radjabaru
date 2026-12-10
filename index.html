@@ -1,10 +1,9 @@
 <!doctype html>
-<html lang="id">
+<html lang="id" class="app-booting">
 <head>
 <style>html.app-booting body{visibility:hidden}</style>
 <script type="module">
   import { getRadjaProfile, logoutRadja, radjaUrls, dispatchRadjaHub } from './shared/radja-access.js';
-  document.documentElement.classList.add('app-booting');
   const loginComplete = sessionStorage.getItem('radja_login_complete') === '1';
   sessionStorage.removeItem('radja_login_complete');
   if (!getRadjaProfile() || !loginComplete)
