@@ -46,6 +46,7 @@ html, body { background: #ffffff !important; }}</style>
                         if (!filter || !filter.column) return current;
                         if (filter.op === 'in') return current.in(filter.column, filter.value);
                         if (filter.op === 'neq') return current.neq(filter.column, filter.value);
+                        if (filter.op === 'not.is') return current.not(filter.column, 'is', filter.value);
                         return current.eq(filter.column, filter.value);
                     }, query);
                 }
@@ -324,6 +325,27 @@ html, body { background: #ffffff !important; }}</style>
                 'ukuran',
             ];
 
+            const RESET_TABLES = [
+                { table: 'produksi_batch_linked_claim', primaryKey: 'request_id' },
+                { table: 'produksi_jahit_log', primaryKey: 'id' },
+                { table: 'produksi_batch_item', primaryKey: 'id' },
+                { table: 'produksi_batch', primaryKey: 'id' },
+                { table: 'produksi_orders', primaryKey: 'id' },
+                { table: 'pelunasan', primaryKey: 'id' },
+                { table: 'transaksi_item', primaryKey: 'id' },
+                { table: 'transaksi', primaryKey: 'id' },
+                { table: 'riwayat_input_item', primaryKey: 'id' },
+                { table: 'riwayat_input', primaryKey: 'id' },
+                { table: 'bayar_sebagian', primaryKey: 'id' },
+                { table: 'beban_operasional', primaryKey: 'id' },
+                { table: 'pesanan_produk_meta', primaryKey: 'model_id' },
+                { table: 'model', primaryKey: 'id' },
+                { table: 'brand', primaryKey: 'id' },
+                { table: 'vendor', primaryKey: 'id' },
+                { table: 'warna', primaryKey: 'id' },
+                { table: 'ukuran', primaryKey: 'id' },
+            ];
+
             function create(repository) {
                 if (!repository?.writes)
                     throw new TypeError('Maintenance repository membutuhkan data repository.');
@@ -335,6 +357,22 @@ html, body { background: #ffffff !important; }}</style>
                         ]);
                         if (error) throw error;
                     }
+                }
+
+                async function resetOperationalData() {
+                    const cleared = [];
+                    for (const entry of RESET_TABLES) {
+                        const { error } = await repository.writes.removeWhere(entry.table, [
+                            { column: entry.primaryKey, op: 'not.is', value: null },
+                        ]);
+                        if (error) {
+                            throw new Error(
+                                `Reset berhenti pada tabel ${entry.table}: ${error.message || 'gagal menghapus data.'}`,
+                            );
+                        }
+                        cleared.push(entry.table);
+                    }
+                    return cleared;
                 }
 
                 async function insertBatch(table, rows, chunkSize = 100) {
@@ -350,6 +388,7 @@ html, body { background: #ffffff !important; }}</style>
 
                 return {
                     clearForRestore,
+                    resetOperationalData,
                     insertBatch,
                     upsertSettings: (rows) =>
                         repository.writes.upsert('pengaturan', rows, { onConflict: 'key' }),
@@ -357,7 +396,11 @@ html, body { background: #ffffff !important; }}</style>
                 };
             }
 
-            global.RPMaintenanceRepository = { create, RESTORE_TABLES: [...RESTORE_TABLES] };
+            global.RPMaintenanceRepository = {
+                create,
+                RESTORE_TABLES: [...RESTORE_TABLES],
+                RESET_TABLES: RESET_TABLES.map((entry) => entry.table),
+            };
         })(window);
     </script>
     <!-- Inline module: js/data/inventory-repository.js -->
@@ -3322,6 +3365,17 @@ END $$;</textarea>
                         </div>
                         <button data-rp-restore id="btn-restore" class="hidden w-full py-3 bg-red-600 text-black font-black text-[11px] rounded-xl flex justify-center items-center gap-2 hover:bg-red-700 transition-colors">
                             <i class="fa-solid fa-rotate-right"></i> RESTORE SEKARANG
+                        </button>
+                    </div>
+
+                    <!-- RESET DATA APLIKASI -->
+                    <div class="bg-darkBg rounded-xl p-3 border-2 border-red-500/40 flex flex-col gap-3">
+                        <div class="text-[11px] font-black text-red-400 flex items-center gap-1.5"><i class="fa-solid fa-triangle-exclamation text-[10px]"></i> KOSONGKAN DATA APLIKASI</div>
+                        <div class="bg-red-500/10 border-2 border-red-500/20 rounded-lg px-3 py-2">
+                            <p class="text-[9px] text-red-300 leading-relaxed">Menghapus data master, stok, transaksi, pelunasan, beban, katalog, pesanan, dan produksi di database Inventory <b>radjabaru</b>. Pengaturan/PIN tetap dipertahankan dan database payroll terpisah tidak disentuh. Tindakan ini permanen; unduh backup sebelum melanjutkan.</p>
+                        </div>
+                        <button data-rp-reset-data id="btn-reset-data" class="w-full py-3 bg-red-600 text-white font-black text-[11px] rounded-xl flex justify-center items-center gap-2 hover:bg-red-700 transition-colors">
+                            <i class="fa-solid fa-trash-can"></i> RESET SEMUA DATA OPERASIONAL
                         </button>
                     </div>
 
@@ -8059,6 +8113,7 @@ function updateSSK(tab, rowId) {
     RPDom.delegate(document, 'click', '[data-rp-auto-setup-settings]', () => autoSetupDatabaseFromSetting());
     RPDom.delegate(document, 'click', '[data-rp-backup]', () => jalankanBackup());
     RPDom.delegate(document, 'click', '[data-rp-restore]', () => jalankanRestore());
+    RPDom.delegate(document, 'click', '[data-rp-reset-data]', () => jalankanResetData());
     RPDom.delegate(document, 'click', '[data-rp-save-settings]', () => simpanPengaturan());
     RPDom.delegate(document, 'click', '[data-rp-nav-history]', () => onNavRiwayatClick());
     RPDom.delegate(document, 'click', '[data-rp-close-sql-modal]', () => document.getElementById('sql-modal')?.remove());
@@ -14944,6 +14999,48 @@ function updateSSK(tab, rowId) {
                 { label: opts.ok || 'YA, LANJUTKAN', primary: true, action: onConfirm }
             ]
         });
+    }
+
+    let _resetDataRunning = false;
+    function jalankanResetData() {
+        if (_resetDataRunning) return;
+        showConfirm(
+            'Reset akan menghapus permanen data master, stok, transaksi, pelunasan, beban, katalog, pesanan, dan alur produksi pada database Inventory yang sedang terhubung. Pengaturan/PIN aplikasi dan database payroll terpisah tetap aman. Jika koneksi gagal di tengah proses, sebagian tabel mungkin sudah kosong; buat backup terlebih dahulu. Lanjutkan ke konfirmasi akhir?',
+            async function() {
+                _resetDataRunning = true;
+                const phrase = window.prompt('Untuk menghapus data, ketik persis: RESET RADJABARU');
+                if (phrase !== 'RESET RADJABARU') {
+                    _resetDataRunning = false;
+                    showToast('Reset dibatalkan. Tidak ada data yang dihapus.');
+                    return;
+                }
+
+                const btn = document.getElementById('btn-reset-data');
+                const originalHtml = btn ? btn.innerHTML : '';
+                try {
+                    if (btn) {
+                        btn.disabled = true;
+                        btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> MENGOSONGKAN DATA...';
+                    }
+                    const clearedTables = await maintenanceRepository.resetOperationalData();
+                    showToast(`✅ Reset selesai: ${clearedTables.length} tabel data operasional dikosongkan. Memuat ulang...`);
+                    setTimeout(() => window.location.reload(), 1000);
+                } catch (error) {
+                    console.error('Reset data aplikasi gagal:', error);
+                    showAlert(
+                        `${error.message || 'Terjadi kesalahan saat reset.'}\nSebagian tabel mungkin sudah dikosongkan. Periksa koneksi/izin database, lalu jalankan ulang setelah masalah diperbaiki.`,
+                        { title: 'RESET TIDAK TUNTAS', type: 'danger', icon: '⚠️' },
+                    );
+                } finally {
+                    if (btn) {
+                        btn.disabled = false;
+                        btn.innerHTML = originalHtml;
+                    }
+                    _resetDataRunning = false;
+                }
+            },
+            { title: 'RESET SEMUA DATA', type: 'danger', icon: '🗑️', ok: 'LANJUT KE KONFIRMASI' },
+        );
     }
 
     async function jalankanBackup() {

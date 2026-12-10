@@ -7,6 +7,7 @@ test('aplikasi terbuka tanpa page error dan elemen utama tampil', async ({ page 
   await page.goto('/inventory/', { waitUntil: 'domcontentloaded' });
   await expect(page.locator('body')).toBeVisible();
   await expect(page.locator('body')).toContainText(/Radja|Inventory|Stok/i);
+  await expect(page.locator('#btn-reset-data')).toHaveText(/RESET SEMUA DATA OPERASIONAL/);
 
   await page.waitForTimeout(2_000);
   expect(pageErrors, pageErrors.join('\n')).toEqual([]);

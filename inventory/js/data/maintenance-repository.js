@@ -15,6 +15,27 @@
         'ukuran',
     ];
 
+    const RESET_TABLES = [
+        { table: 'produksi_batch_linked_claim', primaryKey: 'request_id' },
+        { table: 'produksi_jahit_log', primaryKey: 'id' },
+        { table: 'produksi_batch_item', primaryKey: 'id' },
+        { table: 'produksi_batch', primaryKey: 'id' },
+        { table: 'produksi_orders', primaryKey: 'id' },
+        { table: 'pelunasan', primaryKey: 'id' },
+        { table: 'transaksi_item', primaryKey: 'id' },
+        { table: 'transaksi', primaryKey: 'id' },
+        { table: 'riwayat_input_item', primaryKey: 'id' },
+        { table: 'riwayat_input', primaryKey: 'id' },
+        { table: 'bayar_sebagian', primaryKey: 'id' },
+        { table: 'beban_operasional', primaryKey: 'id' },
+        { table: 'pesanan_produk_meta', primaryKey: 'model_id' },
+        { table: 'model', primaryKey: 'id' },
+        { table: 'brand', primaryKey: 'id' },
+        { table: 'vendor', primaryKey: 'id' },
+        { table: 'warna', primaryKey: 'id' },
+        { table: 'ukuran', primaryKey: 'id' },
+    ];
+
     function create(repository) {
         if (!repository?.writes)
             throw new TypeError('Maintenance repository membutuhkan data repository.');
@@ -26,6 +47,22 @@
                 ]);
                 if (error) throw error;
             }
+        }
+
+        async function resetOperationalData() {
+            const cleared = [];
+            for (const entry of RESET_TABLES) {
+                const { error } = await repository.writes.removeWhere(entry.table, [
+                    { column: entry.primaryKey, op: 'not.is', value: null },
+                ]);
+                if (error) {
+                    throw new Error(
+                        `Reset berhenti pada tabel ${entry.table}: ${error.message || 'gagal menghapus data.'}`,
+                    );
+                }
+                cleared.push(entry.table);
+            }
+            return cleared;
         }
 
         async function insertBatch(table, rows, chunkSize = 100) {
@@ -41,6 +78,7 @@
 
         return {
             clearForRestore,
+            resetOperationalData,
             insertBatch,
             upsertSettings: (rows) =>
                 repository.writes.upsert('pengaturan', rows, { onConflict: 'key' }),
@@ -48,5 +86,9 @@
         };
     }
 
-    global.RPMaintenanceRepository = { create, RESTORE_TABLES: [...RESTORE_TABLES] };
+    global.RPMaintenanceRepository = {
+        create,
+        RESTORE_TABLES: [...RESTORE_TABLES],
+        RESET_TABLES: RESET_TABLES.map((entry) => entry.table),
+    };
 })(window);

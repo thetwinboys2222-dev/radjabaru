@@ -15,6 +15,7 @@
                 if (!filter || !filter.column) return current;
                 if (filter.op === 'in') return current.in(filter.column, filter.value);
                 if (filter.op === 'neq') return current.neq(filter.column, filter.value);
+                if (filter.op === 'not.is') return current.not(filter.column, 'is', filter.value);
                 return current.eq(filter.column, filter.value);
             }, query);
         }

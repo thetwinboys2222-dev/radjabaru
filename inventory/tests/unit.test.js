@@ -58,6 +58,76 @@ test('supabase repository paginates rows in safe chunks', async () => {
   ]);
 });
 
+test('supabase repository can target every row by a non-null primary key', async () => {
+  const filters = [];
+  const query = {
+    delete() {
+      return this;
+    },
+    not(column, operator, value) {
+      filters.push([column, operator, value]);
+      return this;
+    },
+    then(resolve) {
+      return Promise.resolve({ error: null }).then(resolve);
+    },
+  };
+  const { RPDataRepository } = loadBrowserModule('js/data/supabase-repository.js');
+  const repository = RPDataRepository.create({ from: () => query });
+
+  await repository.writes.removeWhere('produksi_batch_linked_claim', [
+    { column: 'request_id', op: 'not.is', value: null },
+  ]);
+
+  assert.deepEqual(JSON.parse(JSON.stringify(filters)), [['request_id', 'is', null]]);
+});
+
+test('maintenance reset clears app data in dependency order and preserves settings', async () => {
+  const calls = [];
+  const { RPMaintenanceRepository } = loadBrowserModule('js/data/maintenance-repository.js');
+  const maintenance = RPMaintenanceRepository.create({
+    writes: {
+      removeWhere: async (table, filters) => {
+        calls.push({ table, filters });
+        return { error: null };
+      },
+    },
+  });
+
+  const cleared = await maintenance.resetOperationalData();
+  const tables = calls.map((call) => call.table);
+
+  assert.deepEqual(
+    JSON.parse(JSON.stringify(cleared)),
+    JSON.parse(JSON.stringify(RPMaintenanceRepository.RESET_TABLES)),
+  );
+  assert.equal(tables[0], 'produksi_batch_linked_claim');
+  assert.ok(tables.indexOf('transaksi_item') < tables.indexOf('transaksi'));
+  assert.ok(tables.indexOf('model') < tables.indexOf('brand'));
+  assert.ok(!tables.includes('pengaturan'));
+  assert.ok(!tables.includes('payroll_input'));
+  assert.ok(calls.every((call) => call.filters[0].op === 'not.is'));
+});
+
+test('maintenance reset stops and identifies the first failed table', async () => {
+  const calls = [];
+  const { RPMaintenanceRepository } = loadBrowserModule('js/data/maintenance-repository.js');
+  const maintenance = RPMaintenanceRepository.create({
+    writes: {
+      removeWhere: async (table) => {
+        calls.push(table);
+        return table === 'produksi_batch'
+          ? { error: { message: 'permission denied' } }
+          : { error: null };
+      },
+    },
+  });
+
+  await assert.rejects(maintenance.resetOperationalData(), /produksi_batch: permission denied/);
+  assert.equal(calls.at(-1), 'produksi_batch');
+  assert.equal(calls.includes('produksi_orders'), false);
+});
+
 test('stock calculator applies input, return, packing, and transaction signs', () => {
   const { RPStockCalculator } = loadBrowserModule('js/domain/stock-calculator.js');
   const calculator = RPStockCalculator.create({
