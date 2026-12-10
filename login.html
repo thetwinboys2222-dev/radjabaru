@@ -23,15 +23,13 @@
     .hero-copy{position:relative;z-index:1;margin-top:30px}
     h1{font:800 clamp(1.8rem,7vw,2.2rem)/1.1 Barlow,sans-serif;margin:0 0 8px;color:#fff}
     .hero p{max-width:300px;color:#d3dfed;line-height:1.5;margin:0;font-size:.94rem}
-    .form-surface{position:relative;z-index:2;flex:1;margin-top:-30px;padding:28px 30px 30px;border-radius:30px 30px 0 0;background:#fff;color:var(--text)}
-    .tabs{display:flex;gap:5px;padding:4px;border-radius:12px;background:#eef2f7;margin-bottom:24px}
-    .tab{flex:1;min-height:42px;padding:9px 10px;border:0;border-radius:9px;background:transparent;color:#596a80;cursor:pointer;font:700 .94rem 'DM Sans',sans-serif;transition:background .18s,color .18s}
-    .tab[aria-selected=true]{background:var(--navy);color:#fff;box-shadow:0 2px 8px rgba(7,27,54,.18)}
+    .form-surface{position:relative;z-index:2;display:flex;flex:1;flex-direction:column;margin-top:-30px;padding:28px 30px 30px;border-radius:30px 30px 0 0;background:#fff;color:var(--text)}
     label{display:block;font-size:.9rem;font-weight:700;margin:0 0 7px;color:#1a2d46}
-    input,select{width:100%;min-height:49px;margin:0 0 17px;padding:12px 14px;border:1px solid var(--line);border-radius:11px;background:#f8fafc;color:var(--text);font:inherit}
-    input::placeholder{color:#8290a2}
-    input:focus,select:focus{outline:2px solid #42668f;outline-offset:1px;border-color:#42668f}
-    button.primary{width:100%;min-height:50px;border:0;border-radius:11px;background:linear-gradient(110deg,#123d6d,#071b36);color:#fff;font-weight:800;font-size:1rem;cursor:pointer;transition:filter .18s,transform .18s}
+    input,select{width:100%;min-height:40px;margin:0 0 24px;padding:7px 0 9px;border:0;border-bottom:1px solid #c8d1dc;border-radius:0;background:transparent;color:var(--text);font:inherit}
+    select{padding-right:24px}
+    input::placeholder{color:#8793a2}
+    input:focus,select:focus{outline:none;border-bottom:2px solid #315780}
+    button.primary{display:block;width:min(100%,300px);min-height:52px;margin:14px auto 0;border:0;border-radius:999px;background:linear-gradient(110deg,#123d6d,#071b36);color:#fff;font-weight:800;font-size:1rem;cursor:pointer;transition:filter .18s,transform .18s}
     button.primary:hover:not(:disabled){filter:brightness(1.12);transform:translateY(-1px)}
     button:disabled{opacity:.65;cursor:wait}
     .notice{display:none;margin:16px 0 0;padding:12px 14px;border-radius:10px;background:#eef3f8;color:#263b55;line-height:1.45}
@@ -40,7 +38,11 @@
     .hint{font-size:.84rem;line-height:1.45;margin:0 0 16px;color:#68798d}
     #bagian-status{margin-top:-7px}
     .hidden{display:none!important}
-    :where(button,input,select):focus-visible{outline:3px solid #476d9b;outline-offset:2px}
+    .mode-switch{display:flex;justify-content:flex-end;align-items:baseline;gap:5px;margin-top:auto;padding-top:30px;color:#7a8797;font-size:.84rem;text-align:right}
+    .mode-switch button{padding:4px 0;border:0;background:transparent;color:var(--navy);font:800 .9rem 'DM Sans',sans-serif;cursor:pointer}
+    .mode-switch button:hover{text-decoration:underline}
+    :where(button):focus-visible{outline:3px solid #476d9b;outline-offset:2px}
+    input:focus-visible,select:focus-visible{outline:none;border-bottom:2px solid #315780}
     @media(max-width:520px){body{padding:0;background:var(--navy)}.auth-shell{width:100%;min-height:100dvh;border-radius:0;box-shadow:none}.hero{min-height:260px;padding:30px 26px 58px}.form-surface{padding:26px 24px max(26px,env(safe-area-inset-bottom));border-radius:28px 28px 0 0}}
     @media(max-width:520px){.hero{padding-top:calc(30px + env(safe-area-inset-top));padding-left:calc(26px + env(safe-area-inset-left));padding-right:calc(26px + env(safe-area-inset-right))}}
   </style>
@@ -51,39 +53,41 @@
       <img class="brand-logo" src="./payroll/LOGORD2.png" alt="Radja Production">
       <div class="hero-copy">
         <h1 id="login-heading">Selamat datang</h1>
-        <p>Masuk dengan PIN akun Anda.</p>
+        <p id="hero-description">Masuk dengan PIN akun Anda.</p>
       </div>
     </header>
     <div class="form-surface">
-    <div class="tabs" role="tablist" aria-label="Jenis akses">
-      <button class="tab" id="login-tab" role="tab" aria-selected="true" aria-controls="login-panel">Masuk</button>
-      <button class="tab" id="register-tab" role="tab" aria-selected="false" aria-controls="register-panel">Daftar karyawan</button>
-    </div>
-    <section id="login-panel" role="tabpanel" aria-labelledby="login-tab">
-      <form id="login-form">
-        <label for="login-password">PIN</label>
-        <input id="login-password" name="password" type="password" autocomplete="current-password" minlength="6" maxlength="72" required>
-        <button class="primary" type="submit">Masuk</button>
-      </form>
-    </section>
-    <section id="register-panel" class="hidden" role="tabpanel" aria-labelledby="register-tab">
-      <form id="register-form">
-        <label for="name">Nama</label><input id="name" name="name" autocomplete="name" required>
-        <label for="bagian">Bagian</label>
-        <select id="bagian" name="bagian" required disabled>
-          <option value="" selected disabled>Memuat daftar Bagian…</option>
-        </select>
-        <p id="bagian-status" class="hint" role="status" aria-live="polite">Mengambil pilihan dari master Payroll…</p>
-        <label for="kelompok_form">Kelompok form</label>
-        <select id="kelompok_form" name="kelompok_form" required>
-          <option value="" selected disabled>Pilih kelompok</option>
-          <option value="cutting">Cutting</option><option value="primary">Produksi</option><option value="secondary">QC</option><option value="packing">Packing</option>
-        </select>
-        <label for="register-password">PIN</label><input id="register-password" name="password" type="password" autocomplete="new-password" minlength="8" maxlength="72" required>
-        <button class="primary" type="submit">Kirim pendaftaran</button>
-      </form>
-    </section>
-    <div id="notice" class="notice" role="status" aria-live="polite"></div>
+      <section id="login-panel" aria-label="Masuk">
+        <form id="login-form">
+          <label for="login-password">PIN</label>
+          <input id="login-password" name="password" type="password" autocomplete="current-password" minlength="6" maxlength="72" placeholder="Masukkan PIN" required>
+          <button class="primary" type="submit">Masuk</button>
+        </form>
+      </section>
+      <section id="register-panel" class="hidden" aria-label="Daftar karyawan">
+        <form id="register-form">
+          <label for="name">Nama</label>
+          <input id="name" name="name" autocomplete="name" placeholder="Nama lengkap" required>
+          <label for="bagian">Bagian</label>
+          <select id="bagian" name="bagian" required disabled>
+            <option value="" selected disabled>Memuat daftar Bagian…</option>
+          </select>
+          <p id="bagian-status" class="hint" role="status" aria-live="polite">Mengambil pilihan dari master Payroll…</p>
+          <label for="kelompok_form">Kelompok form</label>
+          <select id="kelompok_form" name="kelompok_form" required>
+            <option value="" selected disabled>Pilih kelompok</option>
+            <option value="cutting">Cutting</option><option value="primary">Produksi</option><option value="secondary">QC</option><option value="packing">Packing</option>
+          </select>
+          <label for="register-password">PIN</label>
+          <input id="register-password" name="password" type="password" autocomplete="new-password" minlength="8" maxlength="72" placeholder="Minimal 8 karakter" required>
+          <button class="primary" type="submit">Kirim pendaftaran</button>
+        </form>
+      </section>
+      <div id="notice" class="notice" role="status" aria-live="polite"></div>
+      <div class="mode-switch" role="group" aria-label="Ganti metode akses">
+        <span id="mode-switch-prompt">Belum punya akun?</span>
+        <button id="mode-switch-button" type="button" aria-controls="register-panel" data-target="register">Sign up</button>
+      </div>
     </div>
   </main>
   <script type="module">
@@ -94,6 +98,12 @@
     const bagianSelect = document.querySelector('#bagian');
     const bagianStatus = document.querySelector('#bagian-status');
     const registerButton = registerForm.querySelector('button[type="submit"]');
+    const loginPanel = document.querySelector('#login-panel');
+    const registerPanel = document.querySelector('#register-panel');
+    const loginHeading = document.querySelector('#login-heading');
+    const heroDescription = document.querySelector('#hero-description');
+    const modeSwitchButton = document.querySelector('#mode-switch-button');
+    const modeSwitchPrompt = document.querySelector('#mode-switch-prompt');
     const showMessage = (text, kind) => { notice.textContent = text; notice.dataset.kind = kind; };
     const setBusy = (form, busy, label) => { const button=form.querySelector('button[type=submit]'); button.disabled=busy; if(busy){button.dataset.label=button.textContent;button.textContent=label;} else if(button.dataset.label){button.textContent=button.dataset.label;delete button.dataset.label;} };
     async function loadBagianOptions() {
@@ -114,14 +124,19 @@
       }
     }
     loadBagianOptions();
-    document.querySelectorAll('.tab').forEach((tab) => tab.addEventListener('click', () => {
-      const login = tab.id === 'login-tab';
-      document.querySelector('#login-tab').setAttribute('aria-selected', String(login));
-      document.querySelector('#register-tab').setAttribute('aria-selected', String(!login));
-      document.querySelector('#login-panel').classList.toggle('hidden', !login);
-      document.querySelector('#register-panel').classList.toggle('hidden', login);
-      notice.removeAttribute('data-kind'); notice.textContent='';
-    }));
+    function setLoginMode(login) {
+      loginPanel.classList.toggle('hidden', !login);
+      registerPanel.classList.toggle('hidden', login);
+      loginHeading.textContent = login ? 'Selamat datang' : 'Daftar karyawan';
+      heroDescription.textContent = login ? 'Masuk dengan PIN akun Anda.' : 'Lengkapi data untuk membuat akun karyawan.';
+      modeSwitchPrompt.textContent = login ? 'Belum punya akun?' : 'Sudah punya akun?';
+      modeSwitchButton.textContent = login ? 'Sign up' : 'Sign in';
+      modeSwitchButton.dataset.target = login ? 'register' : 'login';
+      modeSwitchButton.setAttribute('aria-controls', login ? 'register-panel' : 'login-panel');
+      notice.removeAttribute('data-kind');
+      notice.textContent = '';
+    }
+    modeSwitchButton.addEventListener('click', () => setLoginMode(modeSwitchButton.dataset.target === 'login'));
     loginForm.addEventListener('submit', async (event) => {
       event.preventDefault(); setBusy(loginForm,true,'Memeriksa…');
       try {
