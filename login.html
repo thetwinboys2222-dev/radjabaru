@@ -35,10 +35,10 @@
     .form-subtitle{margin:0 0 20px;color:var(--muted);font-size:.82rem;line-height:1.45}
     label{display:block;margin:0 0 12px;font-size:.78rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#766e83}
     .pin-display{position:relative;display:flex;align-items:center;justify-content:space-between;gap:10px;max-width:252px;height:46px;margin:1px auto 10px;padding:0 7px}
-    .pin-display::before{position:absolute;z-index:0;top:50%;right:18px;left:18px;height:2px;content:'';background:linear-gradient(90deg,#ded7e8,#cdb7e2,#ded7e8);transform:translateY(-50%)}
+    .pin-display::before{position:absolute;z-index:0;top:50%;right:18px;left:18px;height:2px;content:'';background:linear-gradient(90deg,rgba(7,27,54,.18),rgba(7,27,54,.48),rgba(7,27,54,.18));transform:translateY(-50%)}
     .pin-slot{position:relative;z-index:1;width:28px;height:28px;display:grid;place-items:center;border:2px solid #d9d1e3;border-radius:50%;background:rgba(255,255,255,.95);color:transparent;font-size:0;font-weight:800;transition:border-color .18s,box-shadow .18s,background .18s,transform .18s}
     .pin-slot.filled{border-color:var(--navy);background:var(--navy);box-shadow:0 0 0 4px rgba(7,27,54,.13),0 4px 9px rgba(7,27,54,.2);transform:scale(1.06)}
-    .pin-slot.active{border-color:var(--purple);box-shadow:0 0 0 4px rgba(117,25,210,.12);transform:scale(1.15)}
+    .pin-slot.active{border-color:var(--navy);box-shadow:0 0 0 4px rgba(7,27,54,.12);transform:scale(1.15)}
     .pin-entry{position:relative}
     #login-password{position:absolute;z-index:2;inset:0;width:100%;height:100%;opacity:0;pointer-events:auto;cursor:text}
     .pin-helper{min-height:19px;margin:0;color:var(--muted);font-size:.76rem}
