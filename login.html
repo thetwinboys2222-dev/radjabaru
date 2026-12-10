@@ -11,38 +11,50 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@700;800&family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
-    :root{color-scheme:dark;--navy:#061b3a;--deep:#03142e;--panel:#0b2a52;--text:#f7f9ff;--muted:#b9c9df;--orange:#ffb11a;--line:rgba(174,201,235,.2);--green:#45d58b}
+    :root{color-scheme:light;--navy:#071b36;--text:#17263a;--line:#d8e0ea}
     *{box-sizing:border-box}
-    body{margin:0;min-width:320px;min-height:100vh;min-height:100dvh;padding:max(20px,env(safe-area-inset-top)) 16px max(20px,env(safe-area-inset-bottom));display:grid;place-items:center;color:var(--text);font-family:'DM Sans',sans-serif;background:radial-gradient(ellipse at 78% 15%,rgba(25,109,202,.2),transparent 45%),linear-gradient(180deg,var(--navy),var(--deep))}
-    .card{width:min(100%,440px);padding:clamp(24px,6vw,36px);border:1px solid rgba(174,201,235,.16);border-radius:22px;background:rgba(6,27,58,.94);box-shadow:0 22px 64px rgba(1,11,28,.42)}
-    .brand{display:flex;align-items:center;gap:11px;color:var(--orange);font:800 .95rem Barlow,sans-serif;letter-spacing:.09em}
-    .brand-mark{width:34px;height:34px;display:grid;place-items:center;border-radius:10px;background:var(--orange);color:#17233a;font:800 1.15rem Barlow,sans-serif;letter-spacing:0}
-    h1{font:800 clamp(1.8rem,7vw,2.2rem)/1.1 Barlow,sans-serif;margin:24px 0 7px}
-    p{color:var(--muted);line-height:1.5;margin:0 0 22px}
-    .tabs{display:flex;gap:4px;padding:4px;border:1px solid var(--line);border-radius:13px;background:#031631;margin-bottom:22px}
-    .tab{flex:1;min-height:42px;padding:9px 10px;border:0;border-radius:9px;background:transparent;color:var(--muted);cursor:pointer;font:700 .94rem 'DM Sans',sans-serif;transition:background .18s,color .18s}
-    .tab[aria-selected=true]{background:#12345d;color:var(--text);box-shadow:0 2px 8px rgba(0,0,0,.15)}
-    label{display:block;font-size:.9rem;font-weight:700;margin:0 0 7px}
-    input,select{width:100%;min-height:48px;margin:0 0 17px;padding:12px 14px;border:1px solid var(--line);border-radius:11px;background:#031631;color:var(--text);font:inherit}
-    input:focus,select:focus{outline:2px solid var(--orange);outline-offset:1px}
-    button.primary{width:100%;min-height:50px;border:0;border-radius:11px;background:var(--orange);color:#1d1b16;font-weight:800;font-size:1rem;cursor:pointer;transition:filter .18s,transform .18s}
-    button.primary:hover:not(:disabled){filter:brightness(1.06);transform:translateY(-1px)}
+    body{margin:0;min-width:320px;min-height:100vh;min-height:100dvh;padding:28px 16px;display:grid;place-items:center;color:var(--text);font-family:'DM Sans',sans-serif;background:radial-gradient(circle at 8% 5%,rgba(15,51,94,.08) 0 90px,transparent 91px),radial-gradient(circle at 96% 92%,rgba(15,51,94,.08) 0 135px,transparent 136px),#f0f3f7}
+    .auth-shell{position:relative;isolation:isolate;display:flex;flex-direction:column;width:min(100%,460px);min-height:min(760px,calc(100dvh - 56px));overflow:hidden;border-radius:30px;background:var(--navy);box-shadow:0 24px 70px rgba(7,27,54,.2)}
+    .hero{position:relative;isolation:isolate;display:flex;min-height:270px;flex-direction:column;justify-content:space-between;overflow:hidden;padding:34px 32px 58px;color:#fff;background:linear-gradient(145deg,#123d6d 0%,#0b2b50 48%,#071b36 100%)}
+    .hero::before,.hero::after{position:absolute;z-index:-1;content:'';border:1px solid rgba(255,255,255,.08);border-radius:50%;pointer-events:none}
+    .hero::before{width:250px;height:250px;top:-125px;right:-82px}
+    .hero::after{width:185px;height:185px;right:-74px;bottom:-105px;background:rgba(72,112,157,.1)}
+    .brand-logo{display:block;width:min(168px,54vw);height:auto;object-fit:contain}
+    .hero-copy{position:relative;z-index:1;margin-top:30px}
+    h1{font:800 clamp(1.8rem,7vw,2.2rem)/1.1 Barlow,sans-serif;margin:0 0 8px;color:#fff}
+    .hero p{max-width:300px;color:#d3dfed;line-height:1.5;margin:0;font-size:.94rem}
+    .form-surface{position:relative;z-index:2;flex:1;margin-top:-30px;padding:28px 30px 30px;border-radius:30px 30px 0 0;background:#fff;color:var(--text)}
+    .tabs{display:flex;gap:5px;padding:4px;border-radius:12px;background:#eef2f7;margin-bottom:24px}
+    .tab{flex:1;min-height:42px;padding:9px 10px;border:0;border-radius:9px;background:transparent;color:#596a80;cursor:pointer;font:700 .94rem 'DM Sans',sans-serif;transition:background .18s,color .18s}
+    .tab[aria-selected=true]{background:var(--navy);color:#fff;box-shadow:0 2px 8px rgba(7,27,54,.18)}
+    label{display:block;font-size:.9rem;font-weight:700;margin:0 0 7px;color:#1a2d46}
+    input,select{width:100%;min-height:49px;margin:0 0 17px;padding:12px 14px;border:1px solid var(--line);border-radius:11px;background:#f8fafc;color:var(--text);font:inherit}
+    input::placeholder{color:#8290a2}
+    input:focus,select:focus{outline:2px solid #42668f;outline-offset:1px;border-color:#42668f}
+    button.primary{width:100%;min-height:50px;border:0;border-radius:11px;background:linear-gradient(110deg,#123d6d,#071b36);color:#fff;font-weight:800;font-size:1rem;cursor:pointer;transition:filter .18s,transform .18s}
+    button.primary:hover:not(:disabled){filter:brightness(1.12);transform:translateY(-1px)}
     button:disabled{opacity:.65;cursor:wait}
-    .notice{display:none;margin:16px 0 0;padding:12px 14px;border-radius:10px;background:#102e50;color:var(--text);line-height:1.45}
-    .notice[data-kind=success]{display:block;border:1px solid #45d58b66;color:#baf5d5}
-    .notice[data-kind=error]{display:block;border:1px solid #ff747466;color:#ffd0d0}
-    .hint{font-size:.84rem;line-height:1.45;margin:0 0 16px}
+    .notice{display:none;margin:16px 0 0;padding:12px 14px;border-radius:10px;background:#eef3f8;color:#263b55;line-height:1.45}
+    .notice[data-kind=success]{display:block;border:1px solid #68b891;color:#17613f;background:#eef9f3}
+    .notice[data-kind=error]{display:block;border:1px solid #d99494;color:#8b2929;background:#fff4f4}
+    .hint{font-size:.84rem;line-height:1.45;margin:0 0 16px;color:#68798d}
     #bagian-status{margin-top:-7px}
     .hidden{display:none!important}
-    :where(button,input,select):focus-visible{outline:3px solid var(--orange);outline-offset:2px}
-    @media(min-width:600px){body{padding:36px}}
+    :where(button,input,select):focus-visible{outline:3px solid #476d9b;outline-offset:2px}
+    @media(max-width:520px){body{padding:0;background:var(--navy)}.auth-shell{width:100%;min-height:100dvh;border-radius:0;box-shadow:none}.hero{min-height:260px;padding:30px 26px 58px}.form-surface{padding:26px 24px max(26px,env(safe-area-inset-bottom));border-radius:28px 28px 0 0}}
+    @media(max-width:520px){.hero{padding-top:calc(30px + env(safe-area-inset-top));padding-left:calc(26px + env(safe-area-inset-left));padding-right:calc(26px + env(safe-area-inset-right))}}
   </style>
 </head>
 <body>
-  <main class="card" aria-labelledby="login-heading">
-    <div class="brand"><span class="brand-mark" aria-hidden="true">R</span><span>RADJA PRODUCTION</span></div>
-    <h1 id="login-heading">Selamat datang</h1>
-    <p>Masuk dengan PIN akun Anda.</p>
+  <main class="auth-shell" aria-labelledby="login-heading">
+    <header class="hero">
+      <img class="brand-logo" src="./payroll/LOGORD2.png" alt="Radja Production">
+      <div class="hero-copy">
+        <h1 id="login-heading">Selamat datang</h1>
+        <p>Masuk dengan PIN akun Anda.</p>
+      </div>
+    </header>
+    <div class="form-surface">
     <div class="tabs" role="tablist" aria-label="Jenis akses">
       <button class="tab" id="login-tab" role="tab" aria-selected="true" aria-controls="login-panel">Masuk</button>
       <button class="tab" id="register-tab" role="tab" aria-selected="false" aria-controls="register-panel">Daftar karyawan</button>
@@ -72,6 +84,7 @@
       </form>
     </section>
     <div id="notice" class="notice" role="status" aria-live="polite"></div>
+    </div>
   </main>
   <script type="module">
     import { loginRadja, listEmployeeSections, registerEmployee, getRadjaProfile, radjaHomeForRole, radjaUrls, RADJA_BASE_PATH } from './shared/radja-access.js';
