@@ -5,7 +5,9 @@
 <script type="module">
   import { getRadjaProfile, logoutRadja, radjaUrls, dispatchRadjaHub } from './shared/radja-access.js';
   document.documentElement.classList.add('app-booting');
-  if (!getRadjaProfile() || sessionStorage.getItem('radja_login_complete') !== '1')
+  const loginComplete = sessionStorage.getItem('radja_login_complete') === '1';
+  sessionStorage.removeItem('radja_login_complete');
+  if (!getRadjaProfile() || !loginComplete)
     location.replace(radjaUrls().login);
   else {
     dispatchRadjaHub();
