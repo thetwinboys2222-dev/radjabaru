@@ -157,9 +157,9 @@ export async function registerEmployee({ name, bagian, kelompok_form, password }
     !fields.bagian ||
     !fields.kelompok_form ||
     typeof password !== 'string' ||
-    password.length < 8
+    !/^\d{8,72}$/.test(password)
   )
-    throw new Error('Lengkapi semua kolom dengan PIN minimal 8 karakter.');
+    throw new Error('Lengkapi semua kolom dengan PIN minimal 8 digit angka.');
   const payroll = await request('payroll', {
     action: 'register',
     ...fields,
