@@ -1736,6 +1736,8 @@ function _tryInit() {
   const isEmployee = RADJA_IDENTITY.role === 'employee';
   const namaOptions = isEmployee ? [RADJA_IDENTITY.name] : MASTER.pegawai;
   resetSelect('p_nama', namaOptions, '-- pilih nama kamu --', isEmployee);
+  const employeePickerCard = $('employeePickerCard');
+  if (employeePickerCard) employeePickerCard.style.display = isEmployee ? 'none' : '';
   const identityBar = $('employeeIdentityBar');
   if (identityBar) identityBar.style.display = 'flex';
   const identityName = $('employeeIdentityName');
