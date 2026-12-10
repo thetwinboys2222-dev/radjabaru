@@ -2,16 +2,6 @@
 <html lang="id" class="app-booting">
 <head>
 <style>html,body{background:#071b36}html.app-booting body{visibility:hidden}html.app-booting body::before{content:'Memuat RadjaBaru…';position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;visibility:visible;background:#071b36;color:#fff;font:600 16px system-ui,sans-serif;letter-spacing:.02em}</style>
-<script>
-  (() => {
-    try {
-      if (!localStorage.getItem('radja_access_profile') || sessionStorage.getItem('radja_login_complete') !== '1')
-        location.replace('./login.html');
-    } catch {
-      location.replace('./login.html');
-    }
-  })();
-</script>
 <script type="module">
   import { getRadjaProfile, logoutRadja, radjaUrls, dispatchRadjaHub } from './shared/radja-access.js';
   const loginComplete = sessionStorage.getItem('radja_login_complete') === '1';
@@ -384,6 +374,16 @@
   </style>
 </head>
 <body>
+  <script>
+    setTimeout(() => {
+      try {
+        if (!localStorage.getItem('radja_access_profile') || sessionStorage.getItem('radja_login_complete') !== '1')
+          location.replace('./login.html');
+      } catch {
+        location.replace('./login.html');
+      }
+    }, 80);
+  </script>
   <main class="shell">
     <section class="workspace-hero" aria-labelledby="page-title">
       <div class="hero-photo" aria-hidden="true"></div>
