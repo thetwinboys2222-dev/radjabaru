@@ -742,6 +742,8 @@
 <style id="pegawai-surface-complete">
   /* Surface terakhir untuk memastikan seluruh panel Pegawai memakai navy medium. */
   #produksiFormCard,.staging-card,.card-input-locked{background:rgba(25,57,83,.94)!important;border-color:rgba(151,190,219,.38)!important;color:#f8fbff!important}
+  .card-brand::before{content:none!important;display:none!important;margin:0!important;padding:0!important}
+  #produksiFormCard #prod_linked_retur_reason::placeholder{color:#45566a!important;-webkit-text-fill-color:#45566a!important;opacity:1!important}
   #produksiFormCard [style*="rgba(255,140,0"],#produksiFormCard [style*="#ffb347"]{background:rgba(38,82,116,.72)!important;color:#e4eff8!important}
   #produksiFormCard .card-label,#produksiFormCard label,#produksiFlowHint{color:#e4eff8!important}
   #produksiFormCard .f-input,#produksiFormCard select,#produksiFormCard input{background:rgba(38,82,116,.96)!important;border-color:rgba(151,190,219,.5)!important;color:#f8fbff!important;-webkit-text-fill-color:#f8fbff!important}
@@ -844,7 +846,7 @@
     .batch-picker-head-icon svg { width: 21px; height: 21px; display: block; stroke: currentColor; }
     .batch-picker-close svg { width: 16px; height: 16px; display: block; margin: auto; stroke: currentColor; }
     .batch-picker-empty svg { width: 24px; height: 24px; display: block; margin: 0 auto 8px; stroke: currentColor; }
-    #prod_linked_batch_field, #prod_jahit_batch_field, #prod_packing_batch_field { margin-top: 20px !important; }
+    #prod_jahit_batch_field, #prod_packing_batch_field { margin-top: 20px !important; }
     .btn-simpan.active { background: linear-gradient(135deg, #45D58B, #1EAA6A) !important; color: #06251a !important; box-shadow: 0 8px 20px rgba(69,213,139,.24) !important; }
     .ringkasan-cancel-btn { background: rgba(239,68,68,.16) !important; color: #ff8c9a !important; }
     .rw-refresh { background: rgba(66,165,255,.16) !important; color: var(--menu-blue) !important; }
