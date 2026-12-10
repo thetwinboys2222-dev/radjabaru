@@ -11,19 +11,38 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@700;800&family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
-    :root{color-scheme:dark;--navy:#061b3a;--deep:#03142e;--panel:#092750;--text:#f7f9ff;--muted:#c5d3e6;--orange:#ffb11a;--line:#28456a;--green:#45d58b}
-    *{box-sizing:border-box} body{margin:0;min-width:320px;min-height:100dvh;padding:24px 16px;display:grid;place-items:center;color:var(--text);font-family:'DM Sans',sans-serif;background:radial-gradient(ellipse at 78% 15%,rgba(25,109,202,.23),transparent 45%),linear-gradient(180deg,var(--navy),var(--deep))}
-    .card{width:min(100%,460px);padding:clamp(24px,7vw,42px);border:1px solid rgba(174,201,235,.18);border-radius:24px;background:rgba(6,27,58,.94);box-shadow:0 24px 80px #010b1c99}
-    .brand{font:800 1.2rem Barlow,sans-serif;letter-spacing:.08em;color:var(--orange)}h1{font:800 clamp(2rem,8vw,2.7rem)/1 Barlow,sans-serif;margin:22px 0 10px}p{color:var(--muted);line-height:1.55;margin:0 0 24px}.tabs{display:flex;gap:8px;border-bottom:1px solid var(--line);margin-bottom:22px}.tab{background:none;border:0;color:var(--muted);padding:12px 14px;cursor:pointer;font:700 .95rem inherit;border-bottom:2px solid transparent}.tab[aria-selected=true]{color:var(--orange);border-color:var(--orange)}
-    label{display:block;font-size:.9rem;font-weight:700;margin:0 0 7px}input,select{width:100%;min-height:48px;margin:0 0 17px;padding:12px 14px;border:1px solid var(--line);border-radius:11px;background:#031631;color:var(--text);font:inherit}input:focus,select:focus{outline:2px solid var(--orange);outline-offset:1px}button.primary{width:100%;min-height:50px;border:0;border-radius:11px;background:var(--orange);color:#1d1b16;font-weight:800;font-size:1rem;cursor:pointer}button:disabled{opacity:.65;cursor:wait}.notice{display:none;margin:16px 0 0;padding:12px 14px;border-radius:10px;background:#102e50;color:var(--text);line-height:1.45}.notice[data-kind=success]{display:block;border:1px solid #45d58b66;color:#baf5d5}.notice[data-kind=error]{display:block;border:1px solid #ff747466;color:#ffd0d0}.hint{font-size:.84rem;margin-top:18px;margin-bottom:0}.hidden{display:none!important}.back{display:inline-block;margin-top:16px;color:var(--orange);font-weight:700}
-    @media(min-width:600px){body{padding:36px}.card{padding:42px}}
+    :root{color-scheme:dark;--navy:#061b3a;--deep:#03142e;--panel:#0b2a52;--text:#f7f9ff;--muted:#b9c9df;--orange:#ffb11a;--line:rgba(174,201,235,.2);--green:#45d58b}
+    *{box-sizing:border-box}
+    body{margin:0;min-width:320px;min-height:100vh;min-height:100dvh;padding:max(20px,env(safe-area-inset-top)) 16px max(20px,env(safe-area-inset-bottom));display:grid;place-items:center;color:var(--text);font-family:'DM Sans',sans-serif;background:radial-gradient(ellipse at 78% 15%,rgba(25,109,202,.2),transparent 45%),linear-gradient(180deg,var(--navy),var(--deep))}
+    .card{width:min(100%,440px);padding:clamp(24px,6vw,36px);border:1px solid rgba(174,201,235,.16);border-radius:22px;background:rgba(6,27,58,.94);box-shadow:0 22px 64px rgba(1,11,28,.42)}
+    .brand{display:flex;align-items:center;gap:11px;color:var(--orange);font:800 .95rem Barlow,sans-serif;letter-spacing:.09em}
+    .brand-mark{width:34px;height:34px;display:grid;place-items:center;border-radius:10px;background:var(--orange);color:#17233a;font:800 1.15rem Barlow,sans-serif;letter-spacing:0}
+    h1{font:800 clamp(1.8rem,7vw,2.2rem)/1.1 Barlow,sans-serif;margin:24px 0 7px}
+    p{color:var(--muted);line-height:1.5;margin:0 0 22px}
+    .tabs{display:flex;gap:4px;padding:4px;border:1px solid var(--line);border-radius:13px;background:#031631;margin-bottom:22px}
+    .tab{flex:1;min-height:42px;padding:9px 10px;border:0;border-radius:9px;background:transparent;color:var(--muted);cursor:pointer;font:700 .94rem 'DM Sans',sans-serif;transition:background .18s,color .18s}
+    .tab[aria-selected=true]{background:#12345d;color:var(--text);box-shadow:0 2px 8px rgba(0,0,0,.15)}
+    label{display:block;font-size:.9rem;font-weight:700;margin:0 0 7px}
+    input,select{width:100%;min-height:48px;margin:0 0 17px;padding:12px 14px;border:1px solid var(--line);border-radius:11px;background:#031631;color:var(--text);font:inherit}
+    input:focus,select:focus{outline:2px solid var(--orange);outline-offset:1px}
+    button.primary{width:100%;min-height:50px;border:0;border-radius:11px;background:var(--orange);color:#1d1b16;font-weight:800;font-size:1rem;cursor:pointer;transition:filter .18s,transform .18s}
+    button.primary:hover:not(:disabled){filter:brightness(1.06);transform:translateY(-1px)}
+    button:disabled{opacity:.65;cursor:wait}
+    .notice{display:none;margin:16px 0 0;padding:12px 14px;border-radius:10px;background:#102e50;color:var(--text);line-height:1.45}
+    .notice[data-kind=success]{display:block;border:1px solid #45d58b66;color:#baf5d5}
+    .notice[data-kind=error]{display:block;border:1px solid #ff747466;color:#ffd0d0}
+    .hint{font-size:.84rem;line-height:1.45;margin:0 0 16px}
+    #bagian-status{margin-top:-7px}
+    .hidden{display:none!important}
+    :where(button,input,select):focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+    @media(min-width:600px){body{padding:36px}}
   </style>
 </head>
 <body>
-  <main class="card">
-    <div class="brand">RADJA PRODUCTION</div>
-    <h1>Selamat datang</h1>
-    <p>Akses aplikasi operasional Anda dengan kata sandi.</p>
+  <main class="card" aria-labelledby="login-heading">
+    <div class="brand"><span class="brand-mark" aria-hidden="true">R</span><span>RADJA PRODUCTION</span></div>
+    <h1 id="login-heading">Selamat datang</h1>
+    <p>Masuk dengan PIN akun Anda.</p>
     <div class="tabs" role="tablist" aria-label="Jenis akses">
       <button class="tab" id="login-tab" role="tab" aria-selected="true" aria-controls="login-panel">Masuk</button>
       <button class="tab" id="register-tab" role="tab" aria-selected="false" aria-controls="register-panel">Daftar karyawan</button>
@@ -53,8 +72,6 @@
       </form>
     </section>
     <div id="notice" class="notice" role="status" aria-live="polite"></div>
-    <p class="hint">Karyawan baru perlu persetujuan Owner sebelum dapat masuk.</p>
-    <a class="back" href="./">Kembali ke beranda</a>
   </main>
   <script type="module">
     import { loginRadja, listEmployeeSections, registerEmployee, getRadjaProfile, radjaHomeForRole, radjaUrls, RADJA_BASE_PATH } from './shared/radja-access.js';
