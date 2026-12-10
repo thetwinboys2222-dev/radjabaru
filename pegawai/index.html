@@ -167,11 +167,8 @@
 
   .card-pegawai,.card-brand{background:#EAF3FF;background:rgba(234,243,255,.88);
     border:1.5px solid rgba(255,255,255,.72);box-shadow:var(--shadow)}
-  .card-pegawai #p_namaLockHint{color:var(--muted)!important}
-  .card-pegawai #p_namaLockHint i,.card-pegawai #p_namaLockNama{color:var(--text)!important}
-  /* Sisakan ruang pesan kunci sejak awal agar kartu tidak melompat setelah nama dipilih. */
-  .nama-lock-hint{display:flex;align-items:flex-start;min-height:16px;margin-top:13px;visibility:hidden;overflow:hidden}
-  .nama-lock-hint.is-visible{visibility:visible}
+  .employee-identity-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;padding:10px 12px;border-radius:12px;background:rgba(16,65,80,.08);color:var(--text);font-size:11px;font-weight:700}
+  .employee-identity-bar button{border:0;border-radius:9px;padding:8px 11px;background:#104150;color:#fff;font:inherit;cursor:pointer;flex-shrink:0}
 
   .card-input-locked{background:#FEE2E2;background:rgba(254,226,226,.94);border:1.5px solid rgba(239,68,68,.3);
     box-shadow:0 6px 20px rgba(127,29,29,.14),inset 0 1px 0 rgba(255,255,255,.9);
@@ -957,8 +954,9 @@
           <div id="p_bagianChip" class="bagian-chip empty"><i class="fa-solid fa-layer-group"></i> <span>Bagian belum terpilih</span></div>
         </div>
       </div>
-      <div id="p_namaLockHint" class="field-group nama-lock-hint" style="font-size:10.5px;color:rgba(255,255,255,.85);font-weight:600;line-height:1.5;">
-        <i class="fa-solid fa-lock" style="margin-right:4px;color:#fff;"></i>HP ini terdaftar untuk&nbsp;<b id="p_namaLockNama" style="color:#fff;"></b>. Salah orang? Hubungi admin.
+      <div id="employeeIdentityBar" class="employee-identity-bar" style="display:none;">
+        <span>Akun pegawai: <b id="employeeIdentityName"></b></span>
+        <button type="button" data-inline-click="logoutPegawai()">Keluar</button>
       </div>
     </div>
 
@@ -1203,6 +1201,16 @@ const sb = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 const INVENTORY_URL = 'https://lkguasmeqbucsserqujd.supabase.co';
 const INVENTORY_ANON_KEY = 'sb_publishable_3sXr47QVZJgN26MDELyc5A_99WcLLOt';
 const invSb = createClient(INVENTORY_URL, INVENTORY_ANON_KEY);
+const { getRadjaIdentity, logoutRadja } = await import('../shared/radja-access.js');
+const RADJA_IDENTITY = await getRadjaIdentity();
+if (!RADJA_IDENTITY || RADJA_IDENTITY.role === 'buyer') {
+  location.replace(RADJA_IDENTITY?.role === 'buyer' ? '../Pesanan/' : '../login.html');
+  await new Promise(() => {});
+}
+window.logoutPegawai = async () => {
+  await logoutRadja();
+  location.replace('../login.html');
+};
 
 const COL = {
   master: 'payroll_master',
@@ -1212,33 +1220,9 @@ const COL = {
   bayar: 'payroll_bayar',
   tambahan: 'tambahan',
 };
-const LS_KEY = 'radja_input_last_nama';
-// Menandai nama yang GAGAL tersimpan sebagai kunci resmi ke server (mis.
-// karena offline saat itu) -> perlu di-retry saat app dibuka lagi. Dipisah
-// dari LS_KEY supaya nama yang cuma "terakhir dipilih" (tanpa gagal insert)
-// tidak ikut dikunci ulang otomatis -- ini yang dulu bikin bug: begitu admin
-// buka kunci dari Setting, app langsung mengunci ulang ke nama lama karena
-// LS_KEY masih menyimpannya.
-const LOCK_PENDING_KEY = 'radja_lock_pending';
-
-// ID unik per perangkat (HP), dibuat sekali lalu disimpan permanen di
-// localStorage. Dipakai supaya admin di app Payroll bisa tahu & mengunci/
-// membuka kunci nama pegawai khusus untuk HP tsb, lewat tabel Supabase
-// yang sama (bukan cuma localStorage lokal yang tidak terlihat admin).
-const DEVICE_KEY = 'radja_device_id';
-function _getDeviceId() {
-  let id = localStorage.getItem(DEVICE_KEY);
-  if (!id) {
-    id = crypto.randomUUID
-      ? crypto.randomUUID()
-      : 'dev' + Date.now() + Math.random().toString(36).slice(2);
-    try {
-      localStorage.setItem(DEVICE_KEY, id);
-    } catch {}
-  }
-  return id;
-}
-const DEVICE_ID = _getDeviceId();
+const LS_KEY = `radja_input_last_nama:${RADJA_IDENTITY.id}`;
+const INPUT_PENDING_KEY = `radja_input_pending_queue:${RADJA_IDENTITY.id}`;
+const INPUT_DB_NAME = `radja_input_offline_db_${RADJA_IDENTITY.id}`;
 
 const $ = (id) => document.getElementById(id);
 const fmt = (n) => Number(n || 0).toLocaleString('id-ID');
@@ -1781,6 +1765,7 @@ function _renderEmployeePickerOptions(type = _activeChoicePicker) {
   list.replaceChildren(fragment);
 }
 window.openEmployeePicker = (type = 'nama') => {
+  if (type === 'nama' && RADJA_IDENTITY.role === 'employee') return;
   const config = _choicePickerConfig[type];
   const trigger = config && $(config.triggerId);
   const overlay = $('employeePickerOverlay');
@@ -2710,17 +2695,12 @@ let MASTER = {
   pegawaiData: {},
   hargaList: [],
   harga: {},
-  deviceLockNama: '',
-  deviceLockId: '',
   inputLocked: false,
   inputLockNote: '',
 };
 let _initFlags = { master: false, harga: false };
 let _appInitialized = false;
 let _initTimeout;
-let _deviceLockSyncing = false;
-const INPUT_PENDING_KEY = 'radja_input_pending_queue';
-const INPUT_DB_NAME = 'radja_input_offline_db';
 const INPUT_DB_VERSION = 1;
 let _pendingInputQueue = [];
 let _pendingInputReady = false;
@@ -2765,21 +2745,28 @@ async function _loadPendingInputQueue() {
   try {
     const db = await _openInputDb();
     _pendingInputQueue = await _idbGetAll(db);
-    // Migrasikan antrean versi lama satu kali agar tidak hilang saat upgrade.
     if (!_pendingInputQueue.length) {
-      try {
-        const legacy = JSON.parse(localStorage.getItem(INPUT_PENDING_KEY) || '[]');
-        if (Array.isArray(legacy)) {
-          for (const tx of legacy.filter((x) => x && x.id && x.data)) await _idbPut(db, tx);
-          _pendingInputQueue = legacy.filter((x) => x && x.id && x.data);
-          localStorage.removeItem(INPUT_PENDING_KEY);
-        }
-      } catch {}
+      const scoped = JSON.parse(localStorage.getItem(INPUT_PENDING_KEY) || '[]');
+      if (Array.isArray(scoped)) {
+        _pendingInputQueue = scoped.filter((tx) => tx && tx.id && tx.data);
+        for (const tx of _pendingInputQueue) await _idbPut(db, tx);
+        if (_pendingInputQueue.length) localStorage.removeItem(INPUT_PENDING_KEY);
+      }
     }
+    // Antrean global versi lama tetap tersimpan, tetapi tidak diunggah karena
+    // kepemilikan akun pembuatnya tidak dapat dipastikan.
     _pendingInputReady = true;
   } catch (e) {
     console.error('Penyimpanan offline tidak tersedia:', e);
-    _pendingInputQueue = [];
+    try {
+      const scoped = JSON.parse(localStorage.getItem(INPUT_PENDING_KEY) || '[]');
+      _pendingInputQueue = Array.isArray(scoped)
+        ? scoped.filter((tx) => tx && tx.id && tx.data)
+        : [];
+    } catch {
+      _pendingInputQueue = [];
+    }
+    _pendingInputReady = true;
   }
   _updatePendingInputUI();
   _retryPendingInputs();
@@ -2792,8 +2779,13 @@ function _updatePendingInputUI() {
   if (count) count.textContent = n ? `(${n})` : '';
 }
 async function _savePendingInput(tx) {
-  const db = await _openInputDb();
-  await _idbPut(db, tx);
+  try {
+    const db = await _openInputDb();
+    await _idbPut(db, tx);
+  } catch {
+    localStorage.setItem(INPUT_PENDING_KEY, JSON.stringify(_pendingInputQueue));
+    _pendingInputReady = true;
+  }
   _updatePendingInputUI();
 }
 function _inputFingerprint(data) {
@@ -2820,8 +2812,12 @@ async function _getOrCreatePendingInput(data) {
 }
 async function _removePendingInput(id) {
   _pendingInputQueue = _pendingInputQueue.filter((x) => x.id !== id);
-  const db = await _openInputDb();
-  await _idbDelete(db, id);
+  try {
+    const db = await _openInputDb();
+    await _idbDelete(db, id);
+  } catch {
+    localStorage.setItem(INPUT_PENDING_KEY, JSON.stringify(_pendingInputQueue));
+  }
   _updatePendingInputUI();
 }
 async function _retryPendingInputs() {
@@ -2861,63 +2857,6 @@ window.addEventListener('online', _retryPendingInputs);
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'visible') _retryPendingInputs();
 });
-
-// Tampilkan/matikan status terkunci di dropdown Nama Pegawai.
-function _setNamaLockUI(locked, nama) {
-  const sel = $('p_nama');
-  const hint = $('p_namaLockHint');
-  if (sel) sel.disabled = !!locked;
-  _renderEmployeeNamePicker();
-  if (hint) hint.classList.toggle('is-visible', !!locked);
-  const namaEl = $('p_namaLockNama');
-  if (namaEl) namaEl.textContent = locked ? nama || $('p_nama').value || '' : '';
-}
-
-// Daftarkan nama ini sebagai kunci resmi perangkat ini ke server (Supabase),
-// supaya admin bisa lihat & buka kuncinya dari app Payroll. Kalau gagal
-// (mis. sedang offline), tidak apa — otomatis dicoba lagi lain kali tabel
-// master ter-refresh selama belum ada kunci resmi tersimpan.
-async function _ensureDeviceLockSynced(nama) {
-  if (_deviceLockSyncing || MASTER.deviceLockNama) return;
-  _deviceLockSyncing = true;
-  try {
-    localStorage.setItem(LOCK_PENDING_KEY, nama);
-  } catch {}
-  try {
-    // Hapus dulu kunci lama dengan nama yang sama tapi di perangkat lain
-    // (mis. HP lama, browser lain, sesudah clear cache/install ulang),
-    // supaya satu pegawai maksimal cuma punya 1 device lock aktif.
-    try {
-      const rows = await sbGetAllRows(COL.master);
-      const staleLocks = rows.filter((r) => {
-        const d = r.data || {};
-        return d.type === 'device_lock' && d.nama === nama && d.device !== DEVICE_ID;
-      });
-      for (const r of staleLocks) {
-        try {
-          await sbDeleteRow(COL.master, r.id);
-        } catch (e) {
-          console.error('Gagal hapus kunci lama:', e);
-        }
-      }
-    } catch (e) {
-      console.error('Gagal cek kunci lama:', e);
-    }
-    await sbInsertRow(COL.master, {
-      type: 'device_lock',
-      device: DEVICE_ID,
-      nama,
-      waktu: new Date().toISOString(),
-    });
-    try {
-      localStorage.removeItem(LOCK_PENDING_KEY);
-    } catch {}
-  } catch (e) {
-    console.error('Gagal menyimpan kunci pegawai ke server:', e);
-  } finally {
-    _deviceLockSyncing = false;
-  }
-}
 
 // Tampilkan kartu "Input Ditutup" & sembunyikan form kalau admin menutup
 // input dari app Payroll (payroll_master, type:'pegawai_input_status').
@@ -2997,31 +2936,22 @@ function _tryInit() {
   }
   _appInitialized = true;
 
-  resetSelect('p_nama', MASTER.pegawai, '-- pilih nama kamu --');
-  if (MASTER.deviceLockNama && MASTER.pegawai.includes(MASTER.deviceLockNama)) {
-    // Perangkat ini sudah dikunci resmi ke satu nama (tersimpan di server).
-    // Buka kunci hanya bisa lewat app Payroll (admin) > Setting.
-    $('p_nama').value = MASTER.deviceLockNama;
+  const isEmployee = RADJA_IDENTITY.role === 'employee';
+  const namaOptions = isEmployee ? [RADJA_IDENTITY.name] : MASTER.pegawai;
+  resetSelect('p_nama', namaOptions, '-- pilih nama kamu --', isEmployee);
+  const identityBar = $('employeeIdentityBar');
+  if (identityBar) identityBar.style.display = isEmployee ? 'flex' : 'none';
+  const identityName = $('employeeIdentityName');
+  if (identityName) identityName.textContent = RADJA_IDENTITY.name || '';
+  if (isEmployee) {
+    $('p_nama').value = RADJA_IDENTITY.name;
+    _renderEmployeeNamePicker();
     window.onGantiNama();
-    _setNamaLockUI(true);
   } else {
-    _setNamaLockUI(false);
     const lastNama = localStorage.getItem(LS_KEY);
-    if (lastNama && MASTER.pegawai.includes(lastNama)) {
+    if (lastNama && namaOptions.includes(lastNama)) {
       $('p_nama').value = lastNama;
-      // fromUser=false: cuma prefill tampilan, JANGAN ikut mengunci ulang.
-      // Kalau ini dipanggil dengan auto-lock aktif, begitu admin buka
-      // kunci di Setting, app pegawai akan langsung mengunci ulang ke
-      // nama lama sebelum pegawai sempat ganti (bug yang sudah terjadi).
       window.onGantiNama(false);
-      // Retry HANYA kalau nama ini memang gagal tersimpan sebagai kunci
-      // resmi sebelumnya (mis. sempat offline) -- ditandai LOCK_PENDING_KEY.
-      // Sekadar "nama terakhir dipilih" tanpa penanda pending TIDAK di-retry,
-      // supaya kunci yang sudah sengaja dibuka admin tidak langsung terkunci lagi.
-      if (localStorage.getItem(LOCK_PENDING_KEY) === lastNama) {
-        _ensureDeviceLockSynced(lastNama);
-        _setNamaLockUI(true);
-      }
     }
   }
   _retryPendingInputs();
@@ -3083,31 +3013,40 @@ function initMaster() {
     COL.master,
     (rows) => {
       const m = { pegawai: [], pegawaiData: {} };
-      let deviceLockId = '',
-        deviceLockNama = '';
+      let ownEmployeeData = null;
       rows.forEach((r) => {
         const data = r.data || {};
-        if (data.type === 'pegawai') {
+        if (
+          data.type === 'pegawai' &&
+          (RADJA_IDENTITY.role !== 'employee' || data.employee_id === RADJA_IDENTITY.id)
+        ) {
           m.pegawai.push(data.nama);
           m.pegawaiData[data.nama] = {
             bagian: data.bagian || '',
             subbagian: data.subbagian || '',
             kelompok_form: data.kelompok_form || '',
           };
-        }
-        if (data.type === 'device_lock' && data.device === DEVICE_ID) {
-          deviceLockId = r.id;
-          deviceLockNama = data.nama || '';
+          if (data.employee_id === RADJA_IDENTITY.id) ownEmployeeData = m.pegawaiData[data.nama];
         }
         if (data.type === 'pegawai_input_status') {
           MASTER.inputLocked = (data.status || 'on') === 'off';
           MASTER.inputLockNote = data.note || '';
         }
       });
-      MASTER.pegawai = m.pegawai.sort((a, b) => String(a).localeCompare(String(b), 'id'));
-      MASTER.pegawaiData = m.pegawaiData;
-      MASTER.deviceLockId = deviceLockId;
-      MASTER.deviceLockNama = deviceLockNama;
+      MASTER.pegawai =
+        RADJA_IDENTITY.role === 'employee'
+          ? [RADJA_IDENTITY.name]
+          : m.pegawai.sort((a, b) => String(a).localeCompare(String(b), 'id'));
+      MASTER.pegawaiData =
+        RADJA_IDENTITY.role === 'employee'
+          ? {
+              [RADJA_IDENTITY.name]: {
+                ...(ownEmployeeData || {}),
+                bagian: RADJA_IDENTITY.bagian,
+                kelompok_form: RADJA_IDENTITY.kelompok_form,
+              },
+            }
+          : m.pegawaiData;
       _initFlags.master = true;
       _tryInit();
       _applyInputLockUI();
@@ -3156,8 +3095,9 @@ function initMaster() {
 }
 
 // ===== FORM PEGAWAI =====
-window.onGantiNama = (fromUser = true) => {
-  const nama = $('p_nama').value;
+window.onGantiNama = () => {
+  const nama = RADJA_IDENTITY.role === 'employee' ? RADJA_IDENTITY.name : $('p_nama').value;
+  if (RADJA_IDENTITY.role === 'employee') $('p_nama').value = nama;
   _renderEmployeeNamePicker();
   const peg = MASTER.pegawaiData[nama] || { bagian: '' };
   const chip = $('p_bagianChip');
@@ -3187,14 +3127,6 @@ window.onGantiNama = (fromUser = true) => {
   _refreshProductionForm();
   _loadProductionMasters();
   window.muatRiwayat();
-
-  // Kunci nama ini ke perangkat ini kalau belum ada kunci resmi tersimpan
-  // di server. Setelah ini dropdown terkunci — buka kunci hanya lewat
-  // app Payroll (admin) > Setting.
-  if (fromUser && nama && !MASTER.deviceLockNama) {
-    _ensureDeviceLockSynced(nama);
-    _setNamaLockUI(true, nama);
-  }
 };
 
 window.onGantiBrand = () => {
@@ -3229,18 +3161,22 @@ function _refreshFormAfterMasterUpdate() {
     jenis: $('p_jenis').value,
     qty: $('p_qty').value,
   };
-  const deviceNama =
-    MASTER.deviceLockNama && MASTER.pegawai.includes(MASTER.deviceLockNama)
-      ? MASTER.deviceLockNama
+  const isEmployee = RADJA_IDENTITY.role === 'employee';
+  const nama = isEmployee
+    ? RADJA_IDENTITY.name
+    : MASTER.pegawai.includes(previous.nama)
+      ? previous.nama
       : '';
-  const nama = deviceNama || (MASTER.pegawai.includes(previous.nama) ? previous.nama : '');
   const sameEmployee = nama === previous.nama;
 
-  resetSelect('p_nama', MASTER.pegawai, '-- pilih nama kamu --');
+  resetSelect(
+    'p_nama',
+    isEmployee ? [RADJA_IDENTITY.name] : MASTER.pegawai,
+    '-- pilih nama kamu --',
+    isEmployee,
+  );
   $('p_nama').value = nama;
-  const lockPending = localStorage.getItem(LOCK_PENDING_KEY) === nama;
-  _setNamaLockUI(!!nama && (nama === deviceNama || lockPending), nama);
-  window.onGantiNama(false);
+  window.onGantiNama();
 
   if (!sameEmployee) {
     if (previous.jenis)

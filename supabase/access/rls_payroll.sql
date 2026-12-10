@@ -135,10 +135,19 @@ create policy rls_employee_harga_read on public.payroll_harga for select to auth
 create or replace function public.rls_stamp_payroll_owner()
 returns trigger language plpgsql security definer
 set search_path=pg_catalog,public,pg_temp as $$
+declare v_profile jsonb;
 begin
   if public.rls_app_role()='owner' then return new; end if;
   if public.rls_app_role()<>'employee' then raise exception 'ACTIVE_PAYROLL_ACCOUNT_REQUIRED'; end if;
+  v_profile:=public.rls_employee_profile();
+  if v_profile is null or auth.uid() is null then raise exception 'ACTIVE_EMPLOYEE_PROFILE_REQUIRED'; end if;
   if tg_op='INSERT' then new.created_by:=auth.uid(); else new.created_by:=old.created_by; end if;
+  new.data:=coalesce(new.data,'{}'::jsonb)||jsonb_build_object(
+    'nama',v_profile->>'name',
+    'bagian',coalesce(v_profile->>'bagian',''),
+    'kelompok_form',coalesce(v_profile->>'kelompok_form',''),
+    'employee_id',v_profile->>'id'
+  );
   return new;
 end $$;
 revoke all on function public.rls_stamp_payroll_owner() from public,anon,authenticated;

@@ -89,7 +89,8 @@ async function saveSession(project, session) {
 }
 
 export async function loginRadja(pin) {
-  if (typeof pin !== 'string' || pin.length < 6) throw new Error('Masukkan PIN minimal 6 karakter.');
+  if (typeof pin !== 'string' || pin.length < 6)
+    throw new Error('Masukkan PIN minimal 6 karakter.');
   const results = await Promise.allSettled([
     request('inventory', { action: 'login', password: pin }),
     request('payroll', { action: 'login', password: pin }),
@@ -189,6 +190,69 @@ function getRadjaProfile() {
       typeof p.account.id === 'string'
       ? p
       : null;
+  } catch {
+    return null;
+  }
+}
+export async function getRadjaIdentity() {
+  try {
+    const projects = ['inventory', 'payroll'];
+    const clients = await Promise.all(projects.map((project) => getClient(project)));
+    const results = await Promise.all(
+      clients.map(async (client) => {
+        const [authResult, roleResult] = await Promise.all([
+          client.auth.getUser(),
+          client.rpc('rls_app_role'),
+        ]);
+        return {
+          user: authResult.data?.user,
+          authError: authResult.error,
+          role: roleResult.data,
+          roleError: roleResult.error,
+        };
+      }),
+    );
+    const inventory = results[0];
+    const payroll = results[1];
+    if (inventory.authError || inventory.roleError || !inventory.user) return null;
+    if (
+      inventory.user.app_metadata?.role === 'buyer' &&
+      inventory.role === 'buyer' &&
+      !payroll.user
+    )
+      return { role: 'buyer', id: String(inventory.user.app_metadata.access_account_id || '') };
+    if (payroll.authError || payroll.roleError || !payroll.user) return null;
+    const role = payroll.role;
+    if (!['owner', 'employee'].includes(role) || inventory.role !== role) return null;
+    const payrollAccountId = String(payroll.user.app_metadata?.access_account_id || '');
+    const inventoryAccountId = String(inventory.user.app_metadata?.access_account_id || '');
+    if (!payrollAccountId || payrollAccountId !== inventoryAccountId) return null;
+    if (payroll.user.app_metadata?.role !== role || inventory.user.app_metadata?.role !== role)
+      return null;
+    if (role === 'owner') return { role, id: payrollAccountId };
+
+    const employeeId = String(payroll.user.app_metadata?.employee_id || '');
+    if (
+      !employeeId ||
+      employeeId !== payrollAccountId ||
+      inventory.user.app_metadata?.employee_id !== employeeId
+    )
+      return null;
+    const { data: profile, error } = await clients[1].rpc('rls_employee_profile');
+    if (
+      error ||
+      !profile ||
+      String(profile.id || '') !== employeeId ||
+      !String(profile.name || '').trim()
+    )
+      return null;
+    return {
+      role,
+      id: employeeId,
+      name: String(profile.name).trim(),
+      bagian: String(profile.bagian || '').trim(),
+      kelompok_form: String(profile.kelompok_form || '').trim(),
+    };
   } catch {
     return null;
   }

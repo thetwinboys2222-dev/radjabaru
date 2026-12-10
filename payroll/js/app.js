@@ -744,18 +744,10 @@ function initMasterListener() {
         subBagian: {},
         jenisPinjaman: [],
       };
-      const deviceLocks = [];
       _masterDocIds = {};
       snap.forEach((d) => {
         const data = d.data();
-        if (data.type === 'device_lock') {
-          deviceLocks.push({
-            docId: d.id,
-            device: data.device || '',
-            nama: data.nama || '',
-            waktu: data.waktu || '',
-          });
-        } else if (data.type === 'app_status') {
+        if (data.type === 'app_status') {
           MASTER.appStatus = {
             status: data.status || 'on',
             note: data.note || '',
@@ -767,7 +759,7 @@ function initMasterListener() {
             note: data.note || '',
             updatedAt: data.updatedAt || '',
           };
-        } else {
+        } else if (data.type !== 'device_lock') {
           _masterDocIds[data.type + '|' + data.nama] = d.id;
         }
         if (data.type === 'pegawai') {
@@ -793,13 +785,9 @@ function initMasterListener() {
       MASTER.subBagian = m.subBagian;
       MASTER.jenisPinjaman = m.jenisPinjaman.sort();
       MASTER.brands = MASTER.brand;
-      MASTER.deviceLocks = deviceLocks.sort((a, b) =>
-        String(a.nama).localeCompare(String(b.nama), 'id'),
-      );
       _initFlags.master = true;
       _tryInit();
       _autoRefresh();
-      _renderDeviceLockList();
       _applyAppLockUI();
       _renderPegawaiInputToggle();
       if ($('listPopup').classList.contains('active')) renderListBody();
@@ -1560,9 +1548,7 @@ let _inputExitedWithoutSave = false;
 // Dulu di sini ada fitur "kunci nama pegawai per perangkat" khusus untuk
 // menu Input Data pada app admin ini sendiri. Sengaja DIHAPUS: dropdown
 // Nama Pegawai di app admin ini sekarang selalu bisa dipilih bebas.
-// Fitur kunci nama per-perangkat TETAP ada, tapi HANYA berlaku di app
-// terpisah "Input Pegawai" (input-pegawai.html) — lihat _renderDeviceLockList
-// & bukaKunciPegawaiDeviceLuar di bawah untuk kelola kunci app tsb.
+// Identitas Input Pegawai kini berasal dari akun pegawai, bukan perangkat.
 
 // ===== STATUS APLIKASI: ON / OFF (berlaku untuk SEMUA perangkat/admin) =====
 // Disimpan sebagai satu dokumen singleton (id tetap: APP_STATUS_DOC_ID) di
@@ -1726,125 +1712,6 @@ async function _setPegawaiInputStatus(status) {
     hideLoading();
   }
 }
-
-// ===== PERANGKAT PEGAWAI (App Input Pegawai — input-pegawai.html) =====
-// Beda dengan kunci lokal di atas (yang hanya untuk halaman Input Data
-// pada app admin ini sendiri): daftar di bawah ini berasal dari tabel
-// Supabase 'payroll_master' (type: device_lock), diisi otomatis oleh
-// HP pegawai yang pakai app Input Pegawai terpisah (input-pegawai.html)
-// begitu mereka pilih nama pertama kali. Karena tersimpan di server
-// (bukan cuma localStorage), admin bisa lihat & buka kuncinya dari sini
-// meski beda perangkat dengan HP pegawai tsb.
-let _deviceLockListOpen = false;
-window.toggleDeviceLockList = () => {
-  _deviceLockListOpen = !_deviceLockListOpen;
-  const wrap = $('deviceLockList');
-  const toggle = $('deviceLockListToggle');
-  const icon = $('deviceLockListToggleIcon');
-  if (wrap) wrap.style.display = _deviceLockListOpen ? 'flex' : 'none';
-  if (toggle) toggle.setAttribute('aria-expanded', String(_deviceLockListOpen));
-  if (icon) {
-    icon.className = `fa-solid fa-chevron-${_deviceLockListOpen ? 'up' : 'down'}`;
-  }
-};
-function _renderDeviceLockList() {
-  const wrap = $('deviceLockList');
-  if (!wrap) return;
-  wrap.style.display = _deviceLockListOpen ? 'flex' : 'none';
-  const list = MASTER.deviceLocks || [];
-  if (!list.length) {
-    wrap.innerHTML =
-      '<div style="font-size:12px;color:var(--muted);text-align:center;padding:10px 0;">Belum ada perangkat pegawai yang terkunci</div>';
-    return;
-  }
-  wrap.innerHTML = list
-    .map(
-      (dl) => `
-        <div style="display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:12px;background:var(--card2);border:1px solid var(--border);">
-          <div style="width:34px;height:34px;border-radius:10px;background:var(--primaryDim);color:var(--primary3);display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0;"><i class="fa-solid fa-mobile-screen-button"></i></div>
-          <div style="flex:1;min-width:0;">
-            <div style="font-size:13px;font-weight:800;color:var(--text2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${dl.nama}</div>
-            <div style="font-size:10px;color:var(--muted);font-weight:600;">Perangkat: ${String(dl.device).slice(0, 8)}…</div>
-          </div>
-          <button data-inline-click="bukaKunciPegawaiDeviceLuar('${dl.docId}', '${String(dl.nama).replace(/'/g, "\\'")}')" style="background:var(--red);color:#fff;border:none;border-radius:10px;padding:9px 12px;font-size:11px;font-weight:800;letter-spacing:.03em;font-family:inherit;cursor:pointer;flex-shrink:0;"><i class="fa-solid fa-unlock"></i> BUKA</button>
-        </div>
-      `,
-    )
-    .join('');
-}
-
-window.bukaKunciPegawaiDeviceLuar = (docId, nama) => {
-  window.bukaConfirm({
-    icon: '<i class="fa-solid fa-unlock"></i>',
-    iconBg: '#FEE2E2',
-    iconColor: '#EF4444',
-    title: 'Buka Kunci Perangkat?',
-    msg: `Kunci nama <b>${nama}</b> pada HP tersebut akan dilepas. Pegawai perlu pilih ulang namanya saat berikutnya buka app Input Pegawai.`,
-    okLabel: 'Ya, Buka Kunci',
-    okBg: 'linear-gradient(135deg, #EF4444, #F87171)',
-    callback: async () => {
-      try {
-        showLoading('MEMBUKA KUNCI...');
-        await sbDelete(sbDoc(db, COL.master, docId));
-        showToast('🔓 Kunci perangkat pegawai dibuka');
-      } catch (e) {
-        showToast('❌ Gagal buka kunci: ' + e.message);
-      } finally {
-        hideLoading();
-      }
-    },
-  });
-};
-
-// Cari nama pegawai yang punya lebih dari 1 device lock (dobel karena
-// pindah HP/browser/clear cache), lalu untuk tiap nama simpan cuma
-// kunci yang paling baru (waktu terakhir) dan hapus sisanya. Data
-// input/gaji pegawai TIDAK disentuh sama sekali — ini cuma bersihin
-// dokumen device_lock yang berlebih di tabel payroll_master.
-window.bersihkanDuplikatDeviceLock = () => {
-  const list = MASTER.deviceLocks || [];
-  const byNama = {};
-  list.forEach((dl) => {
-    (byNama[dl.nama] = byNama[dl.nama] || []).push(dl);
-  });
-  const dupeGroups = Object.entries(byNama).filter(([, arr]) => arr.length > 1);
-  if (!dupeGroups.length) {
-    showToast('✅ Tidak ada nama pegawai yang duplikat');
-    return;
-  }
-  const toDelete = [];
-  dupeGroups.forEach(([, arr]) => {
-    const sorted = [...arr].sort((a, b) => String(b.waktu).localeCompare(String(a.waktu)));
-    toDelete.push(...sorted.slice(1)); // simpan yang terbaru (index 0), hapus sisanya
-  });
-  const namaList = dupeGroups.map(([nama, arr]) => `${nama} (${arr.length}x)`).join(', ');
-  window.bukaConfirm({
-    icon: '<i class="fa-solid fa-broom"></i>',
-    iconBg: '#FEE2E2',
-    iconColor: '#EF4444',
-    title: 'Bersihkan Nama Duplikat?',
-    msg: `Ditemukan ${dupeGroups.length} nama dobel: <b>${namaList}</b>. Untuk tiap nama, kunci perangkat paling lama akan dihapus dan hanya kunci paling baru yang disimpan. Data input/gaji pegawai tidak akan berubah.`,
-    okLabel: 'Ya, Bersihkan',
-    okBg: 'linear-gradient(135deg, #EF4444, #F87171)',
-    callback: async () => {
-      try {
-        showLoading('MEMBERSIHKAN DUPLIKAT...');
-        for (const dl of toDelete) {
-          try {
-            await sbDelete(sbDoc(db, COL.master, dl.docId));
-          } catch (e) {
-            console.error('Gagal hapus duplikat:', dl.nama, e);
-          }
-        }
-        showToast(`🧹 ${toDelete.length} kunci duplikat dibersihkan`);
-      } catch (e) {
-        showToast('❌ Gagal membersihkan duplikat: ' + e.message);
-      } finally {
-        hideLoading();
-      }
-    },
-  });
-};
 
 function _doResetInputForm() {
   resetSelect('inp_nama', MASTER.pegawai, 'Nama Pegawai....');
@@ -3269,7 +3136,6 @@ window.tutupNumpadBayar = () => {
 // ===== SETTING =====
 window.openSetting = () => {
   initSettingPegawai();
-  _renderDeviceLockList();
   $('settingPage').classList.add('active');
   history.pushState({ page: 'settingPage' }, '');
   setTimeout(_loadPrintMarginsToUI, 50);
