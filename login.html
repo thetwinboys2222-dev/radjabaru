@@ -24,9 +24,8 @@
     .auth-shell::after{position:absolute;right:35%;top:-130px;width:300px;height:300px;content:'';border:1px solid rgba(255,255,255,.08);border-radius:50%;pointer-events:none}
     .intro{position:relative;padding:12px 0 12px 10px;color:#fff}
     .intro::before{position:absolute;content:'';width:205px;height:205px;left:-42px;top:-28px;border:1px solid rgba(255,255,255,.14);border-radius:50%}
-    .brand{position:relative;display:inline-flex;align-items:center;gap:10px;color:#fff;font:700 1.08rem 'Space Grotesk',sans-serif;letter-spacing:-.03em}
-    .brand-mark{display:grid;place-items:center;width:34px;height:34px;border-radius:11px;background:linear-gradient(145deg,#9b43ed,var(--purple-dark));color:#fff;box-shadow:0 9px 20px rgba(0,0,0,.22)}
-    .brand-mark svg{width:19px;height:19px}
+    .brand{position:relative;display:block;width:min(205px,72vw)}
+    .brand-logo{display:block;width:100%;height:auto;object-fit:contain}
     .eyebrow{position:relative;margin:54px 0 8px;color:#c98cff;font-size:.72rem;font-weight:800;letter-spacing:.2em;text-transform:uppercase}
     h1{position:relative;max-width:460px;margin:0;color:#fff;font:700 clamp(2.55rem,5.5vw,4.35rem)/.96 'Space Grotesk',sans-serif;letter-spacing:-.075em}
     .intro-copy{position:relative;max-width:350px;margin:17px 0 0;color:#b9c6d8;font-size:.93rem;line-height:1.55}
@@ -70,7 +69,7 @@
   <span class="page-dots top" aria-hidden="true"></span><span class="page-dots bottom" aria-hidden="true"></span>
   <main class="auth-shell" aria-labelledby="login-heading">
     <section class="intro" aria-label="Pengenalan">
-      <div class="brand"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><path d="M12 14v2"/></svg></span>Radja Production</div>
+      <div class="brand"><img class="brand-logo" src="./payroll/LOGORD2.png" alt="Radja Production"></div>
       <p class="eyebrow">Secure access</p>
       <h1 id="login-heading">Masuk dengan PIN</h1>
       <p id="hero-description" class="intro-copy">Gunakan PIN 6 digit untuk melanjutkan ke aplikasi operasional Anda.</p>
