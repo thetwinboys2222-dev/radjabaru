@@ -347,7 +347,7 @@ html, body { background: #ffffff !important; }}</style>
             ];
 
             function create(repository) {
-                if (!repository?.writes)
+                if (!repository?.writes || typeof repository.rpc !== 'function')
                     throw new TypeError('Maintenance repository membutuhkan data repository.');
 
                 async function clearForRestore() {
@@ -372,6 +372,7 @@ html, body { background: #ffffff !important; }}</style>
                         }
                         cleared.push(entry.table);
                     }
+                    await repository.rpc('fix_id_sequences');
                     return cleared;
                 }
 
@@ -4152,29 +4153,32 @@ BEGIN
 END $$;
 
 -- ============================================
--- PERBAIKAN SEQUENCE ID SETELAH RESTORE (wajib, dipanggil otomatis oleh app tiap
--- selesai RESTORE DATABASE dari Pengaturan) — tanpa ini, transaksi/data baru yang
--- diinput setelah restore bisa gagal simpan dengan error "duplicate key value
--- violates unique constraint ..._pkey" karena sequence auto-increment tidak ikut
--- naik saat restore memasukkan baris dengan id asli dari file backup.
+-- SINKRONISASI SEQUENCE ID SETELAH RESTORE ATAU RESET. Jika tabel kosong, ID
+-- berikutnya dimulai dari 1. Jika ada data, ID berikutnya mengikuti MAX(id).
 -- ============================================
 CREATE OR REPLACE FUNCTION public.fix_id_sequences()
 RETURNS void
 LANGUAGE plpgsql
 SECURITY DEFINER
+SET search_path = pg_catalog, public
 AS $fn$
 BEGIN
-    PERFORM setval(pg_get_serial_sequence('vendor','id'), COALESCE((SELECT MAX(id) FROM vendor), 1));
-    PERFORM setval(pg_get_serial_sequence('brand','id'), COALESCE((SELECT MAX(id) FROM brand), 1));
-    PERFORM setval(pg_get_serial_sequence('warna','id'), COALESCE((SELECT MAX(id) FROM warna), 1));
-    PERFORM setval(pg_get_serial_sequence('ukuran','id'), COALESCE((SELECT MAX(id) FROM ukuran), 1));
-    PERFORM setval(pg_get_serial_sequence('model','id'), COALESCE((SELECT MAX(id) FROM model), 1));
-    PERFORM setval(pg_get_serial_sequence('riwayat_input','id'), COALESCE((SELECT MAX(id) FROM riwayat_input), 1));
-    PERFORM setval(pg_get_serial_sequence('riwayat_input_item','id'), COALESCE((SELECT MAX(id) FROM riwayat_input_item), 1));
-    PERFORM setval(pg_get_serial_sequence('transaksi','id'), COALESCE((SELECT MAX(id) FROM transaksi), 1));
-    PERFORM setval(pg_get_serial_sequence('transaksi_item','id'), COALESCE((SELECT MAX(id) FROM transaksi_item), 1));
-    PERFORM setval(pg_get_serial_sequence('pelunasan','id'), COALESCE((SELECT MAX(id) FROM pelunasan), 1));
-    PERFORM setval(pg_get_serial_sequence('beban_operasional','id'), COALESCE((SELECT MAX(id) FROM beban_operasional), 1));
+    PERFORM pg_catalog.setval(pg_catalog.pg_get_serial_sequence('public.vendor', 'id')::regclass, COALESCE((SELECT MAX(id) FROM public.vendor), 1), EXISTS (SELECT 1 FROM public.vendor));
+    PERFORM pg_catalog.setval(pg_catalog.pg_get_serial_sequence('public.brand', 'id')::regclass, COALESCE((SELECT MAX(id) FROM public.brand), 1), EXISTS (SELECT 1 FROM public.brand));
+    PERFORM pg_catalog.setval(pg_catalog.pg_get_serial_sequence('public.warna', 'id')::regclass, COALESCE((SELECT MAX(id) FROM public.warna), 1), EXISTS (SELECT 1 FROM public.warna));
+    PERFORM pg_catalog.setval(pg_catalog.pg_get_serial_sequence('public.ukuran', 'id')::regclass, COALESCE((SELECT MAX(id) FROM public.ukuran), 1), EXISTS (SELECT 1 FROM public.ukuran));
+    PERFORM pg_catalog.setval(pg_catalog.pg_get_serial_sequence('public.model', 'id')::regclass, COALESCE((SELECT MAX(id) FROM public.model), 1), EXISTS (SELECT 1 FROM public.model));
+    PERFORM pg_catalog.setval(pg_catalog.pg_get_serial_sequence('public.riwayat_input', 'id')::regclass, COALESCE((SELECT MAX(id) FROM public.riwayat_input), 1), EXISTS (SELECT 1 FROM public.riwayat_input));
+    PERFORM pg_catalog.setval(pg_catalog.pg_get_serial_sequence('public.riwayat_input_item', 'id')::regclass, COALESCE((SELECT MAX(id) FROM public.riwayat_input_item), 1), EXISTS (SELECT 1 FROM public.riwayat_input_item));
+    PERFORM pg_catalog.setval(pg_catalog.pg_get_serial_sequence('public.transaksi', 'id')::regclass, COALESCE((SELECT MAX(id) FROM public.transaksi), 1), EXISTS (SELECT 1 FROM public.transaksi));
+    PERFORM pg_catalog.setval(pg_catalog.pg_get_serial_sequence('public.transaksi_item', 'id')::regclass, COALESCE((SELECT MAX(id) FROM public.transaksi_item), 1), EXISTS (SELECT 1 FROM public.transaksi_item));
+    PERFORM pg_catalog.setval(pg_catalog.pg_get_serial_sequence('public.pelunasan', 'id')::regclass, COALESCE((SELECT MAX(id) FROM public.pelunasan), 1), EXISTS (SELECT 1 FROM public.pelunasan));
+    PERFORM pg_catalog.setval(pg_catalog.pg_get_serial_sequence('public.bayar_sebagian', 'id')::regclass, COALESCE((SELECT MAX(id) FROM public.bayar_sebagian), 1), EXISTS (SELECT 1 FROM public.bayar_sebagian));
+    PERFORM pg_catalog.setval(pg_catalog.pg_get_serial_sequence('public.beban_operasional', 'id')::regclass, COALESCE((SELECT MAX(id) FROM public.beban_operasional), 1), EXISTS (SELECT 1 FROM public.beban_operasional));
+    PERFORM pg_catalog.setval(pg_catalog.pg_get_serial_sequence('public.produksi_orders', 'id')::regclass, COALESCE((SELECT MAX(id) FROM public.produksi_orders), 1), EXISTS (SELECT 1 FROM public.produksi_orders));
+    PERFORM pg_catalog.setval(pg_catalog.pg_get_serial_sequence('public.produksi_batch', 'id')::regclass, COALESCE((SELECT MAX(id) FROM public.produksi_batch), 1), EXISTS (SELECT 1 FROM public.produksi_batch));
+    PERFORM pg_catalog.setval(pg_catalog.pg_get_serial_sequence('public.produksi_batch_item', 'id')::regclass, COALESCE((SELECT MAX(id) FROM public.produksi_batch_item), 1), EXISTS (SELECT 1 FROM public.produksi_batch_item));
+    PERFORM pg_catalog.setval(pg_catalog.pg_get_serial_sequence('public.produksi_jahit_log', 'id')::regclass, COALESCE((SELECT MAX(id) FROM public.produksi_jahit_log), 1), EXISTS (SELECT 1 FROM public.produksi_jahit_log));
 END;
 $fn$;
 

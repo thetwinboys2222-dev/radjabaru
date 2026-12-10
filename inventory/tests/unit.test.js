@@ -84,13 +84,19 @@ test('supabase repository can target every row by a non-null primary key', async
 
 test('maintenance reset clears app data in dependency order and preserves settings', async () => {
   const calls = [];
+  const events = [];
   const { RPMaintenanceRepository } = loadBrowserModule('js/data/maintenance-repository.js');
   const maintenance = RPMaintenanceRepository.create({
     writes: {
       removeWhere: async (table, filters) => {
         calls.push({ table, filters });
+        events.push(`delete:${table}`);
         return { error: null };
       },
+    },
+    rpc: async (name) => {
+      events.push(`rpc:${name}`);
+      return null;
     },
   });
 
@@ -107,6 +113,7 @@ test('maintenance reset clears app data in dependency order and preserves settin
   assert.ok(!tables.includes('pengaturan'));
   assert.ok(!tables.includes('payroll_input'));
   assert.ok(calls.every((call) => call.filters[0].op === 'not.is'));
+  assert.equal(events.at(-1), 'rpc:fix_id_sequences');
 });
 
 test('maintenance reset stops and identifies the first failed table', async () => {
@@ -121,11 +128,16 @@ test('maintenance reset stops and identifies the first failed table', async () =
           : { error: null };
       },
     },
+    rpc: async () => {
+      calls.push('rpc:fix_id_sequences');
+      return null;
+    },
   });
 
   await assert.rejects(maintenance.resetOperationalData(), /produksi_batch: permission denied/);
   assert.equal(calls.at(-1), 'produksi_batch');
   assert.equal(calls.includes('produksi_orders'), false);
+  assert.equal(calls.includes('rpc:fix_id_sequences'), false);
 });
 
 test('stock calculator applies input, return, packing, and transaction signs', () => {

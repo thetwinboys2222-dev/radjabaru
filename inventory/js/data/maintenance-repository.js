@@ -37,7 +37,7 @@
     ];
 
     function create(repository) {
-        if (!repository?.writes)
+        if (!repository?.writes || typeof repository.rpc !== 'function')
             throw new TypeError('Maintenance repository membutuhkan data repository.');
 
         async function clearForRestore() {
@@ -62,6 +62,7 @@
                 }
                 cleared.push(entry.table);
             }
+            await repository.rpc('fix_id_sequences');
             return cleared;
         }
 
