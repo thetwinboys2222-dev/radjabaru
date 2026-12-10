@@ -292,6 +292,7 @@ export async function approveEmployee(id) {
 }
 export async function logoutRadja() {
   localStorage.removeItem(PROFILE_KEY);
+  sessionStorage.removeItem('radja_login_complete');
   await Promise.all(
     ['inventory', 'payroll'].map(async (p) => {
       try {
