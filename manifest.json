@@ -3,7 +3,7 @@
   "name": "RadjaBaru",
   "short_name": "RadjaBaru",
   "description": "Menu aplikasi Radja Production",
-  "start_url": "./",
+  "start_url": "./login.html",
   "scope": "./",
   "display": "standalone",
   "background_color": "#06142B",
