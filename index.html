@@ -2,6 +2,16 @@
 <html lang="id" class="app-booting">
 <head>
 <style>html.app-booting body{visibility:hidden}</style>
+<script>
+  (() => {
+    try {
+      if (!localStorage.getItem('radja_access_profile') || sessionStorage.getItem('radja_login_complete') !== '1')
+        location.replace('./login.html');
+    } catch {
+      location.replace('./login.html');
+    }
+  })();
+</script>
 <script type="module">
   import { getRadjaProfile, logoutRadja, radjaUrls, dispatchRadjaHub } from './shared/radja-access.js';
   const loginComplete = sessionStorage.getItem('radja_login_complete') === '1';
