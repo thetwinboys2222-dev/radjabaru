@@ -118,7 +118,9 @@ export async function loginRadja(pin) {
   if (required.some((p) => !sessions.has(p)))
     throw new Error('Akun tidak ditemukan di seluruh aplikasi yang diperlukan. Hubungi Owner.');
   try {
-    for (const project of required) await saveSession(project, sessions.get(project).session);
+    await Promise.all(
+      required.map((project) => saveSession(project, sessions.get(project).session)),
+    );
   } catch (error) {
     await logoutRadja();
     throw new Error(`Gagal memulai sesi: ${error.message}`, { cause: error });
