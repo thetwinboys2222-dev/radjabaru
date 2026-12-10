@@ -89,8 +89,8 @@ async function saveSession(project, session) {
 }
 
 export async function loginRadja(pin) {
-  if (typeof pin !== 'string' || pin.length < 6)
-    throw new Error('Masukkan PIN minimal 6 karakter.');
+  if (typeof pin !== 'string' || !/^\d{6}$/.test(pin))
+    throw new Error('Masukkan PIN tepat 6 digit angka.');
   const results = await Promise.allSettled([
     request('inventory', { action: 'login', password: pin }),
     request('payroll', { action: 'login', password: pin }),
