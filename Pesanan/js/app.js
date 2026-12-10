@@ -3502,7 +3502,9 @@ function renderAdmin() {
   const w = $('adminWrap');
   setCrumb('Beranda / <b>Admin Dashboard</b>');
   let role = null;
-  try { role = JSON.parse(localStorage.getItem('radja_access_profile') || 'null')?.role || null; } catch {}
+  try {
+    role = JSON.parse(localStorage.getItem('radja_access_profile') || 'null')?.role || null;
+  } catch {}
   if (role === 'buyer') {
     state.unlocked = false;
     toast('Akses admin hanya untuk Owner.');
@@ -3511,7 +3513,8 @@ function renderAdmin() {
   }
   if (role !== 'owner') {
     state.unlocked = false;
-    w.innerHTML = '<div class="gate"><h2>Silakan masuk</h2><p>Akun Owner diperlukan untuk panel ini.</p><a href="../login.html">Login</a></div>';
+    w.innerHTML =
+      '<div class="gate"><h2>Silakan masuk</h2><p>Akun Owner diperlukan untuk panel ini.</p><a href="../login.html">Login</a></div>';
     return;
   }
   state.unlocked = true;

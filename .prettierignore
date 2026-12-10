@@ -2,3 +2,4 @@ node_modules
 npm-cache
 package-lock.json
 inventory/package-lock.json
+payroll/js/vendor/**

@@ -11,7 +11,7 @@ const sourceTypeAndGlobals = (sourceType, languageGlobals) => ({
 
 module.exports = [
   {
-    ignores: ['**/node_modules/**', 'npm-cache/**'],
+    ignores: ['**/node_modules/**', 'npm-cache/**', 'payroll/js/vendor/**'],
   },
   js.configs.recommended,
   {
@@ -39,11 +39,15 @@ module.exports = [
     ...sourceTypeAndGlobals('script', { ...globals.browser }),
   },
   {
-    files: ['pegawai/js/**/*.js', 'payroll/js/**/*.js'],
+    files: ['pegawai/js/**/*.js', 'payroll/js/**/*.js', 'payroll/js/**/*.mjs'],
     ...sourceTypeAndGlobals('module', { ...globals.browser }),
     rules: {
       'no-useless-escape': 'off',
     },
+  },
+  {
+    files: ['payroll/tests/**/*.mjs'],
+    ...sourceTypeAndGlobals('module', { ...globals.node }),
   },
   {
     files: ['shared/**/*.js'],

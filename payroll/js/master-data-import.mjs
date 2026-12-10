@@ -565,11 +565,6 @@ export function summarizeMasterImportPlan(plan) {
   return { newCount, duplicateCount, errorCount: (plan.errors || []).length };
 }
 
-function removeSource(row) {
-  const { _source, ...record } = row;
-  return record;
-}
-
 function errorMessage(error) {
   return (error && error.message) || String(error || 'Kesalahan tidak diketahui');
 }
