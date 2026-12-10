@@ -128,14 +128,13 @@
     justify-content:center;color:#fff;font-size:15px;flex-shrink:0;border:none}
   .hdr-title{font-size:16px;font-weight:900;color:#fff;line-height:1.2;letter-spacing:-.01em}
   .hdr-sub{font-size:10px;color:rgba(255,255,255,.72);font-weight:600;margin-top:3px;letter-spacing:.02em;display:flex;align-items:center;gap:5px}
-  .hdr-sub-dot{width:6px;height:6px;border-radius:50%;background:var(--green);flex-shrink:0;box-shadow:0 0 6px rgba(16,185,129,.8)}
-  .hdr-badge{flex-shrink:0;text-align:right;background:#EAF3FF;background:rgba(234,243,255,.88);
-    border:1px solid rgba(255,255,255,.88);border-radius:12px;padding:6px 11px;box-shadow:inset 0 1px 0 rgba(255,255,255,.95)}
-  .hdr-badge-ver{font-size:10.5px;font-weight:900;color:var(--text);letter-spacing:.02em}
-  .hdr-badge-date{font-size:9px;font-weight:700;color:var(--muted);letter-spacing:.06em;text-transform:uppercase;margin-top:2px}
-  .hdr-badge-status{display:flex;align-items:center;justify-content:flex-end;gap:4px;font-size:8.5px;font-weight:800;
-    color:var(--muted);letter-spacing:.06em;text-transform:uppercase;margin-top:3px}
-  .hdr-badge-status i{width:5px;height:5px;border-radius:50%;background:var(--green);display:inline-block;box-shadow:0 0 5px rgba(16,185,129,.9)}
+  .employee-identity-bar{display:flex;align-items:center;justify-content:flex-end;gap:8px;min-width:0;flex-shrink:0;color:#fff}
+  .employee-identity-copy{min-width:0;text-align:right;line-height:1.2}
+  .employee-identity-name{display:block;max-width:150px;overflow:hidden;color:#fff;font-size:11px;font-weight:900;text-overflow:ellipsis;white-space:nowrap}
+  .employee-identity-section{display:block;max-width:150px;overflow:hidden;margin-top:3px;color:rgba(255,255,255,.72);font-size:9px;font-weight:700;text-overflow:ellipsis;white-space:nowrap}
+  .employee-logout-icon{display:grid;width:36px;height:36px;flex-shrink:0;place-items:center;border:1px solid rgba(255,255,255,.28);border-radius:11px;color:#fff;background:rgba(255,255,255,.1);cursor:pointer;transition:background .16s,border-color .16s}
+  .employee-logout-icon:hover{border-color:rgba(255,255,255,.55);background:rgba(255,255,255,.2)}
+  .employee-logout-icon svg{width:17px;height:17px;display:block;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:2}
 
   .hdr-stats{margin-top:14px;position:relative;z-index:1;display:grid;grid-template-columns:1fr 1fr;gap:9px}
   .hdr-stat{border-radius:16px;padding:10px 13px;overflow:hidden;position:relative}
@@ -167,8 +166,6 @@
 
   .card-pegawai,.card-brand{background:#EAF3FF;background:rgba(234,243,255,.88);
     border:1.5px solid rgba(255,255,255,.72);box-shadow:var(--shadow)}
-  .employee-identity-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;padding:10px 12px;border-radius:12px;background:rgba(16,65,80,.08);color:var(--text);font-size:11px;font-weight:700}
-  .employee-identity-bar button{border:0;border-radius:9px;padding:8px 11px;background:#104150;color:#fff;font:inherit;cursor:pointer;flex-shrink:0}
 
   .card-input-locked{background:#FEE2E2;background:rgba(254,226,226,.94);border:1.5px solid rgba(239,68,68,.3);
     box-shadow:0 6px 20px rgba(127,29,29,.14),inset 0 1px 0 rgba(255,255,255,.9);
@@ -465,9 +462,9 @@
   .tab-panel.active{display:flex;flex:0 0 auto;min-height:0}
   :focus-visible{outline:3px solid #F59E0B;outline-offset:2px}
   @media (forced-colors:active){
-    .card,.tab-bar,.hdr-badge,.hdr-stat,.riwayat-card,.rw-stat,.rw-list,.f-input,.bagian-chip{
+    .card,.tab-bar,.hdr-stat,.riwayat-card,.rw-stat,.rw-list,.f-input,.bagian-chip{
       background:Canvas!important;color:CanvasText!important;border:1px solid CanvasText!important;box-shadow:none!important}
-    .card *, .tab-bar *, .hdr-badge *, .hdr-stat *, .riwayat-card *, .rw-stat *, .rw-list *{color:CanvasText!important}
+    .card *, .tab-bar *, .hdr-stat *, .riwayat-card *, .rw-stat *, .rw-list *{color:CanvasText!important}
     :focus-visible{outline:2px solid Highlight}
   }
 
@@ -486,8 +483,6 @@
   .hdr-icon{width:48px;height:48px}
   .hdr-title{font-size:17px;letter-spacing:-.025em}
   .hdr-sub{font-size:10px;color:#d9e4e9}
-  .hdr-badge{background:#f7f1e7;border:0;border-radius:10px;padding:7px 10px;box-shadow:none}
-  .hdr-badge-ver,.hdr-badge-date,.hdr-badge-status{color:#17324d}
   .hdr-stats{margin-top:18px;gap:10px}
   .hdr-stat{border-radius:14px;padding:11px 13px}
   .hdr-stat-a{background:#244e6b;border:1px solid rgba(255,255,255,.18);box-shadow:none}
@@ -618,10 +613,30 @@
   .btn-simpan{min-height:56px!important;border-radius:13px!important;padding:16px!important;background:#d5d0c5!important;color:#78828a!important;box-shadow:none!important}
   .btn-simpan.active{background:#e27743!important;color:#fff!important;box-shadow:0 8px 18px rgba(169,76,43,.24)!important}
   .btn-simpan.active:active{transform:translateY(1px)}
-  #return-to-main-menu{background:#17324d!important;border-color:rgba(255,255,255,.65)!important;box-shadow:0 6px 16px rgba(0,0,0,.3)!important}
+  @media (max-width:440px){
+    .hdr-row{gap:7px}
+    .hdr-row-l{gap:7px}
+    .hdr-icon{width:42px;height:42px}
+    .hdr-icon svg{width:42px;height:auto}
+    .hdr-title{font-size:14px;white-space:nowrap}
+    .employee-identity-name,.employee-identity-section{max-width:104px}
+    .employee-logout-icon{width:32px;height:32px}
+    .employee-identity-bar{gap:6px}
+  }
   @media (max-width:380px){
     .app-body{padding-inline:10px}
     .flow-title{font-size:22px}
+    .app-header{padding-left:10px;padding-right:10px}
+    .hdr-row{gap:6px}
+    .hdr-row-l{gap:6px}
+    .hdr-icon{width:36px;height:36px}
+    .hdr-icon svg{width:36px;height:auto}
+    .hdr-title{font-size:12.5px;white-space:nowrap}
+    .employee-identity-name,.employee-identity-section{max-width:86px}
+    .employee-identity-name{font-size:10px}
+    .employee-identity-section{font-size:8px}
+    .employee-logout-icon{width:32px;height:32px}
+    .employee-identity-bar{gap:5px}
     .pegawai-row{gap:7px}
     .pegawai-row .employee-picker-trigger{flex:1.15 1 0}
     .pegawai-row .bagian-chip{flex:.85 1 0}
@@ -660,8 +675,6 @@
   /* Android WebView kadang mengabaikan sticky pada body yang menjadi scroll container. */
   .app-header{position:fixed!important;left:50%;top:0;width:min(100%,520px);transform:translateX(-50%)}
   .app{padding-top:var(--pegawai-header-height,320px)}
-  .hdr-badge{background:rgba(12,25,45,.88)!important;border:1px solid var(--border)!important;box-shadow:none!important}
-  .hdr-badge-ver,.hdr-badge-date,.hdr-badge-status{color:var(--text)!important}
   .hdr-sub{color:var(--muted)!important}
   .tab-bar{background:rgba(12,25,45,.76)!important;border-color:var(--border)!important;box-shadow:0 12px 28px rgba(0,0,0,.18)!important}
   .tab-btn{color:var(--muted)!important}
@@ -693,7 +706,6 @@
   .ringkasan-card .ringkasan-row.total span:first-child,.ringkasan-card .ringkasan-row.total span:last-child{color:#68e6a3!important}
   .btn-simpan{background:rgba(255,255,255,.12)!important;color:#91a5ba!important}
   .btn-simpan.active{background:#68e6a3!important;color:#071b22!important;box-shadow:0 8px 22px rgba(104,230,163,.24)!important}
-  #return-to-main-menu{background:rgba(12,25,45,.94)!important;border-color:var(--border)!important;color:#f7fbff!important}
   .delete-confirm{background:rgba(12,25,45,.98)!important;color:#f7fbff!important;border-color:var(--border)!important}
   .delete-confirm-title,.delete-confirm-item{color:#f7fbff!important}.delete-confirm-copy{color:var(--muted)!important}.delete-confirm-item{background:rgba(16,31,54,.88)!important;border-color:var(--border)!important}
   /* Kontras minimum untuk label, helper text, dan elemen yang sebelumnya membawa warna tema lama. */
@@ -846,17 +858,6 @@
   </style>
 </head>
 <body>
-<style>
-  #return-to-main-menu{position:fixed;bottom:calc(18px + env(safe-area-inset-bottom));left:16px;z-index:9998;width:42px;height:42px;border:1px solid rgba(255,255,255,.42);border-radius:50%;background:rgba(116,24,52,.96);color:#fff;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:800;line-height:1;cursor:pointer;box-shadow:0 5px 18px rgba(0,0,0,.5),0 0 0 3px rgba(255,255,255,.08)}
-  #return-to-main-menu:hover{background:#d43d68}#return-to-main-menu:active{transform:scale(.92)}
-  @media print{#return-to-main-menu{display:none!important}}
-</style>
-<button id="return-to-main-menu" type="button" aria-label="Kembali ke menu utama" title="Kembali ke menu utama">✕</button>
-<script>
-  function kembaliKeMenuUtama(){try{if(window.parent!==window&&typeof window.parent.closeModule==='function'){window.parent.closeModule();return}}catch(error){}window.location.href='../'}
-  document.getElementById('return-to-main-menu').addEventListener('click',kembaliKeMenuUtama);
-</script>
-
 <div class="loading-overlay active" id="loadingOverlay">
   <div class="loading-card" role="status" aria-live="polite">
     <div class="rp-loader-mark" aria-label="Memuat aplikasi Input Pegawai">
@@ -887,13 +888,17 @@
         </div>
         <div>
           <div class="hdr-title">RADJA PRODUCTION</div>
-          <div class="hdr-sub"><span class="hdr-sub-dot"></span>Input Data Kerja Harian</div>
+          <div class="hdr-sub">Input Data Kerja Harian</div>
         </div>
       </div>
-      <div class="hdr-badge">
-        <div class="hdr-badge-ver">v1.0.0</div>
-        <div class="hdr-badge-date" id="hdrTanggal">—</div>
-        <div class="hdr-badge-status"><i></i>ONLINE</div>
+      <div id="employeeIdentityBar" class="employee-identity-bar" style="display:none;">
+        <div class="employee-identity-copy">
+          <span id="employeeIdentityName" class="employee-identity-name"></span>
+          <span id="employeeIdentitySection" class="employee-identity-section"></span>
+        </div>
+        <button type="button" class="employee-logout-icon" data-inline-click="logoutPegawai()" aria-label="Keluar dari akun" title="Keluar dari akun">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 17l5-5-5-5M15 12H3"/><path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"/></svg>
+        </button>
       </div>
     </div>
     <div class="hdr-stats">
@@ -953,10 +958,6 @@
           </button>
           <div id="p_bagianChip" class="bagian-chip empty"><i class="fa-solid fa-layer-group"></i> <span>Bagian belum terpilih</span></div>
         </div>
-      </div>
-      <div id="employeeIdentityBar" class="employee-identity-bar" style="display:none;">
-        <span>Akun pegawai: <b id="employeeIdentityName"></b></span>
-        <button type="button" data-inline-click="logoutPegawai()">Keluar</button>
       </div>
     </div>
 
@@ -1284,24 +1285,6 @@ function todayISO() {
     '-' +
     String(d.getDate()).padStart(2, '0')
   );
-}
-function todayBadgeLabel() {
-  const bulan = [
-    'JAN',
-    'FEB',
-    'MAR',
-    'APR',
-    'MEI',
-    'JUN',
-    'JUL',
-    'AGU',
-    'SEP',
-    'OKT',
-    'NOV',
-    'DES',
-  ];
-  const d = new Date();
-  return String(d.getDate()).padStart(2, '0') + ' ' + bulan[d.getMonth()] + ' ' + d.getFullYear();
 }
 
 const PROD_SIZES = ['XS', 'S', 'M', 'L', 'XL', 'XXL'];
@@ -2940,9 +2923,14 @@ function _tryInit() {
   const namaOptions = isEmployee ? [RADJA_IDENTITY.name] : MASTER.pegawai;
   resetSelect('p_nama', namaOptions, '-- pilih nama kamu --', isEmployee);
   const identityBar = $('employeeIdentityBar');
-  if (identityBar) identityBar.style.display = isEmployee ? 'flex' : 'none';
+  if (identityBar) identityBar.style.display = 'flex';
   const identityName = $('employeeIdentityName');
-  if (identityName) identityName.textContent = RADJA_IDENTITY.name || '';
+  if (identityName) identityName.textContent = isEmployee ? RADJA_IDENTITY.name : 'Owner';
+  const identitySection = $('employeeIdentitySection');
+  if (identitySection)
+    identitySection.textContent = isEmployee
+      ? `Bagian: ${RADJA_IDENTITY.bagian || 'Belum diatur'}`
+      : 'Akun Owner';
   if (isEmployee) {
     $('p_nama').value = RADJA_IDENTITY.name;
     _renderEmployeeNamePicker();
@@ -4371,7 +4359,6 @@ window.bukaDetailPendapatan = async () => {
 // ===== INIT =====
 (function init() {
   window.__pegawaiBooted = true;
-  $('hdrTanggal').textContent = todayBadgeLabel();
   _loadPendingInputQueue();
   _initTimeout = setTimeout(() => {
     const flags = Object.entries(_initFlags)

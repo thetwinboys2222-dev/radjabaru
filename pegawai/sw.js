@@ -3,7 +3,7 @@
 // walau sinyal jelek. Data (Supabase) TETAP butuh koneksi internet karena
 // selalu diambil realtime, sengaja TIDAK dicache di sini.
 
-const CACHE_NAME = 'input-radja-shell-v9';
+const CACHE_NAME = 'input-radja-shell-v10';
 const SHELL_FILES = [
   './index.html',
   './manifest.json',

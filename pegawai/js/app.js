@@ -100,24 +100,6 @@ function todayISO() {
     String(d.getDate()).padStart(2, '0')
   );
 }
-function todayBadgeLabel() {
-  const bulan = [
-    'JAN',
-    'FEB',
-    'MAR',
-    'APR',
-    'MEI',
-    'JUN',
-    'JUL',
-    'AGU',
-    'SEP',
-    'OKT',
-    'NOV',
-    'DES',
-  ];
-  const d = new Date();
-  return String(d.getDate()).padStart(2, '0') + ' ' + bulan[d.getMonth()] + ' ' + d.getFullYear();
-}
 
 const PROD_SIZES = ['XS', 'S', 'M', 'L', 'XL', 'XXL'];
 let _prodModels = [];
@@ -1755,9 +1737,14 @@ function _tryInit() {
   const namaOptions = isEmployee ? [RADJA_IDENTITY.name] : MASTER.pegawai;
   resetSelect('p_nama', namaOptions, '-- pilih nama kamu --', isEmployee);
   const identityBar = $('employeeIdentityBar');
-  if (identityBar) identityBar.style.display = isEmployee ? 'flex' : 'none';
+  if (identityBar) identityBar.style.display = 'flex';
   const identityName = $('employeeIdentityName');
-  if (identityName) identityName.textContent = RADJA_IDENTITY.name || '';
+  if (identityName) identityName.textContent = isEmployee ? RADJA_IDENTITY.name : 'Owner';
+  const identitySection = $('employeeIdentitySection');
+  if (identitySection)
+    identitySection.textContent = isEmployee
+      ? `Bagian: ${RADJA_IDENTITY.bagian || 'Belum diatur'}`
+      : 'Akun Owner';
   if (isEmployee) {
     $('p_nama').value = RADJA_IDENTITY.name;
     _renderEmployeeNamePicker();
@@ -3186,7 +3173,6 @@ window.bukaDetailPendapatan = async () => {
 // ===== INIT =====
 (function init() {
   window.__pegawaiBooted = true;
-  $('hdrTanggal').textContent = todayBadgeLabel();
   _loadPendingInputQueue();
   _initTimeout = setTimeout(() => {
     const flags = Object.entries(_initFlags)
