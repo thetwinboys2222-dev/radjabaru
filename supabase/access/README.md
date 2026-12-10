@@ -27,6 +27,8 @@ Buat tepat satu akun Buyer aktif di Inventory dengan UUID baru dan email sinteti
 
 ## Pendaftaran dan persetujuan pegawai
 
+Kolom Bagian pada formulir pendaftaran dimuat dari entri `payroll_master` bertipe `bagian`. Edge Function hanya mengirim nama bagian, lalu memvalidasi pilihan terhadap master Payroll sebelum membuat akun.
+
 Portal mengirim pendaftaran lebih dulu ke Payroll. Payroll membuat UUID dan mengembalikannya; portal memakai UUID yang sama saat mendaftarkan akun Inventory. Pendaftaran menerima kelompok `cutting`, `primary`, `secondary`, atau `packing`, dan selalu membuat akun berstatus `pending`.
 
 Di Pengaturan Payroll, Owner dapat mengubah nama, bagian, dan kelompok form, lalu menyetujui akun. Fungsi menyinkronkan profil pegawai ke `payroll_master` dan mengaktifkan akun. Perubahan identitas, role, atau status tidak dapat dilakukan melalui endpoint edit biasa. Approval lokal dijalankan pada kedua project.

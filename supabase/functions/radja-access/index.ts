@@ -104,6 +104,23 @@ async function syncPayrollEmployeeMaster(admin: SupabaseClient, account: Account
   if (error) throw new Error("Could not synchronize employee payroll profile");
 }
 
+async function readPayrollSections(admin: SupabaseClient): Promise<string[]> {
+  const { data, error } = await admin
+    .from("payroll_master")
+    .select("data")
+    .eq("data->>type", "bagian")
+    .limit(200);
+  if (error) throw new Error("Payroll section master query failed");
+  const names = (data ?? [])
+    .map((row) => {
+      const value = row.data;
+      if (!value || typeof value !== "object" || Array.isArray(value)) return null;
+      return text((value as Json).nama, 120);
+    })
+    .filter((name): name is string => Boolean(name));
+  return [...new Set(names)].sort((a, b) => a.localeCompare(b, "id"));
+}
+
 async function requireOwner(req: Request, anon: SupabaseClient) {
   const authorization = req.headers.get("Authorization") ?? "";
   const match = authorization.match(/^Bearer\s+(.+)$/i);
@@ -128,6 +145,15 @@ Deno.serve(async (req) => {
     if (project !== "inventory" && project !== "payroll") return fail("Invalid project");
     const { admin, anon } = clients();
 
+    if (action === "list-sections") {
+      if (project !== "payroll") return fail("Section list is available from Payroll only", 404);
+      try {
+        return response({ sections: await readPayrollSections(admin) });
+      } catch {
+        return fail("Could not load section master", 500);
+      }
+    }
+
     if (action === "login") {
       const pin = body.password;
       if (!validPin(pin)) return fail("Invalid PIN", 401);
@@ -147,7 +173,7 @@ Deno.serve(async (req) => {
     if (action === "register") {
       const id = text(body.account_id, 36) ?? crypto.randomUUID();
       const name = text(body.name, 120);
-      const bagian = text(body.bagian, 120);
+      let bagian = text(body.bagian, 120);
       const kelompok = text(body.kelompok_form, 120);
       const pin = body.password;
       if (!UUID_RE.test(id) || !name || !bagian || !kelompok || !validRegistrationPin(pin)) return fail("Invalid registration fields; employee PIN must be at least 8 characters");
@@ -161,6 +187,19 @@ Deno.serve(async (req) => {
           return response({ ok: true, project, account_id: samePin.id, status: samePin.status, message: "Registration is awaiting approval." }, 202);
         }
         return fail("PIN already exists", 409);
+      }
+      if (project === "payroll") {
+        let sections: string[];
+        try {
+          sections = await readPayrollSections(admin);
+        } catch {
+          return fail("Could not validate section against Payroll master", 500);
+        }
+        const selectedSection = sections.find(
+          (section) => section.toLocaleLowerCase("id") === bagian.toLocaleLowerCase("id"),
+        );
+        if (!selectedSection) return fail("Bagian harus dipilih dari master Payroll.", 400);
+        bagian = selectedSection;
       }
       const { data: registered, error } = await admin.rpc("radja_access_register_employee", {
         p_id: id,

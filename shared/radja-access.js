@@ -136,6 +136,13 @@ export async function loginRadja(pin) {
   return profile;
 }
 
+export async function listEmployeeSections() {
+  const result = await request('payroll', { action: 'list-sections' });
+  return Array.isArray(result.sections)
+    ? result.sections.filter((section) => typeof section === 'string')
+    : [];
+}
+
 export async function registerEmployee({ name, bagian, kelompok_form, password }) {
   const fields = {
     name: String(name || '').trim(),

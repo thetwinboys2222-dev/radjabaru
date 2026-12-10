@@ -38,7 +38,11 @@
     <section id="register-panel" class="hidden" role="tabpanel" aria-labelledby="register-tab">
       <form id="register-form">
         <label for="name">Nama</label><input id="name" name="name" autocomplete="name" required>
-        <label for="bagian">Bagian</label><input id="bagian" name="bagian" required>
+        <label for="bagian">Bagian</label>
+        <select id="bagian" name="bagian" required disabled>
+          <option value="" selected disabled>Memuat daftar Bagian…</option>
+        </select>
+        <p id="bagian-status" class="hint" role="status" aria-live="polite">Mengambil pilihan dari master Payroll…</p>
         <label for="kelompok_form">Kelompok form</label>
         <select id="kelompok_form" name="kelompok_form" required>
           <option value="" selected disabled>Pilih kelompok</option>
@@ -53,12 +57,33 @@
     <a class="back" href="./">Kembali ke beranda</a>
   </main>
   <script type="module">
-    import { loginRadja, registerEmployee, getRadjaProfile, radjaHomeForRole, radjaUrls, RADJA_BASE_PATH } from './shared/radja-access.js';
+    import { loginRadja, listEmployeeSections, registerEmployee, getRadjaProfile, radjaHomeForRole, radjaUrls, RADJA_BASE_PATH } from './shared/radja-access.js';
     const notice = document.querySelector('#notice');
     const loginForm = document.querySelector('#login-form');
     const registerForm = document.querySelector('#register-form');
+    const bagianSelect = document.querySelector('#bagian');
+    const bagianStatus = document.querySelector('#bagian-status');
+    const registerButton = registerForm.querySelector('button[type="submit"]');
     const showMessage = (text, kind) => { notice.textContent = text; notice.dataset.kind = kind; };
     const setBusy = (form, busy, label) => { const button=form.querySelector('button[type=submit]'); button.disabled=busy; if(busy){button.dataset.label=button.textContent;button.textContent=label;} else if(button.dataset.label){button.textContent=button.dataset.label;delete button.dataset.label;} };
+    async function loadBagianOptions() {
+      try {
+        const sections = await listEmployeeSections();
+        bagianSelect.replaceChildren(new Option('Pilih Bagian', '', true, true));
+        for (const section of sections) bagianSelect.add(new Option(section, section));
+        bagianSelect.disabled = sections.length === 0;
+        registerButton.disabled = sections.length === 0;
+        bagianStatus.textContent = sections.length
+          ? `${sections.length} pilihan tersedia dari master Payroll.`
+          : 'Belum ada Bagian di master Payroll.';
+      } catch {
+        bagianSelect.replaceChildren(new Option('Daftar Bagian gagal dimuat', '', true, true));
+        bagianSelect.disabled = true;
+        registerButton.disabled = true;
+        bagianStatus.textContent = 'Tidak dapat memuat master Bagian. Muat ulang halaman untuk mencoba lagi.';
+      }
+    }
+    loadBagianOptions();
     document.querySelectorAll('.tab').forEach((tab) => tab.addEventListener('click', () => {
       const login = tab.id === 'login-tab';
       document.querySelector('#login-tab').setAttribute('aria-selected', String(login));
