@@ -963,6 +963,7 @@
 
     <!-- FORM PEKERJAAN -->
     <div class="card card-brand">
+      <div class="field-group" id="prod_linked_source_field" style="display:none;"><label class="card-label">Sumber pekerjaan</label><select class="f-input" id="prod_linked_source" data-inline-change="onProductionSourceChange()"><option value="cutting">Dari Cutting</option><option value="maklun">Maklun / Non-Cutting</option></select></div>
       <div id="produksiLinkedFields" style="display:none;margin-bottom:12px;">
         <div class="field-group" id="prod_linked_batch_field">
           <label class="card-label">Batch Cutting</label>
@@ -997,7 +998,6 @@
         </div>
       </div>
       <div id="produksiLinkedDetails" style="display:none;">
-        <div class="field-group" id="prod_linked_source_field" style="display:none;"><label class="card-label">Sumber pekerjaan</label><select class="f-input" id="prod_linked_source" data-inline-change="onProductionSourceChange()"><option value="cutting">Dari Cutting</option><option value="maklun">Maklun / Non-Cutting</option></select></div>
         <div class="production-stage-note" id="prod_linked_stage_note">Warna mengikuti batch Cutting. Isi hasil baik dan retur/cacat dari pekerjaan ini.</div>
         <div id="prodLinkedMaklunFields" style="display:none;"><div class="production-stage-note">Maklun tidak memakai batch. Pilih master Brand, Model, Warna, lalu isi Qty total.</div><div class="field-group"><label class="card-label">Warna Maklun</label><select class="f-input" id="prod_linked_maklun_warna" data-inline-change="_updateProductionTotal()"><option value="">-- pilih warna --</option></select></div><div class="field-group"><label class="card-label" for="prod_linked_maklun_qty">Qty Maklun</label><input class="f-input" id="prod_linked_maklun_qty" type="number" min="1" placeholder="0" data-inline-input="this.value=this.value.replace(/\D/g,'');_updateProductionTotal()" data-inline-keydown="if(['e','E','+','-','.',','].includes(event.key))event.preventDefault()"></div></div>
         <div class="field-row2 field-group" id="prod_linked_qty_fields">
@@ -2297,6 +2297,7 @@ window.onProductionSourceChange = () => {
   _prodSetVisible('prodJahitCuttingFields', !maklun);
   _prodSetVisible('prodMaklunFields', maklun);
   const linkedAny = _prodRole() === 'linked';
+  _prodSetVisible('produksiLinkedFields', linkedAny && !maklun);
   _prodSetVisible('prod_linked_source_field', linkedAny);
   _prodSetVisible('prodLinkedMaklunFields', linkedAny && maklun);
   _prodSetVisible('prod_linked_qty_fields', !(linkedAny && maklun));

@@ -1111,6 +1111,7 @@ window.onProductionSourceChange = () => {
   _prodSetVisible('prodJahitCuttingFields', !maklun);
   _prodSetVisible('prodMaklunFields', maklun);
   const linkedAny = _prodRole() === 'linked';
+  _prodSetVisible('produksiLinkedFields', linkedAny && !maklun);
   _prodSetVisible('prod_linked_source_field', linkedAny);
   _prodSetVisible('prodLinkedMaklunFields', linkedAny && maklun);
   _prodSetVisible('prod_linked_qty_fields', !(linkedAny && maklun));
