@@ -69,6 +69,13 @@
     border-radius: 23px;
   }
 
+  .form-surface.register-mode {
+    min-height: 680px;
+    height: auto !important;
+    max-height: none;
+    overflow: visible;
+  }
+
   .form-title {
     font-size: 1.55rem;
   }
@@ -131,6 +138,10 @@
 
   .form-surface {
     padding: 19px 17px 17px;
+  }
+
+  .form-surface.register-mode {
+    min-height: 640px;
   }
 
   .pin-display {
