@@ -2288,7 +2288,11 @@ color:#64b5f6!important;}@media (max-width:360px){
             } catch (error) {
                 // Jika dibuka dari parent berbeda origin, lanjutkan ke root biasa.
             }
-            window.location.href = '../';
+            // Dashboard root memakai penanda transisi satu kali setelah login.
+            // Pertahankan sesi aktif saat kembali dari modul Inventory agar root
+            // tidak menganggap navigasi ini sebagai akses baru lalu melempar ke login.
+            try { sessionStorage.setItem('radja_login_complete', '1'); } catch (error) {}
+            window.location.href = '../index.html';
         }
         document.getElementById('return-to-main-menu').addEventListener('click', kembaliKeMenuUtama);
     </script>
