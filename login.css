@@ -840,3 +840,9 @@ button:disabled { opacity: .64; cursor: wait; }
     .pin-display { gap: 11px; }
   }
 }
+
+
+/* Hide helper copy on mobile/tablet viewports, including phones in desktop-site mode. */
+@media (max-width: 760px), (hover: none) and (pointer: coarse) {
+  .intro-copy, .form-subtitle { display: none !important; }
+}
