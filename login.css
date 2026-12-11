@@ -866,6 +866,7 @@ button:disabled { opacity: .64; cursor: wait; }
 @media screen and (max-width: 760px), screen and (hover: none) and (pointer: coarse) {
   #hero-description,
   .intro-copy,
+  .eyebrow,
   .form-subtitle {
     display: none !important;
     visibility: hidden !important;
