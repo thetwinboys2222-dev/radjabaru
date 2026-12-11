@@ -1,0 +1,144 @@
+/* Mobile login flow: keep all phone-specific changes isolated from desktop styles. */
+
+@media screen and (max-width: 760px), screen and (hover: none) and (pointer: coarse) {
+  body {
+    display: grid;
+    min-height: 100dvh;
+    place-items: center;
+    padding: max(18px, env(safe-area-inset-top)) max(18px, env(safe-area-inset-right)) max(18px, env(safe-area-inset-bottom)) max(18px, env(safe-area-inset-left));
+  }
+
+  .auth-shell {
+    display: flex;
+    width: min(100%, 560px);
+    min-height: calc(100dvh - max(36px, env(safe-area-inset-top) + env(safe-area-inset-bottom)));
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: center;
+    gap: 24px;
+    margin: 0 auto;
+    padding: 30px 18px max(22px, env(safe-area-inset-bottom));
+    border: 0;
+    border-radius: 0;
+    background:
+      radial-gradient(ellipse at 5% 0%, rgba(51, 103, 177, .22), transparent 40%),
+      linear-gradient(145deg, #0c2345, #06142b 75%);
+    box-shadow: none;
+  }
+
+  .intro {
+    align-self: auto;
+    padding: 0;
+  }
+
+  .brand {
+    width: min(182px, 66%);
+    margin-bottom: 31px;
+  }
+
+  h1 {
+    max-width: 370px;
+    font-size: clamp(2.4rem, 10vw, 3.15rem);
+  }
+
+  .module-list {
+    gap: 7px;
+    margin-top: 15px;
+  }
+
+  .module-chip {
+    min-height: 31px;
+    padding: 0 10px;
+    font-size: .7rem;
+  }
+
+  .yellow-orb {
+    right: 0;
+    bottom: 0;
+    width: 65px;
+  }
+
+  .form-surface {
+    align-self: center;
+    width: 100%;
+    max-width: 410px;
+    padding: 18px 20px 15px;
+    border-radius: 23px;
+  }
+
+  .form-title {
+    font-size: 1.55rem;
+  }
+
+  .pin-display {
+    height: 49px;
+    gap: clamp(12px, 4vw, 18px);
+  }
+
+  .pin-slot {
+    flex-basis: 23px;
+    width: 23px;
+    height: 23px;
+  }
+
+  .keypad {
+    gap: 6px;
+    margin-top: 12px;
+    margin-bottom: 9px;
+  }
+
+  .key {
+    height: 47px;
+    border-radius: 11px;
+    font-size: 1.12rem;
+  }
+
+  /* Secondary copy is intentionally omitted from the compact mobile flow. */
+  #hero-description,
+  .intro-copy,
+  .eyebrow,
+  .card-topline,
+  .form-subtitle,
+  .pin-helper,
+  .keypad-hint,
+  .login-trust,
+  .mode-switch {
+    display: none !important;
+    visibility: hidden !important;
+    max-height: 0 !important;
+    margin: 0 !important;
+    overflow: hidden !important;
+  }
+}
+
+@media screen and (max-width: 360px) {
+  .auth-shell {
+    padding-right: 14px;
+    padding-left: 14px;
+  }
+
+  .form-surface {
+    padding: 16px 17px 13px;
+  }
+
+  .pin-display {
+    height: 46px;
+    gap: 11px;
+  }
+
+  .pin-slot {
+    flex-basis: 21px;
+    width: 21px;
+    height: 21px;
+  }
+
+  .keypad {
+    gap: 5px;
+    margin-top: 10px;
+    margin-bottom: 7px;
+  }
+
+  .key {
+    height: 44px;
+  }
+}

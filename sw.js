@@ -1,9 +1,10 @@
-const CACHE_NAME = 'radjabaru-shell-v17';
+const CACHE_NAME = 'radjabaru-shell-v18';
 const SHELL = [
   './',
   './index.html',
   './login.html',
   './login.css?v=17',
+  './login-mobile.css?v=1',
   './shared/radja-access.js',
   './manifest.json',
   './app/workspace-industrial.webp',
@@ -34,7 +35,9 @@ self.addEventListener('fetch', (event) => {
     return;
   const requestUrl = new URL(event.request.url);
   const isLoginAsset =
-    requestUrl.pathname.endsWith('/login.html') || requestUrl.pathname.endsWith('/login.css');
+    requestUrl.pathname.endsWith('/login.html') ||
+    requestUrl.pathname.endsWith('/login.css') ||
+    requestUrl.pathname.endsWith('/login-mobile.css');
   if (isLoginAsset) {
     event.respondWith(
       fetch(event.request, { cache: 'no-store' })
