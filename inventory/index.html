@@ -3588,7 +3588,7 @@ END $$;</textarea>
         <script>
             document.getElementById('rp-main-menu-button')?.addEventListener('click', () => {
                 try { sessionStorage.setItem('radja_login_complete', '1'); } catch (error) {}
-                window.location.assign('../index.html?return=inventory');
+                window.location.href = new URL('/index.html?return=inventory', window.location.origin).href;
             });
         </script>
 
