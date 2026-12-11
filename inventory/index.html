@@ -3587,17 +3587,8 @@ END $$;</textarea>
         </button>
         <script>
             document.getElementById('rp-main-menu-button')?.addEventListener('click', () => {
-                try {
-                    const rootPath = new URL('../index.html', window.location.href).pathname.replace(/index\.html$/, '').replace(/\/+$/, '') || '/';
-                    const referrer = document.referrer ? new URL(document.referrer) : null;
-                    const referrerPath = referrer?.pathname.replace(/index\.html$/, '').replace(/\/+$/, '') || '/';
-                    if (history.length > 1 && referrer?.origin === window.location.origin && referrerPath === rootPath) {
-                        window.history.back();
-                        return;
-                    }
-                } catch (error) {}
                 try { sessionStorage.setItem('radja_login_complete', '1'); } catch (error) {}
-                window.location.href = '../index.html?return=inventory';
+                window.location.assign('../index.html?return=inventory');
             });
         </script>
 

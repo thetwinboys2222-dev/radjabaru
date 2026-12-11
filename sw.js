@@ -1,4 +1,4 @@
-const CACHE_NAME = 'radjabaru-shell-v32';
+const CACHE_NAME = 'radjabaru-shell-v33';
 const SHELL = [
   './',
   './index.html',
@@ -49,6 +49,13 @@ self.addEventListener('fetch', (event) => {
           return response;
         })
         .catch(() => caches.match(event.request)),
+    );
+    return;
+  }
+  const isInventoryReturn = requestUrl.searchParams.get('return') === 'inventory';
+  if (event.request.mode === 'navigate' && isInventoryReturn) {
+    event.respondWith(
+      fetch(event.request, { cache: 'no-store' }).catch(() => caches.match('./index.html')),
     );
     return;
   }
