@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./login.css?v=25">
+  <link rel="stylesheet" href="./login.css?v=26">
   <link rel="stylesheet" href="./login-mobile.css?v=10">
 </head>
 <body>
@@ -91,8 +91,8 @@
     const showMessage = (text, kind) => { notice.textContent = text; notice.dataset.kind = kind; };
     const isLoginLocked = () => loginLockoutUntil > Date.now();
     const setKeypadDisabled = disabled => { pinInput.readOnly=disabled; keypad.querySelectorAll('button').forEach(button=>{button.disabled=disabled||loginInFlight;}); };
-    const renderLockout = () => { const seconds=Math.max(0,Math.ceil((loginLockoutUntil-Date.now())/1000)); lockoutCount.textContent=String(seconds); pinDisplay.classList.add('is-lockout'); pinError.hidden=true; pinChecking.hidden=true; pinLockout.hidden=false; };
-    const clearLoginLockout = () => { window.clearInterval(loginLockoutTimer); loginLockoutTimer=null; loginLockoutUntil=0; failedLoginAttempts=0; sessionStorage.removeItem(LOGIN_ATTEMPTS_KEY); sessionStorage.removeItem(LOGIN_LOCKOUT_KEY); pinDisplay.classList.remove('is-lockout'); pinLockout.hidden=true; setKeypadDisabled(loginInFlight); renderPin(); };
+    const renderLockout = () => { const remaining=Math.max(0,loginLockoutUntil-Date.now()), seconds=Math.ceil(remaining/1000), progress=Math.min(100,(remaining/LOGIN_LOCKOUT_MS)*100); lockoutCount.textContent=String(seconds); lockoutCount.style.setProperty('--lockout-progress',`${progress}%`); pinDisplay.classList.add('is-lockout'); pinError.hidden=true; pinChecking.hidden=true; pinLockout.hidden=false; };
+    const clearLoginLockout = () => { window.clearInterval(loginLockoutTimer); loginLockoutTimer=null; loginLockoutUntil=0; failedLoginAttempts=0; sessionStorage.removeItem(LOGIN_ATTEMPTS_KEY); sessionStorage.removeItem(LOGIN_LOCKOUT_KEY); pinDisplay.classList.remove('is-lockout'); pinLockout.hidden=true; lockoutCount.style.setProperty('--lockout-progress','100%'); setKeypadDisabled(loginInFlight); renderPin(); };
     const startLoginLockout = (until=Date.now()+LOGIN_LOCKOUT_MS) => { loginLockoutUntil=until; pinInput.value=''; pinDisplay.classList.remove('is-error','is-invalid','is-checking'); pinError.hidden=true; pinChecking.hidden=true; renderPin(); sessionStorage.setItem(LOGIN_LOCKOUT_KEY,String(until)); sessionStorage.setItem(LOGIN_ATTEMPTS_KEY,String(LOGIN_MAX_ATTEMPTS)); renderLockout(); setKeypadDisabled(true); window.clearInterval(loginLockoutTimer); loginLockoutTimer=window.setInterval(()=>{ if(isLoginLocked()){renderLockout();}else{clearLoginLockout();} },250); };
     function highlightInvalid(field, visualField=field) { field.setAttribute('aria-invalid','true'); visualField.classList.remove('is-invalid'); void visualField.offsetWidth; visualField.classList.add('is-invalid'); }
     function clearValidationFeedback() { pinInput.removeAttribute('aria-invalid'); registerPassword.removeAttribute('aria-invalid'); pinDisplay.classList.remove('is-invalid','is-error','is-checking'); pinError.hidden=true; pinErrorCopy.textContent=''; pinChecking.hidden=true; registerPassword.classList.remove('is-invalid'); if(notice.dataset.kind==='error'){notice.removeAttribute('data-kind');notice.textContent='';} }
