@@ -2151,8 +2151,20 @@ color:#64b5f6!important;}@media (max-width:360px){
     color:#111!important;box-shadow:0 12px 28px rgba(255,115,0,.35)!important;
   }
   #bottom-navbar.rp-navbar-hidden .nav-btn{pointer-events:none!important}
-  /* Tombol hamburger/X harus selalu berada di atas navbar agar dapat menutupnya. */
+  /* Tombol hamburger harus selalu berada di atas navbar agar dapat menutupnya. */
   #rp-nav-toggle{z-index:160!important;pointer-events:auto!important}
+  #rp-main-menu-button{
+    position:fixed!important;right:97px!important;bottom:14px!important;width:66px!important;height:66px!important;
+    box-sizing:border-box!important;border:1px solid rgba(255,255,255,.22)!important;border-radius:50%!important;
+    background:rgba(11,29,58,.97)!important;color:#fff!important;display:flex!important;flex-direction:column!important;
+    align-items:center!important;justify-content:center!important;gap:2px!important;font-size:21px!important;
+    line-height:1!important;font-weight:800!important;cursor:pointer!important;z-index:154!important;
+    box-shadow:0 8px 22px rgba(0,0,0,.35)!important;transition:transform .22s ease,background .22s ease!important;
+  }
+  #rp-main-menu-button i{line-height:1!important}
+  #rp-main-menu-button span{font-size:8px!important;font-weight:900!important;letter-spacing:.03em!important}
+  #rp-main-menu-button:active{transform:scale(.92)}
+  #rp-main-menu-button.rp-main-menu-button-hidden{display:none!important}
   #rp-nav-toggle .rp-nav-pesanan-badge{
     position:absolute!important;top:-4px!important;right:-4px!important;min-width:18px!important;height:18px!important;
     padding:0 4px!important;z-index:2!important;
@@ -2219,38 +2231,6 @@ color:#64b5f6!important;}@media (max-width:360px){
 </style>
 </head>
 <body class="w-full min-h-screen overflow-x-hidden bg-light">
-    <style>
-        #return-to-main-menu {
-            position: fixed;
-            bottom: 14px !important;
-            left: auto;
-            right: 97px !important;
-            z-index: 154;
-            width: 66px !important;
-            height: 66px !important;
-            border: 1px solid rgba(255,255,255,.22);
-            border-radius: 50%;
-            background: rgba(11,29,58,.97);
-            color: #fff;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            gap: 2px;
-            font-size: 21px;
-            font-weight: 800;
-            line-height: 1;
-            cursor: pointer;
-            box-shadow: 0 8px 22px rgba(0,0,0,.35);
-            box-sizing: border-box;
-        }
-        #return-to-main-menu i { line-height: 1; }
-        #return-to-main-menu span { font-size: 8px; font-weight: 900; letter-spacing: .03em; }
-        #return-to-main-menu:hover { background: #1b3f70; }
-        #return-to-main-menu:active { transform: scale(.92); }
-        #return-to-main-menu.rp-main-menu-hidden { display: none !important; }
-        @media print { #return-to-main-menu { display: none !important; } }
-    </style>
     <style id="comfortable-contrast-theme">
       /* Inventory mengikuti navy medium aplikasi operasional agar input tidak tenggelam. */
       :root{--ops-bg:#10263c;--ops-surface:#193953;--ops-input:#265274;--ops-text:#f8fbff;--ops-muted:#c0d2e2;--ops-border:rgba(151,190,219,.48)}
@@ -2275,40 +2255,6 @@ color:#64b5f6!important;}@media (max-width:360px){
       body.bg-light:not(#tab-stok):not(#tab-stok *) #master-panel-warna input:not([type="color"])::placeholder,
       body.bg-light:not(#tab-stok):not(#tab-stok *) #master-panel-ukuran input:not([type="color"])::placeholder{color:var(--ops-muted)!important;-webkit-text-fill-color:var(--ops-muted)!important}
     </style>
-    <button id="return-to-main-menu" type="button" aria-label="Kembali ke menu utama" title="Kembali ke menu utama">
-        <i class="fa-solid fa-house"></i><span>MENU</span>
-    </button>
-    <script>
-        function kembaliKeMenuUtama() {
-            try {
-                if (window.parent !== window && typeof window.parent.closeModule === 'function') {
-                    window.parent.closeModule();
-                    return;
-                }
-            } catch (error) {
-                // Jika dibuka dari parent berbeda origin, lanjutkan ke root biasa.
-            }
-            // Inventory biasanya dibuka dari kartu dashboard pada tab yang sama.
-            // Kembali melalui history mempertahankan dashboard yang sudah lolos
-            // guard, sehingga tidak memuat ulang root dan memicu redirect login.
-            try {
-                const rootUrl = new URL('../index.html', window.location.href);
-                const rootPath = rootUrl.pathname.replace(/index\.html$/, '');
-                const referrer = document.referrer ? new URL(document.referrer) : null;
-                const referrerPath = referrer?.pathname.replace(/index\.html$/, '');
-                if (history.length > 1 && referrer?.origin === window.location.origin && referrerPath === rootPath) {
-                    window.history.back();
-                    return;
-                }
-            } catch (error) {}
-            // Dashboard root memakai penanda transisi satu kali setelah login.
-            // Pertahankan sesi aktif saat kembali dari modul Inventory agar root
-            // tidak menganggap navigasi ini sebagai akses baru lalu melempar ke login.
-            try { sessionStorage.setItem('radja_login_complete', '1'); } catch (error) {}
-            window.location.href = '../index.html';
-        }
-        document.getElementById('return-to-main-menu').addEventListener('click', kembaliKeMenuUtama);
-    </script>
     <div id="app-update-banner" style="display:none;position:fixed;left:0;right:0;bottom:0;z-index:9999998;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(90deg,#ff8c00,#ffb347);box-shadow:0 -4px 20px rgba(0,0,0,0.25);">
         <div style="max-width:480px;margin:0 auto;display:flex;align-items:center;gap:10px;">
             <div style="width:34px;height:34px;border-radius:50%;background:rgba(0,0,0,0.15);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
@@ -3636,6 +3582,15 @@ END $$;</textarea>
         <button type="button" id="rp-fab-master" class="rp-menu-shortcut rp-back-hidden" data-rp-tab="master" aria-label="Buka Master">
             <i class="fa-solid fa-database"></i><span>Master</span>
         </button>
+        <button type="button" id="rp-main-menu-button" aria-label="Kembali ke Menu Utama" title="Kembali ke Menu Utama">
+            <i class="fa-solid fa-house"></i><span>MENU</span>
+        </button>
+        <script>
+            document.getElementById('rp-main-menu-button')?.addEventListener('click', () => {
+                try { sessionStorage.setItem('radja_login_complete', '1'); } catch (error) {}
+                window.location.href = '../index.html?return=inventory';
+            });
+        </script>
 
         <!-- TOMBOL BACK: di sebelah kiri tombol menu hamburger. Otomatis hilang
              (rp-back-hidden) saat menu navbar dibuka, lihat initFloatingNavbar(). -->
@@ -3686,7 +3641,7 @@ END $$;</textarea>
         const nav = document.getElementById('bottom-navbar');
         const toggle = document.getElementById('rp-nav-toggle');
         const backBtn = document.getElementById('rp-back-toggle');
-        const mainMenuBtn = document.getElementById('return-to-main-menu');
+        const mainMenuButton = document.getElementById('rp-main-menu-button');
         const shortcutFabs = document.querySelectorAll('.rp-stock-fab, .rp-menu-shortcut');
         // Tombol BATAL/TAGIHAN/SURAT JALAN (tab RIWAYAT TRANSAKSI) ikut hilang
         // saat menu navbar dibuka, perlakuannya sama seperti tombol BACK.
@@ -3722,7 +3677,7 @@ END $$;</textarea>
             }
             toggle.classList.toggle('is-open', open);
             toggle.setAttribute('aria-expanded', String(open));
-            if (mainMenuBtn) mainMenuBtn.classList.toggle('rp-main-menu-hidden', open);
+            if (mainMenuButton) mainMenuButton.classList.toggle('rp-main-menu-button-hidden', open);
             const navOrderBadge = document.getElementById('rp-nav-pesanan-badge');
             if (navOrderBadge) {
                 navOrderBadge.classList.toggle('hidden', open || !navOrderBadge.dataset.count || navOrderBadge.dataset.count === '0');
