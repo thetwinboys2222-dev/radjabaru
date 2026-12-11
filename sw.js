@@ -1,4 +1,4 @@
-const CACHE_NAME = 'radjabaru-shell-v7';
+const CACHE_NAME = 'radjabaru-shell-v8';
 const SHELL = [
   './',
   './index.html',
@@ -41,15 +41,17 @@ self.addEventListener('fetch', (event) => {
       return response;
     });
     event.waitUntil(refreshPage.then(() => undefined).catch(() => undefined));
-    event.respondWith((async () => {
-      const cached = await cachedPage;
-      if (cached) return cached;
-      try {
-        return await refreshPage;
-      } catch {
-        return (await caches.match('./index.html')) || caches.match('./login.html');
-      }
-    })());
+    event.respondWith(
+      (async () => {
+        const cached = await cachedPage;
+        if (cached) return cached;
+        try {
+          return await refreshPage;
+        } catch {
+          return (await caches.match('./index.html')) || caches.match('./login.html');
+        }
+      })(),
+    );
     return;
   }
   event.respondWith(caches.match(event.request).then((cached) => cached || fetch(event.request)));
