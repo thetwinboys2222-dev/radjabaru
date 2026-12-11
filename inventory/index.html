@@ -3483,10 +3483,6 @@ END $$;</textarea>
 
         <!-- BOTTOM NAV -->
         <div id="bottom-navbar" class="fixed bottom-0 w-full brand-gradient-bg border-t-2 border-[#e07800] flex justify-center items-center pt-3 z-50 rp-navbar-hidden" style="padding-bottom: max(16px, env(safe-area-inset-bottom)); gap: 6px;">
-            <div id="nav-btn-stok" data-rp-tab="stok" class="nav-btn active flex flex-col items-center gap-1 cursor-pointer">
-                <div class="icon-box text-[#000000] bg-black/20 border-2 border-black/20 w-12 h-12 rounded-full flex items-center justify-center shadow-lg"><i class="fa-solid fa-house text-2xl"></i></div>
-                <span class="nav-text text-[10px] font-black text-[#000000]">Stok</span>
-            </div>
             <div id="nav-btn-transaksi" data-rp-tab="transaksi" class="nav-btn inactive hidden flex-col items-center gap-1 cursor-pointer">
                 <div class="icon-box text-[#000000]/60 w-12 h-12 rounded-full flex items-center justify-center"><i class="fa-solid fa-handshake text-2xl"></i></div>
                 <span class="nav-text text-[10px] text-[#000000]/60 font-normal">Transaksi</span>
@@ -3599,8 +3595,8 @@ END $$;</textarea>
             }
             toggle.classList.toggle('is-open', open);
             toggle.setAttribute('aria-expanded', String(open));
-            toggle.setAttribute('aria-label', open ? 'Tutup menu navigasi' : 'Buka menu navigasi');
-            toggle.innerHTML = open ? '<i class="fa-solid fa-xmark"></i>' : '<i class="fa-solid fa-bars"></i>';
+            toggle.setAttribute('aria-label', open ? 'Kembali ke Menu Utama' : 'Buka menu navigasi');
+            toggle.innerHTML = open ? '<i class="fa-solid fa-house"></i>' : '<i class="fa-solid fa-bars"></i>';
             // Tombol BACK otomatis hilang selama menu navbar terbuka.
             if (backBtn) backBtn.classList.toggle('rp-back-hidden', open);
             // Shortcut Pesanan/Transaksi/Input Stok ikut hilang saat menu dibuka.
@@ -3613,7 +3609,19 @@ END $$;</textarea>
             if (bebanActionBar) bebanActionBar.classList.toggle('rp-back-hidden', open);
             if (labaOwnerActionBar) labaOwnerActionBar.classList.toggle('rp-back-hidden', open);
         };
-        toggle.addEventListener('click', () => setOpen(!open));
+        toggle.addEventListener('click', () => {
+            if (!open) {
+                setOpen(true);
+                return;
+            }
+            // Saat menu terbuka, tombol berubah menjadi HOME: kembali ke Menu Utama.
+            if (typeof _closeAnyBlockingOverlay === 'function' && _closeAnyBlockingOverlay()) return;
+            if (typeof switchTab === 'function' && document.body.getAttribute('data-active-tab') !== 'stok') {
+                switchTab('stok');
+            } else {
+                setOpen(false);
+            }
+        });
         nav.querySelectorAll('.nav-btn').forEach(btn => {
             btn.addEventListener('click', () => setTimeout(() => setOpen(false), 120));
         });
