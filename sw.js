@@ -1,9 +1,9 @@
-const CACHE_NAME = 'radjabaru-shell-v15';
+const CACHE_NAME = 'radjabaru-shell-v16';
 const SHELL = [
   './',
   './index.html',
   './login.html',
-  './login.css?v=15',
+  './login.css?v=16',
   './shared/radja-access.js',
   './manifest.json',
   './app/workspace-industrial.webp',
@@ -32,6 +32,23 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET' || new URL(event.request.url).origin !== self.location.origin)
     return;
+  const requestUrl = new URL(event.request.url);
+  const isLoginAsset =
+    requestUrl.pathname.endsWith('/login.html') || requestUrl.pathname.endsWith('/login.css');
+  if (isLoginAsset) {
+    event.respondWith(
+      fetch(event.request, { cache: 'no-store' })
+        .then(async (response) => {
+          if (response.ok) {
+            const cache = await caches.open(CACHE_NAME);
+            await cache.put(event.request, response.clone());
+          }
+          return response;
+        })
+        .catch(() => caches.match(event.request)),
+    );
+    return;
+  }
   if (event.request.mode === 'navigate') {
     const cachedPage = caches.match(event.request, { ignoreSearch: true });
     const refreshPage = fetch(event.request).then(async (response) => {
