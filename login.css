@@ -867,7 +867,12 @@ button:disabled { opacity: .64; cursor: wait; }
   #hero-description,
   .intro-copy,
   .eyebrow,
-  .form-subtitle {
+  .card-topline,
+  .form-subtitle,
+  .pin-helper,
+  .keypad-hint,
+  .login-trust,
+  .mode-switch {
     display: none !important;
     visibility: hidden !important;
     max-height: 0 !important;
