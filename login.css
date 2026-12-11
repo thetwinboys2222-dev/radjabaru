@@ -455,18 +455,37 @@ h1 span {
 .pin-display.is-lockout .pin-slot { display: none; }
 .pin-display.is-lockout .pin-lockout:not([hidden]) { display: inline-flex; }
 .lockout-count {
+  position: relative;
+  isolation: isolate;
   display: grid;
-  width: 34px;
-  height: 34px;
-  flex: 0 0 34px;
+  width: 42px;
+  height: 42px;
+  flex: 0 0 42px;
   place-items: center;
-  border: 2px solid #df4450;
   border-radius: 50%;
-  color: #b4232f;
-  font-size: .9rem;
+  background: conic-gradient(#ffb11a, #ff7300 72%, rgba(223,68,80,.22) 72% 100%);
+  box-shadow: 0 0 0 3px rgba(255,177,26,.10), 0 0 16px rgba(255,115,0,.28);
+  color: #fff;
+  font-size: .82rem;
+  font-weight: 900;
   line-height: 1;
+  animation: lockout-pulse 1.5s ease-in-out infinite;
 }
-.lockout-copy { max-width: 116px; color: #718198; font-size: .68rem; line-height: 1.2; }
+.lockout-count::before {
+  position: absolute;
+  z-index: -1;
+  inset: 3px;
+  border-radius: inherit;
+  background: linear-gradient(145deg, #17365f, #071a36);
+  content: '';
+}
+.lockout-copy { display: grid; max-width: 142px; gap: 2px; color: #718198; font-size: .66rem; line-height: 1.15; }
+.lockout-label { color: #b4232f; font-size: .58rem; letter-spacing: .1em; }
+.lockout-copy small { color: #718198; font-size: .66rem; }
+@keyframes lockout-pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.045); }
+}
 .key:disabled { pointer-events: none; }
 .pin-entry { position: relative; }
 #login-password {
