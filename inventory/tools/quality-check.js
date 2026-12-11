@@ -2,8 +2,6 @@
 
 const fs = require('fs');
 const path = require('path');
-const os = require('os');
-const childProcess = require('child_process');
 
 const root = path.resolve(__dirname, '..');
 const htmlPath = path.join(root, 'index.html');
@@ -25,17 +23,7 @@ while ((match = scriptPattern.exec(html))) {
   if (/\bsrc\s*=/.test(match[1])) continue;
   scriptCount += 1;
   try {
-    if (/\btype\s*=\s*["']module["']/i.test(match[1])) {
-      const tempPath = path.join(os.tmpdir(), `radja-inline-${process.pid}-${scriptCount}.mjs`);
-      try {
-        fs.writeFileSync(tempPath, match[2]);
-        childProcess.execFileSync(process.execPath, ['--check', tempPath], { stdio: 'pipe' });
-      } finally {
-        fs.rmSync(tempPath, { force: true });
-      }
-    } else {
-      new Function(match[2]);
-    }
+    new Function(match[2]);
   } catch (error) {
     throw new Error(`Sintaks inline script ke-${scriptCount} tidak valid: ${error.message}`, {
       cause: error,

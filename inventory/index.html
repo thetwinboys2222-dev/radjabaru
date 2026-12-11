@@ -2098,87 +2098,31 @@ color:#64b5f6!important;}@media (max-width:360px){
   #bottom-navbar{z-index:120!important}
   #bottom-navbar.rp-navbar-hidden{pointer-events:none!important}
 </style>
-
-    <style id="rp-ux-redesign-v1">
-      /* UX redesign v1: persistent five-destination navigation, clearer task language.
-         Legacy IDs and data attributes remain intact so existing handlers keep working. */
-      :root { --rp-nav-height: 78px; }
-      :root { --rp-action-safe-bottom: calc(var(--rp-nav-height) + 14px + env(safe-area-inset-bottom)); }
-      #bottom-navbar {
-        display:flex !important; opacity:1 !important; pointer-events:auto !important;
-        transform:none !important; position:fixed;
-        background:rgba(6,20,43,.97) !important; border-top:1px solid rgba(118,153,201,.3) !important;
-        box-shadow:0 -10px 30px rgba(0,0,0,.22) !important; backdrop-filter:blur(16px);
-        padding:8px 10px max(10px, env(safe-area-inset-bottom)) !important; gap:4px !important;
-      }
-      #bottom-navbar.rp-navbar-hidden { opacity:1 !important; pointer-events:auto !important; }
-      #bottom-navbar .nav-btn {
-        opacity:1 !important; transform:none !important; transition:none !important;
-        flex:1 1 0; min-width:0; max-width:150px; border:0; background:transparent;
-        color:#aebbd0; padding:3px 2px; border-radius:14px; cursor:pointer;
-      }
-      #bottom-navbar .nav-btn:hover, #bottom-navbar .nav-btn:focus-visible { background:rgba(118,153,201,.12); outline:2px solid rgba(255,140,0,.8); outline-offset:1px; }
-      #bottom-navbar .nav-btn.active { background:rgba(255,140,0,.14); color:#ffad18; }
-      #bottom-navbar .nav-btn .icon-box { width:38px; height:34px; border:0 !important; background:transparent !important; box-shadow:none !important; color:currentColor !important; }
-      #bottom-navbar .nav-btn .icon-box i { font-size:18px !important; }
-      #bottom-navbar .nav-btn .nav-text { color:currentColor !important; font-size:10px !important; font-weight:800 !important; white-space:nowrap; }
-      #rp-nav-toggle, #rp-back-toggle { display:none !important; }
-      body { padding-bottom:calc(var(--rp-nav-height) + env(safe-area-inset-bottom)); }
-      #action-bar-input, #action-bar-beban, #action-bar-transaksi,
-      #action-bar-laba-owner, #sticky-total-bar, #pelunasan-action-bar {
-        bottom:var(--rp-action-safe-bottom) !important;
-        z-index:130 !important;
-      }
-      #action-bar-input, #action-bar-beban, #action-bar-transaksi,
-      #action-bar-laba-owner, #sticky-total-bar, #pelunasan-action-bar {
-        padding-left:16px !important;
-      }
-      /* These legacy floating controls are intentionally not part of the new navigation. */
-      #rp-nav-toggle, #rp-back-toggle { display:none !important; visibility:hidden !important; pointer-events:none !important; }
-      .rp-input-mode-card { min-height:112px; }
-      .rp-input-mode-card-title { font-size:12px !important; letter-spacing:.02em; }
-      .rp-input-mode-card-sub { margin-top:5px; color:rgba(255,255,255,.68); font-size:9px; font-weight:700; line-height:1.2; }
-      .rp-stock-fab { right:16px; bottom:calc(var(--rp-nav-height) + 14px); width:58px; height:58px; }
-      .rp-stock-fab-transaksi { bottom:calc(var(--rp-nav-height) + 82px); }
-      .rp-stock-fab-pesanan { bottom:calc(var(--rp-nav-height) + 150px); }
-      .rp-stock-fab span { font-size:7px; }
-      @media (min-width: 760px) {
-        #bottom-navbar { left:50%; right:auto; transform:translateX(-50%) !important; width:min(720px, calc(100% - 32px)); border-radius:18px 18px 0 0; }
-        #bottom-navbar .nav-btn { max-width:180px; }
-      }
-    </style>
 </head>
 <body class="w-full min-h-screen overflow-x-hidden bg-light">
     <style>
         #return-to-main-menu {
             position: fixed;
-            top: auto;
-            right: 14px;
-            bottom: calc(6px + env(safe-area-inset-bottom));
-            left: auto;
+            bottom: calc(18px + env(safe-area-inset-bottom));
+            left: 16px;
             z-index: 9998;
-            min-width: 52px;
-            height: 40px;
-            padding: 0 13px;
+            width: 42px;
+            height: 42px;
             border: 1px solid rgba(255,255,255,.42);
-            border-radius: 999px;
-            background: rgba(255,255,255,.14);
-            color: rgba(255,255,255,.94);
+            border-radius: 50%;
+            background: rgba(116,24,52,.96);
+            color: #fff;
             display: flex;
             align-items: center;
             justify-content: center;
-            gap: 6px;
-            font-size: 11px;
+            font-size: 20px;
             font-weight: 800;
             line-height: 1;
-            cursor: grab;
-            touch-action: none;
-            user-select: none;
-            box-shadow: 0 5px 18px rgba(0,0,0,.24);
-            backdrop-filter: blur(10px);
+            cursor: pointer;
+            box-shadow: 0 5px 18px rgba(0,0,0,.5), 0 0 0 3px rgba(255,255,255,.08);
         }
-        #return-to-main-menu:hover { background: rgba(255,255,255,.22); }
-        #return-to-main-menu:active { cursor: grabbing; transform: scale(.96); }
+        #return-to-main-menu:hover { background: #d43d68; }
+        #return-to-main-menu:active { transform: scale(.92); }
         @media print { #return-to-main-menu { display: none !important; } }
     </style>
     <style id="comfortable-contrast-theme">
@@ -2205,7 +2149,7 @@ color:#64b5f6!important;}@media (max-width:360px){
       body.bg-light:not(#tab-stok):not(#tab-stok *) #master-panel-warna input:not([type="color"])::placeholder,
       body.bg-light:not(#tab-stok):not(#tab-stok *) #master-panel-ukuran input:not([type="color"])::placeholder{color:var(--ops-muted)!important;-webkit-text-fill-color:var(--ops-muted)!important}
     </style>
-    <button id="return-to-main-menu" type="button" aria-label="Kembali ke Menu Utama" title="Kembali ke Menu Utama"><span aria-hidden="true">←</span><span>BACK</span></button>
+    <button id="return-to-main-menu" type="button" aria-label="Kembali ke menu utama" title="Kembali ke menu utama">✕</button>
     <script>
         function kembaliKeMenuUtama() {
             try {
@@ -2448,16 +2392,16 @@ grid-template-columns: repeat(4, 1fr);}
 
                 <div class="rp-stock-kpis">
                     <div class="rp-stock-kpi rp-kpi-orange">
-                        <div class="rp-kpi-top"><div class="rp-kpi-icon"><i class="fa-solid fa-cube"></i></div><div class="rp-kpi-label">Model Aktif</div></div>
+                        <div class="rp-kpi-top"><div class="rp-kpi-icon"><i class="fa-solid fa-cube"></i></div><div class="rp-kpi-label">Total Produk</div></div>
                         <div><div id="kpi-total-produk" class="rp-kpi-value kpi-skel">0</div><div class="rp-kpi-sub">Model Terdaftar</div></div>
                     </div>
                     <div class="rp-stock-kpi rp-kpi-blue">
-                        <div class="rp-kpi-top"><div class="rp-kpi-icon"><i class="fa-solid fa-shirt"></i></div><div class="rp-kpi-label">Stok Tersedia</div></div>
-                        <div><div id="kpi-total-stok" class="rp-kpi-value kpi-skel">0</div><div class="rp-kpi-sub">Total pcs</div></div>
+                        <div class="rp-kpi-top"><div class="rp-kpi-icon"><i class="fa-solid fa-shirt"></i></div><div class="rp-kpi-label">Total Stok</div></div>
+                        <div><div id="kpi-total-stok" class="rp-kpi-value kpi-skel">0</div><div class="rp-kpi-sub">Semua Varian</div></div>
                     </div>
                     <div class="rp-stock-kpi rp-kpi-green">
-                        <div class="rp-kpi-top"><div class="rp-kpi-icon"><i class="fa-solid fa-arrow-up-right-dots"></i></div><div class="rp-kpi-label">Qty Keluar</div></div>
-                        <div><div id="kpi-total-brand" class="rp-kpi-value kpi-skel">0</div><div class="rp-kpi-sub">Total pcs terjual</div></div>
+                        <div class="rp-kpi-top"><div class="rp-kpi-icon"><i class="fa-solid fa-arrow-up-right-dots"></i></div><div class="rp-kpi-label">Barang Keluar</div></div>
+                        <div><div id="kpi-total-brand" class="rp-kpi-value kpi-skel">0</div><div class="rp-kpi-sub">Total Transaksi</div></div>
                     </div>
                 </div>
 
@@ -2537,28 +2481,28 @@ grid-template-columns: repeat(4, 1fr);}
             <div class="rp-input-mode-grid">
                     <div id="input-mode-masuk" class="rp-input-mode-card rp-input-mode-orange rp-input-mode-active">
                     <div class="rp-input-mode-card-icon"><i class="fa-solid fa-box"></i></div>
-                    <div class="rp-input-mode-card-title">BARANG MASUK</div><div class="rp-input-mode-card-sub">Tambah stok baru</div>
+                    <div class="rp-input-mode-card-title">STOK LANGSUNG</div>
                     <div class="rp-input-mode-card-arrow"><i class="fa-solid fa-chevron-right"></i></div>
-                    <button type="button" class="rp-input-mode-card-zone rp-input-mode-card-zone-left" data-rp-input-mode="masuk" aria-label="Buka form BARANG MASUK"></button>
+                    <button type="button" class="rp-input-mode-card-zone rp-input-mode-card-zone-left" data-rp-input-mode="masuk" aria-label="Buka form STOK LANGSUNG"></button>
                     <button type="button" class="rp-input-mode-card-zone rp-input-mode-card-zone-right" data-rp-open-history="stok-masuk" aria-label="Lihat riwayat STOK MASUK"></button>
                 </div>
                 <div id="input-mode-beban" class="rp-input-mode-card rp-input-mode-blue">
                     <div class="rp-input-mode-card-icon"><i class="fa-solid fa-file-invoice-dollar"></i></div>
-                    <div class="rp-input-mode-card-title">BIAYA OPERASIONAL</div><div class="rp-input-mode-card-sub">Catat pengeluaran</div>
+                    <div class="rp-input-mode-card-title">BEBAN</div>
                     <div class="rp-input-mode-card-arrow"><i class="fa-solid fa-chevron-right"></i></div>
-                    <button type="button" class="rp-input-mode-card-zone rp-input-mode-card-zone-left" data-rp-input-mode="beban" aria-label="Buka form BIAYA OPERASIONAL"></button>
+                    <button type="button" class="rp-input-mode-card-zone rp-input-mode-card-zone-left" data-rp-input-mode="beban" aria-label="Buka form BEBAN"></button>
                     <button type="button" class="rp-input-mode-card-zone rp-input-mode-card-zone-right" data-rp-open-history="beban" aria-label="Lihat riwayat BEBAN"></button>
                 </div>
                 <div id="input-mode-packing" class="rp-input-mode-card rp-input-mode-blue">
                     <div class="rp-input-mode-card-icon"><i class="fa-solid fa-box-open"></i></div>
-                    <div class="rp-input-mode-card-title">PACKING</div><div class="rp-input-mode-card-sub">Kurangi stok proses</div>
+                    <div class="rp-input-mode-card-title">PACKING</div>
                     <div class="rp-input-mode-card-arrow"><i class="fa-solid fa-chevron-right"></i></div>
                     <button type="button" class="rp-input-mode-card-zone rp-input-mode-card-zone-left" data-rp-input-mode="packing" aria-label="Buka form PACKING"></button>
                     <button type="button" class="rp-input-mode-card-zone rp-input-mode-card-zone-right" data-rp-open-history="packing" aria-label="Lihat riwayat PACKING"></button>
                 </div>
                 <div id="input-mode-retur" class="rp-input-mode-card rp-input-mode-red">
                     <div class="rp-input-mode-card-icon"><i class="fa-solid fa-rotate-left"></i></div>
-                    <div class="rp-input-mode-card-title">RETUR</div><div class="rp-input-mode-card-sub">Kurangi stok retur</div>
+                    <div class="rp-input-mode-card-title">RETUR</div>
                     <div class="rp-input-mode-card-arrow"><i class="fa-solid fa-chevron-right"></i></div>
                     <button type="button" class="rp-input-mode-card-zone rp-input-mode-card-zone-left" data-rp-input-mode="retur" aria-label="Buka form RETUR"></button>
                     <button type="button" class="rp-input-mode-card-zone rp-input-mode-card-zone-right" data-rp-open-history="retur" aria-label="Lihat riwayat RETUR"></button>
@@ -2972,8 +2916,8 @@ END $$;</textarea>
             <div id="tab-riwayat-sticky-head" class="flex flex-col gap-4">
             <div class="rp-riwayat-heading">
                 <div>
-                    <h1>Riwayat <span>Aktivitas</span></h1>
-                    <p>Semua stok, transaksi, biaya, retur, dan pembayaran dalam satu tempat.</p>
+                    <h1>Riwayat <span>Transaksi</span></h1>
+                    <p>Riwayat transaksi & pembayaran tercatat rapi di sini.</p>
                 </div>
                 <button data-rp-date-filter class="rp-riwayat-filter-btn">
                     <i class="fa-solid fa-calendar-days"></i>
@@ -3024,7 +2968,7 @@ END $$;</textarea>
             <div id="tab-laba-sticky-head" class="flex flex-col gap-4">
             <div class="rp-riwayat-heading">
                 <div>
-                    <h1><span>Keuangan</span></h1>
+                    <h1>Laba <span>Rugi</span></h1>
                     <p>Pantau laba bersih, beban, dan payroll.</p>
                 </div>
             </div>
@@ -3168,8 +3112,8 @@ END $$;</textarea>
             <div id="tab-master-sticky-head" class="flex flex-col gap-4">
             <div class="rp-riwayat-heading">
                 <div>
-                    <h1>Master <span>& Pengaturan</span></h1>
-                    <p>Kelola data referensi dan pengaturan sistem.</p>
+                    <h1>Data <span>Master</span></h1>
+                    <p>Kelola vendor, brand, model, warna, dan ukuran.</p>
                 </div>
             </div>
             <div class="rp-master-tab-grid">
@@ -3513,31 +3457,31 @@ END $$;</textarea>
 
         <!-- BOTTOM NAV -->
         <div id="bottom-navbar" class="fixed bottom-0 w-full brand-gradient-bg border-t-2 border-[#e07800] flex justify-center items-center pt-3 z-50 rp-navbar-hidden" style="padding-bottom: max(16px, env(safe-area-inset-bottom)); gap: 6px;">
-            <button type="button" aria-label="Buka Stok" id="nav-btn-stok" data-rp-tab="stok" class="nav-btn active flex flex-col items-center gap-1 cursor-pointer">
+            <div id="nav-btn-stok" data-rp-tab="stok" class="nav-btn active flex flex-col items-center gap-1 cursor-pointer">
                 <div class="icon-box text-[#000000] bg-black/20 border-2 border-black/20 w-12 h-12 rounded-full flex items-center justify-center shadow-lg"><i class="fa-solid fa-house text-2xl"></i></div>
                 <span class="nav-text text-[10px] font-black text-[#000000]">Stok</span>
-            </button>
-            <button type="button" aria-label="Buka Operasional" id="nav-btn-input" data-rp-tab="input" class="nav-btn inactive flex flex-col items-center gap-1 cursor-pointer">
+            </div>
+            <div id="nav-btn-input" data-rp-tab="input" class="nav-btn inactive flex flex-col items-center gap-1 cursor-pointer">
                 <div class="icon-box text-[#000000]/60 w-12 h-12 rounded-full flex items-center justify-center"><i class="fa-solid fa-pen-to-square text-2xl"></i></div>
-                <span class="nav-text text-[10px] text-[#000000]/60 font-normal">Operasional</span>
-            </button>
-            <button type="button" aria-label="Buka Transaksi" id="nav-btn-transaksi" data-rp-tab="transaksi" class="nav-btn inactive hidden flex-col items-center gap-1 cursor-pointer">
+                <span class="nav-text text-[10px] text-[#000000]/60 font-normal">Input Data</span>
+            </div>
+            <div id="nav-btn-transaksi" data-rp-tab="transaksi" class="nav-btn inactive hidden flex-col items-center gap-1 cursor-pointer">
                 <div class="icon-box text-[#000000]/60 w-12 h-12 rounded-full flex items-center justify-center"><i class="fa-solid fa-handshake text-2xl"></i></div>
                 <span class="nav-text text-[10px] text-[#000000]/60 font-normal">Transaksi</span>
-            </button>
-            <button type="button" aria-label="Buka Riwayat Input" id="nav-btn-riwayat-input" data-rp-tab="riwayat-input" class="nav-btn inactive hidden flex-col items-center gap-1 cursor-pointer">
+            </div>
+            <div id="nav-btn-riwayat-input" data-rp-tab="riwayat-input" class="nav-btn inactive hidden flex-col items-center gap-1 cursor-pointer">
                 <div class="icon-box text-[#000000]/60 w-12 h-12 rounded-full flex items-center justify-center"><i class="fa-solid fa-clipboard-list text-2xl"></i></div>
                 <span class="nav-text text-[10px] text-[#000000]/60 font-normal">Riwayat Input</span>
-            </button>
-            <button type="button" aria-label="Buka Riwayat Biaya" id="nav-btn-riwayat-beban" data-rp-tab="riwayat-beban" class="nav-btn inactive hidden flex-col items-center gap-1 cursor-pointer">
+            </div>
+            <div id="nav-btn-riwayat-beban" data-rp-tab="riwayat-beban" class="nav-btn inactive hidden flex-col items-center gap-1 cursor-pointer">
                 <div class="icon-box text-[#000000]/60 w-12 h-12 rounded-full flex items-center justify-center"><i class="fa-solid fa-money-bill-wave text-2xl"></i></div>
                 <span class="nav-text text-[10px] text-[#000000]/60 font-normal">Riwayat Beban</span>
-            </button>
-            <button type="button" aria-label="Buka Riwayat Retur" id="nav-btn-riwayat-retur" data-rp-tab="riwayat-retur" class="nav-btn inactive hidden flex-col items-center gap-1 cursor-pointer">
+            </div>
+            <div id="nav-btn-riwayat-retur" data-rp-tab="riwayat-retur" class="nav-btn inactive hidden flex-col items-center gap-1 cursor-pointer">
                 <div class="icon-box text-[#000000]/60 w-12 h-12 rounded-full flex items-center justify-center"><i class="fa-solid fa-rotate-left text-2xl"></i></div>
                 <span class="nav-text text-[10px] text-[#000000]/60 font-normal">Riwayat Retur</span>
-            </button>
-            <button type="button" aria-label="Buka Riwayat Aktivitas" id="nav-btn-riwayat" data-rp-nav-history class="nav-btn inactive flex flex-col items-center gap-1 cursor-pointer">
+            </div>
+            <div id="nav-btn-riwayat" data-rp-nav-history class="nav-btn inactive flex flex-col items-center gap-1 cursor-pointer">
                 <div class="icon-box text-[#000000]/60 w-12 h-12 rounded-full flex items-center justify-center relative">
                     <i class="fa-solid fa-receipt text-2xl"></i>
                     <!-- Badge notifikasi pesanan SUDAH DIPINDAH ke tombol FAB "Pesanan" (lihat
@@ -3546,22 +3490,26 @@ END $$;</textarea>
                          mungkin masih dirujuk di tempat lain tidak error, tanpa tampil di sini lagi. -->
                 </div>
                 <span class="nav-text text-[10px] text-[#000000]/60 font-normal">Riwayat</span>
-            </button>
-            <button type="button" aria-label="Buka Keuangan" id="nav-btn-laba" data-rp-tab="laba" class="nav-btn inactive flex flex-col items-center gap-1 cursor-pointer">
+            </div>
+            <div id="nav-btn-laba" data-rp-tab="laba" class="nav-btn inactive flex flex-col items-center gap-1 cursor-pointer">
                 <div class="icon-box text-[#000000]/60 w-12 h-12 rounded-full flex items-center justify-center"><i class="fa-solid fa-sack-dollar text-2xl"></i></div>
-                <span class="nav-text text-[10px] text-[#000000]/60 font-normal">Keuangan</span>
-            </button>
-            <button type="button" aria-label="Buka Admin" id="nav-btn-master" data-rp-tab="master" class="nav-btn inactive flex flex-col items-center gap-1 cursor-pointer">
+                <span class="nav-text text-[10px] text-[#000000]/60 font-normal">Laba</span>
+            </div>
+            <div id="nav-btn-master" data-rp-tab="master" class="nav-btn inactive flex flex-col items-center gap-1 cursor-pointer">
                 <div class="icon-box text-[#000000]/60 w-12 h-12 rounded-full flex items-center justify-center"><i class="fa-solid fa-database text-2xl"></i></div>
-                <span class="nav-text text-[10px] text-[#000000]/60 font-normal">Admin</span>
-            </button>
+                <span class="nav-text text-[10px] text-[#000000]/60 font-normal">Master</span>
+            </div>
         </div>
 
-        <!-- TOMBOL BACK: kembali ke Menu Utama/Stok. Diletakkan di bawah navbar
-             utama agar tidak menutupi navigasi dan dapat digeser oleh pengguna. -->
-        <button type="button" id="rp-back-toggle" class="rp-back-toggle" aria-label="Kembali ke Menu Utama">
-            <i class="fa-solid fa-arrow-left"></i>
-            <span class="rp-back-label">BACK</span>
+        <!-- TOMBOL BACK: di sebelah kiri tombol menu hamburger. Otomatis hilang
+             (rp-back-hidden) saat menu navbar dibuka, lihat initFloatingNavbar(). -->
+        <!-- Default markup langsung mode RIWAYAT (ikon jam) karena tab default
+             saat load adalah "stok" — hindari flash ikon rumah sebelum JS jalan.
+             Kalau tab awal beda, _updateBackBtnMode() di initFloatingNavbar()
+             akan koreksi ini secepatnya, tanpa nunggu debounce render stok. -->
+        <button type="button" id="rp-back-toggle" class="rp-back-toggle rp-back-is-riwayat" aria-label="Riwayat Transaksi">
+            <i class="fa-solid fa-list-check"></i>
+            <span class="rp-back-label">RIWAYAT</span>
         </button>
 
         <!-- FLOATING MENU TOGGLE: membuka/menutup navbar utama -->
@@ -3630,8 +3578,8 @@ END $$;</textarea>
             toggle.setAttribute('aria-expanded', String(open));
             toggle.setAttribute('aria-label', open ? 'Tutup menu navigasi' : 'Buka menu navigasi');
             toggle.innerHTML = open ? '<i class="fa-solid fa-xmark"></i>' : '<i class="fa-solid fa-bars"></i>';
-            // Tombol BACK tetap tersedia di bawah navbar agar selalu mudah kembali
-            // ke Menu Utama, termasuk saat navbar sedang terbuka.
+            // Tombol BACK otomatis hilang selama menu navbar terbuka.
+            if (backBtn) backBtn.classList.toggle('rp-back-hidden', open);
             // Tombol BATAL/TAGIHAN/SURAT JALAN (kalau sedang tampil di tab RIWAYAT
             // TRANSAKSI) ikut hilang dengan cara & animasi yang sama seperti BACK.
             if (cetakBar) cetakBar.classList.toggle('rp-back-hidden', open);
@@ -3649,8 +3597,17 @@ END $$;</textarea>
         window._closeFloatingNav = () => setOpen(false);
         if (backBtn) {
             backBtn.addEventListener('click', () => {
-                // Tombol ini selalu menjadi jalan singkat ke Menu Utama/Stok.
-                // Overlay/modal yang masih terbuka ditutup terlebih dahulu.
+                // Mode Riwayat: langsung ke tab riwayat
+                if (backBtn.classList.contains('rp-back-is-riwayat')) {
+                    if (typeof switchTab === 'function') switchTab('riwayat');
+                    return;
+                }
+                // Mode ikon rumah: tombol back HP/gesture sudah menangani
+                // navigasi mundur (lihat popstate -> _performBackAction), jadi
+                // tombol FAB ini fungsinya sekarang murni jadi shortcut ke HOME
+                // (tab Stok) — bukan mundur selangkah lewat tab history lagi.
+                // Overlay/modal yang masih terbuka tetap ditutup dulu supaya
+                // tidak "loncat" ke Home sambil modal masih nyangkut di atasnya.
                 if (typeof _closeAnyBlockingOverlay === 'function' && _closeAnyBlockingOverlay()) return;
                 if (typeof switchTab === 'function') switchTab('stok');
             });
@@ -3665,84 +3622,23 @@ END $$;</textarea>
         if (typeof _updateBackBtnMode === 'function') _updateBackBtnMode();
     })();
 
-    // Pastikan tombol selalu memiliki ikon dan label BACK ke Menu Utama.
+    // Toggle tampilan tombol BACK ↔ RIWAYAT.
+    // Dipanggil setiap kali tab atau state brand detail berubah.
     function _updateBackBtnMode() {
         const backBtn = RPDom.byId('rp-back-toggle');
         if (!backBtn) return;
+        const stokActive = document.body.getAttribute('data-active-tab') === 'stok';
+        const detailOpen = !RPDom.byId('stok-detail-view')?.classList.contains('hidden');
+        const isRiwayat = stokActive && !detailOpen;
+        backBtn.classList.toggle('rp-back-is-riwayat', isRiwayat);
+        // Ganti ikon sesuai mode
         const icon = backBtn.querySelector('i');
-        if (icon) icon.className = 'fa-solid fa-arrow-left';
-        backBtn.setAttribute('aria-label', 'Kembali ke Menu Utama');
+        if (icon) {
+            icon.className = isRiwayat ? 'fa-solid fa-list-check' : 'fa-solid fa-house';
+        }
+        backBtn.setAttribute('aria-label', isRiwayat ? 'Riwayat Transaksi' : 'Kembali');
     }
     window._updateBackBtnMode = _updateBackBtnMode;
-
-    // Drag/touch position tombol BACK, disimpan agar tidak kembali menutupi navbar.
-    (function initDraggableBackButton() {
-        const button = document.getElementById('return-to-main-menu');
-        if (!button) return;
-        const storageKey = 'inventory-return-menu-position-v2';
-        let dragging = false;
-        let moved = false;
-        let suppressClick = false;
-        let offsetX = 0;
-        let offsetY = 0;
-        const clamp = (value, min, max) => Math.min(Math.max(value, min), Math.max(min, max));
-        const restore = () => {
-            try {
-                const saved = JSON.parse(localStorage.getItem(storageKey) || 'null');
-                if (!saved || !Number.isFinite(saved.left) || !Number.isFinite(saved.top)) return;
-                const maxLeft = Math.max(0, window.innerWidth - button.offsetWidth - 8);
-                const maxTop = Math.max(0, window.innerHeight - button.offsetHeight - 8);
-                button.style.left = `${clamp(saved.left, 8, maxLeft)}px`;
-                button.style.top = `${clamp(saved.top, 8, maxTop)}px`;
-                button.style.right = 'auto';
-                button.style.bottom = 'auto';
-            } catch (_) { /* localStorage mungkin dibatasi browser */ }
-        };
-        const save = () => {
-            try {
-                localStorage.setItem(storageKey, JSON.stringify({ left: button.offsetLeft, top: button.offsetTop }));
-            } catch (_) { /* posisi tetap bekerja walau tidak dapat disimpan */ }
-        };
-        button.addEventListener('pointerdown', (event) => {
-            if (event.button !== undefined && event.button !== 0) return;
-            const rect = button.getBoundingClientRect();
-            dragging = true;
-            moved = false;
-            offsetX = event.clientX - rect.left;
-            offsetY = event.clientY - rect.top;
-            button.setPointerCapture?.(event.pointerId);
-        });
-        button.addEventListener('pointermove', (event) => {
-            if (!dragging) return;
-            const nextLeft = clamp(event.clientX - offsetX, 8, window.innerWidth - button.offsetWidth - 8);
-            const nextTop = clamp(event.clientY - offsetY, 8, window.innerHeight - button.offsetHeight - 8);
-            if (Math.abs(nextLeft - (button.offsetLeft || 0)) > 2 || Math.abs(nextTop - (button.offsetTop || 0)) > 2) moved = true;
-            button.style.left = `${nextLeft}px`;
-            button.style.top = `${nextTop}px`;
-            button.style.right = 'auto';
-            button.style.bottom = 'auto';
-        });
-        button.addEventListener('pointerup', (event) => {
-            if (!dragging) return;
-            dragging = false;
-            button.releasePointerCapture?.(event.pointerId);
-            if (moved) { suppressClick = true; save(); }
-        });
-        button.addEventListener('pointercancel', () => { dragging = false; });
-        button.addEventListener('click', (event) => {
-            if (!suppressClick) return;
-            event.preventDefault();
-            event.stopImmediatePropagation();
-            suppressClick = false;
-        }, true);
-        window.addEventListener('resize', () => {
-            if (!button.style.left || !button.style.top) return;
-            button.style.left = `${clamp(button.offsetLeft, 8, window.innerWidth - button.offsetWidth - 8)}px`;
-            button.style.top = `${clamp(button.offsetTop, 8, window.innerHeight - button.offsetHeight - 8)}px`;
-            save();
-        });
-        restore();
-    })();
 
     // ================================================================
     // SUPABASE CONFIG
