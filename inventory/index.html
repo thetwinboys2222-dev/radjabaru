@@ -2115,7 +2115,14 @@ color:#64b5f6!important;}@media (max-width:360px){
     color:#052e12!important;
     box-shadow:0 8px 22px rgba(22,163,74,.32)!important;
   }
-  .rp-stock-fab.rp-back-hidden{opacity:0!important;transform:scale(.8)!important;pointer-events:none!important}
+  #tab-stok .rp-stock-fab,
+  #rp-back-toggle{
+    transition:opacity .2s ease,transform .2s ease!important;
+  }
+  #tab-stok .rp-stock-fab.rp-back-hidden,
+  #rp-back-toggle.rp-back-hidden{
+    opacity:0!important;transform:scale(.8)!important;pointer-events:none!important;
+  }
 </style>
 </head>
 <body class="w-full min-h-screen overflow-x-hidden bg-light">
