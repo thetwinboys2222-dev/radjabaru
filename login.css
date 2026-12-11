@@ -293,6 +293,7 @@ h1 span {
   scrollbar-color: #cad7e7 transparent;
   scrollbar-width: thin;
 }
+.form-surface.register-mode .card-topline { display: none; }
 
 .card-topline {
   display: flex;
