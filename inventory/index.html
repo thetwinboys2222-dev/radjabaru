@@ -2134,18 +2134,7 @@ color:#64b5f6!important;}@media (max-width:360px){
         padding-left:16px !important;
       }
       /* These legacy floating controls are intentionally not part of the new navigation. */
-      #rp-nav-toggle { display:none !important; visibility:hidden !important; pointer-events:none !important; }
-      #rp-back-toggle {
-        display:flex !important; visibility:visible !important; pointer-events:auto !important;
-        top:auto !important; right:14px !important; bottom:calc(6px + env(safe-area-inset-bottom)) !important; left:auto !important;
-        width:48px !important; height:48px !important; z-index:220 !important;
-        border:1px solid rgba(255,255,255,.36) !important; border-radius:50% !important;
-        background:rgba(255,255,255,.16) !important; color:rgba(255,255,255,.94) !important;
-        box-shadow:0 6px 18px rgba(0,0,0,.24) !important; backdrop-filter:blur(10px);
-        cursor:grab; touch-action:none; user-select:none;
-      }
-      #rp-back-toggle:active { cursor:grabbing; transform:scale(.96); }
-      #rp-back-toggle .rp-back-label { display:none !important; }
+      #rp-nav-toggle, #rp-back-toggle { display:none !important; visibility:hidden !important; pointer-events:none !important; }
       .rp-input-mode-card { min-height:112px; }
       .rp-input-mode-card-title { font-size:12px !important; letter-spacing:.02em; }
       .rp-input-mode-card-sub { margin-top:5px; color:rgba(255,255,255,.68); font-size:9px; font-weight:700; line-height:1.2; }
@@ -2163,26 +2152,33 @@ color:#64b5f6!important;}@media (max-width:360px){
     <style>
         #return-to-main-menu {
             position: fixed;
-            bottom: calc(18px + env(safe-area-inset-bottom));
-            left: 16px;
+            top: auto;
+            right: 14px;
+            bottom: calc(6px + env(safe-area-inset-bottom));
+            left: auto;
             z-index: 9998;
-            width: 42px;
-            height: 42px;
+            min-width: 52px;
+            height: 40px;
+            padding: 0 13px;
             border: 1px solid rgba(255,255,255,.42);
-            border-radius: 50%;
-            background: rgba(116,24,52,.96);
-            color: #fff;
+            border-radius: 999px;
+            background: rgba(255,255,255,.14);
+            color: rgba(255,255,255,.94);
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 20px;
+            gap: 6px;
+            font-size: 11px;
             font-weight: 800;
             line-height: 1;
-            cursor: pointer;
-            box-shadow: 0 5px 18px rgba(0,0,0,.5), 0 0 0 3px rgba(255,255,255,.08);
+            cursor: grab;
+            touch-action: none;
+            user-select: none;
+            box-shadow: 0 5px 18px rgba(0,0,0,.24);
+            backdrop-filter: blur(10px);
         }
-        #return-to-main-menu:hover { background: #d43d68; }
-        #return-to-main-menu:active { transform: scale(.92); }
+        #return-to-main-menu:hover { background: rgba(255,255,255,.22); }
+        #return-to-main-menu:active { cursor: grabbing; transform: scale(.96); }
         @media print { #return-to-main-menu { display: none !important; } }
     </style>
     <style id="comfortable-contrast-theme">
@@ -2209,7 +2205,7 @@ color:#64b5f6!important;}@media (max-width:360px){
       body.bg-light:not(#tab-stok):not(#tab-stok *) #master-panel-warna input:not([type="color"])::placeholder,
       body.bg-light:not(#tab-stok):not(#tab-stok *) #master-panel-ukuran input:not([type="color"])::placeholder{color:var(--ops-muted)!important;-webkit-text-fill-color:var(--ops-muted)!important}
     </style>
-    <button id="return-to-main-menu" type="button" aria-label="Kembali ke menu utama" title="Kembali ke menu utama">✕</button>
+    <button id="return-to-main-menu" type="button" aria-label="Kembali ke Menu Utama" title="Kembali ke Menu Utama"><span aria-hidden="true">←</span><span>BACK</span></button>
     <script>
         function kembaliKeMenuUtama() {
             try {
@@ -3681,9 +3677,9 @@ END $$;</textarea>
 
     // Drag/touch position tombol BACK, disimpan agar tidak kembali menutupi navbar.
     (function initDraggableBackButton() {
-        const button = document.getElementById('rp-back-toggle');
+        const button = document.getElementById('return-to-main-menu');
         if (!button) return;
-        const storageKey = 'inventory-rp-back-position-v1';
+        const storageKey = 'inventory-return-menu-position-v2';
         let dragging = false;
         let moved = false;
         let suppressClick = false;
