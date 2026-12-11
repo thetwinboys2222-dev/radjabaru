@@ -2153,6 +2153,10 @@ color:#64b5f6!important;}@media (max-width:360px){
   #bottom-navbar.rp-navbar-hidden .nav-btn{pointer-events:none!important}
   /* Tombol hamburger/X harus selalu berada di atas navbar agar dapat menutupnya. */
   #rp-nav-toggle{z-index:160!important;pointer-events:auto!important}
+  #rp-nav-toggle .rp-nav-pesanan-badge{
+    position:absolute!important;top:-4px!important;right:-4px!important;min-width:18px!important;height:18px!important;
+    padding:0 4px!important;z-index:2!important;
+  }
   /* Empat shortcut utama sejajar dengan hamburger dalam satu kolom kanan. */
   #tab-stok .rp-stock-fab,
   #rp-back-toggle{
@@ -3592,6 +3596,7 @@ END $$;</textarea>
         <!-- FLOATING MENU TOGGLE: membuka/menutup navbar utama -->
         <button type="button" id="rp-nav-toggle" class="rp-nav-toggle" aria-label="Buka menu navigasi" aria-expanded="false">
             <i class="fa-solid fa-bars"></i>
+            <span id="rp-nav-pesanan-badge" class="vendor-notif-badge rp-nav-pesanan-badge hidden" aria-label="Jumlah pesanan aktif">0</span>
         </button>
 
         <!-- Bel notifikasi pesanan masuk sudah digabung ke badge tombol nav Riwayat di bawah,
@@ -3661,6 +3666,10 @@ END $$;</textarea>
             }
             toggle.classList.toggle('is-open', open);
             toggle.setAttribute('aria-expanded', String(open));
+            const navOrderBadge = document.getElementById('rp-nav-pesanan-badge');
+            if (navOrderBadge) {
+                navOrderBadge.classList.toggle('hidden', open || !navOrderBadge.dataset.count || navOrderBadge.dataset.count === '0');
+            }
             updateToggleVisual();
             // Tombol Riwayat hanya tampil saat menu navbar terbuka.
             if (backBtn) {
@@ -5467,12 +5476,19 @@ async function fetchBayarSebagianData() {
     // (realtime change) supaya tetap akurat tanpa polling terpisah.
     async function _refreshFabPesananBadge() {
         const badge = document.getElementById('fab-pesanan-badge');
+        const navBadge = document.getElementById('rp-nav-pesanan-badge');
         if (!badge || !sbClient) return;
         try {
             const orders = await _fetchAktifPesananOrders();
             // Disamakan dengan filter di _renderRincianPesananList — order dengan items kosong
             // tetap dihitung aktif (lihat catatan di sana untuk alasannya).
             const aktifCount = orders.filter(o => !o.disiapkan_selesai).length;
+            if (navBadge) {
+                navBadge.dataset.count = String(aktifCount);
+                navBadge.textContent = aktifCount > 99 ? '99+' : String(aktifCount);
+                const navOpen = document.getElementById('rp-nav-toggle')?.getAttribute('aria-expanded') === 'true';
+                navBadge.classList.toggle('hidden', aktifCount <= 0 || navOpen);
+            }
             if (aktifCount > 0) {
                 badge.textContent = aktifCount > 99 ? '99+' : String(aktifCount);
                 badge.classList.remove('hidden');
