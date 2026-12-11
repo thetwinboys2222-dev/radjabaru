@@ -19,9 +19,9 @@
     justify-content: center;
     gap: 24px;
     margin: 0 auto;
-    padding: 30px 18px max(22px, env(safe-area-inset-bottom));
+    padding: 34px 18px max(26px, env(safe-area-inset-bottom));
     overflow: hidden;
-    border: 1px solid rgba(255, 255, 255, .18);
+    border: 2px solid rgba(255, 255, 255, .48);
     border-radius: 28px;
     background:
       radial-gradient(ellipse at 5% 0%, rgba(51, 103, 177, .22), transparent 40%),
@@ -65,7 +65,7 @@
     align-self: center;
     width: 100%;
     max-width: 410px;
-    padding: 18px 20px 15px;
+    padding: 22px 20px 20px;
     border-radius: 23px;
   }
 
@@ -74,7 +74,7 @@
   }
 
   .pin-display {
-    height: 49px;
+    height: 56px;
     gap: clamp(12px, 4vw, 18px);
   }
 
@@ -85,13 +85,13 @@
   }
 
   .keypad {
-    gap: 8px;
-    margin-top: 17px;
-    margin-bottom: 12px;
+    gap: 9px;
+    margin-top: 19px;
+    margin-bottom: 14px;
   }
 
   .key {
-    height: 56px;
+    height: 62px;
     border-radius: 12px;
     font-size: 1.18rem;
   }
@@ -130,11 +130,11 @@
   }
 
   .form-surface {
-    padding: 16px 17px 13px;
+    padding: 19px 17px 17px;
   }
 
   .pin-display {
-    height: 46px;
+    height: 52px;
     gap: 11px;
   }
 
@@ -145,12 +145,12 @@
   }
 
   .keypad {
-    gap: 7px;
-    margin-top: 14px;
-    margin-bottom: 10px;
+    gap: 8px;
+    margin-top: 16px;
+    margin-bottom: 12px;
   }
 
   .key {
-    height: 52px;
+    height: 56px;
   }
 }
