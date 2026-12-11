@@ -2103,6 +2103,7 @@ color:#64b5f6!important;}@media (max-width:360px){
       /* UX redesign v1: persistent five-destination navigation, clearer task language.
          Legacy IDs and data attributes remain intact so existing handlers keep working. */
       :root { --rp-nav-height: 78px; }
+      :root { --rp-action-safe-bottom: calc(var(--rp-nav-height) + 14px + env(safe-area-inset-bottom)); }
       #bottom-navbar {
         display:flex !important; opacity:1 !important; pointer-events:auto !important;
         transform:none !important; position:fixed;
@@ -2122,7 +2123,18 @@ color:#64b5f6!important;}@media (max-width:360px){
       #bottom-navbar .nav-btn .icon-box i { font-size:18px !important; }
       #bottom-navbar .nav-btn .nav-text { color:currentColor !important; font-size:10px !important; font-weight:800 !important; white-space:nowrap; }
       #rp-nav-toggle, #rp-back-toggle { display:none !important; }
-      body { padding-bottom:var(--rp-nav-height); }
+      body { padding-bottom:calc(var(--rp-nav-height) + env(safe-area-inset-bottom)); }
+      #action-bar-input, #action-bar-beban, #action-bar-transaksi,
+      #action-bar-laba-owner, #sticky-total-bar, #pelunasan-action-bar {
+        bottom:var(--rp-action-safe-bottom) !important;
+        z-index:130 !important;
+      }
+      #action-bar-input, #action-bar-beban, #action-bar-transaksi,
+      #action-bar-laba-owner, #sticky-total-bar, #pelunasan-action-bar {
+        padding-left:16px !important;
+      }
+      /* These legacy floating controls are intentionally not part of the new navigation. */
+      #rp-nav-toggle, #rp-back-toggle { display:none !important; visibility:hidden !important; pointer-events:none !important; }
       .rp-input-mode-card { min-height:112px; }
       .rp-input-mode-card-title { font-size:12px !important; letter-spacing:.02em; }
       .rp-input-mode-card-sub { margin-top:5px; color:rgba(255,255,255,.68); font-size:9px; font-weight:700; line-height:1.2; }
