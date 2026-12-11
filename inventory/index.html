@@ -2125,6 +2125,23 @@ color:#64b5f6!important;}@media (max-width:360px){
     display:block!important;color:inherit!important;font-size:8px!important;line-height:1!important;
     font-weight:900!important;letter-spacing:.03em!important;
   }
+  /* Versi lama dipertahankan untuk kompatibilitas, tetapi tidak dirender.
+     Shortcut aktif berada di luar parent navbar yang sengaja ber-height:0. */
+  #bottom-navbar #nav-btn-laba,
+  #bottom-navbar #nav-btn-master{display:none!important}
+  .rp-menu-shortcut{
+    position:fixed!important;bottom:14px!important;width:66px!important;height:66px!important;
+    min-width:66px!important;margin:0!important;padding:0!important;border:0!important;
+    border-radius:50%!important;display:flex!important;flex-direction:column!important;
+    align-items:center!important;justify-content:center!important;gap:2px!important;
+    box-sizing:border-box!important;font-weight:900!important;z-index:155!important;
+    pointer-events:auto;box-shadow:0 12px 28px rgba(0,0,0,.25)!important;
+  }
+  .rp-menu-shortcut i{font-size:21px!important;line-height:1!important}
+  .rp-menu-shortcut span{font-size:8px!important;line-height:1!important;letter-spacing:.03em!important}
+  #rp-fab-laba{right:173px!important;background:linear-gradient(145deg,#45d58b,#179c60)!important;color:#052e12!important;box-shadow:0 12px 28px rgba(22,163,74,.35)!important}
+  #rp-fab-master{right:97px!important;background:linear-gradient(145deg,#ffb11a,#ff7300)!important;color:#111!important;box-shadow:0 12px 28px rgba(255,115,0,.35)!important}
+  .rp-menu-shortcut.rp-back-hidden{display:none!important;opacity:0!important;pointer-events:none!important}
   #nav-btn-laba{
     right:173px!important;bottom:14px!important;background:linear-gradient(145deg,#45d58b,#179c60)!important;
     color:#052e12!important;box-shadow:0 12px 28px rgba(22,163,74,.35)!important;
@@ -3552,6 +3569,15 @@ END $$;</textarea>
             </div>
         </div>
 
+        <!-- Shortcut standalone: tidak bergantung pada #bottom-navbar yang
+             sengaja ber-height:0 agar navbar lama tidak menutupi layar. -->
+        <button type="button" id="rp-fab-laba" class="rp-menu-shortcut rp-back-hidden" data-rp-tab="laba" aria-label="Buka Laba">
+            <i class="fa-solid fa-sack-dollar"></i><span>Laba</span>
+        </button>
+        <button type="button" id="rp-fab-master" class="rp-menu-shortcut rp-back-hidden" data-rp-tab="master" aria-label="Buka Master">
+            <i class="fa-solid fa-database"></i><span>Master</span>
+        </button>
+
         <!-- TOMBOL BACK: di sebelah kiri tombol menu hamburger. Otomatis hilang
              (rp-back-hidden) saat menu navbar dibuka, lihat initFloatingNavbar(). -->
         <!-- Default markup langsung mode RIWAYAT (ikon jam) karena tab default
@@ -3600,7 +3626,7 @@ END $$;</textarea>
         const nav = document.getElementById('bottom-navbar');
         const toggle = document.getElementById('rp-nav-toggle');
         const backBtn = document.getElementById('rp-back-toggle');
-        const shortcutFabs = document.querySelectorAll('.rp-stock-fab');
+        const shortcutFabs = document.querySelectorAll('.rp-stock-fab, .rp-menu-shortcut');
         // Tombol BATAL/TAGIHAN/SURAT JALAN (tab RIWAYAT TRANSAKSI) ikut hilang
         // saat menu navbar dibuka, perlakuannya sama seperti tombol BACK.
         const cetakBar = document.getElementById('sticky-total-bar');
@@ -3670,6 +3696,9 @@ END $$;</textarea>
             }
         });
         nav.querySelectorAll('.nav-btn').forEach(btn => {
+            btn.addEventListener('click', () => setTimeout(() => setOpen(false), 120));
+        });
+        document.querySelectorAll('.rp-menu-shortcut').forEach(btn => {
             btn.addEventListener('click', () => setTimeout(() => setOpen(false), 120));
         });
         // Expose penutup ke luar IIFE supaya _doSwitchTab bisa menutup menu
