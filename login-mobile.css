@@ -70,10 +70,16 @@
   }
 
   .form-surface.register-mode {
-    min-height: 680px;
+    min-height: 0;
     height: auto !important;
     max-height: none;
-    overflow: visible;
+    overflow: hidden;
+  }
+
+  .form-surface::before {
+    right: 0;
+    left: 0;
+    height: 3px;
   }
 
   .form-title {
@@ -141,7 +147,7 @@
   }
 
   .form-surface.register-mode {
-    min-height: 640px;
+    min-height: 0;
   }
 
   .pin-display {
