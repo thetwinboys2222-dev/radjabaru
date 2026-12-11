@@ -696,13 +696,19 @@ button:disabled { opacity: .64; cursor: wait; }
 }
 
 @media (max-width: 760px) {
-  body { display: block; padding: 18px; }
+  body {
+    display: grid;
+    min-height: 100dvh;
+    place-items: center;
+    padding: max(18px, env(safe-area-inset-top)) max(18px, env(safe-area-inset-right)) max(18px, env(safe-area-inset-bottom)) max(18px, env(safe-area-inset-left));
+  }
   .auth-shell {
     display: flex;
     width: min(100%, 560px);
-    min-height: 0;
+    min-height: calc(100dvh - max(36px, env(safe-area-inset-top) + env(safe-area-inset-bottom)));
     flex-direction: column;
     align-items: stretch;
+    justify-content: center;
     gap: 28px;
     margin: 0 auto;
     padding: 38px 34px 32px;
@@ -722,10 +728,14 @@ button:disabled { opacity: .64; cursor: wait; }
 }
 
 @media (max-width: 480px) {
-  body { padding: 0; }
+  body {
+    place-items: stretch;
+    padding: 0;
+  }
   .auth-shell {
     width: 100%;
     min-height: 100dvh;
+    justify-content: center;
     gap: 24px;
     padding: calc(30px + env(safe-area-inset-top)) 18px max(22px, env(safe-area-inset-bottom));
     overflow: visible;
@@ -812,8 +822,8 @@ button:disabled { opacity: .64; cursor: wait; }
   }
 
   @media (max-width: 760px) {
-    body { padding: 18px; }
-    .auth-shell { width: 100%; max-width: 560px; gap: 28px; padding: 38px 34px 32px; }
+    body { display: grid; min-height: 100dvh; place-items: center; padding: 18px; }
+    .auth-shell { width: 100%; max-width: 560px; min-height: calc(100dvh - 36px); justify-content: center; gap: 28px; padding: 38px 34px 32px; }
     .brand { width: 205px; max-width: 70%; margin-bottom: 38px; }
     h1 { font-size: 3.4rem; }
     .intro-copy { font-size: .91rem; }
@@ -823,7 +833,7 @@ button:disabled { opacity: .64; cursor: wait; }
 
   @media (max-width: 480px) {
     body { padding: 0; }
-    .auth-shell { width: 100%; min-height: 100vh; gap: 24px; padding: 30px 18px 22px; }
+    .auth-shell { width: 100%; min-height: 100vh; justify-content: center; gap: 24px; padding: 30px 18px 22px; }
     .auth-shell::before { right: -340px; bottom: -370px; }
     .brand { width: 182px; max-width: 66%; margin-bottom: 31px; }
     h1 { font-size: 2.8rem; }
