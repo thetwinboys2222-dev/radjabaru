@@ -24,8 +24,12 @@
   if (!returningFromInventory && (!getRadjaProfile() || !loginComplete))
     location.replace(radjaUrls().login);
   else {
-    if (returningFromInventory) history.replaceState(null, '', `${location.pathname}${location.hash}`);
-    dispatchRadjaHub();
+    if (returningFromInventory) {
+      const homePath = new URL(radjaUrls().home).pathname;
+      history.replaceState(null, '', `${homePath}${location.hash}`);
+    } else {
+      dispatchRadjaHub();
+    }
     if (location.pathname === new URL(radjaUrls().home).pathname)
       document.documentElement.classList.remove('app-booting');
     document.getElementById('logoutBtn')?.addEventListener('click', async (event) => {
