@@ -3,6 +3,7 @@ import {
   listEmployees,
   editEmployee,
   approveEmployee,
+  resetEmployeePin,
 } from '../../shared/radja-access.js';
 
 const groups = [
@@ -41,6 +42,23 @@ function field(label, value, options) {
   return { wrap, input };
 }
 
+function pinField(label) {
+  const wrap = el('label');
+  wrap.style.cssText = 'display:grid;gap:5px;font-size:11px;font-weight:800;color:#d5e5f3';
+  wrap.append(el('span', label));
+  const input = el('input');
+  input.type = 'password';
+  input.inputMode = 'numeric';
+  input.pattern = '[0-9]{6}';
+  input.maxLength = 6;
+  input.autocomplete = 'new-password';
+  input.placeholder = '6 digit angka';
+  input.style.cssText =
+    'min-height:40px;width:100%;box-sizing:border-box;border:1px solid #54758e;border-radius:9px;padding:8px 10px;background:#102b45;color:#fff;font:600 13px inherit;letter-spacing:.18em';
+  wrap.append(input);
+  return { wrap, input };
+}
+
 function mount() {
   const profile = getRadjaProfile();
   const settings = document.getElementById('settingPage');
@@ -63,7 +81,7 @@ function mount() {
   heading.append(title, reload);
   const hint = el(
     'p',
-    'Periksa dan edit data pendaftar. Tombol OK menyetujui akun di Payroll dan Inventory.',
+    'Periksa dan edit data pendaftar. Tombol OK menyetujui akun di Payroll dan Inventory. Untuk pegawai yang lupa PIN, Owner dapat menetapkan PIN baru dari kartu pegawai di bawah.',
   );
   hint.style.cssText = 'margin:0 0 12px;color:#c0d2e2;font-size:11px;line-height:1.5';
   const status = el('div', 'Tekan “Muat ulang” untuk melihat pendaftar.');
@@ -115,7 +133,7 @@ function mount() {
         const g = field('KELOMPOK FORM', employee.kelompok_form, groups);
         fields.append(n.wrap, b.wrap, g.wrap);
         const actions = el('div');
-        actions.style.cssText = 'display:flex;gap:8px;margin-top:10px';
+        actions.style.cssText = 'display:flex;flex-wrap:wrap;gap:8px;margin-top:10px';
         const save = el('button', 'Simpan perubahan');
         save.type = 'button';
         save.style.cssText =
@@ -128,6 +146,11 @@ function mount() {
         approve.disabled = employee.status === 'active';
         approve.style.cssText =
           'border:0;border-radius:9px;padding:9px 13px;background:#45d58b;color:#082416;font-weight:900;cursor:pointer';
+        const resetToggle = el('button', 'Reset PIN');
+        resetToggle.type = 'button';
+        resetToggle.setAttribute('aria-expanded', 'false');
+        resetToggle.style.cssText =
+          'border:1px solid #f0c674;border-radius:9px;padding:9px 11px;background:#49391e;color:#ffe2a3;font-weight:800;cursor:pointer';
         const message = el('span');
         message.style.cssText = 'align-self:center;color:#c0d2e2;font-size:10px';
         const updates = () => ({
@@ -163,8 +186,75 @@ function mount() {
             save.disabled = false;
           }
         });
-        actions.append(save, approve, message);
-        card.append(top, fields, actions);
+
+        const resetForm = el('form');
+        resetForm.hidden = true;
+        resetForm.style.cssText =
+          'display:none;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;margin-top:10px;padding:12px;border:1px solid #715b32;border-radius:10px;background:rgba(45,34,17,.45)';
+        const newPin = pinField('PIN BARU');
+        const confirmPin = pinField('ULANGI PIN BARU');
+        const resetSubmit = el('button', 'Simpan PIN baru');
+        resetSubmit.type = 'submit';
+        resetSubmit.style.cssText =
+          'align-self:end;min-height:40px;border:0;border-radius:9px;padding:9px 13px;background:#f0c674;color:#2d2413;font-weight:900;cursor:pointer';
+        const cancelReset = el('button', 'Batal');
+        cancelReset.type = 'button';
+        cancelReset.style.cssText =
+          'align-self:end;min-height:40px;border:1px solid #6b88a2;border-radius:9px;padding:9px 11px;background:#183551;color:#fff;font-weight:800;cursor:pointer';
+        const resetMessage = el('div');
+        resetMessage.setAttribute('role', 'status');
+        resetMessage.style.cssText =
+          'grid-column:1/-1;color:#ffe2a3;font-size:11px;line-height:1.5';
+        resetForm.append(newPin.wrap, confirmPin.wrap, resetSubmit, cancelReset, resetMessage);
+        resetForm.addEventListener('submit', async (event) => {
+          event.preventDefault();
+          if (!/^\d{6}$/.test(newPin.input.value)) {
+            resetMessage.textContent = 'PIN baru harus tepat 6 digit angka.';
+            newPin.input.focus();
+            return;
+          }
+          if (newPin.input.value !== confirmPin.input.value) {
+            resetMessage.textContent = 'Konfirmasi PIN tidak sama.';
+            confirmPin.input.focus();
+            return;
+          }
+          resetSubmit.disabled = true;
+          resetToggle.disabled = true;
+          resetMessage.textContent = 'Menyimpan PIN baru di Payroll dan Inventory…';
+          try {
+            await resetEmployeePin(employee.id, newPin.input.value);
+            newPin.input.value = '';
+            confirmPin.input.value = '';
+            resetForm.hidden = true;
+            resetForm.style.display = 'none';
+            resetToggle.setAttribute('aria-expanded', 'false');
+            resetMessage.textContent = '';
+            message.textContent =
+              'PIN baru tersimpan di Payroll dan Inventory. Sampaikan PIN tersebut langsung dan secara pribadi kepada pegawai; jangan bagikan di grup. Akun dan bagian pegawai tetap sama.';
+          } catch (error) {
+            resetMessage.textContent = error.message || 'Gagal mereset PIN.';
+          } finally {
+            resetSubmit.disabled = false;
+            resetToggle.disabled = false;
+          }
+        });
+        resetToggle.addEventListener('click', () => {
+          resetForm.hidden = !resetForm.hidden;
+          resetForm.style.display = resetForm.hidden ? 'none' : 'grid';
+          resetToggle.setAttribute('aria-expanded', String(!resetForm.hidden));
+          if (!resetForm.hidden) newPin.input.focus();
+        });
+        cancelReset.addEventListener('click', () => {
+          newPin.input.value = '';
+          confirmPin.input.value = '';
+          resetForm.hidden = true;
+          resetForm.style.display = 'none';
+          resetToggle.setAttribute('aria-expanded', 'false');
+          resetMessage.textContent = '';
+        });
+
+        actions.append(save, approve, resetToggle, message);
+        card.append(top, fields, actions, resetForm);
         list.append(card);
       }
     } catch (error) {

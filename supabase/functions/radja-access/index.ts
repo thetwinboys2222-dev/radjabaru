@@ -220,7 +220,7 @@ Deno.serve(async (req) => {
       return response({ ok: true, project, account_id: registered[0].id, status, message: status === "pending" ? "Registration is awaiting approval." : "Registration already exists." }, status === "pending" ? 202 : 200);
     }
 
-    if (["list-employees", "edit-employee", "approve-employee"].includes(action)) {
+    if (["list-employees", "edit-employee", "approve-employee", "reset-employee-pin"].includes(action)) {
       if (!await requireOwner(req, anon)) return fail("Owner authorization required", 401);
       if (action === "list-employees") {
         const { data, error } = await admin.from(TABLE).select("id,name,bagian,kelompok_form,role,status,employee_id,created_at,updated_at").order("created_at", { ascending: false }).limit(500);
@@ -229,6 +229,29 @@ Deno.serve(async (req) => {
       }
       const id = text(body.id, 36);
       if (!id || !UUID_RE.test(id)) return fail("Invalid account ID");
+      if (action === "reset-employee-pin") {
+        const pin = body.pin;
+        if (typeof pin !== "string" || !/^\d{6}$/.test(pin)) return fail("PIN harus tepat 6 digit angka.");
+        const { data: account, error: getError } = await readAccount(admin, id);
+        if (getError) return fail("Could not load employee account", 500);
+        if (!account) return fail("Akun pegawai tidak ditemukan.", 404);
+        if (account.role !== "employee") return fail("Hanya akun pegawai yang dapat direset PIN-nya.", 400);
+        const { data: status, error: resetError } = await admin.rpc("radja_access_reset_employee_pin", {
+          p_id: id,
+          p_pin: pin,
+        });
+        if (resetError) return fail("Could not reset employee PIN", 500);
+        if (status === "duplicate") return fail(DUPLICATE_PIN_MESSAGE, 409);
+        if (status === "not_found") return fail("Akun pegawai tidak ditemukan.", 404);
+        if (status === "invalid") return fail("PIN harus tepat 6 digit angka.", 400);
+        if (status !== "updated") return fail("Could not reset employee PIN", 500);
+        try {
+          await ensureAuthUser(admin, account as Account, pin);
+        } catch {
+          return fail("PIN registry telah diperbarui, tetapi sinkronisasi Auth gagal. Jangan berikan PIN ini; pilih PIN baru lalu ulangi reset.", 500);
+        }
+        return response({ status: "updated", id });
+      }
       if (action === "approve-employee") {
         const { data: row, error: getError } = await readAccount(admin, id);
         if (getError || !row) return fail("Account not found", 404);

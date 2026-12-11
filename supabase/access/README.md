@@ -15,7 +15,9 @@ Route guard hanya menyaring navigasi di browser. RLS, trigger, RPC, dan pemeriks
 
 Jalankan `schema.sql` satu kali pada masing-masing project sebelum fungsi di-deploy. Skema membuat `app_access_accounts`, rate-limit, dan RPC autentikasi bcrypt. Tabel akun dan RPC lookup/registrasi hanya dapat dipakai `service_role`. RLS Payroll dan Inventory memvalidasi role serta status aktif terhadap registry tersebut.
 
-Setelah bootstrap akun, deploy `supabase/functions/radja-access/index.ts` dengan nama `radja-access` di kedua project. Gunakan `verify_jwt=false` karena endpoint login belum memiliki JWT; semua aksi Owner tetap memverifikasi Bearer token dan `app_metadata.role` di dalam fungsi. Deploy dari file lokal yang sama, tetapi biarkan environment secrets tetap berasal dari project tujuan.
+Untuk database yang sudah memakai skema ini, jalankan `migrations/20261211000000_reset_employee_pin.sql` satu kali pada masing-masing project sebelum mengaktifkan action reset PIN. Migrasi menambahkan RPC reset pegawai yang terkunci atomik terhadap RPC registrasi dan hanya dapat dipanggil `service_role`.
+
+Setelah bootstrap akun dan migrasi yang diperlukan, deploy `supabase/functions/radja-access/index.ts` dengan nama `radja-access` di kedua project. Gunakan `verify_jwt=false` karena endpoint login belum memiliki JWT; semua aksi Owner tetap memverifikasi Bearer token dan `app_metadata.role` di dalam fungsi. Deploy dari file lokal yang sama, tetapi biarkan environment secrets tetap berasal dari project tujuan.
 
 Terapkan `rls_payroll.sql` hanya ke Payroll setelah skema akun dan Edge Function tersedia. Terapkan `rls_inventory.sql` hanya ke Inventory. Kebijakan menghapus policy lama yang permisif, mengunci seluruh tabel, menambahkan actor/creator tepercaya, dan membatasi RPC yang dapat melewati RLS. Payroll input, pinjaman, pembayaran, dan tambahan dibatasi ke `auth.uid()` pemilik baris; baris lama tanpa pemilik hanya terlihat Owner. Owner tetap memakai RPC dashboard melalui wrapper yang memeriksa role.
 
@@ -32,6 +34,8 @@ Kolom Bagian pada formulir pendaftaran dimuat dari entri `payroll_master` bertip
 Portal mengirim pendaftaran lebih dulu ke Payroll. Payroll membuat UUID dan mengembalikannya; portal memakai UUID yang sama saat mendaftarkan akun Inventory. Pendaftaran menerima kelompok `cutting`, `primary`, `secondary`, atau `packing`, dan selalu membuat akun berstatus `pending`.
 
 Di Pengaturan Payroll, Owner dapat mengubah nama, bagian, dan kelompok form, lalu menyetujui akun. Fungsi menyinkronkan profil pegawai ke `payroll_master` dan mengaktifkan akun. Perubahan identitas, role, atau status tidak dapat dilakukan melalui endpoint edit biasa. Approval lokal dijalankan pada kedua project.
+
+Owner juga dapat menetapkan PIN baru tepat 6 digit untuk akun pegawai yang sudah ada. Action memeriksa keunikan di masing-masing project secara atomik terhadap registrasi dan reset lain, memperbarui hash bcrypt tanpa mengubah role/status/profil, lalu menyinkronkan password Auth project-local. PIN reset dikirim ke Payroll dan Inventory; jika hanya satu project mengonfirmasi berhasil, jangan berikan PIN kepada pegawai: pilih PIN baru lalu ulangi reset agar kedua sisi sinkron.
 
 ## PIN dan pembatasan percobaan
 

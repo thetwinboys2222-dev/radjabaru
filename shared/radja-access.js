@@ -290,6 +290,36 @@ export async function approveEmployee(id) {
   ]);
   return { payroll, inventory };
 }
+export async function resetEmployeePin(id, pin) {
+  if (!id) throw new Error('ID akun tidak valid.');
+  if (typeof pin !== 'string' || !/^\d{6}$/.test(pin))
+    throw new Error('PIN harus tepat 6 digit angka.');
+  const projects = ['payroll', 'inventory'];
+  const results = await Promise.allSettled(
+    projects.map((project) => ownerRequest({ action: 'reset-employee-pin', id, pin }, project)),
+  );
+  const successes = results.filter(
+    (result) => result.status === 'fulfilled' && result.value?.status === 'updated',
+  ).length;
+  if (successes === projects.length) return { status: 'updated', id };
+  if (successes > 0)
+    throw new Error(
+      'PIN hanya berhasil diperbarui pada satu project. Jangan berikan PIN kepada pegawai karena akun bisa tidak sinkron. Pilih PIN baru lalu ulangi reset.',
+    );
+
+  const messages = results
+    .map((result, index) => {
+      const message =
+        result.status === 'rejected'
+          ? result.reason?.message
+          : result.value?.message || result.value?.error || result.value?.status;
+      return message
+        ? `${projects[index] === 'payroll' ? 'Payroll' : 'Inventory'}: ${message}`
+        : null;
+    })
+    .filter(Boolean);
+  throw new Error(messages.join(' ') || 'Reset PIN gagal pada kedua project.');
+}
 export async function logoutRadja() {
   localStorage.removeItem(PROFILE_KEY);
   sessionStorage.removeItem('radja_login_complete');
