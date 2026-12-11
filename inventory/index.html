@@ -2099,17 +2099,16 @@ color:#64b5f6!important;}@media (max-width:360px){
   #bottom-navbar.rp-navbar-hidden{pointer-events:none!important}
   /* Tombol hamburger/X harus selalu berada di atas navbar agar dapat menutupnya. */
   #rp-nav-toggle{z-index:160!important;pointer-events:auto!important}
-  /* Empat shortcut utama dibuat satu baris: Pesanan, Transaksi, Riwayat, Input Stok. */
+  /* Empat shortcut utama dibuat satu kolom: Pesanan, Transaksi, Riwayat, Input Stok. */
   #tab-stok .rp-stock-fab,
   #rp-back-toggle{
     width:58px!important;height:58px!important;box-sizing:border-box!important;
-    bottom:92px!important;z-index:105!important;
+    right:18px!important;z-index:105!important;
   }
-  #tab-stok .rp-stock-fab{right:auto!important}
-  #tab-stok .rp-stock-fab-pesanan{right:calc(18px + 204px)!important}
-  #tab-stok .rp-stock-fab-transaksi{right:calc(18px + 136px)!important}
-  #rp-back-toggle{right:calc(18px + 68px)!important}
-  #tab-stok .rp-stock-fab:not(.rp-stock-fab-transaksi):not(.rp-stock-fab-pesanan){right:18px!important}
+  #tab-stok .rp-stock-fab-pesanan{bottom:296px!important}
+  #tab-stok .rp-stock-fab-transaksi{bottom:228px!important}
+  #rp-back-toggle{bottom:160px!important}
+  #tab-stok .rp-stock-fab:not(.rp-stock-fab-transaksi):not(.rp-stock-fab-pesanan){bottom:92px!important}
   #rp-back-toggle.rp-back-is-riwayat{
     background:linear-gradient(145deg,#45d58b,#179c60)!important;
     border-color:rgba(74,222,128,.75)!important;
