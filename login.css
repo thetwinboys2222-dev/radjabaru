@@ -863,6 +863,14 @@ button:disabled { opacity: .64; cursor: wait; }
 
 
 /* Hide helper copy on mobile/tablet viewports, including phones in desktop-site mode. */
-@media (max-width: 760px), (hover: none) and (pointer: coarse) {
-  .intro-copy, .form-subtitle { display: none !important; }
+@media screen and (max-width: 760px), screen and (hover: none) and (pointer: coarse) {
+  #hero-description,
+  .intro-copy,
+  .form-subtitle {
+    display: none !important;
+    visibility: hidden !important;
+    max-height: 0 !important;
+    margin: 0 !important;
+    overflow: hidden !important;
+  }
 }
