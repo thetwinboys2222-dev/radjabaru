@@ -396,6 +396,20 @@ h1 span {
   box-shadow: 0 0 0 4px rgba(77,131,221,.12);
   transform: scale(1.1);
 }
+.pin-checking {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  color: var(--navy-2);
+}
+.pin-display.is-checking .pin-slot { opacity: 0; }
+.pin-display.is-checking .pin-checking { display: inline-flex; }
+.pin-checking .loading-orbit { width: 22px; height: 22px; flex-basis: 22px; }
+.pin-checking .checking-copy { text-align: left; }
 .pin-entry { position: relative; }
 #login-password {
   position: absolute;
