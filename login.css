@@ -440,6 +440,33 @@ h1 span {
   font-weight: 900;
 }
 .pin-error-copy { font-size: .76rem; line-height: 1.2; }
+.pin-lockout {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: var(--navy-2);
+  text-align: left;
+}
+.pin-lockout[hidden] { display: none !important; }
+.pin-display.is-lockout .pin-slot { opacity: 0; }
+.pin-display.is-lockout .pin-lockout:not([hidden]) { display: inline-flex; }
+.lockout-count {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  flex: 0 0 34px;
+  place-items: center;
+  border: 2px solid #df4450;
+  border-radius: 50%;
+  color: #b4232f;
+  font-size: .9rem;
+  line-height: 1;
+}
+.lockout-copy { max-width: 116px; color: #718198; font-size: .68rem; line-height: 1.2; }
 .pin-entry { position: relative; }
 #login-password {
   position: absolute;
