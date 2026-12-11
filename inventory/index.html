@@ -2157,6 +2157,35 @@ color:#64b5f6!important;}@media (max-width:360px){
     position:absolute!important;top:-4px!important;right:-4px!important;min-width:18px!important;height:18px!important;
     padding:0 4px!important;z-index:2!important;
   }
+  /* Animasi pembukaan: shortcut muncul seperti orbit kecil lalu memantul.
+     Hanya transform/opacity yang dianimasikan agar tetap ringan di Android. */
+  @keyframes rpShortcutPopOrbit{
+    0%{opacity:0;transform:translateX(18px) scale(.42) rotate(-22deg)}
+    62%{opacity:1;transform:translateX(-3px) scale(1.08) rotate(4deg)}
+    82%{transform:translateX(1px) scale(.96) rotate(-1deg)}
+    100%{opacity:1;transform:translateX(0) scale(1) rotate(0)}
+  }
+  @keyframes rpHamburgerFlip{
+    0%{opacity:.35;transform:rotate(-32deg) scale(.72)}
+    70%{opacity:1;transform:rotate(8deg) scale(1.08)}
+    100%{opacity:1;transform:rotate(0) scale(1)}
+  }
+  #rp-nav-toggle.is-open i{animation:rpHamburgerFlip .34s cubic-bezier(.34,1.56,.64,1) both}
+  #tab-stok .rp-stock-fab:not(.rp-back-hidden),
+  #rp-back-toggle:not(.rp-back-hidden),
+  .rp-menu-shortcut:not(.rp-back-hidden){animation:rpShortcutPopOrbit .46s cubic-bezier(.34,1.56,.64,1) both}
+  #tab-stok .rp-stock-fab-pesanan:not(.rp-back-hidden){animation-delay:.02s}
+  #tab-stok .rp-stock-fab-transaksi:not(.rp-back-hidden){animation-delay:.08s}
+  #tab-stok .rp-stock-fab:not(.rp-stock-fab-transaksi):not(.rp-stock-fab-pesanan):not(.rp-back-hidden){animation-delay:.14s}
+  #rp-back-toggle:not(.rp-back-hidden){animation-delay:.20s}
+  #rp-fab-laba:not(.rp-back-hidden){animation-delay:.26s}
+  #rp-fab-master:not(.rp-back-hidden){animation-delay:.32s}
+  @media (prefers-reduced-motion:reduce){
+    #rp-nav-toggle.is-open i,
+    #tab-stok .rp-stock-fab:not(.rp-back-hidden),
+    #rp-back-toggle:not(.rp-back-hidden),
+    .rp-menu-shortcut:not(.rp-back-hidden){animation:none!important}
+  }
   /* Empat shortcut utama sejajar dengan hamburger dalam satu kolom kanan. */
   #tab-stok .rp-stock-fab,
   #rp-back-toggle{
