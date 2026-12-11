@@ -6963,6 +6963,12 @@ function updateSSK(tab, rowId) {
         const tabs = ['stok','input','transaksi','riwayat-input','riwayat-beban','riwayat-retur','riwayat','laba','master'];
         const enteringStok = tabName === 'stok' && _activeTab !== 'stok';
 
+        // Sembunyikan tombol Home lama sebelum menutup navbar atau mengganti tab,
+        // agar tidak muncul sesaat di atas tombol Home hamburger yang baru.
+        if (tabName !== 'stok') {
+            document.getElementById('rp-back-toggle')?.classList.add('rp-back-hidden');
+        }
+
         // Tutup floating navbar otomatis setiap kali tab berpindah
         if (typeof window._closeFloatingNav === 'function') window._closeFloatingNav();
 
