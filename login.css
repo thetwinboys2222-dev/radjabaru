@@ -406,8 +406,9 @@ h1 span {
   gap: 10px;
   color: var(--navy-2);
 }
+.pin-checking[hidden] { display: none !important; }
 .pin-display.is-checking .pin-slot { opacity: 0; }
-.pin-display.is-checking .pin-checking { display: inline-flex; }
+.pin-display.is-checking .pin-checking:not([hidden]) { display: inline-flex; }
 .pin-checking .loading-orbit { width: 22px; height: 22px; flex-basis: 22px; }
 .pin-checking .checking-copy { text-align: left; }
 .pin-entry { position: relative; }

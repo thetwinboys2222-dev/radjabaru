@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="preload" as="style" onload="this.onload=null;this.rel='stylesheet'">
-  <link rel="stylesheet" href="./login.css?v=20">
+  <link rel="stylesheet" href="./login.css?v=21">
   <link rel="stylesheet" href="./login-mobile.css?v=9">
 </head>
 <body>
@@ -43,7 +43,7 @@
           <div class="pin-entry">
             <div class="pin-display" id="pin-display" aria-hidden="true">
               <span class="pin-slot"></span><span class="pin-slot"></span><span class="pin-slot"></span><span class="pin-slot"></span><span class="pin-slot"></span><span class="pin-slot"></span>
-              <span class="pin-checking" aria-live="polite"><span class="loading-orbit" aria-hidden="true"></span><span class="checking-copy"><strong>Memeriksa PIN</strong><small>Mencocokkan akses Anda…</small></span></span>
+              <span class="pin-checking" aria-live="polite" hidden><span class="loading-orbit" aria-hidden="true"></span><span class="checking-copy"><strong>Memeriksa PIN</strong><small>Mencocokkan akses Anda…</small></span></span>
             </div>
             <input id="login-password" name="password" type="tel" inputmode="numeric" pattern="[0-9]{6}" autocomplete="one-time-code" enterkeyhint="done" minlength="6" maxlength="6" aria-label="PIN akses 6 digit" required>
           </div>
@@ -79,7 +79,7 @@
     import { loginRadja, listEmployeeSections, registerEmployee, radjaHomeForRole, RADJA_BASE_PATH } from './shared/radja-access.js';
     sessionStorage.removeItem('radja_login_complete');
     const notice = document.querySelector('#notice'), loginForm = document.querySelector('#login-form'), registerForm = document.querySelector('#register-form'), keypad = document.querySelector('.keypad');
-    const pinInput = document.querySelector('#login-password'), pinSlots = [...document.querySelectorAll('.pin-slot')], pinHelper = document.querySelector('#pin-helper'), pinDisplay = document.querySelector('#pin-display');
+    const pinInput = document.querySelector('#login-password'), pinSlots = [...document.querySelectorAll('.pin-slot')], pinHelper = document.querySelector('#pin-helper'), pinDisplay = document.querySelector('#pin-display'), pinChecking = document.querySelector('.pin-checking');
     const bagianSelect = document.querySelector('#bagian'), bagianStatus = document.querySelector('#bagian-status'), registerPassword = document.querySelector('#register-password'), registerButton = registerForm.querySelector('button[type="submit"]');
     const loginPanel = document.querySelector('#login-panel'), registerPanel = document.querySelector('#register-panel'), formSurface = document.querySelector('.form-surface'), loginHeading = document.querySelector('#login-heading'), heroDescription = document.querySelector('#hero-description');
     const modeSwitchButton = document.querySelector('#mode-switch-button'), modeSwitchPrompt = document.querySelector('#mode-switch-prompt');
@@ -87,9 +87,9 @@
     const showMessage = (text, kind) => { notice.textContent = text; notice.dataset.kind = kind; };
     function highlightInvalid(field, visualField=field) { field.setAttribute('aria-invalid','true'); visualField.classList.remove('is-invalid'); void visualField.offsetWidth; visualField.classList.add('is-invalid'); }
     function clearValidationFeedback() { pinInput.removeAttribute('aria-invalid'); registerPassword.removeAttribute('aria-invalid'); pinDisplay.classList.remove('is-invalid'); registerPassword.classList.remove('is-invalid'); if(notice.dataset.kind==='error'){notice.removeAttribute('data-kind');notice.textContent='';} }
-    const showChecking = () => { pinDisplay.classList.add('is-checking'); notice.removeAttribute('data-kind'); notice.textContent=''; };
+    const showChecking = () => { pinDisplay.classList.add('is-checking'); pinChecking.hidden=false; notice.removeAttribute('data-kind'); notice.textContent=''; };
     const setBusy = (form, busy, label) => { const button=form.querySelector('button[type="submit"]'); if(!button)return; button.disabled=busy; if(busy){button.dataset.label=button.textContent;button.textContent=label;} else if(button.dataset.label){button.textContent=button.dataset.label;delete button.dataset.label;} };
-    const setLoginBusy = busy => { loginInFlight=busy; loginForm.setAttribute('aria-busy',String(busy)); pinInput.readOnly=busy; pinDisplay.classList.toggle('is-checking',busy); keypad.querySelectorAll('button').forEach(button=>{button.disabled=busy;}); };
+    const setLoginBusy = busy => { loginInFlight=busy; loginForm.setAttribute('aria-busy',String(busy)); pinInput.readOnly=busy; pinDisplay.classList.toggle('is-checking',busy); pinChecking.hidden=!busy; keypad.querySelectorAll('button').forEach(button=>{button.disabled=busy;}); };
     function renderPin() { const value=pinInput.value; pinSlots.forEach((slot,index)=>{slot.textContent=value[index]?'•':'';slot.classList.toggle('filled',index<value.length);slot.classList.toggle('active',index===value.length&&value.length<6)}); pinHelper.textContent=value.length===6?'PIN siap digunakan':`${value.length}/6 angka`; }
     function closeNativeKeyboard() { pinInput.blur(); if(document.activeElement instanceof HTMLElement) document.activeElement.blur(); }
     function maybeSubmitLogin() { if(!loginInFlight && /^\d{6}$/.test(pinInput.value)) loginForm.requestSubmit(); }
