@@ -3669,6 +3669,7 @@ END $$;</textarea>
             const showHome = open || !onMainMenu;
             toggle.setAttribute('aria-label', showHome ? 'Kembali ke Menu Utama' : 'Buka menu navigasi');
             toggle.innerHTML = showHome ? '<i class="fa-solid fa-house"></i>' : '<i class="fa-solid fa-bars"></i>';
+            if (mainMenuButton) mainMenuButton.classList.toggle('rp-main-menu-button-hidden', open || !onMainMenu);
         };
         window._updateFloatingNavToggle = updateToggleVisual;
         const setOpen = (value) => {
@@ -3684,7 +3685,6 @@ END $$;</textarea>
             }
             toggle.classList.toggle('is-open', open);
             toggle.setAttribute('aria-expanded', String(open));
-            if (mainMenuButton) mainMenuButton.classList.toggle('rp-main-menu-button-hidden', open);
             const navOrderBadge = document.getElementById('rp-nav-pesanan-badge');
             if (navOrderBadge) {
                 navOrderBadge.classList.toggle('hidden', open || !navOrderBadge.dataset.count || navOrderBadge.dataset.count === '0');
