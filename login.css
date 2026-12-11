@@ -208,7 +208,7 @@ h1 {
 }
 h1 span {
   display: block;
-  color: #9bbbe7;
+  color: var(--accent);
 }
 
 .intro-copy {
