@@ -7,7 +7,7 @@
   --ink: #17243a;
   --muted: #77859a;
   --line: #e1e8f0;
-  --accent: #ffb21a;
+  --accent: #ffb11a;
   --accent-orange: #ff7300;
   --blue: #4d83dd;
   --surface: #fbfcfe;
@@ -134,7 +134,7 @@ body::after {
   content: '';
   border-radius: 50%;
   background: var(--accent);
-  box-shadow: 0 0 0 7px rgba(255,178,26,.09), 0 0 28px rgba(255,115,0,.48);
+  box-shadow: 0 0 0 7px rgba(255,177,26,.09), 0 0 28px rgba(255,115,0,.48);
 }
 
 .intro {
@@ -183,7 +183,7 @@ body::after {
   align-items: center;
   gap: 10px;
   margin: 0 0 18px;
-  color: #ffb21a;
+  color: #ffb11a;
   font-size: .7rem;
   font-weight: 800;
   letter-spacing: .19em;
@@ -248,7 +248,7 @@ h1 span {
   content: '';
   border-radius: 50%;
   background: var(--accent);
-  box-shadow: 0 0 10px rgba(255,178,26,.45);
+  box-shadow: 0 0 10px rgba(255,177,26,.45);
 }
 
 .yellow-orb {
@@ -258,10 +258,10 @@ h1 span {
   bottom: 8%;
   width: clamp(100px, 12vw, 154px);
   aspect-ratio: 1;
-  border: 1px solid rgba(255,178,26,.34);
+  border: 1px solid rgba(255,177,26,.34);
   border-radius: 50%;
-  background: radial-gradient(circle at 50% 50%, rgba(255,178,26,.16), rgba(255,115,0,.025) 58%, transparent 69%);
-  box-shadow: 0 0 0 13px rgba(255,178,26,.025), 0 0 0 34px rgba(255,115,0,.018);
+  background: radial-gradient(circle at 50% 50%, rgba(255,177,26,.16), rgba(255,115,0,.025) 58%, transparent 69%);
+  box-shadow: 0 0 0 13px rgba(255,177,26,.025), 0 0 0 34px rgba(255,115,0,.018);
 }
 
 .form-surface {
