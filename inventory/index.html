@@ -3572,6 +3572,13 @@ END $$;</textarea>
         const labaOwnerActionBar = document.getElementById('action-bar-laba-owner');
         if (!nav || !toggle) return;
         let open = false;
+        const updateToggleVisual = () => {
+            const onMainMenu = document.body.getAttribute('data-active-tab') === 'stok';
+            const showHome = open || !onMainMenu;
+            toggle.setAttribute('aria-label', showHome ? 'Kembali ke Menu Utama' : 'Buka menu navigasi');
+            toggle.innerHTML = showHome ? '<i class="fa-solid fa-house"></i>' : '<i class="fa-solid fa-bars"></i>';
+        };
+        window._updateFloatingNavToggle = updateToggleVisual;
         const setOpen = (value) => {
             open = value;
             nav.classList.toggle('rp-navbar-hidden', !open);
@@ -3585,8 +3592,7 @@ END $$;</textarea>
             }
             toggle.classList.toggle('is-open', open);
             toggle.setAttribute('aria-expanded', String(open));
-            toggle.setAttribute('aria-label', open ? 'Kembali ke Menu Utama' : 'Buka menu navigasi');
-            toggle.innerHTML = open ? '<i class="fa-solid fa-house"></i>' : '<i class="fa-solid fa-bars"></i>';
+            updateToggleVisual();
             // Tombol BACK otomatis hilang selama menu navbar terbuka.
             if (backBtn) backBtn.classList.toggle('rp-back-hidden', open);
             // Shortcut Pesanan/Transaksi/Input Stok ikut hilang saat menu dibuka.
@@ -3601,6 +3607,11 @@ END $$;</textarea>
         };
         toggle.addEventListener('click', () => {
             if (!open) {
+                if (document.body.getAttribute('data-active-tab') !== 'stok') {
+                    if (typeof _closeAnyBlockingOverlay === 'function' && _closeAnyBlockingOverlay()) return;
+                    if (typeof switchTab === 'function') switchTab('stok');
+                    return;
+                }
                 setOpen(true);
                 return;
             }
@@ -3653,13 +3664,18 @@ END $$;</textarea>
         const stokActive = document.body.getAttribute('data-active-tab') === 'stok';
         const detailOpen = !RPDom.byId('stok-detail-view')?.classList.contains('hidden');
         const isRiwayat = stokActive && !detailOpen;
+        const navOpen = document.getElementById('rp-nav-toggle')?.getAttribute('aria-expanded') === 'true';
         backBtn.classList.toggle('rp-back-is-riwayat', isRiwayat);
+        // Di luar Menu Utama, tombol Home lama disembunyikan karena hamburger
+        // sudah mengambil alih fungsi kembali ke Menu Utama.
+        backBtn.classList.toggle('rp-back-hidden', !isRiwayat || navOpen);
         // Ganti ikon sesuai mode
         const icon = backBtn.querySelector('i');
         if (icon) {
             icon.className = isRiwayat ? 'fa-solid fa-list-check' : 'fa-solid fa-house';
         }
         backBtn.setAttribute('aria-label', isRiwayat ? 'Riwayat Transaksi' : 'Kembali');
+        window._updateFloatingNavToggle?.();
     }
     window._updateBackBtnMode = _updateBackBtnMode;
 
