@@ -103,7 +103,7 @@ body::after {
   padding: clamp(38px, 5vw, 66px);
   overflow: hidden;
   border: 1px solid rgba(255,255,255,.11);
-  border-radius: 34px 74px 34px 74px;
+  border-radius: 34px 112px 34px 112px;
   background:
     radial-gradient(ellipse at 16% 6%, rgba(51, 103, 177, .18), transparent 42%),
     linear-gradient(137deg, rgba(14, 39, 75, .97), rgba(7, 24, 49, .985) 72%);
@@ -273,7 +273,7 @@ h1 span {
   padding: 30px 30px 22px;
   overflow: hidden;
   border: 1px solid rgba(255,255,255,.72);
-  border-radius: 27px 27px 27px 58px;
+  border-radius: 27px 27px 27px 82px;
   background: var(--surface);
   box-shadow: 0 28px 65px rgba(0,0,0,.28), 0 3px 10px rgba(6,20,43,.08), inset 0 1px 0 rgba(255,255,255,.96);
   transition: box-shadow .24s ease, transform .24s ease;
@@ -829,7 +829,7 @@ html.auth-ready .form-surface { opacity: 1; animation: none; }
     gap: 28px;
     margin: 0 auto;
     padding: 38px 34px 32px;
-    border-radius: 28px 58px 28px 58px;
+    border-radius: 28px 88px 28px 88px;
   }
   .intro { align-self: auto; padding: 0; }
   .brand { width: min(205px, 70%); margin-bottom: 38px; }
@@ -874,7 +874,7 @@ html.auth-ready .form-surface { opacity: 1; animation: none; }
   .module-list { gap: 7px; margin-top: 15px; }
   .module-chip { min-height: 31px; padding: 0 10px; font-size: .7rem; }
   .yellow-orb { right: 0; bottom: 0; width: 65px; }
-  .form-surface { width: 100%; max-width: 410px; padding: 18px 20px 15px; border-radius: 23px 23px 23px 46px; }
+  .form-surface { width: 100%; max-width: 410px; padding: 18px 20px 15px; border-radius: 23px 23px 23px 64px; }
   .card-topline { margin-bottom: 14px; }
   .form-title { font-size: 1.55rem; }
   .form-subtitle { margin: 6px 0 20px; font-size: .82rem; }
