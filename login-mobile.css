@@ -22,7 +22,7 @@
     padding: 34px 18px max(26px, env(safe-area-inset-bottom));
     overflow: hidden;
     border: 3px solid rgba(255, 255, 255, .58);
-    border-radius: 28px 88px 28px 88px;
+    border-radius: 28px 120px 28px 120px;
     background:
       radial-gradient(ellipse at 5% 0%, rgba(51, 103, 177, .22), transparent 40%),
       linear-gradient(145deg, #0c2345, #06142b 75%);
@@ -70,7 +70,7 @@
     width: 100%;
     max-width: 410px;
     padding: 22px 20px 20px;
-    border-radius: 23px 23px 23px 64px;
+    border-radius: 23px 23px 23px 90px;
   }
 
   .form-surface.register-mode {
@@ -82,7 +82,7 @@
     width: 100%;
     max-width: 410px;
     margin: 0;
-    border-radius: 23px 23px 23px 64px;
+    border-radius: 23px 23px 23px 90px;
   }
 
   .form-surface::before {
