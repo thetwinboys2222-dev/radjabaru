@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./login.css?v=23">
+  <link rel="stylesheet" href="./login.css?v=24">
   <link rel="stylesheet" href="./login-mobile.css?v=10">
 </head>
 <body>
@@ -106,7 +106,7 @@
     function addDigit(digit) { if(isLoginLocked())return; if(pinDisplay.classList.contains('is-error')) pinInput.value=''; if(pinInput.value.length<6){clearValidationFeedback();pinInput.value+=digit;renderPin();maybeSubmitLogin();} closeNativeKeyboard(); }
     function deleteDigit() { if(isLoginLocked())return; clearValidationFeedback();pinInput.value=pinInput.value.slice(0,-1);renderPin();closeNativeKeyboard(); }
     function handleKey(button) { button.dataset.key==='delete'?deleteDigit():addDigit(button.dataset.key); button.blur(); }
-    document.querySelectorAll('[data-key]').forEach(button=>{ button.addEventListener('pointerdown',event=>{event.preventDefault();button.dataset.pointerHandled='true';handleKey(button);}); button.addEventListener('click',()=>{if(button.dataset.pointerHandled==='true'){delete button.dataset.pointerHandled;return;}handleKey(button);}); });
+    document.querySelectorAll('[data-key]').forEach(button=>{ button.addEventListener('pointerdown',event=>{if(button.disabled)return;event.preventDefault();button.dataset.pointerHandled='true';handleKey(button);}); button.addEventListener('click',()=>{if(button.disabled)return;if(button.dataset.pointerHandled==='true'){delete button.dataset.pointerHandled;return;}handleKey(button);}); });
     pinInput.addEventListener('input',()=>{pinInput.value=pinInput.value.replace(/\D/g,'').slice(0,6);clearValidationFeedback();renderPin();maybeSubmitLogin();});
     pinInput.addEventListener('invalid',event=>{event.preventDefault();showLoginError('PIN harus terdiri dari tepat 6 digit angka.');highlightInvalid(pinInput,pinDisplay);});
     pinDisplay.addEventListener('click',()=>{if(!isLoginLocked())pinInput.focus();}); renderPin(); if(isLoginLocked())startLoginLockout(loginLockoutUntil);else if(loginLockoutUntil)clearLoginLockout();

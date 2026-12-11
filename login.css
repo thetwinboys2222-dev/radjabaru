@@ -452,7 +452,7 @@ h1 span {
   text-align: left;
 }
 .pin-lockout[hidden] { display: none !important; }
-.pin-display.is-lockout .pin-slot { opacity: 0; }
+.pin-display.is-lockout .pin-slot { display: none; }
 .pin-display.is-lockout .pin-lockout:not([hidden]) { display: inline-flex; }
 .lockout-count {
   display: grid;
@@ -467,6 +467,7 @@ h1 span {
   line-height: 1;
 }
 .lockout-copy { max-width: 116px; color: #718198; font-size: .68rem; line-height: 1.2; }
+.key:disabled { pointer-events: none; }
 .pin-entry { position: relative; }
 #login-password {
   position: absolute;
