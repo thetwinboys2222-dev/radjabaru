@@ -3,92 +3,17 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=overlays-content">
-  <meta name="theme-color" content="#071b36">
+  <meta name="theme-color" content="#06142B">
   <meta name="description" content="Masuk ke aplikasi operasional Radja Production">
   <link rel="manifest" href="./manifest.json">
   <title>Masuk · RadjaBaru</title>
-  <style>html,body{background:#071b36}</style>
+  <style>html,body{background:#06142B}</style>
   <link rel="icon" type="image/png" href="./pegawai/icon-192.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="preload" as="style" onload="this.onload=null;this.rel='stylesheet'">
-  <style>
-    :root{color-scheme:light;--navy:#071b36;--navy-2:#0d2d53;--purple:#8a2be2;--purple-dark:#5f13ac;--ink:#201c2b;--muted:#8e899b;--yellow:#ffb11a;--line:#e9e5ef}
-    *{box-sizing:border-box}
-    body{margin:0;min-width:320px;min-height:100vh;min-height:100dvh;overflow-x:hidden;overflow-y:auto;display:grid;place-items:center;color:var(--ink);font-family:'DM Sans',sans-serif;background:radial-gradient(circle at 14% 9%,rgba(117,25,210,.18),transparent 27%),radial-gradient(circle at 91% 86%,rgba(255,197,46,.12),transparent 22%),var(--navy)}
-    body::before,body::after{position:fixed;z-index:-1;content:'';border-radius:50%;pointer-events:none}
-    body::before{width:230px;height:230px;left:-116px;bottom:-78px;background:var(--yellow);box-shadow:0 0 0 22px rgba(255,197,46,.06)}
-    body::after{width:230px;height:230px;right:-112px;top:-112px;background:rgba(117,25,210,.18)}
-    .page-dots{position:fixed;z-index:-1;width:58px;height:82px;background-image:radial-gradient(rgba(255,255,255,.65) 2px,transparent 2.5px);background-size:16px 16px;opacity:.55}
-    .page-dots.top{top:22px;left:calc(50% - 455px)}
-    .page-dots.bottom{right:calc(50% - 455px);bottom:22px}
-    .auth-watermark{position:fixed;z-index:0;left:-48px;bottom:-68px;width:clamp(240px,28vw,360px);height:auto;opacity:.12;transform:rotate(-14deg);transform-origin:center;pointer-events:none;user-select:none}
-    .auth-shell{position:relative;z-index:1;width:min(100%,1010px);min-height:590px;margin:22px;padding:42px 50px 42px;display:grid;grid-template-columns:1fr 360px;gap:42px;align-items:center;border-radius:30px;background:linear-gradient(135deg,rgba(13,45,83,.98),rgba(7,27,54,.98));box-shadow:0 26px 80px rgba(0,0,0,.32);border:1px solid rgba(255,255,255,.1)}
-    .auth-shell::after{position:absolute;right:35%;top:-130px;width:300px;height:300px;content:'';border:1px solid rgba(255,255,255,.08);border-radius:50%;pointer-events:none}
-    .intro{position:relative;padding:12px 0 12px 10px;color:#fff}
-    .intro::before{position:absolute;content:'';width:205px;height:205px;left:-42px;top:-28px;border:1px solid rgba(255,255,255,.14);border-radius:50%}
-    .brand{position:relative;display:block;width:min(205px,72vw);height:48px}
-    .brand-logo{display:block;width:100%;height:auto;aspect-ratio:901 / 208;object-fit:contain}
-    .eyebrow{position:relative;margin:54px 0 8px;color:var(--yellow);font-size:.72rem;font-weight:800;letter-spacing:.2em;text-transform:uppercase}
-    h1{position:relative;max-width:460px;margin:0;color:#fff;font:700 clamp(2.55rem,5.5vw,4.35rem)/.96 'Space Grotesk',sans-serif;letter-spacing:-.075em}
-    .intro-copy{position:relative;max-width:350px;margin:17px 0 0;color:#b9c6d8;font-size:.93rem;line-height:1.55}
-    .yellow-orb{position:absolute;width:116px;height:116px;right:20px;bottom:8px;border-radius:50%;background:var(--yellow);box-shadow:0 10px 30px rgba(255,197,46,.12);opacity:.98}
-    .form-surface{position:relative;z-index:1;width:280px;min-width:0;justify-self:center;align-self:center;padding:29px 27px 56px;transform:translateY(-8px);border-radius:24px;background:rgba(255,255,255,.12);box-shadow:0 17px 40px rgba(0,0,0,.2);border:1px solid rgba(255,255,255,.42);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);transition:background-color .28s ease,border-color .28s ease}
-    .form-surface.register-mode{overflow-y:auto;padding-bottom:26px;background-color:rgba(255,255,255,.15);border-color:rgba(255,255,255,.56)}
-    .form-surface::after{position:absolute;right:8%;bottom:10px;left:8%;height:58px;z-index:0;border-radius:50%;content:'';pointer-events:none;opacity:.72;background:radial-gradient(ellipse at 18% 70%,rgba(138,43,226,.34),transparent 42%),radial-gradient(ellipse at 82% 55%,rgba(255,177,26,.25),transparent 38%),repeating-linear-gradient(135deg,transparent 0 10px,rgba(255,255,255,.035) 10px 11px);filter:blur(7px)}
-    .form-surface>#login-panel,.form-surface>#register-panel,.form-surface>#notice,.form-surface>.mode-switch{position:relative;z-index:1}
-    .form-title{margin:0 0 7px;font:700 1.5rem 'Space Grotesk',sans-serif;letter-spacing:-.04em}
-    .login-title{margin-bottom:18px;text-align:center;color:#fff;font-size:2rem;letter-spacing:.08em}
-    .form-subtitle{margin:0 0 20px;color:var(--muted);font-size:.82rem;line-height:1.45}
-    label{display:block;margin:0 0 12px;font-size:.78rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#766e83}
-    .pin-display{position:relative;display:flex;align-items:center;justify-content:space-between;gap:10px;max-width:252px;height:56px;margin:1px auto 10px;padding:0 7px}
-    .pin-display::before{position:absolute;z-index:0;top:50%;right:18px;left:18px;height:2px;content:'';background:linear-gradient(90deg,rgba(7,27,54,.18),rgba(7,27,54,.48),rgba(7,27,54,.18));transform:translateY(-50%)}
-    .pin-slot{position:relative;z-index:1;width:28px;height:28px;display:grid;place-items:center;border:2px solid #d9d1e3;border-radius:50%;background:rgba(255,255,255,.95);color:transparent;font-size:0;font-weight:800;transition:border-color .18s,box-shadow .18s,background .18s,transform .18s}
-    .pin-slot.filled{border-color:var(--navy);background:var(--navy);box-shadow:0 0 0 4px rgba(7,27,54,.13),0 4px 9px rgba(7,27,54,.2);transform:scale(1.06)}
-    .pin-slot.active{border-color:var(--navy);box-shadow:0 0 0 4px rgba(7,27,54,.12);transform:scale(1.15)}
-    .pin-entry{position:relative}
-    #login-password{position:absolute;z-index:2;inset:0;width:100%;height:100%;opacity:0;pointer-events:auto;cursor:text}
-    .pin-helper{display:none}
-    .keypad{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:28px auto 19px;max-width:318px}
-    .key{height:76px;border:1px solid #e5dfef;border-radius:15px;background:linear-gradient(180deg,#fff,#fcfaff);color:var(--navy);font:700 1.6rem 'DM Sans',sans-serif;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;box-shadow:0 3px 8px rgba(45,24,72,.04);transition:background .15s,color .1s,transform .1s,border-color .15s,box-shadow .15s}
-    .key:hover{border-color:rgba(7,27,54,.4);background:#f3f7fc;color:var(--navy)}
-    .key:active{transform:scale(.95);background:#f6edff}
-    .key:focus-visible{border-color:var(--purple);box-shadow:0 0 0 3px rgba(117,25,210,.12)}
-    .key.action{color:var(--muted);font-size:1.15rem}
-    button.primary{display:block;width:100%;min-height:46px;border:0;border-radius:13px;background:linear-gradient(110deg,var(--navy-2),var(--navy));color:#fff;font-weight:800;font-size:.92rem;cursor:pointer;box-shadow:0 10px 20px rgba(7,27,54,.24);transition:filter .18s,transform .18s}
-    button.primary:hover:not(:disabled){filter:brightness(1.08);transform:translateY(-1px)}
-    button:disabled{opacity:.65;cursor:wait}
-    .notice{display:none;margin:15px 0 0;padding:11px 12px;border-radius:11px;font-size:.82rem;line-height:1.45}
-    .notice[data-kind=success]{display:block;border:1px solid #68b891;color:#17613f;background:#eef9f3}
-    .notice[data-kind=error]{display:flex;align-items:center;gap:10px;border:1px solid rgba(239,68,68,.38);color:#7f1d1d;background:linear-gradient(120deg,#fff1f2,#fff7ed);box-shadow:0 8px 20px rgba(127,29,29,.09);animation:error-pop .24s cubic-bezier(.2,.8,.2,1)}.notice[data-kind=error]::before{content:"!";display:grid;place-items:center;flex:0 0 24px;width:24px;height:24px;border-radius:50%;color:#fff;background:linear-gradient(145deg,#fb7185,#dc2626);font-weight:900;font-size:.85rem;box-shadow:0 3px 8px rgba(220,38,38,.24)}.pin-display.is-invalid{animation:pin-shake .34s ease-in-out}.pin-display.is-invalid .pin-slot{border-color:#ef4444;box-shadow:0 0 0 3px rgba(239,68,68,.16)}#register-panel .custom-field.is-invalid{border-color:#ef4444!important;box-shadow:0 0 0 3px rgba(239,68,68,.2),0 7px 16px rgba(127,29,29,.12)!important;animation:pin-shake .34s ease-in-out}
-    .notice[data-kind=loading]{display:flex;align-items:center;gap:12px;border:1px solid rgba(7,27,54,.16);color:var(--navy);background:linear-gradient(135deg,#f4f8fc,#fff)}
-    .loading-orbit{width:24px;height:24px;flex:0 0 24px;border:3px solid #d7e1ec;border-top-color:var(--navy);border-right-color:var(--yellow);border-radius:50%;animation:spin .8s linear infinite}
-    .checking-copy{display:grid;gap:2px}.checking-copy strong{font-size:.82rem}.checking-copy small{color:#718198;font-size:.72rem}
-    @keyframes spin{to{transform:rotate(360deg)}}@keyframes pin-shake{0%,100%{translate:0 0}22%{translate:-5px 0}44%{translate:4px 0}66%{translate:-3px 0}84%{translate:2px 0}}@keyframes error-pop{from{opacity:0;translate:0 5px;scale:.985}to{opacity:1;translate:0 0;scale:1}}
-    .hidden{display:none!important}
-    .mode-switch{display:flex;justify-content:center;gap:5px;margin-top:22px;color:var(--muted);font-size:.95rem}
-    .mode-switch button{padding:0;border:0;background:transparent;color:var(--yellow);font:900 .95rem 'DM Sans',sans-serif;letter-spacing:.01em;text-shadow:0 0 8px rgba(255,177,26,.58),0 1px 3px rgba(0,0,0,.24);cursor:pointer;transition:color .18s,text-shadow .18s,transform .18s}
-    .mode-switch button:hover{text-decoration:underline;text-shadow:0 0 13px rgba(255,177,26,.8),0 1px 3px rgba(0,0,0,.24);transform:translateY(-1px)}
-    .register-panel{width:100%}.register-panel form{width:100%}.register-panel label{margin:10px 0 9px;padding-top:20px;color:#ded3ee}.register-panel label:first-child{margin-top:0;padding-top:0}.register-panel input,.register-panel select{display:block;width:100%;max-width:none;min-height:56px;margin:0 0 13px;padding:14px 16px;border:1px solid rgba(255,255,255,.34);border-radius:18px;outline:0;appearance:none;background:linear-gradient(135deg,rgba(255,255,255,.17),rgba(255,255,255,.07));color:#fff;font:600 .92rem 'DM Sans',sans-serif;letter-spacing:.01em;box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 8px 18px rgba(0,0,0,.12);transition:border-color .18s,box-shadow .18s,background .18s,transform .18s}.register-panel input::placeholder{color:rgba(255,255,255,.68);font-weight:500}.register-panel select{color:#fff;padding-right:42px;background-color:rgba(255,255,255,.1);background-image:linear-gradient(45deg,transparent 50%,#f1c7ff 50%),linear-gradient(135deg,#f1c7ff 50%,transparent 50%);background-position:calc(100% - 20px) 24px,calc(100% - 14px) 24px;background-size:6px 6px;background-repeat:no-repeat}.register-panel select option{background:var(--navy-2);color:#fff}.register-panel input:hover,.register-panel select:hover{border-color:rgba(255,255,255,.65);background-color:rgba(255,255,255,.2);transform:translateY(-1px)}.register-panel input:focus,.register-panel select:focus{border-color:#f1c7ff;background:rgba(255,255,255,.22);box-shadow:0 0 0 3px rgba(241,199,255,.18),0 8px 18px rgba(0,0,0,.14)}.hint{font-size:.76rem;line-height:1.45;margin:0 0 12px;color:#c5b8d5}.register-panel button.primary{margin-top:14px;min-height:50px}
-    :where(button):focus-visible{outline:3px solid rgba(117,25,210,.3);outline-offset:2px}
-    @media(max-width:820px){.auth-shell{grid-template-columns:1fr;gap:12px;width:min(100%,470px);padding:32px 28px 28px}.form-surface{width:min(100%,390px)}.intro{padding:0 0 8px}.eyebrow{margin-top:40px}.intro-copy{margin-top:14px}.yellow-orb{right:10px;bottom:12px;width:92px;height:92px}.page-dots.top{left:14px}.page-dots.bottom{right:14px}}
-    @media(max-width:520px){body{display:block;padding:0;min-height:100dvh;overflow-x:hidden;overflow-y:auto;overscroll-behavior-y:contain}.auth-shell{display:flex;width:100%;height:auto;min-height:100dvh;flex-direction:column;align-items:stretch;justify-content:flex-start;margin:0;padding:calc(48px + env(safe-area-inset-top)) clamp(10px,4vw,18px) max(16px,env(safe-area-inset-bottom));overflow:visible;border:0;border-radius:0;box-shadow:none;background:transparent}.auth-shell::after{display:none}.intro{flex:0 0 auto;padding:0 4px 5px}.brand{height:48px;font-size:1rem}.brand-mark{width:32px;height:32px}.eyebrow{margin-top:25px;font-size:.68rem}.intro-copy{font-size:.82rem;max-width:270px;margin-top:9px}.yellow-orb{width:72px;height:72px;right:2px;bottom:5px}.form-surface{flex:0 0 auto;width:min(100%,390px);margin:clamp(30px,5vh,48px) auto 0;padding:22px 21px 38px;transform:none;border-radius:22px}.form-title{font-size:1.3rem}.login-title{font-size:1.75rem;margin-bottom:15px}.form-subtitle{margin-bottom:13px}.pin-display{max-width:236px;height:56px;gap:8px}.pin-slot{width:26px;height:26px}.keypad{margin-top:22px;margin-bottom:13px;gap:clamp(6px,2vw,9px)}.key{height:clamp(64px,18vw,80px);font-size:clamp(1.25rem,6vw,1.65rem)}.register-panel input,.register-panel select{min-height:52px;padding:12px 15px}.mode-switch{margin-top:12px;font-size:.88rem}.mode-switch button{font-size:.88rem}.page-dots{opacity:.65}.page-dots.top{top:12px;left:8px}.page-dots.bottom{right:8px;bottom:8px}.auth-watermark{left:-64px;bottom:-90px;width:min(76vw,300px);opacity:.1}}
-    @media(max-width:520px) and (max-height:700px){.auth-shell{padding-top:calc(60px + env(safe-area-inset-top));padding-bottom:max(8px,env(safe-area-inset-bottom))}.intro{padding-bottom:2px}.brand-mark{width:29px;height:29px}.eyebrow{margin-top:16px}.intro-copy{margin-top:6px;font-size:.78rem}.yellow-orb{width:58px;height:58px}.form-surface{transform:none;margin-top:16px;padding:10px 17px 8px}.form-title{font-size:1.18rem}.login-title{font-size:1.55rem;margin-bottom:12px}.form-subtitle{margin-bottom:9px;font-size:.76rem}.pin-display{max-width:210px;height:54px}.pin-display::before{right:15px;left:15px}.pin-slot{width:20px;height:20px}.pin-helper{font-size:.7rem;min-height:15px}.keypad{margin-top:18px;margin-bottom:9px;gap:7px}.key{height:64px;font-size:1.35rem}.mode-switch{margin-top:4px;font-size:.88rem}.mode-switch button{font-size:.88rem}}
-    #register-panel .custom-field{display:block!important;width:100%!important;max-width:none!important;min-width:0!important;min-height:56px!important;height:56px!important;box-sizing:border-box!important;padding:12px 16px!important;border:2px solid rgba(241,199,255,.48)!important;border-radius:18px!important;background:linear-gradient(135deg,rgba(255,255,255,.22),rgba(255,255,255,.08))!important;color:#fff!important;font:600 1rem 'DM Sans',sans-serif!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.24),0 8px 18px rgba(0,0,0,.14)!important}
-    #register-panel .custom-field::placeholder{color:rgba(255,255,255,.72)!important}#register-panel select.custom-field{appearance:none!important;padding-right:48px!important;background-image:linear-gradient(45deg,transparent 50%,#f1c7ff 50%),linear-gradient(135deg,#f1c7ff 50%,transparent 50%)!important;background-position:calc(100% - 23px) 21px,calc(100% - 16px) 21px!important;background-size:7px 7px!important;background-repeat:no-repeat!important}
-    #register-panel .field-group{display:grid;gap:2px;margin-top:22px}#register-panel .field-group:first-child{margin-top:0}#register-panel .field-group label{display:block;margin:0;padding:0;line-height:1.2;color:#ded3ee}#register-panel .field-group .custom-field{margin:0}#register-panel .field-group .hint{margin:0}#register-panel button.primary{margin-top:28px;min-height:52px}
-    @media(max-width:520px){.form-surface.register-mode{padding-bottom:7px}#register-panel .field-group{gap:2px;margin-top:18px}#register-panel .field-group:first-child{margin-top:0}#register-panel button.primary{margin-top:24px}}
-    @media(max-width:520px) and (max-height:700px){.form-surface.register-mode{padding-bottom:0}#register-panel .custom-field{min-height:54px!important;height:54px!important}#register-panel .field-group{gap:1px;margin-top:14px}#register-panel .field-group:first-child{margin-top:0}#register-panel button.primary{margin-top:14px}.mode-switch{margin-top:2px}}
-    @keyframes login-screen-in{from{opacity:0;translate:0 8px}to{opacity:1;translate:0 0}}
-    @keyframes login-content-in{from{opacity:0;translate:0 12px}to{opacity:1;translate:0 0}}
-    @keyframes login-card-in{from{opacity:0;translate:0 18px;scale:.985}to{opacity:1;translate:0 0;scale:1}}
-    .auth-shell{animation:login-screen-in 520ms cubic-bezier(.16,1,.3,1) both}
-    .auth-shell .brand,.auth-shell .eyebrow,.auth-shell h1,.auth-shell .intro-copy{animation:login-content-in 460ms cubic-bezier(.16,1,.3,1) both}
-    .auth-shell .brand{animation-delay:50ms}.auth-shell .eyebrow{animation-delay:100ms}.auth-shell h1{animation-delay:150ms}.auth-shell .intro-copy{animation-delay:200ms}
-    .auth-shell .form-surface{animation:login-card-in 620ms cubic-bezier(.16,1,.3,1) 100ms both}
-    @media(prefers-reduced-motion:reduce){.auth-shell,.auth-shell .brand,.auth-shell .eyebrow,.auth-shell h1,.auth-shell .intro-copy,.auth-shell .form-surface,.notice[data-kind=error],.pin-display.is-invalid,#register-panel .custom-field.is-invalid{animation:none}.form-surface{transition:none}}
-  </style>
+  <link rel="stylesheet" href="./login.css">
 </head>
 <body>
   <span class="page-dots top" aria-hidden="true"></span><span class="page-dots bottom" aria-hidden="true"></span>
@@ -96,31 +21,46 @@
   <main class="auth-shell" aria-labelledby="login-heading">
     <section class="intro" aria-label="Pengenalan">
       <div class="brand"><img class="brand-logo" src="./payroll/LOGORD2.png" alt="Radja Production"></div>
-      <p class="eyebrow">Secure access</p>
-      <h1 id="login-heading">Masuk dengan PIN</h1>
-      <p id="hero-description" class="intro-copy">Gunakan PIN 6 digit untuk melanjutkan ke aplikasi operasional Anda.</p>
+      <p class="eyebrow">RUANG KERJA · RADJA PRODUCTION</p>
+      <h1 id="login-heading">Operasional <span>lebih terarah.</span></h1>
+      <p id="hero-description" class="intro-copy">Satu akses aman untuk mengelola produksi, persediaan, pesanan, dan payroll.</p>
+      <div class="module-list" aria-label="Modul aplikasi">
+        <span class="module-chip">Produksi</span>
+        <span class="module-chip">Persediaan</span>
+        <span class="module-chip">Pesanan</span>
+        <span class="module-chip">Payroll</span>
+      </div>
       <span class="yellow-orb" aria-hidden="true"></span>
     </section>
     <div class="form-surface">
+      <div class="card-topline" aria-hidden="true"><span>RADJA PRODUCTION</span><span>AKSES PRIBADI</span></div>
       <section id="login-panel" aria-label="Masuk">
-        <h2 class="form-title login-title">LOGIN</h2>
+        <h2 class="form-title login-title">Selamat datang</h2>
+        <p class="form-subtitle">Masukkan PIN pribadi untuk membuka aplikasi.</p>
         <form id="login-form">
+          <label class="pin-label" for="login-password"><span>PIN akses</span><span>6 DIGIT</span></label>
           <div class="pin-entry">
             <div class="pin-display" id="pin-display" aria-hidden="true">
               <span class="pin-slot"></span><span class="pin-slot"></span><span class="pin-slot"></span><span class="pin-slot"></span><span class="pin-slot"></span><span class="pin-slot"></span>
             </div>
             <input id="login-password" name="password" type="tel" inputmode="numeric" pattern="[0-9]{6}" autocomplete="one-time-code" enterkeyhint="done" minlength="6" maxlength="6" aria-label="PIN akses 6 digit" required>
           </div>
-          <p class="pin-helper" id="pin-helper" aria-hidden="true"></p>
+          <p class="pin-helper" id="pin-helper" role="status" aria-live="polite"></p>
           <div class="keypad" aria-label="Keypad angka">
             <button class="key" type="button" data-key="1">1</button><button class="key" type="button" data-key="2">2</button><button class="key" type="button" data-key="3">3</button>
             <button class="key" type="button" data-key="4">4</button><button class="key" type="button" data-key="5">5</button><button class="key" type="button" data-key="6">6</button>
             <button class="key" type="button" data-key="7">7</button><button class="key" type="button" data-key="8">8</button><button class="key" type="button" data-key="9">9</button>
             <span aria-hidden="true"></span><button class="key" type="button" data-key="0">0</button><button class="key action" type="button" data-key="delete" aria-label="Hapus angka terakhir">⌫</button>
           </div>
+          <p class="keypad-hint">PIN akan diperiksa otomatis setelah 6 angka dimasukkan.</p>
         </form>
       </section>
       <section id="register-panel" class="hidden" aria-label="Daftar karyawan">
+        <div class="register-heading">
+          <p class="register-kicker">Registrasi karyawan</p>
+          <h2>Mulai bergabung</h2>
+          <p>Lengkapi data berikut untuk mengirim pendaftaran.</p>
+        </div>
         <form id="register-form">
           <div class="field-group"><label for="name">Nama</label><input class="custom-field" id="name" name="name" autocomplete="name" placeholder="Nama lengkap" required></div>
           <div class="field-group"><label for="bagian">Bagian</label><select class="custom-field" id="bagian" name="bagian" required disabled><option value="" selected disabled>Memuat daftar Bagian…</option></select><p id="bagian-status" class="hint" role="status" aria-live="polite" hidden></p></div>
@@ -129,8 +69,9 @@
           <button class="primary" type="submit">Kirim pendaftaran</button>
         </form>
       </section>
+      <p class="login-trust">Jaga kerahasiaan PIN dan jangan bagikan kepada orang lain.</p>
       <div id="notice" class="notice" role="status" aria-live="polite"></div>
-      <div class="mode-switch" role="group" aria-label="Ganti metode akses"><span id="mode-switch-prompt">Belum punya akun?</span><button id="mode-switch-button" type="button" aria-controls="register-panel" data-target="register">Sign up</button></div>
+      <div class="mode-switch" role="group" aria-label="Ganti metode akses"><span id="mode-switch-prompt">Belum punya akun?</span><button id="mode-switch-button" type="button" aria-controls="register-panel" data-target="register">Daftar</button></div>
     </div>
   </main>
   <script type="module">
@@ -173,7 +114,7 @@
         animation.addEventListener('finish', () => animation.cancel(), { once: true });
       });
     }
-    function setLoginMode(login) { const loginCardHeight=login?0:formSurface.getBoundingClientRect().height; loginPanel.classList.toggle('hidden',!login); registerPanel.classList.toggle('hidden',login); formSurface.classList.toggle('register-mode',!login); formSurface.style.height=login?'':`${loginCardHeight}px`; if(!login) formSurface.scrollTop=0; loginHeading.textContent=login?'Masuk dengan PIN':'Daftar karyawan'; heroDescription.textContent=login?'Gunakan PIN 6 digit untuk melanjutkan ke aplikasi operasional Anda.':'Lengkapi data untuk membuat akun karyawan.'; modeSwitchPrompt.textContent=login?'Belum punya akun?':'Sudah punya akun?'; modeSwitchButton.textContent=login?'Sign up':'Sign in'; modeSwitchButton.dataset.target=login?'register':'login'; modeSwitchButton.setAttribute('aria-controls',login?'register-panel':'login-panel'); notice.removeAttribute('data-kind'); notice.textContent=''; animateModeChange(login?loginPanel:registerPanel); }
+    function setLoginMode(login) { const loginCardHeight=login?0:formSurface.getBoundingClientRect().height; loginPanel.classList.toggle('hidden',!login); registerPanel.classList.toggle('hidden',login); formSurface.classList.toggle('register-mode',!login); formSurface.style.height=login?'':`${loginCardHeight}px`; if(!login) formSurface.scrollTop=0; loginHeading.innerHTML=login?'Operasional <span>lebih terarah.</span>':'Daftar <span>karyawan.</span>'; heroDescription.textContent=login?'Satu akses aman untuk mengelola produksi, persediaan, pesanan, dan payroll.':'Lengkapi data berikut untuk mengirim pendaftaran.'; modeSwitchPrompt.textContent=login?'Belum punya akun?':'Sudah punya akun?'; modeSwitchButton.textContent=login?'Daftar':'Masuk'; modeSwitchButton.dataset.target=login?'register':'login'; modeSwitchButton.setAttribute('aria-controls',login?'register-panel':'login-panel'); notice.removeAttribute('data-kind'); notice.textContent=''; animateModeChange(login?loginPanel:registerPanel); }
     modeSwitchButton.addEventListener('click',()=>{const target=modeSwitchButton.dataset.target;setLoginMode(target==='login');if(target==='register'&&!bagianOptionsLoaded){bagianOptionsLoaded=true;loadBagianOptions();}});
     loginForm.addEventListener('submit',async event=>{ event.preventDefault(); if(loginInFlight)return; if(!/^\d{6}$/.test(pinInput.value)){showMessage('PIN harus terdiri dari tepat 6 digit angka.','error');highlightInvalid(pinInput,pinDisplay);pinInput.focus();return;} setLoginBusy(true); showChecking(); try { const profile=await loginRadja(pinInput.value); sessionStorage.setItem('radja_login_complete','1'); const next=new URLSearchParams(location.search).get('next'); const allowNext=next&&next.startsWith(RADJA_BASE_PATH)&&!next.startsWith('//')?next:null; location.replace(allowNext?new URL(allowNext,location.origin).href:radjaHomeForRole(profile.role)); } catch(error) { showMessage(error.message||'Tidak dapat masuk. Coba lagi.','error');highlightInvalid(pinInput,pinDisplay); } finally { setLoginBusy(false); } });
     registerForm.addEventListener('submit',async event=>{event.preventDefault();if(!/^\d{6}$/.test(registerPassword.value)){showMessage('PIN signup harus terdiri dari tepat 6 digit angka.','error');highlightInvalid(registerPassword);registerPassword.focus();return;}setBusy(registerForm,true,'Mengirim…');try{await registerEmployee(Object.fromEntries(new FormData(registerForm)));registerForm.reset();showMessage('Pendaftaran berhasil dikirim dan menunggu persetujuan Owner di Payroll Settings.','success');}catch(error){const detail=error.message||'Pendaftaran gagal. Coba lagi.';const duplicate=/PIN_ALREADY_EXISTS|PIN already exists|PIN.*sudah digunakan/i.test(detail);showMessage(duplicate?'PIN ini sudah digunakan akun lain. Silakan pilih PIN lain.':detail,'error');if(duplicate)highlightInvalid(registerPassword);}finally{setBusy(registerForm,false);}});
