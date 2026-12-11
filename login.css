@@ -739,6 +739,7 @@ button:disabled { opacity: .64; cursor: wait; }
   .auth-shell::before { right: -340px; bottom: -370px; }
   .auth-shell::after { top: 32px; right: 32px; }
   .intro::before { top: 16%; right: -25%; width: 215px; }
+  .intro-copy, .form-subtitle { display: none; }
   .brand { width: min(182px, 66%); margin-bottom: 31px; }
   .eyebrow { max-width: 90%; font-size: .59rem; letter-spacing: .15em; }
   h1 { max-width: 370px; font-size: clamp(2.4rem, 10vw, 3.15rem); }
