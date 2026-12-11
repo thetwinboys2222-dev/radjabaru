@@ -51,7 +51,7 @@
   <link rel="icon" type="image/png" sizes="192x192" href="./pegawai/icon-192.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@700;800&amp;family=DM+Sans:wght@400;500;600;700;800&amp;display=swap" rel="preload" as="style" onload="this.onload=null;this.rel='stylesheet'">
+  <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@700;800&family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="preload" as="style" onload="this.onload=null;this.rel='stylesheet'">
   <style>
     :root {
       color-scheme: dark;
@@ -445,43 +445,38 @@
           <a class="app-card payroll" href="./payroll/" aria-label="Buka Payroll">
             <span class="app-icon" aria-hidden="true"><svg viewBox="0 0 48 48"><rect x="10" y="5" width="28" height="38" rx="4"/><path d="M17 13h14M17 21h3m8 0h3m-14 7h3m5 0h3m-11 7h3m5 0h3"/></svg></span>
             <span class="card-divider" aria-hidden="true"></span>
-            <span class="card-copy"><h3>Payroll</h3><p>Master harga, rekap kerja, gaji, dan pengaturan admin.</p></span>
-            <span class="card-arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></span>
-          </a>
-          <a class="app-card pesanan" href="./Pesanan/" aria-label="Buka Pesanan">
-            <span class="app-icon" aria-hidden="true"><svg viewBox="0 0 48 48"><rect x="7" y="10" width="34" height="32" rx="4"/><path d="M15 5v10m18-10v10M7 20h34M15 27h5m8 0h5m-18 7h5m8 0h5"/></svg></span>
-            <span class="card-divider" aria-hidden="true"></span>
-            <span class="card-copy"><h3>Pesanan</h3><p>Kelola pesanan dan alur pemenuhan produk.</p></span>
+            <span class="card-copy"><h3>Payroll</h3><p>Penggajian, pinjaman, dan rekap absensi pegawai.</p></span>
             <span class="card-arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></span>
           </a>
           <a class="app-card pegawai" href="./pegawai/" aria-label="Buka Input Pegawai">
-            <span class="app-icon" aria-hidden="true"><svg viewBox="0 0 48 48"><circle cx="24" cy="16" r="8"/><path d="M8 41c1-8 7-13 16-13s15 5 16 13H8Z"/></svg></span>
+            <span class="app-icon" aria-hidden="true"><svg viewBox="0 0 48 48"><circle cx="24" cy="16" r="8"/><path d="M8 40c0-8.8 7.2-16 16-16s16 7.2 16 16"/></svg></span>
             <span class="card-divider" aria-hidden="true"></span>
-            <span class="card-copy"><h3>Input Pegawai</h3><p>Catat pekerjaan harian sesuai batch dan alur produksi.</p></span>
+            <span class="card-copy"><h3>Input Pegawai</h3><p>Data pegawai, bagian, dan akses sistem.</p></span>
+            <span class="card-arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></span>
+          </a>
+          <a class="app-card pesanan" href="./Pesanan/" aria-label="Buka Pesanan">
+            <span class="app-icon" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M8 12h32l-3 24H11L8 12Z"/><path d="M16 12V8a8 8 0 0 1 16 0v4"/></svg></span>
+            <span class="card-divider" aria-hidden="true"></span>
+            <span class="card-copy"><h3>Pesanan</h3><p>Order masuk, status, dan follow-up buyer.</p></span>
             <span class="card-arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></span>
           </a>
         </nav>
       </section>
-      <footer class="footer"><span>Radja Production · Workspace</span><span>Versi operasional 2026</span></footer>
+      <footer class="footer">
+        <span>Radja Production · Workspace</span>
+        <span>Akses terbatas</span>
+      </footer>
     </div>
   </main>
   <script>
-    if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then((registration) => {
-          registration.update().catch(() => {});
-        }).catch(console.warn);
-      });
-    }
-
-    let deferredInstall;
-    const installBtn = document.getElementById('installBtn');
-    window.addEventListener('beforeinstallprompt', (event) => {
-      event.preventDefault();
-      deferredInstall = event;
-      installBtn.style.display = 'inline-flex';
+    let deferredInstall = null;
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstall = e;
+      const installBtn = document.getElementById('installBtn');
+      if (installBtn) installBtn.style.display = 'inline-flex';
     });
-    installBtn.addEventListener('click', async () => {
+    document.getElementById('installBtn')?.addEventListener('click', async () => {
       if (!deferredInstall) return;
       deferredInstall.prompt();
       await deferredInstall.userChoice;
