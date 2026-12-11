@@ -5,7 +5,8 @@
 <script>
   (() => {
     try {
-      const returningFromInventory = new URLSearchParams(location.search).get('return') === 'inventory';
+      const returningFromInventory = new URLSearchParams(location.search).get('return') === 'inventory'
+        || sessionStorage.getItem('radja_return_to_dashboard') === '1';
       if (!returningFromInventory && (!localStorage.getItem('radja_access_profile') || sessionStorage.getItem('radja_login_complete') !== '1'))
         location.replace('./login.html');
     } catch {
@@ -16,8 +17,10 @@
 <script type="module">
   import { getRadjaProfile, logoutRadja, radjaUrls, dispatchRadjaHub } from './shared/radja-access.js';
   const loginComplete = sessionStorage.getItem('radja_login_complete') === '1';
-  const returningFromInventory = new URLSearchParams(location.search).get('return') === 'inventory';
+  const returningFromInventory = new URLSearchParams(location.search).get('return') === 'inventory'
+    || sessionStorage.getItem('radja_return_to_dashboard') === '1';
   sessionStorage.removeItem('radja_login_complete');
+  if (returningFromInventory) sessionStorage.removeItem('radja_return_to_dashboard');
   if (!returningFromInventory && (!getRadjaProfile() || !loginComplete))
     location.replace(radjaUrls().login);
   else {

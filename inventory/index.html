@@ -3587,8 +3587,14 @@ END $$;</textarea>
         </button>
         <script>
             document.getElementById('rp-main-menu-button')?.addEventListener('click', () => {
-                try { sessionStorage.setItem('radja_login_complete', '1'); } catch (error) {}
-                window.location.href = new URL('../index.html?return=inventory', window.location.href).href;
+                try {
+                    sessionStorage.setItem('radja_login_complete', '1');
+                    sessionStorage.setItem('radja_return_to_dashboard', '1');
+                } catch (error) {}
+                const dashboardPath = window.location.pathname.replace(/\/inventory(?:\/index\.html)?\/?$/, '/') + 'index.html';
+                const dashboardUrl = new URL(dashboardPath, window.location.origin);
+                dashboardUrl.searchParams.set('return', 'inventory');
+                window.location.href = dashboardUrl.href;
             });
         </script>
 
