@@ -757,23 +757,26 @@ button:disabled { opacity: .64; cursor: wait; }
   .module-list { gap: 7px; margin-top: 15px; }
   .module-chip { min-height: 31px; padding: 0 10px; font-size: .7rem; }
   .yellow-orb { right: 0; bottom: 0; width: 65px; }
-  .form-surface { width: 100%; max-width: 410px; padding: 24px 22px 20px; border-radius: 23px; }
-  .card-topline { margin-bottom: 21px; }
+  .form-surface { width: 100%; max-width: 410px; padding: 18px 20px 15px; border-radius: 23px; }
+  .card-topline { margin-bottom: 14px; }
   .form-title { font-size: 1.55rem; }
   .form-subtitle { margin: 6px 0 20px; font-size: .82rem; }
-  .pin-display { height: 54px; gap: clamp(12px, 4vw, 18px); }
+  .pin-display { height: 49px; gap: clamp(12px, 4vw, 18px); }
   .pin-slot { flex-basis: 23px; width: 23px; height: 23px; }
-  .keypad { gap: 8px; margin-top: 17px; }
-  .key { height: 54px; border-radius: 12px; font-size: 1.18rem; }
-  .login-trust { margin-top: 14px; font-size: .64rem; }
-  .mode-switch { margin-top: 15px; }
+  .keypad { gap: 6px; margin-top: 12px; margin-bottom: 9px; }
+  .key { height: 47px; border-radius: 11px; font-size: 1.12rem; }
+  .login-trust { margin-top: 10px; font-size: .64rem; }
+  .mode-switch { margin-top: 10px; }
 }
 
 @media (max-width: 360px) {
   .auth-shell { padding-right: 14px; padding-left: 14px; }
-  .form-surface { padding-right: 17px; padding-left: 17px; }
-  .pin-display { gap: 11px; }
+  .form-surface { padding: 16px 17px 13px; }
+  .card-topline { margin-bottom: 12px; }
+  .pin-display { height: 46px; gap: 11px; }
   .pin-slot { flex-basis: 21px; width: 21px; height: 21px; }
+  .keypad { gap: 5px; margin-top: 10px; margin-bottom: 7px; }
+  .key { height: 44px; }
 }
 
 @media (max-height: 760px) and (min-width: 761px) {
@@ -840,16 +843,23 @@ button:disabled { opacity: .64; cursor: wait; }
     .intro-copy { font-size: .83rem; }
     .module-list { margin-top: 15px; }
     .yellow-orb { width: 65px; height: 65px; }
-    .form-surface { width: 100%; max-width: 410px; padding: 24px 22px 20px; }
-    .pin-display { gap: 14px; }
+    .form-surface { width: 100%; max-width: 410px; padding: 18px 20px 15px; }
+    .card-topline { margin-bottom: 14px; }
+    .pin-display { height: 49px; gap: 14px; }
+    .keypad { gap: 6px; margin-top: 12px; margin-bottom: 9px; }
+    .key { height: 47px; }
   }
 
   @media (max-width: 360px) {
     .auth-shell { padding-right: 14px; padding-left: 14px; }
-    .form-surface { padding-right: 17px; padding-left: 17px; }
+    .form-surface { padding: 16px 17px 13px; }
+    .card-topline { margin-bottom: 12px; }
+    .pin-display { height: 46px; }
     .pin-display { gap: 11px; }
+    .pin-slot { flex-basis: 21px; width: 21px; height: 21px; }
+    .keypad { gap: 5px; margin-top: 10px; margin-bottom: 7px; }
+    .key { height: 44px; }
   }
-}
 
 
 /* Hide helper copy on mobile/tablet viewports, including phones in desktop-site mode. */
