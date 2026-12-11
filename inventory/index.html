@@ -2123,6 +2123,9 @@ color:#64b5f6!important;}@media (max-width:360px){
   #rp-back-toggle.rp-back-hidden{
     opacity:0!important;transform:scale(.8)!important;pointer-events:none!important;
   }
+  body:not([data-active-tab="stok"]) #rp-back-toggle{
+    opacity:0!important;transform:scale(.8)!important;pointer-events:none!important;
+  }
 </style>
 </head>
 <body class="w-full min-h-screen overflow-x-hidden bg-light">
@@ -3594,7 +3597,10 @@ END $$;</textarea>
             toggle.setAttribute('aria-expanded', String(open));
             updateToggleVisual();
             // Tombol BACK otomatis hilang selama menu navbar terbuka.
-            if (backBtn) backBtn.classList.toggle('rp-back-hidden', open);
+            if (backBtn) {
+                const onMainMenu = document.body.getAttribute('data-active-tab') === 'stok';
+                backBtn.classList.toggle('rp-back-hidden', open || !onMainMenu);
+            }
             // Shortcut Pesanan/Transaksi/Input Stok ikut hilang saat menu dibuka.
             shortcutFabs.forEach(fab => fab.classList.toggle('rp-back-hidden', open));
             // Tombol BATAL/TAGIHAN/SURAT JALAN (kalau sedang tampil di tab RIWAYAT
