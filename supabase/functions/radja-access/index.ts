@@ -32,7 +32,8 @@ const fail = (message: string, status = 400) => response({ error: message }, sta
 const text = (value: unknown, max = 160): string | null => typeof value === "string" && value.trim().length > 0 && value.trim().length <= max ? value.trim() : null;
 const optionalText = (value: unknown, max = 160): string | null | undefined => value === null || value === "" ? null : text(value, max) ?? undefined;
 const validPin = (pin: unknown): pin is string => typeof pin === "string" && pin.length >= 6 && pin.length <= MAX_PIN_LENGTH && new TextEncoder().encode(pin).length <= MAX_PIN_LENGTH && !/[\r\n\0]/.test(pin);
-const validRegistrationPin = (pin: unknown): pin is string => typeof pin === "string" && pin.length >= 8 && pin.length <= MAX_PIN_LENGTH && new TextEncoder().encode(pin).length <= MAX_PIN_LENGTH && !/[\r\n\0]/.test(pin);
+const DUPLICATE_PIN_MESSAGE = "PIN ini sudah digunakan oleh pengguna lain. Silakan pilih PIN lain.";
+const validRegistrationPin = (pin: unknown): pin is string => typeof pin === "string" && /^\d{6}$/.test(pin);
 
 async function sha256(value: string): Promise<string> {
   const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value));
@@ -176,17 +177,18 @@ Deno.serve(async (req) => {
       let bagian = text(body.bagian, 120);
       const kelompok = text(body.kelompok_form, 120);
       const pin = body.password;
-      if (!UUID_RE.test(id) || !name || !bagian || !kelompok || !validRegistrationPin(pin)) return fail("Invalid registration fields; employee PIN must be at least 8 characters");
+      if (!UUID_RE.test(id) || !name || !bagian || !kelompok || !validRegistrationPin(pin)) return fail("PIN pegawai harus terdiri dari tepat 6 digit angka.");
       if (!await rateLimit(admin, "register", req.headers.get("x-forwarded-for") ?? "unknown")) return fail("Too many registration attempts. Try again later.", 429);
       const authEmail = `${id}@access.radja.invalid`;
       const { data: samePinRows, error: pinError } = await admin.rpc("radja_access_account_by_pin", { p_pin: pin });
-      if (pinError) return fail("Registration unavailable", 500);
-      const samePin = Array.isArray(samePinRows) ? samePinRows[0] : null;
-      if (samePin) {
-        if (samePin.role === "employee" && samePin.name === name && samePin.bagian === bagian && samePin.kelompok_form === kelompok && samePin.status === "pending") {
+      if (pinError) return fail("Pendaftaran belum bisa diperiksa. Coba lagi nanti.", 500);
+      const matches = Array.isArray(samePinRows) ? samePinRows : [];
+      const samePin = matches[0] ?? null;
+      if (matches.length) {
+        if (matches.length === 1 && samePin.role === "employee" && samePin.name === name && samePin.bagian === bagian && samePin.kelompok_form === kelompok && samePin.status === "pending") {
           return response({ ok: true, project, account_id: samePin.id, status: samePin.status, message: "Registration is awaiting approval." }, 202);
         }
-        return fail("PIN already exists", 409);
+        return fail(DUPLICATE_PIN_MESSAGE, 409);
       }
       if (project === "payroll") {
         let sections: string[];
@@ -209,7 +211,11 @@ Deno.serve(async (req) => {
         p_auth_email: authEmail,
         p_pin: pin,
       });
-      if (error || !Array.isArray(registered) || !registered[0]) return fail("PIN or registration ID already exists", 409);
+      if (error || !Array.isArray(registered) || !registered[0]) {
+        const dbMessage = `${error?.message ?? ""} ${error?.details ?? ""}`;
+        if (dbMessage.includes("PIN_ALREADY_EXISTS")) return fail(DUPLICATE_PIN_MESSAGE, 409);
+        return fail("PIN atau ID pendaftaran sudah terdaftar.", 409);
+      }
       const status = registered[0].status;
       return response({ ok: true, project, account_id: registered[0].id, status, message: status === "pending" ? "Registration is awaiting approval." : "Registration already exists." }, status === "pending" ? 202 : 200);
     }

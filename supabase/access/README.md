@@ -23,7 +23,7 @@ Terapkan `rls_payroll.sql` hanya ke Payroll setelah skema akun dan Edge Function
 
 Owner belum dibuat otomatis oleh migrasi. Buat satu UUID acak di lingkungan tepercaya. Masukkan akun Owner sebagai `role='owner'`, `status='active'`, `employee_id=NULL`, dan `auth_email='<uuid>@access.radja.invalid'` ke kedua project memakai UUID yang sama. Buat hash bcrypt secara terpisah di database dengan `extensions.crypt(PIN, extensions.gen_salt('bf', 12))`; jangan menyimpan PIN mentah atau hash PIN di file frontend, migrasi, log, atau commit. Login pertama membuat user Auth lokal untuk tiap project.
 
-Buat tepat satu akun Buyer aktif di Inventory dengan UUID baru dan email sintetis yang sama polanya. Jangan membuat akun Buyer di Payroll. PIN Owner dan Buyer mengikuti nilai yang dipilih pemilik sistem. PIN pegawai minimal 8 karakter dan maksimum 72 byte karena batas bcrypt. PIN pegawai harus unik pada masing-masing project.
+Buat tepat satu akun Buyer aktif di Inventory dengan UUID baru dan email sintetis yang sama polanya. Jangan membuat akun Buyer di Payroll. PIN Owner dan Buyer mengikuti nilai yang dipilih pemilik sistem. PIN pegawai harus tepat 6 digit angka dan unik pada masing-masing project.
 
 ## Pendaftaran dan persetujuan pegawai
 

@@ -89,8 +89,7 @@ begin
      or p_bagian is null or char_length(trim(p_bagian)) not between 1 and 120
      or p_kelompok_form is null or p_kelompok_form not in ('cutting','primary','secondary','packing')
      or p_auth_email <> p_id::text || '@access.radja.invalid'
-     or p_pin is null or char_length(p_pin) < 8 or char_length(p_pin) > 72 or octet_length(p_pin) > 72
-     or p_pin ~ E'[\\r\\n]' then
+     or p_pin is null or p_pin !~ '^[0-9]{6}$' then
     raise exception 'INVALID_REGISTRATION_FIELDS';
   end if;
 
