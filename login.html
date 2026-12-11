@@ -12,9 +12,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="preload" as="style" onload="this.onload=null;this.rel='stylesheet'">
-  <link rel="stylesheet" href="./login.css?v=21">
-  <link rel="stylesheet" href="./login-mobile.css?v=9">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./login.css?v=22">
+  <link rel="stylesheet" href="./login-mobile.css?v=10">
 </head>
 <body>
   <span class="page-dots top" aria-hidden="true"></span><span class="page-dots bottom" aria-hidden="true"></span>
@@ -119,6 +119,18 @@
     modeSwitchButton.addEventListener('click',()=>{const target=modeSwitchButton.dataset.target;setLoginMode(target==='login');if(target==='register'&&!bagianOptionsLoaded){bagianOptionsLoaded=true;loadBagianOptions();}});
     loginForm.addEventListener('submit',async event=>{ event.preventDefault(); if(loginInFlight)return; if(!/^\d{6}$/.test(pinInput.value)){showMessage('PIN harus terdiri dari tepat 6 digit angka.','error');highlightInvalid(pinInput,pinDisplay);pinInput.focus();return;} setLoginBusy(true); showChecking(); try { const profile=await loginRadja(pinInput.value); sessionStorage.setItem('radja_login_complete','1'); const next=new URLSearchParams(location.search).get('next'); const allowNext=next&&next.startsWith(RADJA_BASE_PATH)&&!next.startsWith('//')?next:null; location.replace(allowNext?new URL(allowNext,location.origin).href:radjaHomeForRole(profile.role)); } catch(error) { showMessage(error.message||'Tidak dapat masuk. Coba lagi.','error');highlightInvalid(pinInput,pinDisplay); } finally { setLoginBusy(false); } });
     registerForm.addEventListener('submit',async event=>{event.preventDefault();if(!/^\d{6}$/.test(registerPassword.value)){showMessage('PIN signup harus terdiri dari tepat 6 digit angka.','error');highlightInvalid(registerPassword);registerPassword.focus();return;}setBusy(registerForm,true,'Mengirim…');try{await registerEmployee(Object.fromEntries(new FormData(registerForm)));registerForm.reset();showMessage('Pendaftaran berhasil dikirim dan menunggu persetujuan Owner di Payroll Settings.','success');}catch(error){const detail=error.message||'Pendaftaran gagal. Coba lagi.';const duplicate=/PIN_ALREADY_EXISTS|PIN already exists|PIN.*sudah digunakan/i.test(detail);showMessage(duplicate?'PIN ini sudah digunakan akun lain. Silakan pilih PIN lain.':detail,'error');if(duplicate)highlightInvalid(registerPassword);}finally{setBusy(registerForm,false);}});
+  </script>
+  <script>
+    (() => {
+      const markReady = () => window.requestAnimationFrame(() => document.documentElement.classList.add('auth-ready'));
+      const timeout = window.setTimeout(markReady, 450);
+      if (document.fonts?.ready) {
+        document.fonts.ready.then(() => { window.clearTimeout(timeout); markReady(); }, markReady);
+      } else {
+        window.clearTimeout(timeout);
+        markReady();
+      }
+    })();
   </script>
   <script>
     if ('serviceWorker' in navigator) {
