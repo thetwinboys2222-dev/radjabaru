@@ -2097,6 +2097,8 @@ color:#64b5f6!important;}@media (max-width:360px){
   /* Navigasi bawah harus berada di atas konten ketika menu dibuka. */
   #bottom-navbar{z-index:120!important}
   #bottom-navbar.rp-navbar-hidden{pointer-events:none!important}
+  /* Tombol hamburger/X harus selalu berada di atas navbar agar dapat menutupnya. */
+  #rp-nav-toggle{z-index:160!important;pointer-events:auto!important}
 </style>
 </head>
 <body class="w-full min-h-screen overflow-x-hidden bg-light">
