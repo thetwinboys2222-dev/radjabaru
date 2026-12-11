@@ -33,8 +33,8 @@
     h1{position:relative;max-width:460px;margin:0;color:#fff;font:700 clamp(2.55rem,5.5vw,4.35rem)/.96 'Space Grotesk',sans-serif;letter-spacing:-.075em}
     .intro-copy{position:relative;max-width:350px;margin:17px 0 0;color:#b9c6d8;font-size:.93rem;line-height:1.55}
     .yellow-orb{position:absolute;width:116px;height:116px;right:20px;bottom:8px;border-radius:50%;background:var(--yellow);box-shadow:0 10px 30px rgba(255,197,46,.12);opacity:.98}
-    .form-surface{position:relative;z-index:1;width:280px;min-width:0;justify-self:center;align-self:center;padding:29px 27px 56px;transform:translateY(-8px);border-radius:24px;background:rgba(255,255,255,.12);box-shadow:0 17px 40px rgba(0,0,0,.2);border:1px solid rgba(255,255,255,.42);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
-    .form-surface.register-mode{overflow-y:auto}
+    .form-surface{position:relative;z-index:1;width:280px;min-width:0;justify-self:center;align-self:center;padding:29px 27px 56px;transform:translateY(-8px);border-radius:24px;background:rgba(255,255,255,.12);box-shadow:0 17px 40px rgba(0,0,0,.2);border:1px solid rgba(255,255,255,.42);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);transition:background-color .28s ease,border-color .28s ease}
+    .form-surface.register-mode{overflow-y:auto;background-color:rgba(255,255,255,.15);border-color:rgba(255,255,255,.56)}
     .form-surface::after{position:absolute;right:8%;bottom:10px;left:8%;height:58px;z-index:0;border-radius:50%;content:'';pointer-events:none;opacity:.72;background:radial-gradient(ellipse at 18% 70%,rgba(138,43,226,.34),transparent 42%),radial-gradient(ellipse at 82% 55%,rgba(255,177,26,.25),transparent 38%),repeating-linear-gradient(135deg,transparent 0 10px,rgba(255,255,255,.035) 10px 11px);filter:blur(7px)}
     .form-surface>#login-panel,.form-surface>#register-panel,.form-surface>#notice,.form-surface>.mode-switch{position:relative;z-index:1}
     .form-title{margin:0 0 7px;font:700 1.5rem 'Space Grotesk',sans-serif;letter-spacing:-.04em}
@@ -79,7 +79,7 @@
     #register-panel .field-group{display:grid;gap:5px;margin-top:9px}.register-panel .field-group:first-child{margin-top:0}.register-panel .field-group label{margin:0;padding:0}.register-panel .field-group .custom-field{margin-bottom:0}.register-panel .field-group .hint{margin:0}
     @keyframes login-screen-in{from{opacity:0;translate:0 5px}to{opacity:1;translate:0 0}}
     .auth-shell{animation:login-screen-in 600ms cubic-bezier(.16,1,.3,1) both}
-    @media(prefers-reduced-motion:reduce){.auth-shell{animation:none}}
+    @media(prefers-reduced-motion:reduce){.auth-shell{animation:none}.form-surface{transition:none}}
   </style>
 </head>
 <body>
@@ -149,7 +149,18 @@
     registerPassword.addEventListener('input',()=>{registerPassword.value=registerPassword.value.replace(/\D/g,'').slice(0,72);});
     async function loadBagianOptions() { try { const sections=await listEmployeeSections(); bagianSelect.replaceChildren(new Option('Pilih Bagian','',true,true)); for(const section of sections) bagianSelect.add(new Option(section,section)); bagianSelect.disabled=sections.length===0; registerButton.disabled=sections.length===0; bagianStatus.textContent=sections.length?`${sections.length} pilihan tersedia dari master Payroll.`:'Belum ada Bagian di master Payroll.'; } catch { bagianSelect.replaceChildren(new Option('Daftar Bagian gagal dimuat','',true,true)); bagianSelect.disabled=true; registerButton.disabled=true; bagianStatus.textContent='Tidak dapat memuat master Bagian. Muat ulang halaman untuk mencoba lagi.'; } }
     let bagianOptionsLoaded = false;
-    function setLoginMode(login) { const loginCardHeight=login?0:formSurface.getBoundingClientRect().height; loginPanel.classList.toggle('hidden',!login); registerPanel.classList.toggle('hidden',login); formSurface.classList.toggle('register-mode',!login); formSurface.style.height=login?'':`${loginCardHeight}px`; if(!login) formSurface.scrollTop=0; loginHeading.textContent=login?'Masuk dengan PIN':'Daftar karyawan'; heroDescription.textContent=login?'Gunakan PIN 6 digit untuk melanjutkan ke aplikasi operasional Anda.':'Lengkapi data untuk membuat akun karyawan.'; modeSwitchPrompt.textContent=login?'Belum punya akun?':'Sudah punya akun?'; modeSwitchButton.textContent=login?'Sign up':'Sign in'; modeSwitchButton.dataset.target=login?'register':'login'; modeSwitchButton.setAttribute('aria-controls',login?'register-panel':'login-panel'); notice.removeAttribute('data-kind'); notice.textContent=''; }
+    function animateModeChange(activePanel) {
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      const animatedElements = [[activePanel, 10, 280], [loginHeading, 5, 220], [heroDescription, 5, 220]];
+      animatedElements.forEach(([element, offset, duration]) => {
+        const animation = element.animate(
+          [{ opacity: 0, transform: `translateY(${offset}px)` }, { opacity: 1, transform: 'translateY(0)' }],
+          { duration, easing: 'cubic-bezier(.22,.8,.25,1)', fill: 'both' },
+        );
+        animation.addEventListener('finish', () => animation.cancel(), { once: true });
+      });
+    }
+    function setLoginMode(login) { const loginCardHeight=login?0:formSurface.getBoundingClientRect().height; loginPanel.classList.toggle('hidden',!login); registerPanel.classList.toggle('hidden',login); formSurface.classList.toggle('register-mode',!login); formSurface.style.height=login?'':`${loginCardHeight}px`; if(!login) formSurface.scrollTop=0; loginHeading.textContent=login?'Masuk dengan PIN':'Daftar karyawan'; heroDescription.textContent=login?'Gunakan PIN 6 digit untuk melanjutkan ke aplikasi operasional Anda.':'Lengkapi data untuk membuat akun karyawan.'; modeSwitchPrompt.textContent=login?'Belum punya akun?':'Sudah punya akun?'; modeSwitchButton.textContent=login?'Sign up':'Sign in'; modeSwitchButton.dataset.target=login?'register':'login'; modeSwitchButton.setAttribute('aria-controls',login?'register-panel':'login-panel'); notice.removeAttribute('data-kind'); notice.textContent=''; animateModeChange(login?loginPanel:registerPanel); }
     modeSwitchButton.addEventListener('click',()=>{const target=modeSwitchButton.dataset.target;setLoginMode(target==='login');if(target==='register'&&!bagianOptionsLoaded){bagianOptionsLoaded=true;loadBagianOptions();}});
     loginForm.addEventListener('submit',async event=>{ event.preventDefault(); if(loginInFlight)return; if(!/^\d{6}$/.test(pinInput.value)){showMessage('PIN harus terdiri dari tepat 6 digit angka.','error');pinInput.focus();return;} setLoginBusy(true); showChecking(); try { const profile=await loginRadja(pinInput.value); sessionStorage.setItem('radja_login_complete','1'); const next=new URLSearchParams(location.search).get('next'); const allowNext=next&&next.startsWith(RADJA_BASE_PATH)&&!next.startsWith('//')?next:null; location.replace(allowNext?new URL(allowNext,location.origin).href:radjaHomeForRole(profile.role)); } catch(error) { showMessage(error.message||'Tidak dapat masuk. Coba lagi.','error'); } finally { setLoginBusy(false); } });
     registerForm.addEventListener('submit',async event=>{event.preventDefault();if(!/^\d{8,72}$/.test(registerPassword.value)){showMessage('PIN signup harus terdiri dari minimal 8 digit angka.','error');registerPassword.focus();return;}setBusy(registerForm,true,'Mengirim…');try{await registerEmployee(Object.fromEntries(new FormData(registerForm)));registerForm.reset();showMessage('Pendaftaran berhasil dikirim dan menunggu persetujuan Owner di Payroll Settings.','success');}catch(error){showMessage(error.message||'Pendaftaran gagal. Coba lagi.','error');}finally{setBusy(registerForm,false);}});
