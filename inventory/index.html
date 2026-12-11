@@ -2288,6 +2288,19 @@ color:#64b5f6!important;}@media (max-width:360px){
             } catch (error) {
                 // Jika dibuka dari parent berbeda origin, lanjutkan ke root biasa.
             }
+            // Inventory biasanya dibuka dari kartu dashboard pada tab yang sama.
+            // Kembali melalui history mempertahankan dashboard yang sudah lolos
+            // guard, sehingga tidak memuat ulang root dan memicu redirect login.
+            try {
+                const rootUrl = new URL('../index.html', window.location.href);
+                const rootPath = rootUrl.pathname.replace(/index\.html$/, '');
+                const referrer = document.referrer ? new URL(document.referrer) : null;
+                const referrerPath = referrer?.pathname.replace(/index\.html$/, '');
+                if (history.length > 1 && referrer?.origin === window.location.origin && referrerPath === rootPath) {
+                    window.history.back();
+                    return;
+                }
+            } catch (error) {}
             // Dashboard root memakai penanda transisi satu kali setelah login.
             // Pertahankan sesi aktif saat kembali dari modul Inventory agar root
             // tidak menganggap navigasi ini sebagai akses baru lalu melempar ke login.
