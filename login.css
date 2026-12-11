@@ -412,6 +412,34 @@ h1 span {
 .pin-display.is-checking .pin-checking:not([hidden]) { display: inline-flex; }
 .pin-checking .loading-orbit { width: 22px; height: 22px; flex-basis: 22px; }
 .pin-checking .checking-copy { text-align: left; }
+.pin-error {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 0 12px;
+  color: #9f2430;
+  text-align: center;
+}
+.pin-error[hidden] { display: none !important; }
+.pin-display.is-error .pin-slot { opacity: 0; }
+.pin-display.is-error .pin-error:not([hidden]) { display: inline-flex; }
+.pin-error-icon {
+  display: grid;
+  width: 22px;
+  height: 22px;
+  flex: 0 0 22px;
+  place-items: center;
+  border-radius: 50%;
+  background: #df4450;
+  color: #fff;
+  font-size: .78rem;
+  font-weight: 900;
+}
+.pin-error-copy { font-size: .76rem; line-height: 1.2; }
 .pin-entry { position: relative; }
 #login-password {
   position: absolute;
