@@ -2098,6 +2098,42 @@ color:#64b5f6!important;}@media (max-width:360px){
   /* Navigasi bawah harus berada di atas konten ketika menu dibuka. */
   #bottom-navbar{z-index:120!important}
   #bottom-navbar.rp-navbar-hidden{pointer-events:none!important}
+  /* Laba dan Master menjadi shortcut bulat yang satu kolom dengan FAB utama. */
+  #bottom-navbar{
+    width:0!important;height:0!important;right:0!important;bottom:0!important;
+    padding:0!important;background:transparent!important;border:0!important;
+    pointer-events:none!important;transition:none!important;
+  }
+  #bottom-navbar #nav-btn-laba,
+  #bottom-navbar #nav-btn-master{
+    position:fixed!important;right:21px!important;width:66px!important;height:66px!important;
+    min-width:66px!important;margin:0!important;padding:0!important;border-radius:50%!important;
+    display:flex!important;flex-direction:column!important;align-items:center!important;
+    justify-content:center!important;gap:2px!important;opacity:1!important;transform:none!important;
+    pointer-events:auto!important;box-sizing:border-box!important;z-index:105!important;
+    transition:none!important;
+  }
+  #bottom-navbar #nav-btn-laba .icon-box,
+  #bottom-navbar #nav-btn-master .icon-box{
+    width:auto!important;height:auto!important;background:transparent!important;
+    color:inherit!important;display:flex!important;align-items:center!important;justify-content:center!important;
+  }
+  #bottom-navbar #nav-btn-laba .icon-box i,
+  #bottom-navbar #nav-btn-master .icon-box i{font-size:21px!important;line-height:1!important}
+  #bottom-navbar #nav-btn-laba .nav-text,
+  #bottom-navbar #nav-btn-master .nav-text{
+    display:block!important;color:inherit!important;font-size:8px!important;line-height:1!important;
+    font-weight:900!important;letter-spacing:.03em!important;
+  }
+  #nav-btn-laba{
+    bottom:394px!important;background:linear-gradient(145deg,#45d58b,#179c60)!important;
+    color:#052e12!important;box-shadow:0 12px 28px rgba(22,163,74,.35)!important;
+  }
+  #nav-btn-master{
+    bottom:470px!important;background:linear-gradient(145deg,#ffb11a,#ff7300)!important;
+    color:#111!important;box-shadow:0 12px 28px rgba(255,115,0,.35)!important;
+  }
+  #bottom-navbar.rp-navbar-hidden .nav-btn{pointer-events:none!important}
   /* Tombol hamburger/X harus selalu berada di atas navbar agar dapat menutupnya. */
   #rp-nav-toggle{z-index:160!important;pointer-events:auto!important}
   /* Empat shortcut utama sejajar dengan hamburger dalam satu kolom kanan. */
@@ -2118,7 +2154,7 @@ color:#64b5f6!important;}@media (max-width:360px){
   }
   #tab-stok .rp-stock-fab,
   #rp-back-toggle{
-    transition:opacity .2s ease,transform .2s ease!important;
+    transition:none!important;
   }
   #tab-stok .rp-stock-fab.rp-back-hidden,
   #rp-back-toggle.rp-back-hidden{
@@ -3600,13 +3636,13 @@ END $$;</textarea>
             toggle.classList.toggle('is-open', open);
             toggle.setAttribute('aria-expanded', String(open));
             updateToggleVisual();
-            // Tombol BACK otomatis hilang selama menu navbar terbuka.
+            // Tombol Riwayat hanya tampil saat menu navbar terbuka.
             if (backBtn) {
                 const onMainMenu = document.body.getAttribute('data-active-tab') === 'stok';
-                backBtn.classList.toggle('rp-back-hidden', open || !onMainMenu);
+                backBtn.classList.toggle('rp-back-hidden', !open || !onMainMenu);
             }
-            // Shortcut Pesanan/Transaksi/Input Stok ikut hilang saat menu dibuka.
-            shortcutFabs.forEach(fab => fab.classList.toggle('rp-back-hidden', open));
+            // Semua shortcut utama tampil serentak hanya saat menu navbar terbuka.
+            shortcutFabs.forEach(fab => fab.classList.toggle('rp-back-hidden', !open));
             // Tombol BATAL/TAGIHAN/SURAT JALAN (kalau sedang tampil di tab RIWAYAT
             // TRANSAKSI) ikut hilang dengan cara & animasi yang sama seperti BACK.
             if (cetakBar) cetakBar.classList.toggle('rp-back-hidden', open);
@@ -3678,7 +3714,7 @@ END $$;</textarea>
         backBtn.classList.toggle('rp-back-is-riwayat', isRiwayat);
         // Di luar Menu Utama, tombol Home lama disembunyikan karena hamburger
         // sudah mengambil alih fungsi kembali ke Menu Utama.
-        backBtn.classList.toggle('rp-back-hidden', !isRiwayat || navOpen);
+        backBtn.classList.toggle('rp-back-hidden', !isRiwayat || !navOpen);
         // Ganti ikon sesuai mode
         const icon = backBtn.querySelector('i');
         if (icon) {
