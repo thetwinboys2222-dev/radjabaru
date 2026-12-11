@@ -21,7 +21,7 @@
     margin: 0 auto;
     padding: 34px 18px max(26px, env(safe-area-inset-bottom));
     overflow: hidden;
-    border: 2px solid rgba(255, 255, 255, .48);
+    border: 3px solid rgba(255, 255, 255, .58);
     border-radius: 28px;
     background:
       radial-gradient(ellipse at 5% 0%, rgba(51, 103, 177, .22), transparent 40%),
@@ -91,7 +91,7 @@
   }
 
   .key {
-    height: 62px;
+    height: 70px;
     border-radius: 12px;
     font-size: 1.18rem;
   }
@@ -151,6 +151,6 @@
   }
 
   .key {
-    height: 56px;
+    height: 70px;
   }
 }
