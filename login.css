@@ -764,7 +764,10 @@ button:disabled { opacity: .64; cursor: wait; }
   animation: pin-shake .34s ease-in-out;
 }
 #register-panel .hint { margin: 0; color: #76859a; font-size: .72rem; line-height: 1.45; }
-#register-panel button.primary { margin-top: 23px; }
+#register-panel button.primary {
+  margin-top: 23px;
+  border-bottom-left-radius: 22px;
+}
 
 .hidden { display: none !important; }
 #login-panel, #register-panel, #notice, .mode-switch { position: relative; z-index: 1; }
