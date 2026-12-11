@@ -60,11 +60,11 @@
     button:disabled{opacity:.65;cursor:wait}
     .notice{display:none;margin:15px 0 0;padding:11px 12px;border-radius:11px;font-size:.82rem;line-height:1.45}
     .notice[data-kind=success]{display:block;border:1px solid #68b891;color:#17613f;background:#eef9f3}
-    .notice[data-kind=error]{display:block;border:1px solid #d99494;color:#8b2929;background:#fff4f4}
+    .notice[data-kind=error]{display:flex;align-items:center;gap:10px;border:1px solid rgba(239,68,68,.38);color:#7f1d1d;background:linear-gradient(120deg,#fff1f2,#fff7ed);box-shadow:0 8px 20px rgba(127,29,29,.09);animation:error-pop .24s cubic-bezier(.2,.8,.2,1)}.notice[data-kind=error]::before{content:"!";display:grid;place-items:center;flex:0 0 24px;width:24px;height:24px;border-radius:50%;color:#fff;background:linear-gradient(145deg,#fb7185,#dc2626);font-weight:900;font-size:.85rem;box-shadow:0 3px 8px rgba(220,38,38,.24)}.pin-display.is-invalid{animation:pin-shake .34s ease-in-out}.pin-display.is-invalid .pin-slot{border-color:#ef4444;box-shadow:0 0 0 3px rgba(239,68,68,.16)}#register-panel .custom-field.is-invalid{border-color:#ef4444!important;box-shadow:0 0 0 3px rgba(239,68,68,.2),0 7px 16px rgba(127,29,29,.12)!important;animation:pin-shake .34s ease-in-out}
     .notice[data-kind=loading]{display:flex;align-items:center;gap:12px;border:1px solid rgba(7,27,54,.16);color:var(--navy);background:linear-gradient(135deg,#f4f8fc,#fff)}
     .loading-orbit{width:24px;height:24px;flex:0 0 24px;border:3px solid #d7e1ec;border-top-color:var(--navy);border-right-color:var(--yellow);border-radius:50%;animation:spin .8s linear infinite}
     .checking-copy{display:grid;gap:2px}.checking-copy strong{font-size:.82rem}.checking-copy small{color:#718198;font-size:.72rem}
-    @keyframes spin{to{transform:rotate(360deg)}}
+    @keyframes spin{to{transform:rotate(360deg)}}@keyframes pin-shake{0%,100%{translate:0 0}22%{translate:-5px 0}44%{translate:4px 0}66%{translate:-3px 0}84%{translate:2px 0}}@keyframes error-pop{from{opacity:0;translate:0 5px;scale:.985}to{opacity:1;translate:0 0;scale:1}}
     .hidden{display:none!important}
     .mode-switch{display:flex;justify-content:center;gap:5px;margin-top:22px;color:var(--muted);font-size:.95rem}
     .mode-switch button{padding:0;border:0;background:transparent;color:var(--purple);font:800 .95rem 'DM Sans',sans-serif;cursor:pointer}
@@ -84,7 +84,7 @@
     .auth-shell .brand,.auth-shell .eyebrow,.auth-shell h1,.auth-shell .intro-copy{animation:login-content-in 460ms cubic-bezier(.16,1,.3,1) both}
     .auth-shell .brand{animation-delay:50ms}.auth-shell .eyebrow{animation-delay:100ms}.auth-shell h1{animation-delay:150ms}.auth-shell .intro-copy{animation-delay:200ms}
     .auth-shell .form-surface{animation:login-card-in 620ms cubic-bezier(.16,1,.3,1) 100ms both}
-    @media(prefers-reduced-motion:reduce){.auth-shell,.auth-shell .brand,.auth-shell .eyebrow,.auth-shell h1,.auth-shell .intro-copy,.auth-shell .form-surface{animation:none}.form-surface{transition:none}}
+    @media(prefers-reduced-motion:reduce){.auth-shell,.auth-shell .brand,.auth-shell .eyebrow,.auth-shell h1,.auth-shell .intro-copy,.auth-shell .form-surface,.notice[data-kind=error],.pin-display.is-invalid,#register-panel .custom-field.is-invalid{animation:none}.form-surface{transition:none}}
   </style>
 </head>
 <body>
@@ -133,25 +133,29 @@
     import { loginRadja, listEmployeeSections, registerEmployee, radjaHomeForRole, RADJA_BASE_PATH } from './shared/radja-access.js';
     sessionStorage.removeItem('radja_login_complete');
     const notice = document.querySelector('#notice'), loginForm = document.querySelector('#login-form'), registerForm = document.querySelector('#register-form'), keypad = document.querySelector('.keypad');
-    const pinInput = document.querySelector('#login-password'), pinSlots = [...document.querySelectorAll('.pin-slot')], pinHelper = document.querySelector('#pin-helper');
+    const pinInput = document.querySelector('#login-password'), pinSlots = [...document.querySelectorAll('.pin-slot')], pinHelper = document.querySelector('#pin-helper'), pinDisplay = document.querySelector('#pin-display');
     const bagianSelect = document.querySelector('#bagian'), bagianStatus = document.querySelector('#bagian-status'), registerPassword = document.querySelector('#register-password'), registerButton = registerForm.querySelector('button[type="submit"]');
     const loginPanel = document.querySelector('#login-panel'), registerPanel = document.querySelector('#register-panel'), formSurface = document.querySelector('.form-surface'), loginHeading = document.querySelector('#login-heading'), heroDescription = document.querySelector('#hero-description');
     const modeSwitchButton = document.querySelector('#mode-switch-button'), modeSwitchPrompt = document.querySelector('#mode-switch-prompt');
     let loginInFlight = false;
     const showMessage = (text, kind) => { notice.textContent = text; notice.dataset.kind = kind; };
+    function highlightInvalid(field, visualField=field) { field.setAttribute('aria-invalid','true'); visualField.classList.remove('is-invalid'); void visualField.offsetWidth; visualField.classList.add('is-invalid'); }
+    function clearValidationFeedback() { pinInput.removeAttribute('aria-invalid'); registerPassword.removeAttribute('aria-invalid'); pinDisplay.classList.remove('is-invalid'); registerPassword.classList.remove('is-invalid'); if(notice.dataset.kind==='error'){notice.removeAttribute('data-kind');notice.textContent='';} }
     const showChecking = () => { notice.innerHTML = '<span class="loading-orbit" aria-hidden="true"></span><span class="checking-copy"><strong>Memeriksa PIN</strong><small>Mencocokkan akses Anda…</small></span>'; notice.dataset.kind = 'loading'; };
     const setBusy = (form, busy, label) => { const button=form.querySelector('button[type=submit]'); if(!button)return; button.disabled=busy; if(busy){button.dataset.label=button.textContent;button.textContent=label;} else if(button.dataset.label){button.textContent=button.dataset.label;delete button.dataset.label;} };
     const setLoginBusy = busy => { loginInFlight=busy; loginForm.setAttribute('aria-busy',String(busy)); pinInput.readOnly=busy; keypad.querySelectorAll('button').forEach(button=>{button.disabled=busy;}); };
     function renderPin() { const value=pinInput.value; pinSlots.forEach((slot,index)=>{slot.textContent=value[index]?'•':'';slot.classList.toggle('filled',index<value.length);slot.classList.toggle('active',index===value.length&&value.length<6)}); pinHelper.textContent=value.length===6?'PIN siap digunakan':`${value.length}/6 angka`; }
     function closeNativeKeyboard() { pinInput.blur(); if(document.activeElement instanceof HTMLElement) document.activeElement.blur(); }
     function maybeSubmitLogin() { if(!loginInFlight && /^\d{6}$/.test(pinInput.value)) loginForm.requestSubmit(); }
-    function addDigit(digit) { if(pinInput.value.length<6){pinInput.value+=digit;renderPin();} closeNativeKeyboard(); maybeSubmitLogin(); }
-    function deleteDigit() { pinInput.value=pinInput.value.slice(0,-1);renderPin();closeNativeKeyboard(); }
+    function addDigit(digit) { if(pinInput.value.length<6){clearValidationFeedback();pinInput.value+=digit;renderPin();} closeNativeKeyboard(); maybeSubmitLogin(); }
+    function deleteDigit() { clearValidationFeedback();pinInput.value=pinInput.value.slice(0,-1);renderPin();closeNativeKeyboard(); }
     function handleKey(button) { button.dataset.key==='delete'?deleteDigit():addDigit(button.dataset.key); button.blur(); }
     document.querySelectorAll('[data-key]').forEach(button=>{ button.addEventListener('pointerdown',event=>{event.preventDefault();button.dataset.pointerHandled='true';handleKey(button);}); button.addEventListener('click',()=>{if(button.dataset.pointerHandled==='true'){delete button.dataset.pointerHandled;return;}handleKey(button);}); });
-    pinInput.addEventListener('input',()=>{pinInput.value=pinInput.value.replace(/\D/g,'').slice(0,6);renderPin();maybeSubmitLogin();});
-    document.querySelector('#pin-display').addEventListener('click',()=>pinInput.focus()); renderPin();
-    registerPassword.addEventListener('input',()=>{registerPassword.value=registerPassword.value.replace(/\D/g,'').slice(0,72);});
+    pinInput.addEventListener('input',()=>{pinInput.value=pinInput.value.replace(/\D/g,'').slice(0,6);clearValidationFeedback();renderPin();maybeSubmitLogin();});
+    pinInput.addEventListener('invalid',event=>{event.preventDefault();showMessage('PIN harus terdiri dari tepat 6 digit angka.','error');highlightInvalid(pinInput,pinDisplay);});
+    pinDisplay.addEventListener('click',()=>pinInput.focus()); renderPin();
+    registerPassword.addEventListener('input',()=>{registerPassword.value=registerPassword.value.replace(/\D/g,'').slice(0,72);clearValidationFeedback();});
+    registerPassword.addEventListener('invalid',event=>{event.preventDefault();showMessage('PIN signup harus terdiri dari minimal 8 digit angka.','error');highlightInvalid(registerPassword);});
     async function loadBagianOptions() { try { const sections=await listEmployeeSections(); bagianSelect.replaceChildren(new Option('Pilih Bagian','',true,true)); for(const section of sections) bagianSelect.add(new Option(section,section)); bagianSelect.disabled=sections.length===0; registerButton.disabled=sections.length===0; bagianStatus.textContent=sections.length?'':'Belum ada Bagian di master Payroll.'; } catch { bagianSelect.replaceChildren(new Option('Daftar Bagian gagal dimuat','',true,true)); bagianSelect.disabled=true; registerButton.disabled=true; bagianStatus.textContent='Tidak dapat memuat master Bagian. Muat ulang halaman untuk mencoba lagi.'; } }
     let bagianOptionsLoaded = false;
     function animateModeChange(activePanel) {
@@ -167,8 +171,8 @@
     }
     function setLoginMode(login) { const loginCardHeight=login?0:formSurface.getBoundingClientRect().height; loginPanel.classList.toggle('hidden',!login); registerPanel.classList.toggle('hidden',login); formSurface.classList.toggle('register-mode',!login); formSurface.style.height=login?'':`${loginCardHeight}px`; if(!login) formSurface.scrollTop=0; loginHeading.textContent=login?'Masuk dengan PIN':'Daftar karyawan'; heroDescription.textContent=login?'Gunakan PIN 6 digit untuk melanjutkan ke aplikasi operasional Anda.':'Lengkapi data untuk membuat akun karyawan.'; modeSwitchPrompt.textContent=login?'Belum punya akun?':'Sudah punya akun?'; modeSwitchButton.textContent=login?'Sign up':'Sign in'; modeSwitchButton.dataset.target=login?'register':'login'; modeSwitchButton.setAttribute('aria-controls',login?'register-panel':'login-panel'); notice.removeAttribute('data-kind'); notice.textContent=''; animateModeChange(login?loginPanel:registerPanel); }
     modeSwitchButton.addEventListener('click',()=>{const target=modeSwitchButton.dataset.target;setLoginMode(target==='login');if(target==='register'&&!bagianOptionsLoaded){bagianOptionsLoaded=true;loadBagianOptions();}});
-    loginForm.addEventListener('submit',async event=>{ event.preventDefault(); if(loginInFlight)return; if(!/^\d{6}$/.test(pinInput.value)){showMessage('PIN harus terdiri dari tepat 6 digit angka.','error');pinInput.focus();return;} setLoginBusy(true); showChecking(); try { const profile=await loginRadja(pinInput.value); sessionStorage.setItem('radja_login_complete','1'); const next=new URLSearchParams(location.search).get('next'); const allowNext=next&&next.startsWith(RADJA_BASE_PATH)&&!next.startsWith('//')?next:null; location.replace(allowNext?new URL(allowNext,location.origin).href:radjaHomeForRole(profile.role)); } catch(error) { showMessage(error.message||'Tidak dapat masuk. Coba lagi.','error'); } finally { setLoginBusy(false); } });
-    registerForm.addEventListener('submit',async event=>{event.preventDefault();if(!/^\d{8,72}$/.test(registerPassword.value)){showMessage('PIN signup harus terdiri dari minimal 8 digit angka.','error');registerPassword.focus();return;}setBusy(registerForm,true,'Mengirim…');try{await registerEmployee(Object.fromEntries(new FormData(registerForm)));registerForm.reset();showMessage('Pendaftaran berhasil dikirim dan menunggu persetujuan Owner di Payroll Settings.','success');}catch(error){showMessage(error.message||'Pendaftaran gagal. Coba lagi.','error');}finally{setBusy(registerForm,false);}});
+    loginForm.addEventListener('submit',async event=>{ event.preventDefault(); if(loginInFlight)return; if(!/^\d{6}$/.test(pinInput.value)){showMessage('PIN harus terdiri dari tepat 6 digit angka.','error');highlightInvalid(pinInput,pinDisplay);pinInput.focus();return;} setLoginBusy(true); showChecking(); try { const profile=await loginRadja(pinInput.value); sessionStorage.setItem('radja_login_complete','1'); const next=new URLSearchParams(location.search).get('next'); const allowNext=next&&next.startsWith(RADJA_BASE_PATH)&&!next.startsWith('//')?next:null; location.replace(allowNext?new URL(allowNext,location.origin).href:radjaHomeForRole(profile.role)); } catch(error) { showMessage(error.message||'Tidak dapat masuk. Coba lagi.','error');highlightInvalid(pinInput,pinDisplay); } finally { setLoginBusy(false); } });
+    registerForm.addEventListener('submit',async event=>{event.preventDefault();if(!/^\d{8,72}$/.test(registerPassword.value)){showMessage('PIN signup harus terdiri dari minimal 8 digit angka.','error');highlightInvalid(registerPassword);registerPassword.focus();return;}setBusy(registerForm,true,'Mengirim…');try{await registerEmployee(Object.fromEntries(new FormData(registerForm)));registerForm.reset();showMessage('Pendaftaran berhasil dikirim dan menunggu persetujuan Owner di Payroll Settings.','success');}catch(error){showMessage(error.message||'Pendaftaran gagal. Coba lagi.','error');}finally{setBusy(registerForm,false);}});
   </script>
   <script>
     if ('serviceWorker' in navigator) {
