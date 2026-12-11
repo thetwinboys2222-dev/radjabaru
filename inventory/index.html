@@ -6976,16 +6976,20 @@ function updateSSK(tab, rowId) {
             document.getElementById('tab-' + t).classList.add('hidden');
             document.getElementById('tab-' + t).classList.remove('flex');
             let btn = document.getElementById('nav-btn-' + t);
-            btn.classList.toggle('active', t === tabName);
-            btn.classList.toggle('inactive', t !== tabName);
-            btn.querySelector('.icon-box').className = "icon-box text-[#000000]/60 w-12 h-12 rounded-full flex items-center justify-center";
-            btn.querySelector('.nav-text').className = "nav-text text-[10px] text-[#000000]/60 font-normal";
+            if (btn) {
+                btn.classList.toggle('active', t === tabName);
+                btn.classList.toggle('inactive', t !== tabName);
+                btn.querySelector('.icon-box').className = "icon-box text-[#000000]/60 w-12 h-12 rounded-full flex items-center justify-center";
+                btn.querySelector('.nav-text').className = "nav-text text-[10px] text-[#000000]/60 font-normal";
+            }
         });
         document.getElementById('tab-' + tabName).classList.remove('hidden');
         document.getElementById('tab-' + tabName).classList.add('flex');
         let activeBtn = document.getElementById('nav-btn-' + tabName);
-        activeBtn.querySelector('.icon-box').className = "icon-box text-[#000000] bg-black/20 border-2 border-black/20 w-12 h-12 rounded-full flex items-center justify-center shadow-lg";
-        activeBtn.querySelector('.nav-text').className = "nav-text text-[10px] font-black text-[#000000]";
+        if (activeBtn) {
+            activeBtn.querySelector('.icon-box').className = "icon-box text-[#000000] bg-black/20 border-2 border-black/20 w-12 h-12 rounded-full flex items-center justify-center shadow-lg";
+            activeBtn.querySelector('.nav-text').className = "nav-text text-[10px] font-black text-[#000000]";
+        }
 
         // ===== RESET SCROLL SETIAP KALI BERPINDAH TAB =====
         // Scroll halaman utama ke atas
