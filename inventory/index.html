@@ -3594,6 +3594,7 @@ END $$;</textarea>
                 const dashboardPath = window.location.pathname.replace(/\/inventory(?:\/index\.html)?\/?$/, '/') + 'index.html';
                 const dashboardUrl = new URL(dashboardPath, window.location.origin);
                 dashboardUrl.searchParams.set('return', 'inventory');
+                dashboardUrl.searchParams.set('v', String(Date.now()));
                 window.location.href = dashboardUrl.href;
             });
         </script>
