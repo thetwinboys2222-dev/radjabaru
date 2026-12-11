@@ -6,7 +6,7 @@
   (() => {
     try {
       const returningFromInventory = new URLSearchParams(location.search).get('return') === 'inventory';
-      if (!localStorage.getItem('radja_access_profile') || (sessionStorage.getItem('radja_login_complete') !== '1' && !returningFromInventory))
+      if (!returningFromInventory && (!localStorage.getItem('radja_access_profile') || sessionStorage.getItem('radja_login_complete') !== '1'))
         location.replace('./login.html');
     } catch {
       location.replace('./login.html');
@@ -18,7 +18,7 @@
   const loginComplete = sessionStorage.getItem('radja_login_complete') === '1';
   const returningFromInventory = new URLSearchParams(location.search).get('return') === 'inventory';
   sessionStorage.removeItem('radja_login_complete');
-  if (!getRadjaProfile() || (!loginComplete && !returningFromInventory))
+  if (!returningFromInventory && (!getRadjaProfile() || !loginComplete))
     location.replace(radjaUrls().login);
   else {
     if (returningFromInventory) history.replaceState(null, '', `${location.pathname}${location.hash}`);
