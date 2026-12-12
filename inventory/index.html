@@ -6039,11 +6039,12 @@ async function fetchBayarSebagianData() {
         return false;
     }
 
+    const sameId = (a, b) => a != null && b != null && String(a) === String(b);
+
     function _patchTransaksiGroup(payloads) {
         const list = appData.riwayatTransaksi;
         const parentPayloads = payloads.filter(p => p.table === 'transaksi');
         const itemPayloads = payloads.filter(p => p.table === 'transaksi_item');
-        const sameId = (a, b) => a != null && b != null && String(a) === String(b);
 
         for (const p of parentPayloads) {
             if (p.eventType === 'INSERT') {
@@ -6130,7 +6131,6 @@ async function fetchBayarSebagianData() {
         const list = appData.riwayatInput;
         const parentPayloads = payloads.filter(p => p.table === 'riwayat_input');
         const itemPayloads = payloads.filter(p => p.table === 'riwayat_input_item');
-        const sameId = (a, b) => a != null && b != null && String(a) === String(b);
 
         for (const p of parentPayloads) {
             if (p.eventType === 'INSERT') {
@@ -8188,7 +8188,7 @@ function updateSSK(tab, rowId) {
             'minggu-lalu': setFilterMingguLalu,
             'hari-ini': setFilterHariIni,
             semua: resetFilterTanggal,
-            'reset-minggu': resetFilterKeMingguBerjalan,
+            'reset-minggu': setFilterHariIni,
         };
         actions[target.dataset.rpDatePreset]?.();
     });
@@ -8209,11 +8209,11 @@ function updateSSK(tab, rowId) {
         applyStokFilter(target.dataset.rpStockChipType, target.dataset.rpStockChipValue);
     });
     RPDom.delegate(document, 'click', '[data-rp-save-edit-modal]', (event, target) => simpanEditModal(Number(target.dataset.rpSaveEditModal)));
-    RPDom.delegate(document, 'click', '[data-rp-cancel-edit-modal]', (event, target) => batalEditModal(Number(target.dataset.rpCancelEditModal)));
+    RPDom.delegate(document, 'click', '[data-rp-cancel-edit-modal]', () => renderModelList());
     RPDom.delegate(document, 'click', '[data-rp-rename-model]', (event, target) => renameModel(Number(target.dataset.rpRenameModel)));
-    RPDom.delegate(document, 'click', '[data-rp-cancel-edit-name]', (event, target) => batalEditNama(Number(target.dataset.rpCancelEditName)));
+    RPDom.delegate(document, 'click', '[data-rp-cancel-edit-name]', () => renderModelList());
     RPDom.delegate(document, 'click', '[data-rp-save-edit-price]', (event, target) => simpanEditHarga(Number(target.dataset.rpSaveEditPrice)));
-    RPDom.delegate(document, 'click', '[data-rp-cancel-edit-price]', (event, target) => batalEditHarga(Number(target.dataset.rpCancelEditPrice)));
+    RPDom.delegate(document, 'click', '[data-rp-cancel-edit-price]', () => renderModelList());
     RPDom.delegate(document, 'click', '[data-rp-input-row-delete]', (event, target) => hapusRowInput(Number(target.dataset.rpInputRowDelete)));
     RPDom.delegate(document, 'click', '[data-rp-input-color]', (event, target) => toggleInputWarnaSelector(Number(target.dataset.rpInputColor)));
     RPDom.delegate(document, 'click', '[data-rp-input-size]', (event, target) => toggleInputUkuranSelector(Number(target.dataset.rpInputSize)));
@@ -8549,8 +8549,6 @@ function updateSSK(tab, rowId) {
         if (_activeTab === 'laba' && _labaUiLoaded && typeof renderLabaKotor === 'function') renderLabaKotor();
         showToast('✅ Harga diperbarui!');
     }
-    function batalEditHarga(id) { renderModelList(); }
-    function batalEditNama(id) { renderModelList(); }
     async function simpanEditModal(id) {
         const m = masterData.model.find(x => x.id == id);
         if (!m) return;
@@ -8572,7 +8570,6 @@ function updateSSK(tab, rowId) {
         renderModelList();
         showToast('✅ Harga modal diperbarui!');
     }
-    function batalEditModal(id) { renderModelList(); }
     function editModalModel(id) {
         const m = masterData.model.find(x => x.id == id);
         if (!m) return;
@@ -9294,12 +9291,11 @@ function updateSSK(tab, rowId) {
         d.setDate(d.getDate() - d.getDay()); // mundur ke Minggu (getDay()===0)
         return d;
     }
-    function _fmtISOBeban(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
     function _fmtTglLabelBeban(iso) { return new Date(iso + 'T00:00:00').toLocaleDateString('id-ID', { day: '2-digit', month: 'short' }); }
     function _rangeMingguIniBeban() {
         const awal = _awalMingguIniBeban(new Date());
         const akhir = new Date(awal); akhir.setDate(akhir.getDate() + 6); // Minggu s/d Sabtu
-        return { awalISO: _fmtISOBeban(awal), akhirISO: _fmtISOBeban(akhir) };
+        return { awalISO: _formatISODate(awal), akhirISO: _formatISODate(akhir) };
     }
 
     let _bebanSumberFilterInput = 'semua';
@@ -11179,9 +11175,12 @@ function updateSSK(tab, rowId) {
     }
     window.toggleTrxShowAllOld = toggleTrxShowAllOld;
 
+    function _formatISODate(date) {
+        return date.getFullYear() + '-' + String(date.getMonth() + 1).padStart(2, '0') + '-' + String(date.getDate()).padStart(2, '0');
+    }
+
     function _todayStr() {
-        const _now = new Date();
-        return _now.getFullYear() + '-' + String(_now.getMonth()+1).padStart(2,'0') + '-' + String(_now.getDate()).padStart(2,'0');
+        return _formatISODate(new Date());
     }
 
     // Hitung periode mingguan default berdasarkan tanggal hari ini: MINGGU (Minggu)
@@ -11197,8 +11196,7 @@ function updateSSK(tab, rowId) {
         const akhir = new Date(awal);
         akhir.setDate(awal.getDate() + 6); // maju ke Sabtu
 
-        const fmt = (dt) => dt.getFullYear() + '-' + String(dt.getMonth() + 1).padStart(2, '0') + '-' + String(dt.getDate()).padStart(2, '0');
-        return { dari: fmt(awal), sampai: fmt(akhir) };
+        return { dari: _formatISODate(awal), sampai: _formatISODate(akhir) };
     }
 
     // Set filter tanggal Tab Riwayat ke periode default (dipanggil sekali saat app dibuka).
@@ -11238,8 +11236,7 @@ function updateSSK(tab, rowId) {
         const { dari: awalMingguIni, sampai: akhirMingguIni } = _hitungPeriodeDefault();
         const akhirMingguLaluDate = new Date(awalMingguIni + 'T00:00:00'); akhirMingguLaluDate.setDate(akhirMingguLaluDate.getDate() - 1);
         const awalMingguLaluDate = new Date(akhirMingguLaluDate); awalMingguLaluDate.setDate(awalMingguLaluDate.getDate() - 6);
-        const fmtISO = (d) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
-        const awalMingguLalu = fmtISO(awalMingguLaluDate), akhirMingguLalu = fmtISO(akhirMingguLaluDate);
+        const awalMingguLalu = _formatISODate(awalMingguLaluDate), akhirMingguLalu = _formatISODate(akhirMingguLaluDate);
         if (!dari && !sampai) {
             text = 'SEMUA';
         } else if (dari === today && sampai === today) {
@@ -11281,19 +11278,8 @@ function updateSSK(tab, rowId) {
         const { dari: awalMingguIni } = _hitungPeriodeDefault();
         const akhir = new Date(awalMingguIni + 'T00:00:00'); akhir.setDate(akhir.getDate() - 1); // Sabtu minggu lalu
         const awal = new Date(akhir); awal.setDate(awal.getDate() - 6); // Minggu minggu lalu
-        const fmt = (d) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
-        document.getElementById('filter-dari-tanggal').value = fmt(awal);
-        document.getElementById('filter-sampai-tanggal').value = fmt(akhir);
-        applyFilterTanggal();
-        tutupPopupFilterTanggal();
-    }
-
-    // Tombol "RESET": kembalikan filter ke default, yaitu HARI INI,
-    // sama seperti saat aplikasi pertama dibuka.
-    function resetFilterKeMingguBerjalan() {
-        const today = _todayStr();
-        document.getElementById('filter-dari-tanggal').value = today;
-        document.getElementById('filter-sampai-tanggal').value = today;
+        document.getElementById('filter-dari-tanggal').value = _formatISODate(awal);
+        document.getElementById('filter-sampai-tanggal').value = _formatISODate(akhir);
         applyFilterTanggal();
         tutupPopupFilterTanggal();
     }
