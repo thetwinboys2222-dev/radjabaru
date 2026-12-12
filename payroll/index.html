@@ -4436,6 +4436,10 @@
           <select id="pin_nama" data-rp-payroll-custom-select data-inline-change="onPinNama()" class="popup-select">
             <option value="">-- Pilih Pegawai --</option>
           </select>
+          <div class="rp-payroll-select" id="pin-nama-custom" data-select-for="pin_nama">
+            <button type="button" class="rp-payroll-select-trigger is-placeholder" aria-haspopup="listbox" aria-expanded="false"><span>-- Pilih Pegawai --</span></button>
+            <div class="rp-payroll-select-menu" role="listbox" hidden></div>
+          </div>
           <div class="popup-select-arrow">
             <i class="fa-solid fa-chevron-down"></i>
           </div>
@@ -4452,6 +4456,10 @@
           <select id="pin_jenis" data-rp-payroll-custom-select data-inline-change="onPinJenis()" class="popup-select" disabled>
             <option value="">-- Pilih Jenis --</option>
           </select>
+          <div class="rp-payroll-select" id="pin-jenis-custom" data-select-for="pin_jenis">
+            <button type="button" class="rp-payroll-select-trigger is-placeholder" aria-haspopup="listbox" aria-expanded="false" disabled><span>-- Pilih Jenis --</span></button>
+            <div class="rp-payroll-select-menu" role="listbox" hidden></div>
+          </div>
           <div class="popup-select-arrow">
             <i class="fa-solid fa-chevron-down"></i>
           </div>
@@ -5693,21 +5701,21 @@ const _initPayrollCustomSelect = (select) => {
   if (!select || _payrollCustomSelects.has(select)) return;
   const wrap = select.closest('.popup-select-wrap');
   if (!wrap) return;
-  const root = document.createElement('div');
-  root.className = 'rp-payroll-select';
-  const trigger = document.createElement('button');
-  trigger.type = 'button';
-  trigger.className = 'rp-payroll-select-trigger';
+  const root = wrap.querySelector(`.rp-payroll-select[data-select-for="${select.id}"]`) || document.createElement('div');
+  if (!root.parentElement) {
+    root.className = 'rp-payroll-select';
+    root.dataset.selectFor = select.id;
+    wrap.appendChild(root);
+  }
+  const trigger = root.querySelector('.rp-payroll-select-trigger');
+  const menu = root.querySelector('.rp-payroll-select-menu');
+  if (!trigger || !menu) return;
+  const label = trigger.querySelector('span') || document.createElement('span');
+  if (!label.parentElement) trigger.prepend(label);
   trigger.setAttribute('aria-haspopup', 'listbox');
   trigger.setAttribute('aria-expanded', 'false');
-  const label = document.createElement('span');
-  const menu = document.createElement('div');
-  menu.className = 'rp-payroll-select-menu';
   menu.hidden = true;
   menu.setAttribute('role', 'listbox');
-  trigger.appendChild(label);
-  root.append(trigger, menu);
-  wrap.appendChild(root);
   const state = { root, trigger, label, menu };
   _payrollCustomSelects.set(select, state);
   trigger.addEventListener('click', () => {
