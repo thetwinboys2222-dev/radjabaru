@@ -2343,43 +2343,23 @@ async function _saveProductionData(nama, bagian) {
       new Date().toISOString().replace(/\D/g, '').slice(0, 14) +
       '-' +
       Math.random().toString(36).slice(2, 6).toUpperCase();
-    const { data: b, error: be } = await invSb
-      .from('produksi_batch')
-      .insert({
-        batch_code: code,
-        brand,
-        model,
-        warna,
-        status: 'cutting',
-        cutting_total: total,
-        catatan: `Input Cutting oleh ${nama}`,
-      })
-      .select()
-      .single();
-    if (be) throw be;
-    const { error: ie } = await invSb
-      .from('produksi_batch_item')
-      .insert(items.map((x) => ({ batch_id: b.id, ukuran: x.ukuran, qty_cutting: x.qty })));
-    if (ie) throw ie;
     const now = new Date(),
-      { data: ri, error: re } = await invSb
-        .from('riwayat_input')
-        .insert({
-          mode: 'masuk',
-          brand,
-          model,
-          keterangan: `CUTTING ${code} | ${nama}`,
-          tanggal: now.toLocaleDateString('id-ID'),
-          jam: now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }),
-        })
-        .select()
-        .single();
-    if (re) throw re;
-    const { error: rie } = await invSb
-      .from('riwayat_input_item')
-      .insert(items.map((x) => ({ riwayat_input_id: ri.id, warna, ukuran: x.ukuran, qty: x.qty })));
-    if (rie) throw rie;
-    return `✅ Cutting ${code} masuk stok: ${total} pcs`;
+      historyDate = now.toLocaleDateString('id-ID'),
+      historyTime = now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+    const { data: result, error } = await invSb.rpc('rp_create_cutting_production', {
+      p_batch_code: code,
+      p_brand: brand,
+      p_model: model,
+      p_warna: warna,
+      p_cutting_total: total,
+      p_catatan: `Input Cutting oleh ${nama}`,
+      p_history_date: historyDate,
+      p_history_time: historyTime,
+      p_items: items,
+    });
+    if (error) throw error;
+    const savedCode = result?.[0]?.batch_code || code;
+    return `✅ Cutting ${savedCode} masuk stok: ${total} pcs`;
   }
   if (_isMaklunMode()) {
     const brand = $('p_brand').value;
@@ -2434,24 +2414,13 @@ async function _saveProductionData(nama, bagian) {
       throw new Error(`Hasil baik + retur melebihi sisa pekerjaan. Maksimal ${sisaBatch} pcs.`);
     if (retur > 0 && !$('prod_jahit_ket').value.trim())
       throw new Error('Alasan retur/cacat wajib diisi.');
-    const totalJahit = sudahDikerjakan + baik + retur;
-    const { error } = await invSb.from('produksi_jahit_log').insert({
-      batch_id: batchId,
-      qty_baik: baik,
-      qty_retur: retur,
-      keterangan: $('prod_jahit_ket').value.trim(),
+    const { error } = await invSb.rpc('rp_record_jahit_production', {
+      p_batch_id: batchId,
+      p_qty_baik: baik,
+      p_qty_retur: retur,
+      p_keterangan: $('prod_jahit_ket').value.trim(),
     });
     if (error) throw error;
-    const { error: up } = await invSb
-      .from('produksi_batch')
-      .update({
-        status: totalJahit >= Number(batch.cutting_total || 0) ? 'jahit' : 'cutting',
-        jahit_baik: Number(batch.jahit_baik || 0) + baik,
-        jahit_retur: Number(batch.jahit_retur || 0) + retur,
-        updated_at: new Date().toISOString(),
-      })
-      .eq('id', batchId);
-    if (up) throw up;
     return `✅ Hasil Jahit tersimpan: ${baik} baik + ${retur} retur.`;
   }
   const finals = [...document.querySelectorAll('.prod-final-qty')],
@@ -2473,48 +2442,23 @@ async function _saveProductionData(nama, bagian) {
     throw new Error(`Total Packing harus ${upstreamTotal} pcs (baik + retur packing).`);
   if (!_isPackingStockSection())
     return `✅ QC selesai dicatat: ${totalFinal} baik + ${totalRetur} retur. Stok tetap dikelola Packing.`;
-  const now = new Date(),
-    { data: ri, error: re } = await invSb
-      .from('riwayat_input')
-      .insert({
-        mode: 'retur',
-        brand: batch.brand,
-        model: batch.model,
-        keterangan: `PACKING batch ${batch.batch_code} | koreksi stok ${totalKoreksiStok} pcs | retur packing ${totalRetur} pcs | ${$('prod_packing_ket').value.trim()}`,
-        tanggal: now.toLocaleDateString('id-ID'),
-        jam: now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }),
-      })
-      .select()
-      .single();
-  if (re) throw re;
-  const retItems = finals
-    .map((f) => ({
-      riwayat_input_id: ri.id,
-      warna: batch.warna,
+  const now = new Date();
+  const { error } = await invSb.rpc('rp_record_packing_production', {
+    p_batch_id: batchId,
+    p_total_final: totalFinal,
+    p_items: finals.map((f) => ({
       ukuran: f.dataset.size,
+      qty_final: Number(f.value || 0),
+      retur_packing: Number(packs.find((x) => x.dataset.size === f.dataset.size)?.value || 0),
       qty: Math.max(0, Number(f.dataset.cut || 0) - Number(f.value || 0)),
-    }))
-    .filter((x) => x.qty > 0);
-  if (retItems.length) {
-    const { error } = await invSb.from('riwayat_input_item').insert(retItems);
-    if (error) throw error;
-  }
-  const { error: up } = await invSb
-    .from('produksi_batch')
-    .update({ status: 'packing', packing_total: totalFinal, updated_at: new Date().toISOString() })
-    .eq('id', batchId);
-  if (up) throw up;
-  for (const f of finals) {
-    const { error } = await invSb
-      .from('produksi_batch_item')
-      .update({
-        qty_final: Number(f.value || 0),
-        retur_packing: Number(packs.find((x) => x.dataset.size === f.dataset.size)?.value || 0),
-      })
-      .eq('batch_id', batchId)
-      .eq('ukuran', f.dataset.size);
-    if (error) throw error;
-  }
+    })),
+    p_add_stock_history: true,
+    p_history_date: now.toLocaleDateString('id-ID'),
+    p_history_time: now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }),
+    p_history_note: `PACKING batch ${batch.batch_code} | koreksi stok ${totalKoreksiStok} pcs | retur packing ${totalRetur} pcs | ${$('prod_packing_ket').value.trim()}`,
+    p_warna: batch.warna,
+  });
+  if (error) throw error;
   return `✅ Packing selesai. Stok final: ${totalFinal} pcs.`;
 }
 function _refreshProductionForm() {
