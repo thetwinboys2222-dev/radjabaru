@@ -103,7 +103,7 @@ body::after {
   max-height: 48vh;
   object-fit: contain;
   object-position: center bottom;
-  opacity: .16;
+  opacity: .5;
   pointer-events: none;
   transform: translateX(-50%);
   user-select: none;
