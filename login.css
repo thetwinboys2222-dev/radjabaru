@@ -828,6 +828,7 @@ html.auth-ready .form-surface { opacity: 1; animation: none; }
     display: flex;
     width: min(100%, 560px);
     min-height: calc(100dvh - max(36px, env(safe-area-inset-top) + env(safe-area-inset-bottom)));
+    overflow: visible;
     flex-direction: column;
     align-items: stretch;
     justify-content: center;
@@ -844,6 +845,7 @@ html.auth-ready .form-surface { opacity: 1; animation: none; }
   .module-list { margin-top: 19px; }
   .yellow-orb { right: 8px; bottom: -12px; width: 86px; }
   .form-surface { align-self: center; justify-self: auto; max-width: 430px; padding: 28px 27px 21px; }
+  .form-surface.register-mode { max-height: none; overflow: visible; overscroll-behavior: auto; scroll-padding-block: 0; }
   .page-dots.top { top: 8px; left: 9px; }
   .page-dots.bottom { right: 9px; bottom: 6px; }
 }

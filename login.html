@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./login.css?v=31">
+  <link rel="stylesheet" href="./login.css?v=32">
   <link rel="stylesheet" href="./login-mobile.css?v=14">
 </head>
 <body>
@@ -112,6 +112,17 @@
     pinDisplay.addEventListener('click',()=>{if(!isLoginLocked())pinInput.focus();}); renderPin(); if(isLoginLocked())startLoginLockout(loginLockoutUntil);else if(loginLockoutUntil)clearLoginLockout();
     registerPassword.addEventListener('input',()=>{registerPassword.value=registerPassword.value.replace(/\D/g,'').slice(0,6);clearValidationFeedback();});
     registerPassword.addEventListener('invalid',event=>{event.preventDefault();showMessage('PIN signup harus terdiri dari tepat 6 digit angka.','error');highlightInvalid(registerPassword);});
+    let registrationScrollTimer;
+    function keepRegistrationFieldVisible() {
+      window.clearTimeout(registrationScrollTimer);
+      registrationScrollTimer = window.setTimeout(() => {
+        const field = document.activeElement;
+        if (!registerForm.contains(field) || !field.matches('input, select')) return;
+        field.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'smooth' });
+      }, 180);
+    }
+    registerForm.addEventListener('focusin', keepRegistrationFieldVisible);
+    window.visualViewport?.addEventListener('resize', keepRegistrationFieldVisible);
     async function loadBagianOptions() { try { const sections=await listEmployeeSections(); bagianSelect.replaceChildren(new Option('Pilih Bagian','',true,true)); for(const section of sections) bagianSelect.add(new Option(section,section)); bagianSelect.disabled=sections.length===0; registerButton.disabled=sections.length===0; bagianStatus.hidden=sections.length>0; bagianStatus.textContent=sections.length?'':'Belum ada Bagian di master Payroll.'; } catch { bagianSelect.replaceChildren(new Option('Daftar Bagian gagal dimuat','',true,true)); bagianSelect.disabled=true; registerButton.disabled=true; bagianStatus.hidden=false; bagianStatus.textContent='Tidak dapat memuat master Bagian. Muat ulang halaman untuk mencoba lagi.'; } }
     let bagianOptionsLoaded = false;
     function animateModeChange(activePanel) {
