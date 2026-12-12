@@ -779,7 +779,10 @@ button.signup-open-button {
   user-select: none;
   outline: none;
 }
-.signup-dialog-header .register-heading { flex: 1; }
+.signup-dialog-header .register-heading {
+  flex: 1;
+  text-align: center;
+}
 .signup-dialog-header .register-heading .register-kicker,
 .signup-dialog-header .register-heading h2,
 .signup-dialog-header .register-heading p:last-child { color: #f5fffd; }
