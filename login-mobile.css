@@ -8,6 +8,8 @@
 
   body {
     display: grid;
+    height: 100vh;
+    height: 100svh;
     min-height: 100vh;
     min-height: 100svh;
     place-items: center;
@@ -19,7 +21,7 @@
   .signup-open-button {
     align-self: center;
     width: min(100%, 410px);
-    margin: -6px auto 0;
+    margin: 0 auto;
   }
 
   .signup-dialog {

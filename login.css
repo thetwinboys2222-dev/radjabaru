@@ -26,6 +26,7 @@ body {
   min-height: 100vh;
   min-height: 100dvh;
   display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
   place-items: center;
   overflow-x: hidden;
   overflow-y: auto;
@@ -90,6 +91,8 @@ body::after {
 }
 
 .auth-shell {
+  grid-row: 1;
+  grid-column: 1;
   position: relative;
   z-index: 1;
   isolation: isolate;
@@ -696,12 +699,14 @@ button:disabled { opacity: .64; cursor: wait; }
 .mode-switch button:hover { color: #c95800; text-decoration: underline; }
 
 .signup-open-button {
-  grid-column: 2;
   grid-row: 2;
-  justify-self: end;
+  grid-column: 1;
+  position: relative;
+  z-index: 2;
+  justify-self: center;
   width: min(100%, 390px);
   min-height: 62px;
-  margin: -8px 0 0;
+  margin: 0;
   padding: 8px 18px;
   border-radius: 14px 14px 14px 38px;
   text-align: center;
