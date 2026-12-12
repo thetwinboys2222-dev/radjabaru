@@ -73,16 +73,18 @@
       </div>
       <button id="signup-close-button" class="signup-close-button" type="button" aria-label="Tutup pendaftaran">×</button>
     </div>
-    <section id="register-panel" aria-label="Daftar karyawan">
-      <form id="register-form">
-        <div class="field-group"><label for="name">Nama</label><input class="custom-field" id="name" name="name" autocomplete="name" placeholder="Nama lengkap" required></div>
-        <div class="field-group"><label for="bagian">Bagian</label><select class="custom-field" id="bagian" name="bagian" required disabled><option value="" selected disabled>Memuat daftar Bagian…</option></select><p id="bagian-status" class="hint" role="status" aria-live="polite" hidden></p></div>
-        <div class="field-group"><label for="kelompok_form">Kelompok form</label><select class="custom-field" id="kelompok_form" name="kelompok_form" required><option value="" selected disabled>Pilih kelompok</option><option value="cutting">CUTTING</option><option value="primary">SEWING</option><option value="secondary">QC</option><option value="packing">PACKING</option></select></div>
-        <div class="field-group"><label for="register-password">PIN</label><input class="custom-field" id="register-password" name="password" type="tel" inputmode="numeric" pattern="[0-9]{6}" autocomplete="new-password" minlength="6" maxlength="6" placeholder="Masukkan 6 digit angka" required></div>
-        <button class="primary" type="submit">Kirim pendaftaran</button>
-      </form>
-    </section>
-    <div id="notice" class="notice" role="status" aria-live="polite"></div>
+    <div class="signup-dialog-content">
+      <section id="register-panel" aria-label="Daftar karyawan">
+        <form id="register-form">
+          <div class="field-group"><label for="name">Nama</label><input class="custom-field" id="name" name="name" autocomplete="name" placeholder="Nama lengkap" required></div>
+          <div class="field-group"><label for="bagian">Bagian</label><select class="custom-field" id="bagian" name="bagian" required disabled><option value="" selected disabled>Memuat daftar Bagian…</option></select><p id="bagian-status" class="hint" role="status" aria-live="polite" hidden></p></div>
+          <div class="field-group"><label for="kelompok_form">Kelompok form</label><select class="custom-field" id="kelompok_form" name="kelompok_form" required><option value="" selected disabled>Pilih kelompok</option><option value="cutting">CUTTING</option><option value="primary">SEWING</option><option value="secondary">QC</option><option value="packing">PACKING</option></select></div>
+          <div class="field-group"><label for="register-password">PIN</label><input class="custom-field" id="register-password" name="password" type="tel" inputmode="numeric" pattern="[0-9]{6}" autocomplete="new-password" minlength="6" maxlength="6" placeholder="Masukkan 6 digit angka" required></div>
+          <button class="primary" type="submit">Kirim pendaftaran</button>
+        </form>
+      </section>
+      <div id="notice" class="notice" role="status" aria-live="polite"></div>
+    </div>
   </dialog>
   <script type="module">
     import { loginRadja, listEmployeeSections, registerEmployee, radjaHomeForRole, RADJA_BASE_PATH } from './shared/radja-access.js';

@@ -740,8 +740,10 @@ button.signup-open-button {
   max-height: min(86dvh, 760px);
   margin: 0 auto;
   padding: 25px;
-  overflow-y: auto;
-  overscroll-behavior-y: contain;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  overscroll-behavior: contain;
   border: 1px solid rgba(255,255,255,.72);
   border-radius: 25px;
   background: var(--surface);
@@ -764,6 +766,9 @@ button.signup-open-button {
   padding: 25px 25px 20px;
   border-radius: 25px 25px 0 0;
   background: linear-gradient(135deg, var(--signup-blue-start), var(--signup-blue-end));
+  position: relative;
+  z-index: 2;
+  flex: 0 0 auto;
 }
 .signup-dialog-header .register-heading { flex: 1; }
 .signup-dialog-header .register-heading .register-kicker,
@@ -819,6 +824,16 @@ button.signup-open-button {
 }
 .register-panel { width: 100%; }
 .register-panel form { width: 100%; }
+.signup-dialog-content {
+  min-height: 0;
+  flex: 1 1 auto;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #b7c8dc transparent;
+}
+.signup-dialog-content::-webkit-scrollbar { width: 7px; }
+.signup-dialog-content::-webkit-scrollbar-thumb { border-radius: 999px; background: #b7c8dc; }
 #register-panel .field-group { display: grid; gap: 7px; margin-top: 15px; }
 #register-panel .field-group:first-child { margin-top: 0; }
 #register-panel .field-group label {
