@@ -13,8 +13,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./login.css?v=54">
-  <link rel="stylesheet" href="./login-mobile.css?v=40">
+  <link rel="stylesheet" href="./login.css?v=55">
+  <link rel="stylesheet" href="./login-mobile.css?v=41">
 </head>
 <body>
   <span class="page-dots top" aria-hidden="true"></span><span class="page-dots bottom" aria-hidden="true"></span>
@@ -38,7 +38,7 @@
       <section id="login-panel" aria-label="Masuk">
         <h2 class="form-title login-title">Selamat datang</h2>
         <p class="form-subtitle">Masukkan PIN pribadi untuk membuka aplikasi.</p>
-        <form id="login-form">
+          <form id="login-form" autocomplete="off">
           <label class="pin-label" for="login-password"><span>PIN akses</span><span>6 DIGIT</span></label>
           <div class="pin-entry">
             <div class="pin-display" id="pin-display" aria-hidden="true">
@@ -47,7 +47,7 @@
               <span class="pin-error" aria-live="assertive" hidden><span class="pin-error-icon" aria-hidden="true">!</span><strong class="pin-error-copy"></strong></span>
               <span class="pin-lockout" aria-live="assertive" hidden><strong class="lockout-count">100</strong><span class="lockout-copy"><strong class="lockout-label">AKSES DIJEDA</strong><small>detik sebelum mencoba lagi</small></span></span>
             </div>
-            <input id="login-password" name="password" type="tel" inputmode="numeric" pattern="[0-9]{6}" autocomplete="one-time-code" enterkeyhint="done" minlength="6" maxlength="6" aria-label="PIN akses 6 digit" required>
+            <input id="login-password" name="password" type="tel" inputmode="numeric" pattern="[0-9]{6}" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="done" minlength="6" maxlength="6" aria-label="PIN akses 6 digit" required>
           </div>
           <p class="pin-helper" id="pin-helper" role="status" aria-live="polite"></p>
           <div class="keypad" aria-label="Keypad angka">
@@ -74,10 +74,10 @@
     </div>
     <div class="signup-dialog-content">
       <section id="register-panel" aria-label="Daftar karyawan">
-        <form id="register-form">
-          <div class="field-group"><label for="name">Nama</label><input class="custom-field" id="name" name="name" autocomplete="name" placeholder="Nama lengkap" required></div>
-          <div class="field-group"><label for="bagian">Bagian</label><select class="custom-field" id="bagian" name="bagian" required disabled><option value="" selected disabled>Memuat daftar Bagian…</option></select><p id="bagian-status" class="hint" role="status" aria-live="polite" hidden></p></div>
-          <div class="field-group"><label for="kelompok_form">Kelompok form</label><select class="custom-field" id="kelompok_form" name="kelompok_form" required><option value="" selected disabled>Pilih kelompok</option><option value="cutting">CUTTING</option><option value="primary">SEWING</option><option value="secondary">QC</option><option value="packing">PACKING</option></select></div>
+        <form id="register-form" autocomplete="off">
+          <div class="field-group"><label for="name">Nama</label><input class="custom-field" id="name" name="name" autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false" placeholder="Nama lengkap" required></div>
+          <div class="field-group"><label for="bagian">Bagian</label><select class="custom-field" id="bagian" name="bagian" autocomplete="off" required disabled><option value="" selected disabled>Memuat daftar Bagian…</option></select><p id="bagian-status" class="hint" role="status" aria-live="polite" hidden></p></div>
+          <div class="field-group"><label for="kelompok_form">Kelompok form</label><select class="custom-field" id="kelompok_form" name="kelompok_form" autocomplete="off" required><option value="" selected disabled>Pilih kelompok</option><option value="cutting">CUTTING</option><option value="primary">SEWING</option><option value="secondary">QC</option><option value="packing">PACKING</option></select></div>
           <div class="field-group"><label for="register-password">PIN</label><input class="custom-field" id="register-password" name="password" type="tel" inputmode="numeric" pattern="[0-9]{6}" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="done" minlength="6" maxlength="6" placeholder="Masukkan 6 digit angka" required></div>
           <button class="primary" type="submit">Kirim pendaftaran</button>
         </form>
