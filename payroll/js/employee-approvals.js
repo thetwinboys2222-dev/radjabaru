@@ -101,7 +101,6 @@ function mount() {
         {
           key: 'pending',
           title: 'BELUM DISETUJUI · PERLU TINDAKAN',
-          description: 'Akun belum bisa digunakan sampai disetujui.',
           color: '#ffe2a3',
           border: '#9b742e',
           background: 'rgba(77,55,20,.25)',
@@ -147,8 +146,6 @@ function mount() {
           chevron.textContent = section.open ? '▾' : '▸';
         });
         groupHeading.append(groupTitle, groupCount, chevron);
-        const groupDescription = el('p', group.description);
-        groupDescription.style.cssText = 'margin:8px 0 10px;color:#c0d2e2;font-size:10px;line-height:1.5';
         const cards = el('div');
         cards.style.cssText = 'display:grid;gap:8px';
         if (!counts[group.key]) {
@@ -156,7 +153,13 @@ function mount() {
           empty.style.cssText = 'padding:8px 0;color:#9db2c5;font-size:10px';
           cards.append(empty);
         }
-        section.append(groupHeading, groupDescription, cards);
+        if (group.description) {
+          const groupDescription = el('p', group.description);
+          groupDescription.style.cssText = 'margin:8px 0 10px;color:#c0d2e2;font-size:10px;line-height:1.5';
+          section.append(groupHeading, groupDescription, cards);
+        } else {
+          section.append(groupHeading, cards);
+        }
         list.append(section);
         groupLists.set(group.key, cards);
       }
