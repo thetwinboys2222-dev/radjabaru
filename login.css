@@ -758,9 +758,9 @@ button.signup-open-button {
 }
 .signup-dialog:not([open]) { display: none; }
 .signup-dialog::backdrop { background: rgba(2,9,20,.68); }
-.signup-dialog[open] { animation: signup-sheet-enter .42s cubic-bezier(.22,.8,.25,1) both; }
-.signup-dialog[open].is-closing { animation: signup-sheet-exit .32s cubic-bezier(.55,.05,.68,.19) both; }
-.signup-dialog[open].is-closing::backdrop { animation: signup-backdrop-exit .32s linear both; }
+.signup-dialog[open] { animation: signup-sheet-enter .6s cubic-bezier(.4,0,.2,1) both; }
+.signup-dialog[open].is-closing { animation: signup-sheet-exit .6s cubic-bezier(.4,0,.2,1) both; }
+.signup-dialog[open].is-closing::backdrop { animation: signup-backdrop-exit .6s linear both; }
 .signup-dialog-header {
   display: flex;
   align-items: flex-start;

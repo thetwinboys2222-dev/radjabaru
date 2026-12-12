@@ -40,8 +40,8 @@
     box-shadow: 0 2px 6px rgba(0,0,0,.16);
   }
 
-  .signup-dialog[open] { animation: signup-sheet-enter-mobile .44s cubic-bezier(.22,.8,.25,1) both; }
-  .signup-dialog[open].is-closing { animation: signup-sheet-exit-mobile .32s cubic-bezier(.55,.05,.68,.19) both; }
+  .signup-dialog[open] { animation: signup-sheet-enter-mobile .6s cubic-bezier(.4,0,.2,1) both; }
+  .signup-dialog[open].is-closing { animation: signup-sheet-exit-mobile .6s cubic-bezier(.4,0,.2,1) both; }
 
   .signup-sheet-grabber {
     display: none;
