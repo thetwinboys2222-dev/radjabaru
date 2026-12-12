@@ -5,7 +5,8 @@
     display: grid;
     min-height: 100dvh;
     place-items: center;
-    overflow: hidden;
+    overflow-x: hidden;
+    overflow-y: auto;
     padding: max(18px, env(safe-area-inset-top)) max(18px, env(safe-area-inset-right)) max(18px, env(safe-area-inset-bottom)) max(18px, env(safe-area-inset-left));
   }
 
@@ -13,14 +14,14 @@
     display: flex;
     width: min(100%, 560px);
     min-height: 0;
-    max-height: 100dvh;
+    max-height: none;
     flex-direction: column;
     align-items: stretch;
     justify-content: center;
     gap: 24px;
     margin: 0 auto;
     padding: 34px 18px max(26px, env(safe-area-inset-bottom));
-    overflow: hidden;
+    overflow: visible;
     border: 3px solid rgba(255, 255, 255, .58);
     border-radius: 28px 120px 28px 120px;
     background:
@@ -77,7 +78,7 @@
     min-height: 0;
     height: auto !important;
     max-height: none;
-    overflow: hidden;
+    overflow: visible;
     align-self: center;
     width: 100%;
     max-width: 410px;
