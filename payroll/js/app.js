@@ -1171,10 +1171,14 @@ function getRekapPinjamanLocal(sampai) {
   // dashboard & popup edit yang memang butuh saldo terkini, bukan
   // snapshot periode tertentu.
   const _lolos = (v) => !sampai || (v.tanggalISO && v.tanggalISO <= sampai);
+  // Dokumen pinjaman milik pegawai yang sudah dihapus dari master tetap boleh
+  // tersimpan untuk audit, tetapi tidak boleh muncul lagi di daftar aktif.
+  const _pegawaiAktif = new Set(MASTER.pegawai || []);
   const docMap = {};
   const allNama = new Set();
   const jenisPerNama = {};
   _CACHE.pinjaman.filter(_lolos).forEach((v) => {
+    if (!_pegawaiAktif.has(v.nama)) return;
     const j = v.jenis || '(lainnya)';
     const key = v.nama + '||' + j;
     if (!docMap[key]) docMap[key] = [];
