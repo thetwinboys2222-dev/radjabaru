@@ -108,6 +108,11 @@
     box-shadow: none;
   }
 
+  .auth-shell > .intro,
+  .auth-shell > .form-surface {
+    transform: translateY(-8px);
+  }
+
   .intro {
     align-self: auto;
     padding: 0;
@@ -216,6 +221,7 @@
 
   .form-surface {
     padding: 19px 17px 17px;
+    transform: translateY(-6px);
   }
 
   .form-surface.register-mode {
