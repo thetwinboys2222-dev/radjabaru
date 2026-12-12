@@ -13,8 +13,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./login.css?v=38">
-  <link rel="stylesheet" href="./login-mobile.css?v=24">
+  <link rel="stylesheet" href="./login.css?v=39">
+  <link rel="stylesheet" href="./login-mobile.css?v=25">
 </head>
 <body>
   <span class="page-dots top" aria-hidden="true"></span><span class="page-dots bottom" aria-hidden="true"></span>
@@ -62,7 +62,7 @@
       <p class="login-trust">Jaga kerahasiaan PIN dan jangan bagikan kepada orang lain.</p>
     </div>
   </main>
-  <button id="signup-open-button" class="signup-open-button primary" type="button" aria-haspopup="dialog" aria-controls="register-dialog"><span>Belum punya akun?</span><strong>Daftar karyawan</strong></button>
+  <button id="signup-open-button" class="signup-open-button primary" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="register-dialog"><span>Belum punya akun?</span><strong>Daftar karyawan</strong></button>
   <dialog id="register-dialog" class="signup-dialog" aria-labelledby="signup-heading">
     <span class="signup-sheet-grabber" aria-hidden="true"></span>
     <div class="signup-dialog-header">
@@ -120,9 +120,34 @@
     registerPassword.addEventListener('invalid',event=>{event.preventDefault();showMessage('PIN signup harus terdiri dari tepat 6 digit angka.','error');highlightInvalid(registerPassword);});
     async function loadBagianOptions() { try { const sections=await listEmployeeSections(); bagianSelect.replaceChildren(new Option('Pilih Bagian','',true,true)); for(const section of sections) bagianSelect.add(new Option(section,section)); bagianSelect.disabled=sections.length===0; registerButton.disabled=sections.length===0; bagianStatus.hidden=sections.length>0; bagianStatus.textContent=sections.length?'':'Belum ada Bagian di master Payroll.'; } catch { bagianSelect.replaceChildren(new Option('Daftar Bagian gagal dimuat','',true,true)); bagianSelect.disabled=true; registerButton.disabled=true; bagianStatus.hidden=false; bagianStatus.textContent='Tidak dapat memuat master Bagian. Muat ulang halaman untuk mencoba lagi.'; } }
     let bagianOptionsLoaded = false;
-    signupOpenButton.addEventListener('click',()=>{if(!registerDialog.open)registerDialog.showModal();if(!bagianOptionsLoaded){bagianOptionsLoaded=true;loadBagianOptions();}});
-    signupCloseButton.addEventListener('click',()=>registerDialog.close());
-    registerDialog.addEventListener('click',event=>{if(event.target===registerDialog)registerDialog.close();});
+    let signupCloseTimer = null;
+    const openSignupDialog = () => {
+      if (registerDialog.open || registerDialog.classList.contains('is-closing')) return;
+      registerDialog.showModal();
+      signupOpenButton.classList.add('is-open');
+      signupOpenButton.setAttribute('aria-expanded','true');
+      if (!bagianOptionsLoaded) {
+        bagianOptionsLoaded = true;
+        window.requestAnimationFrame(loadBagianOptions);
+      }
+    };
+    const closeSignupDialog = () => {
+      if (!registerDialog.open || registerDialog.classList.contains('is-closing')) return;
+      registerDialog.classList.add('is-closing');
+      signupOpenButton.classList.remove('is-open');
+      signupOpenButton.setAttribute('aria-expanded','false');
+      window.clearTimeout(signupCloseTimer);
+      signupCloseTimer = window.setTimeout(() => {
+        registerDialog.classList.remove('is-closing');
+        registerDialog.close();
+        signupOpenButton.focus({ preventScroll: true });
+      }, 250);
+    };
+    signupOpenButton.addEventListener('click',openSignupDialog);
+    signupCloseButton.addEventListener('click',closeSignupDialog);
+    registerDialog.addEventListener('cancel',event=>{event.preventDefault();closeSignupDialog();});
+    registerDialog.addEventListener('click',event=>{if(event.target===registerDialog)closeSignupDialog();});
+    registerDialog.addEventListener('close',()=>{signupOpenButton.classList.remove('is-open');signupOpenButton.setAttribute('aria-expanded','false');});
     loginForm.addEventListener('submit',async event=>{ event.preventDefault(); if(loginInFlight||isLoginLocked())return; if(!/^\d{6}$/.test(pinInput.value)){showLoginError('PIN harus terdiri dari tepat 6 digit angka.');highlightInvalid(pinInput,pinDisplay);pinInput.focus();return;} setLoginBusy(true); showChecking(); try { const profile=await loginRadja(pinInput.value); sessionStorage.removeItem(LOGIN_ATTEMPTS_KEY); sessionStorage.removeItem(LOGIN_LOCKOUT_KEY); sessionStorage.setItem('radja_login_complete','1'); const next=new URLSearchParams(location.search).get('next'); const allowNext=next&&next.startsWith(RADJA_BASE_PATH)&&!next.startsWith('//')?next:null; location.replace(allowNext?new URL(allowNext,location.origin).href:radjaHomeForRole(profile.role)); } catch(error) { failedLoginAttempts+=1; sessionStorage.setItem(LOGIN_ATTEMPTS_KEY,String(failedLoginAttempts)); if(failedLoginAttempts>=LOGIN_MAX_ATTEMPTS){startLoginLockout();}else{showLoginError(error.message||'Tidak dapat masuk. Coba lagi.');highlightInvalid(pinInput,pinDisplay);} } finally { setLoginBusy(false); } });
     registerForm.addEventListener('submit',async event=>{event.preventDefault();if(!/^\d{6}$/.test(registerPassword.value)){showMessage('PIN signup harus terdiri dari tepat 6 digit angka.','error');highlightInvalid(registerPassword);registerPassword.focus();return;}setBusy(registerForm,true,'Mengirim…');try{await registerEmployee(Object.fromEntries(new FormData(registerForm)));registerForm.reset();showMessage('Pendaftaran berhasil dikirim dan menunggu persetujuan Owner di Payroll Settings.','success');}catch(error){const detail=error.message||'Pendaftaran gagal. Coba lagi.';const duplicate=/PIN_ALREADY_EXISTS|PIN already exists|PIN.*sudah digunakan/i.test(detail);showMessage(duplicate?'PIN ini sudah digunakan akun lain. Silakan pilih PIN lain.':detail,'error');if(duplicate)highlightInvalid(registerPassword);}finally{setBusy(registerForm,false);}});
   </script>

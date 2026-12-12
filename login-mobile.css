@@ -36,6 +36,9 @@
     -webkit-overflow-scrolling: touch;
   }
 
+  .signup-dialog[open] { animation-name: signup-sheet-enter-mobile; }
+  .signup-dialog[open].is-closing { animation-name: signup-sheet-exit-mobile; }
+
   .signup-sheet-grabber {
     display: block;
     width: 42px;
@@ -43,6 +46,18 @@
     margin: 6px auto 16px;
     border-radius: 999px;
     background: #d4dbe4;
+  }
+
+  .signup-open-button.is-open { border-radius: 14px 14px 0 0; }
+
+  @keyframes signup-sheet-enter-mobile {
+    from { transform: translateY(100%); opacity: .84; }
+    to { transform: translateY(0); opacity: 1; }
+  }
+
+  @keyframes signup-sheet-exit-mobile {
+    from { transform: translateY(0); opacity: 1; }
+    to { transform: translateY(100%); opacity: 0; }
   }
 
   .signup-dialog-header {

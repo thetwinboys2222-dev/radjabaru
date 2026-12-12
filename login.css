@@ -709,12 +709,25 @@ button:disabled { opacity: .64; cursor: wait; }
   margin: 0;
   padding: 8px 18px;
   border-radius: 14px 14px 14px 38px;
+  background: linear-gradient(135deg, #2f7891, #3fa69a);
+  color: #f5fffd;
   text-align: center;
+  box-shadow: 0 10px 24px rgba(20, 73, 94, .28), inset 0 1px 0 rgba(255,255,255,.2);
+  transition: filter .18s, transform .24s cubic-bezier(.22,.8,.25,1), border-radius .24s, box-shadow .24s;
+}
+.signup-open-button:hover:not(:disabled) {
+  filter: brightness(1.08);
+  box-shadow: 0 13px 28px rgba(20, 73, 94, .34), inset 0 1px 0 rgba(255,255,255,.24);
+}
+.signup-open-button.is-open {
+  border-radius: 14px 14px 0 0;
+  box-shadow: 0 5px 15px rgba(20, 73, 94, .18), inset 0 1px 0 rgba(255,255,255,.2);
+  transform: translateY(2px);
 }
 .signup-open-button span,
 .signup-open-button strong { display: block; }
-.signup-open-button span { color: rgba(17,17,17,.68); font-size: .68rem; font-weight: 700; }
-.signup-open-button strong { font: 800 .96rem 'DM Sans', sans-serif; }
+.signup-open-button span { color: rgba(245,255,253,.76); font-size: .68rem; font-weight: 700; }
+.signup-open-button strong { color: #f5fffd; font: 800 .96rem 'DM Sans', sans-serif; }
 
 .signup-dialog {
   position: fixed;
@@ -731,9 +744,12 @@ button:disabled { opacity: .64; cursor: wait; }
   background: var(--surface);
   color: var(--ink);
   box-shadow: 0 28px 80px rgba(0,0,0,.38);
+  will-change: transform, opacity;
 }
 .signup-dialog::backdrop { background: rgba(2,9,20,.68); backdrop-filter: blur(5px); }
-.signup-dialog[open] { animation: signup-sheet-enter .34s cubic-bezier(.22,.8,.25,1) both; }
+.signup-dialog[open] { animation: signup-sheet-enter .24s cubic-bezier(.22,.8,.25,1) both; }
+.signup-dialog[open].is-closing { animation: signup-sheet-exit .24s cubic-bezier(.55,.05,.68,.19) both; }
+.signup-dialog[open].is-closing::backdrop { animation: signup-backdrop-exit .24s ease both; }
 .signup-dialog-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
 .signup-dialog-header .register-heading { flex: 1; }
 .signup-close-button {
@@ -751,8 +767,16 @@ button:disabled { opacity: .64; cursor: wait; }
 }
 .signup-sheet-grabber { display: none; }
 @keyframes signup-sheet-enter {
-  from { transform: translateY(100%); opacity: .92; }
+  from { transform: translateY(18px); opacity: 0; }
   to { transform: translateY(0); opacity: 1; }
+}
+@keyframes signup-sheet-exit {
+  from { transform: translateY(0); opacity: 1; }
+  to { transform: translateY(105%); opacity: 0; }
+}
+@keyframes signup-backdrop-exit {
+  from { opacity: 1; }
+  to { opacity: 0; }
 }
 
 .register-heading { margin: 0 0 23px; }
