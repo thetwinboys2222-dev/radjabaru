@@ -894,6 +894,71 @@ button.signup-open-button {
   background-repeat: no-repeat;
 }
 #register-panel select.custom-field option { color: var(--ink); }
+#register-panel .select-native-bridge { display: none; }
+#register-panel .custom-select-group { position: relative; z-index: 1; }
+#register-panel .custom-select-group:has(.custom-select-trigger[aria-expanded="true"]) { z-index: 5; }
+#register-panel .custom-select-trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  text-align: left;
+  cursor: pointer;
+}
+#register-panel .custom-select-trigger::after {
+  width: 8px;
+  height: 8px;
+  flex: 0 0 8px;
+  border-right: 2px solid #61728b;
+  border-bottom: 2px solid #61728b;
+  content: '';
+  transform: translateY(-2px) rotate(45deg);
+  transition: transform .16s ease;
+}
+#register-panel .custom-select-trigger[aria-expanded="true"]::after { transform: translateY(2px) rotate(225deg); }
+#register-panel .custom-select-trigger.is-invalid { border-color: #ef4444; box-shadow: 0 0 0 3px rgba(239,68,68,.15); }
+#register-panel .custom-select-menu {
+  position: absolute;
+  z-index: 8;
+  top: calc(100% + 6px);
+  right: 0;
+  left: 0;
+  max-height: min(240px, 34dvh);
+  overflow-y: auto;
+  padding: 6px;
+  border: 1px solid #dce4ed;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 14px 32px rgba(9,26,49,.18);
+}
+#register-panel .custom-select-menu[hidden] { display: none; }
+#register-panel .custom-select-option {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--ink);
+  font: 600 .88rem 'DM Sans', sans-serif;
+  text-align: left;
+  cursor: pointer;
+}
+#register-panel .custom-select-option:hover,
+#register-panel .custom-select-option:focus-visible,
+#register-panel .custom-select-option[aria-selected="true"] {
+  outline: 0;
+  background: #edf4ff;
+  color: #183a67;
+}
+#register-panel .custom-select-option[aria-selected="true"]::after {
+  margin-left: auto;
+  color: #2470c7;
+  content: '✓';
+  font-weight: 800;
+}
 #register-panel .custom-field:hover { border-color: #b8c8dc; }
 #register-panel .custom-field:focus {
   border-color: #7fa3d4;
