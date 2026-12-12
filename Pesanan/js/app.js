@@ -98,6 +98,7 @@ let state = {
   brand: '',
   sort: 'sold',
   model: '',
+  adminProductOpen: '',
   note: '',
   editItem: null,
   addItemFor: null,
@@ -533,7 +534,9 @@ function buildProducts() {
       stokIndex,
       totalStok,
       aktifAdmin: meta.aktif === true,
-      aktif: meta.aktif === true && totalStok > 0 && brandAktif,
+      // Produk tetap terlihat saat stok kosong agar buyer tetap melihat gambarnya.
+      // Validasi stok tetap dilakukan sebelum item masuk keranjang.
+      aktif: meta.aktif === true && brandAktif,
     };
   });
 }
@@ -1111,8 +1114,8 @@ function doSearch(e) {
 }
 
 function cardHTML(p, dispColor) {
-  const habis = p.totalStok <= 0;
   dispColor = dispColor || p.bestColor;
+  const habis = dispColor ? stokForColor(p, dispColor.n) <= 0 : p.totalStok <= 0;
   const isBest =
     !dispColor ||
     !p.bestColor ||
@@ -1360,7 +1363,8 @@ function renderProduct() {
   }
   const curColorObj = hasVar ? p.colors[s.color] : null;
   const curTot = hasVar ? stokForColor(p, curColorObj.n) : 0;
-  const curOff = hasVar ? curTot <= 0 : false;
+  const curSizeStok = hasVar && s.size ? stokFor(p, curColorObj.n, s.size) : curTot;
+  const curOff = hasVar ? curTot <= 0 || curSizeStok <= 0 : p.totalStok <= 0;
   const explicitImg = curColorObj
     ? p.imgByColor[(curColorObj.n || '').trim().toUpperCase()] || ''
     : '';
@@ -1404,7 +1408,7 @@ function renderProduct() {
   } else {
     curImg = explicitImg || p.img;
   }
-  const curDispSt = hasVar ? (!curOff && s.size ? stokFor(p, curColorObj.n, s.size) : curTot) : 0;
+  const curDispSt = hasVar ? (s.size ? curSizeStok : curTot) : 0;
   const nColors = hasVar ? p.colors.length : 0;
   const canCarousel = nColors > 1;
   const colorOrder = canCarousel ? sortedColorIdxs(p) : [];
@@ -1518,16 +1522,22 @@ function renderProduct() {
         '</span></div>' +
         '<div class="sizes sizes-lg">' +
         p.sizes
-          .map(
-            (z) =>
-              '<div class="sz sz-lg ' +
-              (s.size === z ? 'on' : '') +
+          .map((z) => {
+            const sizeOff = stokFor(p, p.colors[s.color].n, z) <= 0;
+            return (
+              '<div class="sz sz-lg' +
+              (s.size === z ? ' on' : '') +
+              (sizeOff ? ' stock-empty' : '') +
+              '" title="' +
+              esc(z + (sizeOff ? ' — stok habis' : '')) +
               '" onclick="state.sel.size=\'' +
               z.replace(/'/g, "\\'") +
               '\';state.sel.qty=0;renderProduct();renderBuyModal()">' +
               esc(z) +
-              '</div>',
-          )
+              (sizeOff ? '<small class="size-stock-empty">Habis</small>' : '') +
+              '</div>'
+            );
+          })
           .join('') +
         '</div>' +
         '<div class="qty-note" style="margin:6px 0 0">📦 Jumlah akan diverifikasi Gudang setelah pesanan dibuat</div>' +
@@ -1904,6 +1914,11 @@ function addSel(buy) {
   }
   if (!s.size) {
     toast('⚠️ Pilih ukuran terlebih dahulu');
+    return;
+  }
+  if (stokFor(p, p.colors[s.color].n, s.size) <= 0) {
+    toast('⚠️ Stok warna dan ukuran ini sedang habis');
+    renderProduct();
     return;
   }
   if (!s.qty || s.qty < 1) {
@@ -4433,18 +4448,37 @@ function adminProduk() {
           );
         const pendingC = pendingColorImg[m.id] || {};
         return (
-          '<div class="a-order">' +
-          '<div class="top" style="align-items:center">' +
-          '<span style="display:flex;gap:10px;align-items:center"><img id="pm-preview-' +
+          '<details class="a-order produk-accordion" id="produk-editor-' +
+          m.id +
+          '" ' +
+          (String(state.adminProductOpen) === String(m.id) ? 'open' : '') +
+          '><summary class="produk-summary" onclick="state.adminProductOpen=this.parentElement.open?\'\':\'' +
+          m.id +
+          '\'">' +
+          '<img id="pm-preview-' +
           m.id +
           '" src="' +
           esc(meta.gambar_url || PLACEHOLDER_IMG) +
-          '" style="width:46px;height:46px;border-radius:9px;object-fit:cover;background:#EEF1F7"><b style="font-size:13px">' +
+          '"><span class="produk-summary-main"><b>' +
           esc(m.nama) +
-          ' <span style="color:var(--muted);font-weight:600">— ' +
+          '</b><span>' +
           esc(m.brandNama || '—') +
-          '</span></b></span>' +
-          '<div class="switch ' +
+          ' · ' +
+          fmt(m.harga || 0) +
+          '</span></span><span class="produk-summary-stock">' +
+          totalStok +
+          ' pcs</span><span class="produk-summary-status ' +
+          (meta.aktif === true ? 'published' : '') +
+          '">' +
+          (meta.aktif === true ? 'Tayang' : 'Draft') +
+          '</span><span class="produk-summary-chevron">⌄</span></summary>' +
+          '<div class="produk-editor"><div class="product-publish-row"><span><b>Status katalog</b><small>' +
+          (meta.aktif === true
+            ? totalStok <= 0
+              ? 'Tampil grayscale karena stok habis'
+              : 'Produk tampil di katalog Pesanan'
+            : 'Produk disembunyikan dari katalog') +
+          '</small></span><div class="switch ' +
           (meta.aktif === true ? 'on' : '') +
           '" onclick="toggleProdukAktif(' +
           m.id +
@@ -4456,7 +4490,7 @@ function adminProduk() {
           (meta.aktif !== true
             ? ' • Belum diterbitkan ke katalog'
             : totalStok <= 0
-              ? ' • <span style="color:var(--danger);font-weight:700">🙈 Tersembunyi otomatis (stok habis)</span>'
+              ? ' • <span style="color:var(--danger);font-weight:700">Foto tetap tampil grayscale (stok habis)</span>'
               : '') +
           '</div>' +
           '<div style="display:flex;align-items:center;gap:10px;margin-top:10px;padding:10px 12px;background:var(--navy-50);border-radius:9px">' +
@@ -4488,8 +4522,10 @@ function adminProduk() {
           '">' +
           '</div></div></div>' +
           '<div style="grid-column:1/-1;margin-top:14px;padding-top:14px;border-top:1px dashed var(--line)">' +
-          '<label>Gambar per Warna (upload foto khusus untuk warna tertentu — misalnya kaos yang sudah ada sablon/print di kain itu)</label>' +
-          '<p style="font-size:11px;color:var(--muted);margin:2px 0 10px">Diurutkan dari stok terbanyak. Warna yang belum diupload fotonya di sini otomatis pakai Auto-Warna (jika aktif) atau Gambar Utama sebagai cadangan.</p>' +
+          '<details class="produk-section"><summary>🖼️ Foto per warna <span>' +
+          colorsByStok.length +
+          ' warna</span></summary><div class="produk-section-body">' +
+          '<p style="font-size:11px;color:var(--muted);margin:2px 0 10px">Diurutkan dari stok terbanyak. Foto dipakai bersama oleh semua ukuran warna tersebut. Jika kosong, Auto-Warna (jika aktif) atau Gambar Utama menjadi cadangan.</p>' +
           (colorsByStok.length
             ? colorsByStok
                 .map((c) => {
@@ -4549,9 +4585,11 @@ function adminProduk() {
                 })
                 .join('')
             : '<div style="font-size:11.5px;color:var(--muted)">Model ini belum punya data warna di Inventory</div>') +
-          '</div>' +
+          '</div></details></div>' +
           '<div style="grid-column:1/-1;margin-top:14px;padding-top:14px;border-top:1px dashed var(--line)">' +
-          '<label>Gambar Tambahan (Overlay/Print di atas Gambar Utama — opsional, untuk sablon/logo dsb.)</label>' +
+          '<details class="produk-section"><summary>⚙️ Pengaturan gambar tambahan <span>' +
+          (meta.overlay_url ? 'Sudah ada' : 'Opsional') +
+          '</span></summary><div class="produk-section-body"><label>Gambar Tambahan (Overlay/Print di atas Gambar Utama — opsional, untuk sablon/logo dsb.)</label>' +
           '<div style="display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap">' +
           '<div id="pm-ovpreview-' +
           m.id +
@@ -4730,11 +4768,11 @@ function adminProduk() {
           ')" style="width:100%"></div>' +
           '</div>' +
           '</div></div></div>' +
-          '</div>' +
+          '</div></details></div>' +
           '<button class="btn btn-navy btn-sm" style="margin-top:10px" onclick="saveProdukMeta(' +
           m.id +
           ')">💾 Simpan</button>' +
-          '</div>'
+          '</div></details>'
         );
       })
       .join('')

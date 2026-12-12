@@ -1,6 +1,6 @@
 /* RADJA Production — Service Worker (Robust Multi-Tab Update Handler) */
-const CACHE_VERSION = 'radja-pwa-v10.0';
-const RUNTIME_CACHE = 'radja-runtime-v10.0'; // Cache untuk dynamic content
+const CACHE_VERSION = 'radja-pwa-v11.0';
+const RUNTIME_CACHE = 'radja-runtime-v11.0'; // Cache untuk dynamic content
 const APP_SHELL = [
   './index.html',
   './js/app.js',
