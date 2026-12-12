@@ -1,4 +1,4 @@
-const CACHE_NAME = 'radjabaru-shell-v44';
+const CACHE_NAME = 'radjabaru-shell-v45';
 const SHELL = [
   './',
   './index.html',

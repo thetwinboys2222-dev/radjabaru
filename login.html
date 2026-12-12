@@ -112,6 +112,52 @@
     pinDisplay.addEventListener('click',()=>{if(!isLoginLocked())pinInput.focus();}); renderPin(); if(isLoginLocked())startLoginLockout(loginLockoutUntil);else if(loginLockoutUntil)clearLoginLockout();
     registerPassword.addEventListener('input',()=>{registerPassword.value=registerPassword.value.replace(/\D/g,'').slice(0,6);clearValidationFeedback();});
     registerPassword.addEventListener('invalid',event=>{event.preventDefault();showMessage('PIN signup harus terdiri dari tepat 6 digit angka.','error');highlightInvalid(registerPassword);});
+    let registrationKeyboardOpen = false;
+    let registrationScrollBeforeKeyboard = null;
+    let registrationViewportResizeTimer;
+    let registrationScrollRestoreTimer;
+    let registrationMaxViewportHeight = window.visualViewport?.height || window.innerHeight;
+    const registrationScrollTop = () => document.scrollingElement?.scrollTop ?? window.scrollY ?? 0;
+    function rememberRegistrationScroll(event) {
+      if (registrationKeyboardOpen || registrationScrollBeforeKeyboard !== null) return;
+      if (!(event.target instanceof Element) || !event.target.closest('input')) return;
+      registrationScrollBeforeKeyboard = registrationScrollTop();
+    }
+    registerForm.addEventListener('pointerdown', rememberRegistrationScroll, true);
+    registerForm.addEventListener('focusin', rememberRegistrationScroll, true);
+    function restoreRegistrationScroll() {
+      const top = registrationScrollBeforeKeyboard ?? 0;
+      const focusedField = document.activeElement;
+      if (registerForm.contains(focusedField) && focusedField.matches('input')) focusedField.blur();
+      window.clearTimeout(registrationScrollRestoreTimer);
+      registrationScrollRestoreTimer = window.setTimeout(() => {
+        if (document.scrollingElement) document.scrollingElement.scrollTop = top;
+        document.documentElement.scrollTop = top;
+        document.body.scrollTop = top;
+        window.scrollTo(0, top);
+      }, 120);
+      registrationScrollBeforeKeyboard = null;
+    }
+    function handleRegistrationViewportResize() {
+      const height = window.visualViewport?.height || window.innerHeight;
+      registrationMaxViewportHeight = Math.max(registrationMaxViewportHeight, height);
+      if (registrationMaxViewportHeight - height > 120) {
+        registrationKeyboardOpen = true;
+        window.clearTimeout(registrationViewportResizeTimer);
+        window.clearTimeout(registrationScrollRestoreTimer);
+        return;
+      }
+      if (!registrationKeyboardOpen) return;
+      window.clearTimeout(registrationViewportResizeTimer);
+      registrationViewportResizeTimer = window.setTimeout(() => {
+        const settledHeight = window.visualViewport?.height || window.innerHeight;
+        if (registrationMaxViewportHeight - settledHeight > 120) return;
+        registrationKeyboardOpen = false;
+        restoreRegistrationScroll();
+      }, 180);
+    }
+    window.visualViewport?.addEventListener('resize', handleRegistrationViewportResize);
+    window.addEventListener('resize', handleRegistrationViewportResize);
     async function loadBagianOptions() { try { const sections=await listEmployeeSections(); bagianSelect.replaceChildren(new Option('Pilih Bagian','',true,true)); for(const section of sections) bagianSelect.add(new Option(section,section)); bagianSelect.disabled=sections.length===0; registerButton.disabled=sections.length===0; bagianStatus.hidden=sections.length>0; bagianStatus.textContent=sections.length?'':'Belum ada Bagian di master Payroll.'; } catch { bagianSelect.replaceChildren(new Option('Daftar Bagian gagal dimuat','',true,true)); bagianSelect.disabled=true; registerButton.disabled=true; bagianStatus.hidden=false; bagianStatus.textContent='Tidak dapat memuat master Bagian. Muat ulang halaman untuk mencoba lagi.'; } }
     let bagianOptionsLoaded = false;
     function animateModeChange(activePanel) {
