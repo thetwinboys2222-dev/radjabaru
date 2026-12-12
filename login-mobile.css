@@ -41,7 +41,7 @@
   }
 
   .signup-dialog[open] { animation: signup-sheet-enter-mobile .6s cubic-bezier(.4,0,.2,1) both; }
-  .signup-dialog[open].is-closing { animation: signup-sheet-exit-mobile .6s cubic-bezier(.4,0,.2,1) both; }
+  .signup-dialog[open].is-closing { animation: signup-sheet-exit-mobile .6s cubic-bezier(.8,0,.6,1) both; }
 
   .signup-sheet-grabber {
     display: none;
