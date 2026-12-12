@@ -413,6 +413,7 @@
     }
 
     /* Compact mobile workspace: keep all four modules visible without page scrolling. */
+    .mobile-ambient { display: none; }
     @media (max-width: 760px) {
       html,
       body {
@@ -441,6 +442,36 @@
           linear-gradient(90deg, transparent, rgba(255, 177, 26, .07), transparent);
         opacity: .85;
         pointer-events: none;
+      }
+      .mobile-ambient {
+        position: absolute;
+        z-index: 3;
+        right: 22px;
+        bottom: max(8px, env(safe-area-inset-bottom));
+        left: 22px;
+        display: flex;
+        height: 30px;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 11px;
+        border: 1px solid rgba(255, 177, 26, .34);
+        border-radius: 999px;
+        color: rgba(231, 240, 251, .82);
+        background: rgba(5, 24, 52, .9);
+        box-shadow: 0 6px 18px rgba(0, 0, 0, .2), inset 0 1px rgba(255, 255, 255, .06);
+        font-size: 8px;
+        font-weight: 800;
+        letter-spacing: .16em;
+        text-transform: uppercase;
+        pointer-events: none;
+      }
+      .mobile-ambient::after {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: var(--green);
+        box-shadow: 0 0 0 4px rgba(69, 213, 139, .12), 0 0 12px rgba(69, 213, 139, .55);
+        content: '';
       }
       .workspace-topbar { padding-top: max(14px, env(safe-area-inset-top)); }
       .hero-copy { padding-top: clamp(18px, 4svh, 34px); padding-bottom: clamp(14px, 3svh, 26px); }
@@ -573,6 +604,7 @@
         <span>Akses terbatas</span>
       </footer>
     </div>
+    <div class="mobile-ambient" aria-hidden="true"><span>Workspace aktif</span></div>
   </main>
   <script>
     let deferredInstall = null;
