@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
+<link rel="stylesheet" href="../shared/auth-transition.css">
+<script src="../shared/auth-transition.js"></script>
 <script type="module">
   import { guardRadjaRoute } from '../shared/route-guard.js';
   guardRadjaRoute();
@@ -1221,12 +1223,19 @@ const PEGAWAI_LOADING_MIN_MS = 2000;
 const PEGAWAI_LOADING_STARTED_AT = performance.now();
 const showLoading = (t) => {
   $('loadingText').textContent = t || 'MEMUAT DATA...';
+  if (window.RadjaAuthTransition?.isActive())
+    window.RadjaAuthTransition.update(String(t || 'MEMUAT DATA...').toUpperCase());
   $('loadingOverlay').classList.add('active');
 };
 let _pegawaiInitialLoading = true;
 const hideLoading = () => {
   const overlay = $('loadingOverlay');
   if (!overlay) return;
+  if (window.RadjaAuthTransition?.isActive()) {
+    _pegawaiInitialLoading = false;
+    overlay.classList.remove('active');
+    return;
+  }
   if (!_pegawaiInitialLoading) {
     overlay.classList.remove('active');
     return;
@@ -2904,6 +2913,7 @@ function _tryInit() {
   }
   _retryPendingInputs();
   _showUpdateNotifIfNeeded();
+  window.RadjaAuthTransition?.finish();
 }
 
 // ID unik untuk update tampilan ini. Kalau nanti ada update tampilan baru,
@@ -2929,6 +2939,7 @@ window.tutupUpdateNotif = () => {
 
 function _showDbError(msg) {
   clearTimeout(_initTimeout);
+  window.RadjaAuthTransition?.finish();
   const el = $('loadingText');
   el.innerHTML = msg;
   el.style.color = '#EF4444';

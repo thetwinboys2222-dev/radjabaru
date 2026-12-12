@@ -5723,6 +5723,8 @@ const BOOT_MIN_MS = 2000;
 const BOOT_STARTED_AT = performance.now();
 function _setBootProgress(pct, label) {
   pct = Math.max(0, Math.min(100, pct));
+  if (label && window.RadjaAuthTransition?.isActive())
+    window.RadjaAuthTransition.update(label.toUpperCase());
   const fillEl = $('boot-fill');
   if (fillEl) fillEl.style.strokeDashoffset = String(BOOT_TRACK_LEN - (BOOT_TRACK_LEN * pct) / 100);
   const needleEl = $('boot-needle');
@@ -5748,6 +5750,7 @@ function _hideBootOverlay() {
   if (!ov) return;
   const hide = () => {
     ov.classList.add('hide');
+    window.RadjaAuthTransition?.finish();
     setTimeout(() => {
       ov.remove();
     }, 420);
