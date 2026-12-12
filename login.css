@@ -234,6 +234,10 @@ h1 span {
   display: block;
   color: var(--accent);
 }
+h1 .headline-now {
+  display: inline;
+  color: inherit;
+}
 
 .intro-copy {
   position: relative;
