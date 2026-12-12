@@ -136,6 +136,7 @@
   .module-list {
     gap: 7px;
     margin-top: 15px;
+    transform: translateY(-5px);
   }
 
   .module-chip {
