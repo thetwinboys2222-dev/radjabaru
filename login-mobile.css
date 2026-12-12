@@ -78,7 +78,7 @@
     min-height: 0;
     height: auto !important;
     max-height: none;
-    overflow: visible;
+    overflow: hidden;
     align-self: center;
     width: 100%;
     max-width: 410px;
