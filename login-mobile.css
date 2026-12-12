@@ -113,6 +113,10 @@
     transform: translateY(-8px);
   }
 
+  .auth-shell > .intro {
+    transform: translateY(4px);
+  }
+
   .intro {
     align-self: auto;
     padding: 0;
