@@ -13,8 +13,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./login.css?v=47">
-  <link rel="stylesheet" href="./login-mobile.css?v=34">
+  <link rel="stylesheet" href="./login.css?v=48">
+  <link rel="stylesheet" href="./login-mobile.css?v=35">
 </head>
 <body>
   <span class="page-dots top" aria-hidden="true"></span><span class="page-dots bottom" aria-hidden="true"></span>
@@ -123,8 +123,8 @@
     let signupCloseTimer = null;
     const openSignupDialog = () => {
       if (registerDialog.open || registerDialog.classList.contains('is-closing')) return;
-      registerDialog.showModal();
       signupOpenButton.classList.add('is-open');
+      registerDialog.showModal();
       signupOpenButton.setAttribute('aria-expanded','true');
       if (!bagianOptionsLoaded) {
         bagianOptionsLoaded = true;
@@ -134,12 +134,12 @@
     const closeSignupDialog = () => {
       if (!registerDialog.open || registerDialog.classList.contains('is-closing')) return;
       registerDialog.classList.add('is-closing');
-      signupOpenButton.classList.remove('is-open');
       signupOpenButton.setAttribute('aria-expanded','false');
       window.clearTimeout(signupCloseTimer);
       signupCloseTimer = window.setTimeout(() => {
         registerDialog.classList.remove('is-closing');
         registerDialog.close();
+        signupOpenButton.classList.remove('is-open');
         signupOpenButton.focus({ preventScroll: true });
       }, 250);
     };

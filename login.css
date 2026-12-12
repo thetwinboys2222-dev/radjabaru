@@ -724,6 +724,8 @@ button.signup-open-button {
   border-radius: 14px 14px 0 0;
   box-shadow: 0 5px 15px rgba(20, 73, 94, .18), inset 0 1px 0 rgba(255,255,255,.2);
   transform: translateY(2px);
+  visibility: hidden;
+  pointer-events: none;
 }
 .signup-open-button span,
 .signup-open-button strong { display: block; }
