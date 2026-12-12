@@ -3211,6 +3211,12 @@
     #settingPage .page-body{background:transparent!important}
     #settingPage .setting-section{color:#68e6a3!important;font-size:11px;letter-spacing:.12em;margin-top:20px}
     #settingPage .setting-form-box{background:rgba(25,57,83,.94)!important;border:1px solid rgba(151,190,219,.38)!important;box-shadow:0 18px 46px rgba(0,0,0,.24)!important}
+    #settingPage #printSettingsAccordion>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;padding:12px 0;cursor:pointer;user-select:none}
+    #settingPage #printSettingsAccordion>summary::-webkit-details-marker{display:none}
+    #settingPage #printSettingsAccordion .print-settings-chevron{transition:transform .2s ease}
+    #settingPage #printSettingsAccordion[open] .print-settings-chevron{transform:rotate(180deg)}
+    #settingPage #printSettingsAccordion:not([open])>#printSettingsBody{display:none!important}
+    #settingPage #printSettingsAccordion[open]>#printSettingsBody{display:block!important}
     #settingPage .setting-row{background:rgba(16,31,54,.96)!important;border:1px solid rgba(104,230,163,.24)!important;box-shadow:0 12px 30px rgba(0,0,0,.22)!important}
     #settingPage .setting-form-box{border-radius:18px;padding:16px;margin-bottom:14px}
     #settingPage .setting-row{border-radius:14px;padding:14px 16px;min-height:54px}
@@ -3401,18 +3407,7 @@
   </style>
 </head>
 <body>
-    <style>
-      #return-to-main-menu{position:fixed;bottom:calc(18px + env(safe-area-inset-bottom));left:16px;z-index:9998;width:42px;height:42px;border:1px solid rgba(255,255,255,.42);border-radius:50%;background:rgba(116,24,52,.96);color:#fff;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:800;line-height:1;cursor:pointer;box-shadow:0 5px 18px rgba(0,0,0,.5),0 0 0 3px rgba(255,255,255,.08)}
-      #return-to-main-menu:hover{background:#d43d68}#return-to-main-menu:active{transform:scale(.92)}
-      @media print{#return-to-main-menu{display:none!important}}
-    </style>
-    <button id="return-to-main-menu" type="button" aria-label="Kembali ke menu utama" title="Kembali ke menu utama">✕</button>
-    <script>
-      function kembaliKeMenuUtama(){try{if(window.parent!==window&&typeof window.parent.closeModule==='function'){window.parent.closeModule();return}}catch(error){}window.location.href='../'}
-      document.getElementById('return-to-main-menu').addEventListener('click',kembaliKeMenuUtama);
-    </script>
-
-  <!-- LOADING -->
+  <!-- LOADING: paling awal agar halaman tidak sempat terlihat sebelum proses boot selesai -->
   <div class="loading-overlay active" id="loadingOverlay">
     <div class="loading-card" role="status" aria-live="polite">
       <div class="rp-loader-mark" aria-label="Memuat aplikasi Payroll">
@@ -3431,6 +3426,19 @@
       <button id="loadingRetryBtn" data-inline-click="location.reload()" style="display:none;margin-top:3px;background:#ff8c00;color:#111;border:none;border-radius:12px;padding:11px 24px;font-size:13px;font-weight:800;font-family:inherit;cursor:pointer;letter-spacing:.04em;">↺ Coba Lagi</button>
     </div>
   </div>
+
+    <style>
+      #return-to-main-menu{position:fixed;bottom:calc(18px + env(safe-area-inset-bottom));left:16px;z-index:9998;width:42px;height:42px;border:1px solid rgba(255,255,255,.42);border-radius:50%;background:rgba(116,24,52,.96);color:#fff;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:800;line-height:1;cursor:pointer;box-shadow:0 5px 18px rgba(0,0,0,.5),0 0 0 3px rgba(255,255,255,.08)}
+      #return-to-main-menu:hover{background:#d43d68}#return-to-main-menu:active{transform:scale(.92)}
+      @media print{#return-to-main-menu{display:none!important}}
+    </style>
+    <button id="return-to-main-menu" type="button" aria-label="Kembali ke menu utama" title="Kembali ke menu utama">✕</button>
+    <script>
+      function kembaliKeMenuUtama(){try{if(window.parent!==window&&typeof window.parent.closeModule==='function'){window.parent.closeModule();return}}catch(error){}window.location.href='../'}
+      document.getElementById('return-to-main-menu').addEventListener('click',kembaliKeMenuUtama);
+    </script>
+
+  <!-- LOADING -->
   <div class="toast" id="toast"></div>
 
   <!-- CONFIRM -->
@@ -3884,8 +3892,12 @@
 
       <!-- CETAK -->
       <div style="height:1px;background:var(--muted);margin:16px 0;"></div>
-      <div class="setting-section">Pengaturan Cetak</div>
-      <div class="setting-form-box">
+      <details id="printSettingsAccordion">
+      <summary style="color:var(--text);font-family:inherit;font-size:13px;font-weight:900;letter-spacing:.06em;text-align:left;">
+        <span class="setting-section" style="margin:0;">Pengaturan Cetak</span>
+        <i class="fa-solid fa-chevron-down print-settings-chevron" aria-hidden="true" style="font-size:11px;color:var(--muted);"></i>
+      </summary>
+      <div id="printSettingsBody" class="setting-form-box">
         <div style="background:linear-gradient(135deg, #104150, #1b6764);border-radius:10px;padding:10px 14px;margin-bottom:14px;border:1px solid rgba(104,230,163,.28);">
           <span style="color:var(--primary3);font-weight:800;font-size:12px;letter-spacing:.08em;">🖨 KERTAS 8.5 × 21 cm</span>
           <div style="font-size:10px;color:var(--muted);margin-top:3px;font-weight:600;">Atur posisi konten slip gaji saat dicetak</div>
@@ -3929,6 +3941,7 @@
           <code id="pm_preview_code" style="font-size:11px;color:var(--primary3);font-weight:600;line-height:1.6;display:block;"></code>
         </div>
       </div>
+      </details>
     </div>
     <div class="back-bar">
       <button class="back-bar-btn" data-inline-click="tutupSetting();history.replaceState({page:&#x27;home&#x27;},&#x27;&#x27;)"><i class="fa-solid fa-house"></i> Kembali ke Menu Utama</button>
@@ -12442,6 +12455,12 @@ document.getElementById('pwaSkipBtn')?.addEventListener('click', () => {
 
       let swReg = null;
       let refreshing = false; // cegah reload berkali-kali
+      // Saat pertama kali membuka Payroll, service worker root dapat lebih dulu
+      // mengontrol halaman sebelum service worker Payroll mengambil alih scope
+      // /payroll/. Pergantian controller awal ini bukan update aplikasi dan
+      // tidak perlu memaksa reload, karena reload itulah yang membuat loading
+      // muncul setelah halaman sempat terlihat.
+      let controllerScriptBeforeRegister = navigator.serviceWorker.controller?.scriptURL || '';
       const banner = document.getElementById('appUpdateBanner');
       const updateBtn = document.getElementById('appUpdateBtn');
 
@@ -12470,6 +12489,13 @@ document.getElementById('pwaSkipBtn')?.addEventListener('click', () => {
 
       // Begitu SW baru selesai ambil alih kontrol -> reload sekali otomatis
       navigator.serviceWorker.addEventListener('controllerchange', () => {
+        const nextControllerScript = navigator.serviceWorker.controller?.scriptURL || '';
+        const isPayrollScopeHandoff =
+          nextControllerScript.endsWith('/payroll/sw.js') &&
+          controllerScriptBeforeRegister !== nextControllerScript;
+        const isFirstControllerClaim = !controllerScriptBeforeRegister;
+        controllerScriptBeforeRegister = nextControllerScript;
+        if (isPayrollScopeHandoff || isFirstControllerClaim) return;
         if (refreshing) return;
         refreshing = true;
         window.location.reload();
