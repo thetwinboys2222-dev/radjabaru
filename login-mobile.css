@@ -22,7 +22,7 @@
     align-self: end;
     width: calc(100% + max(18px, env(safe-area-inset-left)) + max(18px, env(safe-area-inset-right)));
     max-width: none;
-    margin: 0 calc(-1 * max(18px, env(safe-area-inset-right))) 0 calc(-1 * max(18px, env(safe-area-inset-left)));
+    margin: 0 calc(-1 * max(18px, env(safe-area-inset-right))) calc(-1 * max(18px, env(safe-area-inset-bottom))) calc(-1 * max(18px, env(safe-area-inset-left)));
     border-radius: 26px 26px 0 0;
   }
 
