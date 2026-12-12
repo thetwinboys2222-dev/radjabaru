@@ -30,7 +30,7 @@
     inset: auto 0 0;
     width: 100%;
     height: auto;
-    max-height: min(calc(100dvh - 72px), 760px);
+    max-height: min(76dvh, 600px);
     margin: 0;
     padding: 10px 20px max(20px, env(safe-area-inset-bottom));
     border: 0;
