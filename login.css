@@ -226,7 +226,7 @@ h1 {
   max-width: 580px;
   margin: 0;
   color: #fff;
-  font: 700 clamp(2.5rem, 4.5vw, 4.2rem)/.98 'Space Grotesk', sans-serif;
+  font: 700 clamp(2.3rem, 4vw, 3.7rem)/.98 'Space Grotesk', sans-serif;
   letter-spacing: -.075em;
   text-wrap: balance;
 }
@@ -944,7 +944,7 @@ html.auth-ready .form-surface { opacity: 1; animation: none; }
     padding: 42px;
   }
   .brand { margin-bottom: 58px; }
-  h1 { font-size: clamp(2.45rem, 4.8vw, 3.45rem); }
+  h1 { font-size: clamp(2.2rem, 4.3vw, 3.15rem); }
   .yellow-orb { right: 0; bottom: 5%; width: 100px; }
 }
 
@@ -971,7 +971,7 @@ html.auth-ready .form-surface { opacity: 1; animation: none; }
   .intro { align-self: auto; padding: 0; }
   .brand { width: min(205px, 70%); margin-bottom: 38px; }
   .eyebrow { margin-bottom: 13px; font-size: .65rem; }
-  h1 { max-width: 520px; font-size: clamp(2.25rem, 7vw, 3.35rem); }
+  h1 { max-width: 520px; font-size: clamp(2.1rem, 6.3vw, 3rem); }
   .intro-copy { max-width: 460px; margin-top: 15px; font-size: .91rem; }
   .module-list { margin-top: 19px; }
   .yellow-orb { right: 8px; bottom: -12px; width: 86px; }
@@ -1006,7 +1006,7 @@ html.auth-ready .form-surface { opacity: 1; animation: none; }
   .intro-copy, .form-subtitle { display: none; }
   .brand { width: min(182px, 66%); margin-bottom: 31px; }
   .eyebrow { max-width: 90%; font-size: .59rem; letter-spacing: .15em; }
-  h1 { max-width: 370px; font-size: clamp(2.05rem, 8.6vw, 2.65rem); }
+  h1 { max-width: 370px; font-size: clamp(1.9rem, 7.8vw, 2.35rem); }
   .intro-copy { max-width: 350px; margin-top: 12px; font-size: .83rem; line-height: 1.58; }
   .module-list { gap: 7px; margin-top: 15px; }
   .module-chip { min-height: 31px; padding: 0 10px; font-size: .7rem; }
@@ -1064,7 +1064,7 @@ html.auth-ready .form-surface { opacity: 1; animation: none; }
   .auth-shell::before { height: 580px; }
   .intro::before { width: 280px; height: 280px; }
   .brand { width: 225px; max-width: 70%; margin-bottom: 72px; }
-  h1 { font-size: 4.5rem; }
+  h1 { font-size: 3.7rem; }
   .intro-copy { font-size: 1rem; }
   .module-chip { margin: 0 5px 6px 0; }
   .yellow-orb { width: 140px; height: 140px; }
@@ -1074,7 +1074,7 @@ html.auth-ready .form-surface { opacity: 1; animation: none; }
   @media (max-width: 920px) {
     .auth-shell { gap: 34px; padding: 42px; }
     .brand { margin-bottom: 58px; }
-    h1 { font-size: 3.6rem; }
+    h1 { font-size: 3.15rem; }
     .yellow-orb { width: 100px; height: 100px; }
   }
 
@@ -1082,7 +1082,7 @@ html.auth-ready .form-surface { opacity: 1; animation: none; }
     body { display: grid; min-height: 100dvh; place-items: center; padding: 18px; }
     .auth-shell { width: 100%; max-width: 560px; min-height: calc(100dvh - 36px); justify-content: center; gap: 28px; padding: 38px 34px 32px; }
     .brand { width: 205px; max-width: 70%; margin-bottom: 38px; }
-    h1 { font-size: 3.4rem; }
+    h1 { font-size: 3rem; }
     .intro-copy { font-size: .91rem; }
     .yellow-orb { width: 86px; height: 86px; }
     .form-surface { max-width: 430px; }
@@ -1093,7 +1093,7 @@ html.auth-ready .form-surface { opacity: 1; animation: none; }
     .auth-shell { width: 100%; min-height: 100vh; justify-content: center; gap: 24px; padding: 30px 18px 22px; }
     .auth-shell::before { right: -340px; bottom: -370px; }
     .brand { width: 182px; max-width: 66%; margin-bottom: 31px; }
-    h1 { font-size: 2.8rem; }
+    h1 { font-size: 2.35rem; }
     .intro-copy { font-size: .83rem; }
     .module-list { margin-top: 15px; }
     .yellow-orb { width: 65px; height: 65px; }
