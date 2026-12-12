@@ -2,7 +2,7 @@
   position:fixed;inset:0;z-index:2147483647;display:flex;align-items:flex-start;justify-content:center;
   padding:clamp(86px,14vh,150px) 20px 24px;overflow:hidden;
   background-color:#f7f7f5;background-image:url('../assets/loading-background.png');background-repeat:no-repeat;
-  background-position:center center;background-size:contain;color:#06142b;text-align:center;
+  background-position:center center;background-size:auto 100%;color:#06142b;text-align:center;
   font-family:'Plus Jakarta Sans',system-ui,sans-serif;opacity:1;visibility:visible;
   transition:opacity .28s ease,visibility .28s ease
 }
@@ -31,7 +31,6 @@ html.app-booting.radja-auth-transitioning body{visibility:visible!important}
 @keyframes authTransitionSpin{to{transform:rotate(360deg)}}
 @keyframes authTransitionSpinReverse{to{transform:rotate(-360deg)}}
 @keyframes authTransitionProgress{0%{transform:translateX(-110%)}50%{transform:translateX(120%)}100%{transform:translateX(280%)}}
-@media(max-aspect-ratio:3/4){#radja-auth-transition{background-size:contain}}
 @media(min-aspect-ratio:4/3){#radja-auth-transition{background-size:auto 100%}}
 @media(max-height:640px){#radja-auth-transition{padding-top:clamp(54px,9vh,80px)}#radja-auth-transition .auth-transition-content{gap:10px;padding:14px 20px}#radja-auth-transition .auth-transition-mark{width:72px;height:72px}#radja-auth-transition .auth-transition-logo{width:52px;height:52px}}
 @media(prefers-reduced-motion:reduce){#radja-auth-transition,#radja-auth-transition .auth-transition-ring,#radja-auth-transition .auth-transition-progress::before{animation:none;transition:none}}
