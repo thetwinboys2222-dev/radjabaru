@@ -3414,10 +3414,6 @@
     #settingPage .page-subtitle{font-size:10px;color:rgba(228,239,248,.72);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
     #settingPage .page-body{padding:14px 14px calc(106px + var(--safe-bottom));}
     #settingPage .setting-form-box{margin-bottom:12px;padding:15px;border-radius:17px}
-    #settingPage .setting-status-card{padding:14px 15px;background:rgba(25,57,83,.96)!important}
-    #settingPage .setting-status-card>div:first-child{align-items:center!important}
-    #settingPage .setting-status-card [style*="font-size:13px"]{font-size:12px!important}
-    #settingPage .setting-status-card [style*="max-width:220px"]{max-width:none!important;line-height:1.45}
     #settingPage .setting-group{padding:14px 13px 6px;margin-bottom:12px;border-radius:17px;background:rgba(25,57,83,.76);border:1px solid rgba(151,190,219,.26);box-shadow:0 12px 30px rgba(0,0,0,.16)}
     #settingPage .setting-section{margin:0;color:#8cf0bd!important;font-size:10px;letter-spacing:.12em}
     #settingPage .setting-section-help{margin:4px 0 12px;color:#aec3d4;font-size:10px;font-weight:600}
@@ -3464,6 +3460,13 @@
     #settingPage .setting-account-body>div:first-child{margin:0 0 13px!important;padding:11px!important}
     #settingPage .setting-account-card:not([open]) .setting-account-body{display:none}
     @media(max-width:420px){#settingPage .setting-accordion-meta{max-width:130px;line-height:1.35}#settingPage .setting-accordion-heading{font-size:10px}}
+  </style>
+
+  <style id="payroll-setting-header-toggle">
+    #settingPage .setting-header-toggle{margin-left:auto;display:flex;align-items:center;justify-content:center;min-width:40px;min-height:32px}
+    #settingPage .setting-header-toggle #appStatusToggleWrap{gap:0!important}
+    #settingPage .setting-header-toggle #appStatusToggleLabel{display:none}
+    #settingPage .setting-header-toggle #appStatusToggleTrack{box-shadow:0 2px 8px rgba(0,0,0,.2)}
   </style>
 </head>
 <body>
@@ -3844,22 +3847,15 @@
         <div class="page-title">Pengaturan</div>
         <div class="page-subtitle">Kelola akses, data, dan tampilan payroll</div>
       </div>
-    </div>
-    <div class="page-body">
-      <div class="setting-form-box setting-status-card">
-        <div style="display:flex; align-items:center; justify-content:space-between; gap:10px;">
-          <div>
-            <div style="font-size:13px; font-weight:800; color:var(--text);"><i class="fa-solid fa-power-off" style="margin-right:6px;"></i>Status Aplikasi</div>
-            <div style="font-size:10.5px; color:var(--muted); font-weight:600; margin-top:3px; max-width:220px;">OFF akan menutup aplikasi untuk semua perangkat sampai diaktifkan lagi di sini.</div>
-          </div>
+      <div class="setting-header-toggle" aria-label="Status aplikasi">
           <div id="appStatusToggleWrap" data-inline-click="toggleAppStatus()" style="flex-shrink:0; display:flex; flex-direction:column; align-items:center; gap:5px; cursor:pointer; user-select:none;">
             <div id="appStatusToggleTrack" style="width:40px; height:22px; border-radius:11px; background:var(--primary); transition:background .25s; position:relative;">
               <div id="appStatusToggleThumb" style="position:absolute; top:2px; left:18px; width:18px; height:18px; border-radius:50%; background:#fff; transition:left .25s; box-shadow:0 1px 4px rgba(0,0,0,.2);"></div>
             </div>
             <span id="appStatusToggleLabel" style="font-size:9px; font-weight:800; letter-spacing:.03em; color:var(--primary);">AKTIF (ON)</span>
-          </div>
-        </div>
-      </div>
+          </div>      </div>
+    </div>
+    <div class="page-body">
       <div style="height:1px;background:var(--muted);margin:16px 0;"></div>
       <div class="setting-group setting-master-group">
         <div class="setting-section">Master Data</div>
