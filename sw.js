@@ -1,4 +1,4 @@
-const CACHE_NAME = 'radjabaru-shell-v96';
+const CACHE_NAME = 'radjabaru-shell-v97';
 const FONT_ASSETS = [
   './assets/fonts/fonts.css',
   './assets/fonts/barlow-700.woff2',
@@ -18,7 +18,7 @@ const SHELL = [
   './index.html',
   './login.html',
   './login.css?v=79',
-  './login-mobile.css?v=64',
+  './login-mobile.css?v=65',
   './shared/radja-access.js',
   './manifest.json',
   './app/workspace-industrial.webp',
