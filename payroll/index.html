@@ -3405,6 +3405,55 @@
     .status-badge-card [id^="homeStat"] { color: #f7f9ff !important; }
     .status-badge-card div:not(.status-icon) > div:last-child { color: #c0d2e2 !important; }
   </style>
+
+  <style id="payroll-setting-redesign">
+    /* Redesain halaman Setting: fokus pada scan cepat, grouping jelas, dan aksi yang konsisten. */
+    #settingPage .page-header{padding:calc(14px + var(--safe-top)) 16px 15px;align-items:center;gap:12px}
+    #settingPage .page-title-wrap{min-width:0;display:flex;flex-direction:column;gap:3px}
+    #settingPage .page-title{font-size:18px;letter-spacing:-.02em}
+    #settingPage .page-subtitle{font-size:10px;color:rgba(228,239,248,.72);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    #settingPage .page-body{padding:14px 14px calc(106px + var(--safe-bottom));}
+    #settingPage .setting-intro{display:flex;align-items:flex-start;gap:11px;padding:14px 15px;margin-bottom:14px;border:1px solid rgba(104,230,163,.24);border-radius:16px;background:linear-gradient(135deg,rgba(32,91,87,.82),rgba(22,54,77,.94));box-shadow:0 10px 26px rgba(0,0,0,.16)}
+    #settingPage .setting-intro-icon{width:34px;height:34px;flex:0 0 34px;display:grid;place-items:center;border-radius:11px;background:rgba(104,230,163,.18);color:#8cf0bd;font-size:14px}
+    #settingPage .setting-intro-title{color:#f8fbff;font-size:12px;font-weight:900;letter-spacing:.01em}
+    #settingPage .setting-intro-copy{margin-top:4px;color:#c0d2e2;font-size:10px;font-weight:600;line-height:1.45}
+    #settingPage .setting-form-box{margin-bottom:12px;padding:15px;border-radius:17px}
+    #settingPage .setting-status-card{padding:14px 15px;background:rgba(25,57,83,.96)!important}
+    #settingPage .setting-status-card>div:first-child{align-items:center!important}
+    #settingPage .setting-status-card [style*="font-size:13px"]{font-size:12px!important}
+    #settingPage .setting-status-card [style*="max-width:220px"]{max-width:none!important;line-height:1.45}
+    #settingPage .setting-group{padding:14px 13px 6px;margin-bottom:12px;border-radius:17px;background:rgba(25,57,83,.76);border:1px solid rgba(151,190,219,.26);box-shadow:0 12px 30px rgba(0,0,0,.16)}
+    #settingPage .setting-section{margin:0;color:#8cf0bd!important;font-size:10px;letter-spacing:.12em}
+    #settingPage .setting-section-help{margin:4px 0 12px;color:#aec3d4;font-size:10px;font-weight:600}
+    #settingPage .setting-master-group .setting-row{margin-bottom:8px;padding:11px 10px;min-height:60px;background:rgba(16,31,54,.72)!important;border:1px solid rgba(151,190,219,.2)!important;box-shadow:none!important}
+    #settingPage .setting-row-label{min-width:0;gap:9px;font-size:12px}
+    #settingPage .setting-row-label>span:last-child{display:flex;flex-direction:column;gap:3px;min-width:0}
+    #settingPage .setting-row-label strong{font-size:12px;line-height:1.2;color:#f8fbff}
+    #settingPage .setting-row-label small{font-size:9px;color:#aec3d4;font-weight:600;line-height:1.25}
+    #settingPage .setting-row-icon{width:31px;height:31px;flex:0 0 31px;display:grid;place-items:center;border-radius:10px;background:rgba(104,230,163,.13);color:#8cf0bd!important}
+    #settingPage .setting-row-icon i{width:auto!important;font-size:12px}
+    #settingPage .list-btn{display:flex;align-items:center;gap:5px;padding:8px 9px;border-radius:9px;white-space:nowrap;font-size:9px!important;letter-spacing:.01em}
+    #settingPage .list-btn i{font-size:8px}
+    #settingPage .setting-account-card,.setting-employee-card{scroll-margin-top:12px}
+    #settingPage .setting-account-card>div:first-child,#settingPage .setting-employee-card>div:first-child{margin:-1px -1px 14px!important;padding:10px 12px!important;border-radius:11px!important}
+    #settingPage .setting-account-card>div:first-child span,#settingPage .setting-employee-card>div:first-child span{font-size:10px!important;letter-spacing:.1em!important}
+    #settingPage .setting-account-card>div:nth-child(2){padding:11px!important}
+    #settingPage .setting-employee-card .form-group{margin-bottom:14px}
+    #settingPage .setting-employee-card .form-group label{display:block;margin-bottom:6px;font-size:10px!important;letter-spacing:.06em;text-transform:uppercase}
+    #settingPage .setting-employee-card .form-group label:after{content:' wajib';color:#8cf0bd;font-size:9px;text-transform:none;letter-spacing:0}
+    #settingPage .setting-employee-card #setting-bagian-group label:after,#settingPage .setting-employee-card #setting-kelompok-group label:after{content:''}
+    #settingPage .setting-employee-card #btnTambahPeg,#settingPage .setting-employee-card #btnBatalTambahPeg,#settingPage .setting-employee-card #btnEditPeg{border-width:1px!important}
+    #settingPage .setting-employee-card .save-big-btn{border-radius:11px!important;font-size:12px;padding:12px!important}
+    #settingPage .setting-employee-card button[data-inline-click="clearFormPegawai()"]{border-radius:11px!important;font-size:11px!important}
+    #settingPage .setting-print-card{padding:0 15px;margin-top:0;border-radius:17px;background:rgba(25,57,83,.76);border:1px solid rgba(151,190,219,.26);box-shadow:0 12px 30px rgba(0,0,0,.16)}
+    #settingPage .setting-print-card>summary{padding:16px 0!important}
+    #settingPage .setting-print-card>summary .setting-section{font-size:10px!important}
+    #settingPage .setting-print-card>#printSettingsBody{margin:0 -1px 14px!important;padding:14px!important}
+    #settingPage> .page-body > div[style*="height:1px"]{display:none!important}
+    #settingPage .back-bar{padding:12px 14px calc(12px + var(--safe-bottom))}
+    #settingPage .back-bar-btn{border-radius:12px;font-size:12px;min-height:48px}
+    @media (max-width:360px){#settingPage .list-btn{padding:7px 7px;font-size:8px!important}#settingPage .setting-row{padding-left:8px!important;padding-right:8px!important}}
+  </style>
 </head>
 <body>
   <!-- LOADING: paling awal agar halaman tidak sempat terlihat sebelum proses boot selesai -->
@@ -3780,10 +3829,20 @@
   <div class="page" id="settingPage">
     <div class="page-header">
       <div class="page-back" data-inline-click="document.getElementById(&#x27;settingPage&#x27;).classList.remove(&#x27;active&#x27;)"><i class="fa-solid fa-chevron-left"></i></div>
-      <div class="page-title">Setting</div>
+      <div class="page-title-wrap">
+        <div class="page-title">Pengaturan</div>
+        <div class="page-subtitle">Kelola akses, data, dan tampilan payroll</div>
+      </div>
     </div>
     <div class="page-body">
-      <div class="setting-form-box">
+      <div class="setting-intro">
+        <div class="setting-intro-icon"><i class="fa-solid fa-sliders"></i></div>
+        <div>
+          <div class="setting-intro-title">Pusat pengaturan Payroll</div>
+          <div class="setting-intro-copy">Pilih bagian yang ingin diubah. Perubahan tersimpan untuk seluruh pengguna aplikasi.</div>
+        </div>
+      </div>
+      <div class="setting-form-box setting-status-card">
         <div style="display:flex; align-items:center; justify-content:space-between; gap:10px;">
           <div>
             <div style="font-size:13px; font-weight:800; color:var(--text);"><i class="fa-solid fa-power-off" style="margin-right:6px;"></i>Status Aplikasi</div>
@@ -3798,21 +3857,24 @@
         </div>
       </div>
       <div style="height:1px;background:var(--muted);margin:16px 0;"></div>
-      <div class="setting-section">Master Data</div>
-      <div class="setting-row" data-inline-click="bukaList(&#x27;bagian&#x27;)">
-        <div class="setting-row-label"><i class="fa-solid fa-layer-group"></i> Bagian</div>
-        <button class="list-btn" data-inline-click="event.stopPropagation();bukaList(&#x27;bagian&#x27;)">LIST</button>
-      </div>
-      <div class="setting-row" data-inline-click="bukaList(&#x27;brand&#x27;)">
-        <div class="setting-row-label"><i class="fa-solid fa-tag"></i> Brand dari Inventory</div>
-        <button class="list-btn" data-inline-click="event.stopPropagation();bukaList(&#x27;brand&#x27;)">LIST</button>
-      </div>
-      <div class="setting-row" data-inline-click="bukaList(&#x27;jenisPinjaman&#x27;)">
-        <div class="setting-row-label"><i class="fa-solid fa-tags"></i> Jenis Pinjaman</div>
-        <button class="list-btn" data-inline-click="event.stopPropagation();bukaList(&#x27;jenisPinjaman&#x27;)">LIST</button>
+      <div class="setting-group setting-master-group">
+        <div class="setting-section">Master Data</div>
+        <div class="setting-section-help">Data referensi yang dipakai saat input payroll</div>
+        <div class="setting-row" data-inline-click="bukaList(&#x27;bagian&#x27;)">
+          <div class="setting-row-label"><span class="setting-row-icon"><i class="fa-solid fa-layer-group"></i></span><span><strong>Bagian</strong><small>Kelola daftar bagian kerja</small></span></div>
+          <button class="list-btn" data-inline-click="event.stopPropagation();bukaList(&#x27;bagian&#x27;)">Buka list <i class="fa-solid fa-arrow-up-right-from-square"></i></button>
+        </div>
+        <div class="setting-row" data-inline-click="bukaList(&#x27;brand&#x27;)">
+          <div class="setting-row-label"><span class="setting-row-icon"><i class="fa-solid fa-tag"></i></span><span><strong>Brand Inventory</strong><small>Sinkron dengan data inventory</small></span></div>
+          <button class="list-btn" data-inline-click="event.stopPropagation();bukaList(&#x27;brand&#x27;)">Buka list <i class="fa-solid fa-arrow-up-right-from-square"></i></button>
+        </div>
+        <div class="setting-row" data-inline-click="bukaList(&#x27;jenisPinjaman&#x27;)">
+          <div class="setting-row-label"><span class="setting-row-icon"><i class="fa-solid fa-tags"></i></span><span><strong>Jenis Pinjaman</strong><small>Atur pilihan pinjaman pegawai</small></span></div>
+          <button class="list-btn" data-inline-click="event.stopPropagation();bukaList(&#x27;jenisPinjaman&#x27;)">Buka list <i class="fa-solid fa-arrow-up-right-from-square"></i></button>
+        </div>
       </div>
       <div style="height:1px;background:var(--muted);margin:16px 0;"></div>
-      <div class="setting-form-box">
+      <div class="setting-form-box setting-account-card">
         <div style="background:linear-gradient(135deg, #104150, #1b6764);border-radius:10px;padding:10px 14px;margin-bottom:14px;">
           <span style="color:#fff;font-weight:800;font-size:12px;letter-spacing:.08em;"><i class="fa-solid fa-user-check" style="margin-right:6px;"></i>AKUN PEGAWAI (APP INPUT)</span>
         </div>
@@ -3833,7 +3895,7 @@
         </div>
       </div>
       <div style="height:1px;background:var(--muted);margin:16px 0;"></div>
-      <div class="setting-form-box">
+      <div class="setting-form-box setting-employee-card">
         <div style="background:linear-gradient(135deg, var(--primary3), var(--primary));border-radius:10px;padding:10px 14px;margin-bottom:14px;">
           <span style="color:#fff;font-weight:800;font-size:12px;letter-spacing:.08em;">TAMBAHAN PEGAWAI</span>
         </div>
@@ -3892,7 +3954,7 @@
 
       <!-- CETAK -->
       <div style="height:1px;background:var(--muted);margin:16px 0;"></div>
-      <details id="printSettingsAccordion">
+      <details id="printSettingsAccordion" class="setting-print-card">
       <summary style="color:var(--text);font-family:inherit;font-size:13px;font-weight:900;letter-spacing:.06em;text-align:left;">
         <span class="setting-section" style="margin:0;">Pengaturan Cetak</span>
         <i class="fa-solid fa-chevron-down print-settings-chevron" aria-hidden="true" style="font-size:11px;color:var(--muted);"></i>
