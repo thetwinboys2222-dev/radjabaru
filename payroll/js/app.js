@@ -573,6 +573,82 @@ const setDis = (id, v) => {
   if (!el) return;
   el.disabled = v;
 };
+const _payrollCustomSelects = new Map();
+const _closePayrollCustomSelect = (select) => {
+  const state = _payrollCustomSelects.get(select);
+  if (!state) return;
+  state.root.classList.remove('is-open');
+  state.menu.hidden = true;
+  state.trigger.setAttribute('aria-expanded', 'false');
+};
+const _syncPayrollCustomSelect = (select) => {
+  const state = _payrollCustomSelects.get(select);
+  if (!state) return;
+  state.menu.replaceChildren();
+  [...select.options].forEach((option) => {
+    const item = document.createElement('button');
+    item.type = 'button';
+    item.className = 'rp-payroll-select-option' + (option.value === select.value ? ' is-selected' : '');
+    item.setAttribute('role', 'option');
+    item.setAttribute('aria-selected', option.value === select.value ? 'true' : 'false');
+    item.textContent = option.textContent;
+    item.addEventListener('click', () => {
+      select.value = option.value;
+      select.dispatchEvent(new Event('change', { bubbles: true }));
+      _syncPayrollCustomSelect(select);
+      _closePayrollCustomSelect(select);
+      state.trigger.focus();
+    });
+    state.menu.appendChild(item);
+  });
+  const selected = select.options[select.selectedIndex];
+  state.label.textContent = selected?.textContent || 'Pilih opsi';
+  state.trigger.classList.toggle('is-placeholder', !select.value);
+  state.trigger.disabled = select.disabled;
+};
+const _initPayrollCustomSelect = (select) => {
+  if (!select || _payrollCustomSelects.has(select)) return;
+  const wrap = select.closest('.popup-select-wrap');
+  if (!wrap) return;
+  const root = document.createElement('div');
+  root.className = 'rp-payroll-select';
+  const trigger = document.createElement('button');
+  trigger.type = 'button';
+  trigger.className = 'rp-payroll-select-trigger';
+  trigger.setAttribute('aria-haspopup', 'listbox');
+  trigger.setAttribute('aria-expanded', 'false');
+  const label = document.createElement('span');
+  const menu = document.createElement('div');
+  menu.className = 'rp-payroll-select-menu';
+  menu.hidden = true;
+  menu.setAttribute('role', 'listbox');
+  trigger.appendChild(label);
+  root.append(trigger, menu);
+  wrap.appendChild(root);
+  const state = { root, trigger, label, menu };
+  _payrollCustomSelects.set(select, state);
+  trigger.addEventListener('click', () => {
+    if (select.disabled) return;
+    _payrollCustomSelects.forEach((otherState, otherSelect) => {
+      if (otherSelect !== select) _closePayrollCustomSelect(otherSelect);
+    });
+    const opening = !root.classList.contains('is-open');
+    root.classList.toggle('is-open', opening);
+    menu.hidden = !opening;
+    trigger.setAttribute('aria-expanded', String(opening));
+  });
+  select.addEventListener('change', () => _syncPayrollCustomSelect(select));
+  new MutationObserver(() => _syncPayrollCustomSelect(select)).observe(select, { childList: true, subtree: true });
+  _syncPayrollCustomSelect(select);
+};
+const initPayrollCustomSelects = () => {
+  document.querySelectorAll('[data-rp-payroll-custom-select]').forEach(_initPayrollCustomSelect);
+};
+document.addEventListener('click', (event) => {
+  _payrollCustomSelects.forEach((state, select) => {
+    if (!state.root.contains(event.target)) _closePayrollCustomSelect(select);
+  });
+}, true);
 const resetSelect = (id, items, ph, dis = false) => {
   const el = $(id);
   if (!el) return;
@@ -585,6 +661,7 @@ const resetSelect = (id, items, ph, dis = false) => {
   el.disabled = dis;
   el.style.color = '#7B8DB0';
   el.style.fontWeight = '600';
+  _syncPayrollCustomSelect(el);
 };
 const refreshBagianSelect = () => {
   const el = $('set_peg_bagian');
