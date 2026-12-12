@@ -19,9 +19,11 @@
   }
 
   .signup-open-button {
-    align-self: center;
-    width: min(100%, 410px);
-    margin: 0 auto;
+    align-self: end;
+    width: calc(100% + max(18px, env(safe-area-inset-left)) + max(18px, env(safe-area-inset-right)));
+    max-width: none;
+    margin: 0 calc(-1 * max(18px, env(safe-area-inset-right))) 0 calc(-1 * max(18px, env(safe-area-inset-left)));
+    border-radius: 26px 26px 0 0;
   }
 
   .signup-dialog {
@@ -48,7 +50,7 @@
     background: #d4dbe4;
   }
 
-  .signup-open-button.is-open { border-radius: 14px 14px 0 0; }
+  .signup-open-button.is-open { border-radius: 26px 26px 0 0; }
 
   @keyframes signup-sheet-enter-mobile {
     from { transform: translateY(100%); opacity: .84; }
