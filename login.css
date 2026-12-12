@@ -243,7 +243,6 @@ h1 span {
   font-size: .77rem;
   font-weight: 600;
   letter-spacing: .01em;
-  backdrop-filter: blur(8px);
 }
 .module-chip::before {
   width: 6px;
