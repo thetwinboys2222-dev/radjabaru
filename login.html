@@ -115,8 +115,25 @@
     let registrationScrollTimer;
     let registrationViewportResizeTimer;
     let registrationKeyboardOpen = false;
-    let registrationScrollBeforeKeyboard = window.scrollY;
-    let registrationMaxViewportHeight = window.visualViewport?.height || window.innerHeight;
+    function registrationPageScrollTop() {
+      return document.scrollingElement?.scrollTop ?? window.scrollY ?? 0;
+    }
+    let registrationScrollBeforeKeyboard = registrationPageScrollTop();
+    let registrationMaxViewportHeight = Math.max(window.visualViewport?.height || 0, window.innerHeight, document.documentElement.clientHeight || 0);
+    function restoreRegistrationScroll() {
+      const focusedField = document.activeElement;
+      if (registerForm.contains(focusedField) && focusedField.matches('input')) focusedField.blur();
+      const restore = () => {
+        const top = registrationScrollBeforeKeyboard;
+        if (document.scrollingElement) document.scrollingElement.scrollTop = top;
+        document.documentElement.scrollTop = top;
+        document.body.scrollTop = top;
+        window.scrollTo(0, top);
+      };
+      restore();
+      window.requestAnimationFrame(restore);
+      window.setTimeout(restore, 240);
+    }
     function keepRegistrationFieldVisible() {
       window.clearTimeout(registrationScrollTimer);
       registrationScrollTimer = window.setTimeout(() => {
@@ -126,13 +143,13 @@
       }, 180);
     }
     registerForm.addEventListener('focusin', () => {
-      if (!registrationKeyboardOpen) registrationScrollBeforeKeyboard = window.scrollY;
+      if (!registrationKeyboardOpen) registrationScrollBeforeKeyboard = registrationPageScrollTop();
       keepRegistrationFieldVisible();
     });
-    window.visualViewport?.addEventListener('resize', () => {
+    function handleRegistrationViewportResize() {
       window.clearTimeout(registrationViewportResizeTimer);
       registrationViewportResizeTimer = window.setTimeout(() => {
-        const viewportHeight = window.visualViewport?.height || window.innerHeight;
+        const viewportHeight = Math.min(window.visualViewport?.height ?? window.innerHeight, window.innerHeight, document.documentElement.clientHeight || window.innerHeight);
         registrationMaxViewportHeight = Math.max(registrationMaxViewportHeight, viewportHeight);
         const keyboardOpen = registrationMaxViewportHeight - viewportHeight > 120;
         if (keyboardOpen) {
@@ -141,10 +158,12 @@
         } else if (registrationKeyboardOpen) {
           registrationKeyboardOpen = false;
           window.clearTimeout(registrationScrollTimer);
-          window.scrollTo({ top: registrationScrollBeforeKeyboard, behavior: 'smooth' });
+          restoreRegistrationScroll();
         }
       }, 160);
-    });
+    }
+    window.visualViewport?.addEventListener('resize', handleRegistrationViewportResize);
+    window.addEventListener('resize', handleRegistrationViewportResize);
     async function loadBagianOptions() { try { const sections=await listEmployeeSections(); bagianSelect.replaceChildren(new Option('Pilih Bagian','',true,true)); for(const section of sections) bagianSelect.add(new Option(section,section)); bagianSelect.disabled=sections.length===0; registerButton.disabled=sections.length===0; bagianStatus.hidden=sections.length>0; bagianStatus.textContent=sections.length?'':'Belum ada Bagian di master Payroll.'; } catch { bagianSelect.replaceChildren(new Option('Daftar Bagian gagal dimuat','',true,true)); bagianSelect.disabled=true; registerButton.disabled=true; bagianStatus.hidden=false; bagianStatus.textContent='Tidak dapat memuat master Bagian. Muat ulang halaman untuk mencoba lagi.'; } }
     let bagianOptionsLoaded = false;
     function animateModeChange(activePanel) {
