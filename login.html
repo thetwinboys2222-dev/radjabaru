@@ -13,8 +13,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./login.css?v=42">
-  <link rel="stylesheet" href="./login-mobile.css?v=29">
+  <link rel="stylesheet" href="./login.css?v=43">
+  <link rel="stylesheet" href="./login-mobile.css?v=30">
 </head>
 <body>
   <span class="page-dots top" aria-hidden="true"></span><span class="page-dots bottom" aria-hidden="true"></span>
@@ -121,15 +121,9 @@
     async function loadBagianOptions() { try { const sections=await listEmployeeSections(); bagianSelect.replaceChildren(new Option('Pilih Bagian','',true,true)); for(const section of sections) bagianSelect.add(new Option(section,section)); bagianSelect.disabled=sections.length===0; registerButton.disabled=sections.length===0; bagianStatus.hidden=sections.length>0; bagianStatus.textContent=sections.length?'':'Belum ada Bagian di master Payroll.'; } catch { bagianSelect.replaceChildren(new Option('Daftar Bagian gagal dimuat','',true,true)); bagianSelect.disabled=true; registerButton.disabled=true; bagianStatus.hidden=false; bagianStatus.textContent='Tidak dapat memuat master Bagian. Muat ulang halaman untuk mencoba lagi.'; } }
     let bagianOptionsLoaded = false;
     let signupCloseTimer = null;
-    const signupButtonParent = signupOpenButton.parentNode;
-    const signupButtonReturnPoint = signupOpenButton.nextSibling;
     const openSignupDialog = () => {
       if (registerDialog.open || registerDialog.classList.contains('is-closing')) return;
-      registerDialog.insertBefore(signupOpenButton, registerDialog.firstChild);
-      signupOpenButton.classList.add('is-sheet-header');
-      registerDialog.classList.add('signup-pending');
       registerDialog.showModal();
-      window.requestAnimationFrame(() => registerDialog.classList.remove('signup-pending'));
       signupOpenButton.classList.add('is-open');
       signupOpenButton.setAttribute('aria-expanded','true');
       if (!bagianOptionsLoaded) {
@@ -146,8 +140,6 @@
       signupCloseTimer = window.setTimeout(() => {
         registerDialog.classList.remove('is-closing');
         registerDialog.close();
-        signupOpenButton.classList.remove('is-sheet-header');
-        signupButtonParent.insertBefore(signupOpenButton, signupButtonReturnPoint);
         signupOpenButton.focus({ preventScroll: true });
       }, 250);
     };

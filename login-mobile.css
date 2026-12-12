@@ -51,12 +51,6 @@
   }
 
   button.signup-open-button.is-open { border-radius: 26px 26px 0 0; }
-  button.signup-open-button.is-sheet-header {
-    width: calc(100% + 40px);
-    margin: -10px -20px 16px;
-    border-radius: 26px 26px 0 0;
-  }
-
   @keyframes signup-sheet-enter-mobile {
     from { transform: translateY(100%); opacity: .84; }
     to { transform: translateY(0); opacity: 1; }
