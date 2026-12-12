@@ -137,17 +137,23 @@ function mount() {
       status.textContent = `Belum disetujui: ${counts.pending} · Sudah disetujui: ${counts.active} · Ditolak: ${counts.rejected} · Total: ${employees.length}`;
       const groupLists = new Map();
       for (const group of statusGroups) {
-        const section = el('section');
+        const section = el('details');
+        section.open = group.key === 'pending';
         section.style.cssText = `padding:12px;border:1px solid ${group.border};border-radius:12px;background:${group.background}`;
-        const groupHeading = el('div');
-        groupHeading.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:5px';
+        const groupHeading = el('summary');
+        groupHeading.style.cssText = 'display:flex;align-items:center;gap:10px;cursor:pointer;list-style:none;padding:2px 0;font-size:11px';
         const groupTitle = el('strong', group.title);
         groupTitle.style.cssText = `font-size:11px;letter-spacing:.04em;color:${group.color}`;
         const groupCount = el('span', String(counts[group.key]));
-        groupCount.style.cssText = `min-width:24px;padding:4px 8px;border-radius:999px;background:${group.border};color:#fff;text-align:center;font-size:11px;font-weight:900`;
-        groupHeading.append(groupTitle, groupCount);
+        groupCount.style.cssText = `min-width:24px;margin-left:auto;padding:4px 8px;border-radius:999px;background:${group.border};color:#fff;text-align:center;font-size:11px;font-weight:900`;
+        const chevron = el('span', section.open ? '▾' : '▸');
+        chevron.style.cssText = `color:${group.color};font-size:15px;font-weight:900`;
+        section.addEventListener('toggle', () => {
+          chevron.textContent = section.open ? '▾' : '▸';
+        });
+        groupHeading.append(groupTitle, groupCount, chevron);
         const groupDescription = el('p', group.description);
-        groupDescription.style.cssText = 'margin:0 0 10px;color:#c0d2e2;font-size:10px;line-height:1.5';
+        groupDescription.style.cssText = 'margin:8px 0 10px;color:#c0d2e2;font-size:10px;line-height:1.5';
         const cards = el('div');
         cards.style.cssText = 'display:grid;gap:8px';
         if (!counts[group.key]) {
