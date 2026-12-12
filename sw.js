@@ -3,7 +3,7 @@ const SHELL = [
   './',
   './index.html',
   './login.html',
-  './login.css?v=39',
+  './login.css?v=40',
   './login-mobile.css?v=25',
   './shared/radja-access.js',
   './manifest.json',

@@ -698,7 +698,7 @@ button:disabled { opacity: .64; cursor: wait; }
 }
 .mode-switch button:hover { color: #c95800; text-decoration: underline; }
 
-.signup-open-button {
+button.signup-open-button {
   grid-row: 2;
   grid-column: 1;
   position: relative;
