@@ -16,7 +16,7 @@
     overlay.setAttribute('aria-busy', 'true');
     overlay.innerHTML = '<div class="auth-transition-content"><div class="auth-transition-mark" aria-hidden="true"><span class="auth-transition-ring outer"></span><span class="auth-transition-ring"></span><span class="auth-transition-logo"><img alt=""></span></div><div class="auth-transition-brand"><strong>RADJA PRODUCTION</strong><span>Inventory &amp; Production System</span></div><span class="auth-transition-copy">MEMERIKSA PIN DAN MENYIAPKAN AKSES...</span><span class="auth-transition-progress" aria-hidden="true"></span></div>';
     const logo = overlay.querySelector('img');
-    logo.src = new URL('../inventory/lg2.svg', scriptUrl).href;
+    logo.src = new URL('../assets/loading-icon-spool.png', scriptUrl).href;
     root.appendChild(overlay);
     return overlay;
   }
