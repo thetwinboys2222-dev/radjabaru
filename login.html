@@ -13,8 +13,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./login.css?v=59">
-  <link rel="stylesheet" href="./login-mobile.css?v=44">
+  <link rel="stylesheet" href="./login.css?v=60">
+  <link rel="stylesheet" href="./login-mobile.css?v=45">
 </head>
 <body>
   <span class="page-dots top" aria-hidden="true"></span><span class="page-dots bottom" aria-hidden="true"></span>
@@ -64,7 +64,7 @@
   </main>
   <button id="signup-open-button" class="signup-open-button primary" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="register-dialog"><span>Belum punya akun?</span><strong>Daftar karyawan</strong></button>
   <dialog id="register-dialog" class="signup-dialog" aria-labelledby="signup-heading">
-    <div class="signup-dialog-header">
+    <div class="signup-dialog-header" tabindex="-1">
       <span class="signup-sheet-grabber" aria-hidden="true"></span>
       <div class="register-heading">
         <p class="register-kicker">Belum punya akun?</p>
@@ -125,6 +125,7 @@
       if (registerDialog.open || registerDialog.classList.contains('is-closing')) return;
       signupOpenButton.classList.add('is-open');
       registerDialog.showModal();
+      signupDialogHeader.focus({ preventScroll: true });
       signupOpenButton.setAttribute('aria-expanded','true');
       if (!bagianOptionsLoaded) {
         bagianOptionsLoaded = true;

@@ -773,6 +773,7 @@ button.signup-open-button {
   flex: 0 0 auto;
   cursor: pointer;
   user-select: none;
+  outline: none;
 }
 .signup-dialog-header .register-heading { flex: 1; }
 .signup-dialog-header .register-heading .register-kicker,
