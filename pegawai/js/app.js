@@ -1629,6 +1629,15 @@ async function _retryPendingInputs() {
   for (const tx of [..._pendingInputQueue]) {
     try {
       await sbInsertRowIdempotent(COL.input, tx.id, tx.data);
+      if (tx.reservation) {
+        await _reserveLinkedBatchAtomic(
+          tx.id,
+          tx.reservation.batchId,
+          tx.reservation.qty,
+          tx.reservation.knownUsed,
+          tx.reservation.productionStage,
+        );
+      }
       await _removePendingInput(tx.id);
     } catch (e) {
       // Tetap simpan untuk dicoba lagi pada submit berikutnya / refresh.
@@ -2351,7 +2360,7 @@ window.simpanData = async () => {
             : role === 'jahit'
               ? String($('prod_jahit_ket')?.value || '').trim()
               : '';
-        const payrollRow = await sbInsertRow(COL.input, {
+        const payrollData = {
           tanggal,
           tanggalISO,
           nama,
@@ -2375,31 +2384,55 @@ window.simpanData = async () => {
           jumlah: hargaProduksi * qty,
           production_stage: productionStage,
           waktu: new Date().toISOString(),
-        });
+        };
+        // Simpan sebelum request dimulai. Jika Inventory sudah berhasil tetapi
+        // Payroll gagal/timeout, transaksi ini tetap dapat diulang dengan ID
+        // yang sama tanpa membuat duplikat payroll_input.
+        const payrollTx = await _getOrCreatePendingInput(payrollData);
+        payrollTx.kind = 'production';
+        if (role === 'linked' && !_isMaklunMode()) {
+          const stage = _currentLinkedStage();
+          payrollTx.reservation = {
+            batchId: productionBatchId,
+            qty,
+            knownUsed: Number(_prodBatchUsage.get(`${String(productionBatchId)}|${stage}`) || 0),
+            productionStage: stage,
+          };
+        }
+        await _savePendingInput(payrollTx);
+        await sbInsertRowIdempotent(COL.input, payrollTx.id, payrollTx.data);
         if (role === 'linked' && !_isMaklunMode()) {
           try {
-            const stage = _currentLinkedStage();
             await _reserveLinkedBatchAtomic(
-              payrollRow.id,
+              payrollTx.id,
               productionBatchId,
               qty,
-              Number(_prodBatchUsage.get(`${String(productionBatchId)}|${stage}`) || 0),
-              stage,
+              payrollTx.reservation.knownUsed,
+              payrollTx.reservation.productionStage,
             );
           } catch (reservationError) {
             try {
-              await sbDeleteRow(COL.input, payrollRow.id);
+              await sbDeleteRow(COL.input, payrollTx.id);
             } catch (cleanupError) {
               console.warn('Gagal membersihkan input batch yang ditolak:', cleanupError);
             }
             throw reservationError;
           }
         }
+        await _removePendingInput(payrollTx.id);
       } catch (payrollError) {
         console.warn('Jejak Payroll produksi gagal disimpan:', payrollError);
-        if (_prodRole() === 'linked') throw payrollError;
+        if (_prodRole() === 'linked') {
+          throw new Error(
+            `Payroll tertunda dan batch belum dikurangi. ${payrollError.message || 'Coba sinkronkan data.'}`,
+          );
+        }
+        showToast(
+          `${message} ⚠ Produksi tersimpan di Inventory, tetapi Payroll tertunda. Data akan dicoba otomatis; gunakan tombol Sinkronkan Data jika perlu.`,
+          7000,
+        );
       }
-      showToast(message, 5000);
+      if (_prodRole() !== 'linked') showToast(message, 5000);
       _resetProductionFields();
       await _loadProductionBatches();
     } catch (e) {
