@@ -816,8 +816,13 @@ button.signup-open-button {
   flex: 1 1 auto;
   overflow-y: auto;
   overscroll-behavior-y: contain;
+  transition: opacity .12s ease;
   scrollbar-width: thin;
   scrollbar-color: #b7c8dc transparent;
+}
+.signup-dialog[open].is-closing .signup-dialog-content {
+  opacity: 0;
+  pointer-events: none;
 }
 .signup-dialog-content::-webkit-scrollbar { width: 7px; }
 .signup-dialog-content::-webkit-scrollbar-thumb { border-radius: 999px; background: #b7c8dc; }
