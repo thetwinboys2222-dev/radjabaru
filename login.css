@@ -724,6 +724,13 @@ button.signup-open-button {
   box-shadow: 0 5px 15px rgba(20, 73, 94, .18), inset 0 1px 0 rgba(255,255,255,.2);
   transform: translateY(2px);
 }
+.signup-open-button.is-sheet-header {
+  width: calc(100% + 50px);
+  max-width: none;
+  margin: -25px -25px 16px;
+  border-radius: 26px 26px 0 0;
+  transform: none;
+}
 .signup-open-button span,
 .signup-open-button strong { display: block; }
 .signup-open-button span { color: rgba(245,255,253,.76); font-size: .68rem; font-weight: 700; }
