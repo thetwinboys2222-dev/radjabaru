@@ -3881,36 +3881,6 @@
       </div>
 
       <div style="height:1px;background:var(--muted);margin:16px 0;"></div>
-      <div class="setting-section">Impor Data Master dari Excel</div>
-      <div class="setting-form-box" id="masterImportPanel">
-        <div style="background:linear-gradient(135deg,#104150,#1b6764);border-radius:10px;padding:10px 14px;margin-bottom:12px;">
-          <span style="color:#fff;font-weight:800;font-size:12px;letter-spacing:.06em;"><i class="fa-solid fa-file-excel" style="margin-right:6px;"></i>ISI TEMPLATE, LALU UNGGAH</span>
-        </div>
-        <div style="font-size:11px;color:var(--muted);font-weight:600;line-height:1.6;margin-bottom:12px;">
-          Satu file dapat mengisi master Inventory dan Payroll. Data lama tidak diubah; nama yang sudah ada akan dilewati. Periksa pratinjau sebelum impor.
-        </div>
-        <a href="./master-data-template.xlsx" download="template-master-radjabaru.xlsx" style="display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:12px;border:1.5px solid var(--primary3);border-radius:12px;background:var(--primaryDim);color:var(--primary3);font-size:12px;font-weight:800;text-decoration:none;margin-bottom:9px;">
-          <i class="fa-solid fa-download"></i> UNDUH TEMPLATE EXCEL
-        </a>
-        <label for="masterImportFile" style="display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:12px;border:1.5px solid var(--border);border-radius:12px;background:var(--card2);color:var(--text2);font-size:12px;font-weight:800;cursor:pointer;">
-          <i class="fa-solid fa-folder-open"></i> PILIH FILE .XLSX
-        </label>
-        <input id="masterImportFile" type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" style="display:none;">
-        <div id="masterImportStatus" role="status" aria-live="polite" style="font-size:11px;color:var(--muted);font-weight:600;line-height:1.5;margin-top:10px;">Belum ada file dipilih.</div>
-        <div id="masterImportPreview" style="display:none;margin-top:12px;">
-          <div id="masterImportSummary" style="font-size:12px;color:var(--text);font-weight:800;margin-bottom:8px;"></div>
-          <div style="overflow-x:auto;border:1px solid var(--border);border-radius:10px;background:var(--card2);">
-            <table style="width:100%;border-collapse:collapse;font-size:10px;min-width:300px;">
-              <thead><tr style="background:rgba(23,156,96,.12);"><th style="padding:8px;text-align:left;">Data Master</th><th style="padding:8px;text-align:right;">Baru</th><th style="padding:8px;text-align:right;">Duplikat dilewati</th></tr></thead>
-              <tbody id="masterImportRows"></tbody>
-            </table>
-          </div>
-          <div id="masterImportErrors" style="display:none;margin-top:9px;padding:10px;border-radius:10px;background:#FEE2E2;color:#991B1B;font-size:10px;line-height:1.5;"></div>
-        </div>
-        <button id="masterImportRunButton" type="button" disabled style="width:100%;margin-top:12px;padding:13px;border:0;border-radius:12px;background:linear-gradient(135deg,var(--primary3),var(--primary));color:#fff;font-family:inherit;font-size:12px;font-weight:900;letter-spacing:.04em;cursor:pointer;opacity:.45;">
-          <i class="fa-solid fa-cloud-arrow-up" style="margin-right:6px;"></i> IMPOR DATA BARU
-        </button>
-      </div>
 
       <!-- CETAK -->
       <div style="height:1px;background:var(--muted);margin:16px 0;"></div>
@@ -4865,7 +4835,6 @@ const SUPABASE_ANON_KEY = 'sb_publishable_uhI2424t32ar_rVLkAfZ5w_FnsTU_YL';
 const sb = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 const INVENTORY_URL = 'https://lkguasmeqbucsserqujd.supabase.co';
 const INVENTORY_ANON_KEY = 'sb_publishable_3sXr47QVZJgN26MDELyc5A_99WcLLOt';
-const inventorySb = createClient(INVENTORY_URL, INVENTORY_ANON_KEY);
 
 const COL = {
   master: 'payroll_master',
@@ -12432,21 +12401,6 @@ document.getElementById('pwaSkipBtn')?.addEventListener('click', () => {
   _hideInstallModal();
 });
 
-function _initMasterImportWhenIdle() {
-  import('./js/master-data-import-ui.mjs').then(({ initPayrollMasterImport }) => {
-    initPayrollMasterImport({
-      inventoryClient: inventorySb,
-      payrollClient: sb,
-      insertPayrollMaster: (record) => sbInsert(sbTable(db, COL.master), record),
-      insertPayrollRate: (record) => sbInsert(sbTable(db, COL.harga), record),
-      refreshInventory: () => _loadInventoryPayrollModels(true),
-      showLoading,
-      hideLoading,
-    });
-  }).catch((error) => console.error('Gagal memuat modul import master:', error));
-}
-if ('requestIdleCallback' in window) requestIdleCallback(_initMasterImportWhenIdle, { timeout: 2500 });
-else setTimeout(_initMasterImportWhenIdle, 1200);
 
 // ===== INIT =====
 (function init() {

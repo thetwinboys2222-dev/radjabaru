@@ -6,7 +6,6 @@ const SUPABASE_ANON_KEY = 'sb_publishable_uhI2424t32ar_rVLkAfZ5w_FnsTU_YL';
 const sb = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 const INVENTORY_URL = 'https://lkguasmeqbucsserqujd.supabase.co';
 const INVENTORY_ANON_KEY = 'sb_publishable_3sXr47QVZJgN26MDELyc5A_99WcLLOt';
-const inventorySb = createClient(INVENTORY_URL, INVENTORY_ANON_KEY);
 
 const COL = {
   master: 'payroll_master',
@@ -7573,21 +7572,6 @@ document.getElementById('pwaSkipBtn')?.addEventListener('click', () => {
   _hideInstallModal();
 });
 
-function _initMasterImportWhenIdle() {
-  import('./js/master-data-import-ui.mjs').then(({ initPayrollMasterImport }) => {
-    initPayrollMasterImport({
-      inventoryClient: inventorySb,
-      payrollClient: sb,
-      insertPayrollMaster: (record) => sbInsert(sbTable(db, COL.master), record),
-      insertPayrollRate: (record) => sbInsert(sbTable(db, COL.harga), record),
-      refreshInventory: () => _loadInventoryPayrollModels(true),
-      showLoading,
-      hideLoading,
-    });
-  }).catch((error) => console.error('Gagal memuat modul import master:', error));
-}
-if ('requestIdleCallback' in window) requestIdleCallback(_initMasterImportWhenIdle, { timeout: 2500 });
-else setTimeout(_initMasterImportWhenIdle, 1200);
 
 // ===== INIT =====
 (function init() {
