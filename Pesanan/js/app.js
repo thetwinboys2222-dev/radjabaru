@@ -52,6 +52,7 @@ const HIDDEN_BRANDS = new Set([
 ]);
 let stokRows = []; // dari view v_stok_ringkas: {brand,model,warna,ukuran,stok,terjual}
 let produkMeta = {}; // dari tabel pesanan_produk_meta, keyed by model_id
+let pesananBrandMeta = {}; // visibility brand khusus Pesanan, keyed by brand_id
 let pendingColorImg = {}; // foto per-warna yg baru diupload admin tapi belum "Simpan" — {modelId:{WARNA:dataUrl atau '' utk hapus}}
 let PRODUCTS = []; // hasil gabungan (dibangun oleh buildProducts())
 let invReady = false,
@@ -422,6 +423,18 @@ function sizeSortKey(nama) {
   if (!isNaN(num)) return 100 + num;
   return 200;
 }
+function brandIdForModel(brandId, brandName) {
+  if (brandId != null && brandId !== '') return String(brandId);
+  const normalizedName = (brandName || '').trim().toUpperCase();
+  const brand = masterData.brand.find(
+    (item) => (item.nama || '').trim().toUpperCase() === normalizedName,
+  );
+  return brand ? String(brand.id) : '';
+}
+function brandIsEnabled(brandId, brandName) {
+  const id = brandIdForModel(brandId, brandName);
+  return !!id && pesananBrandMeta[id]?.aktif === true;
+}
 function buildProducts() {
   const rowsByProduct = {};
   stokRows.forEach((r) => {
@@ -430,6 +443,8 @@ function buildProducts() {
   });
   PRODUCTS = masterData.model.map((m) => {
     const meta = produkMeta[m.id] || {};
+    const resolvedBrandId = brandIdForModel(m.brandId, m.brandNama);
+    const brandAktif = brandIsEnabled(resolvedBrandId, m.brandNama);
     const bUp = (m.brandNama || '').trim().toUpperCase(),
       mUp = (m.nama || '').trim().toUpperCase();
     const rows = rowsByProduct[bUp + '||' + mUp] || [];
@@ -491,6 +506,8 @@ function buildProducts() {
     return {
       id: 'm' + m.id,
       modelId: m.id,
+      brandId: resolvedBrandId,
+      brandAktif,
       brand: m.brandNama || '—',
       cat: meta.kategori || m.brandNama || 'Produk',
       name: m.nama,
@@ -516,7 +533,7 @@ function buildProducts() {
       stokIndex,
       totalStok,
       aktifAdmin: meta.aktif === true,
-      aktif: meta.aktif === true && totalStok > 0,
+      aktif: meta.aktif === true && totalStok > 0 && brandAktif,
     };
   });
 }
@@ -794,15 +811,16 @@ function colorTintPending(p, idx) {
 async function loadInventoryData() {
   if (!sb) return;
   try {
-    const [b, m, w, u, s, pm] = await Promise.all([
+    const [b, m, w, u, s, pm, bm] = await Promise.all([
       sb.from('brand').select('*').order('nama'),
       sb.from('radja_model_catalog').select('*').order('nama'),
       sb.from('warna').select('*'),
       sb.from('ukuran').select('*'),
       sb.rpc('radja_pesanan_stock_summary'),
       sb.from('pesanan_produk_meta').select('*'),
+      sb.from('pesanan_brand_meta').select('brand_id,aktif'),
     ]);
-    const failedQuery = [b, m, w, u, s, pm].find((result) => result.error);
+    const failedQuery = [b, m, w, u, s, pm, bm].find((result) => result.error);
     if (failedQuery) throw failedQuery.error;
     inventoryModelPricesById = new Map();
     inventoryModelPricesByName = new Map();
@@ -837,6 +855,10 @@ async function loadInventoryData() {
     stokRows = s.data || [];
     produkMeta = {};
     (pm.data || []).forEach((x) => (produkMeta[x.model_id] = x));
+    pesananBrandMeta = {};
+    (bm.data || []).forEach((x) => {
+      pesananBrandMeta[String(x.brand_id)] = { brand_id: x.brand_id, aktif: x.aktif === true };
+    });
     buildProducts();
     preloadProductImages();
     // FIX: Setelah PRODUCTS ter-load, isi ulang brand untuk semua order item yang masih kosong
@@ -1018,6 +1040,7 @@ function setupRealtimeStok() {
     'riwayat_input',
     'riwayat_input_item',
     'pesanan_produk_meta',
+    'pesanan_brand_meta',
   ].forEach((t) => {
     rtChannel = rtChannel.on(
       'postgres_changes',
@@ -1194,7 +1217,7 @@ function applyCatalogBestColorImgs(list, dispColorMap) {
   });
 }
 function populateBrandFilter() {
-  const brandNames = [...new Set(PRODUCTS.map((p) => p.brand))]
+  const brandNames = [...new Set(PRODUCTS.filter((p) => p.brandAktif).map((p) => p.brand))]
     .filter(Boolean)
     .sort((a, b) => a.localeCompare(b));
   if (state.brand && !brandNames.includes(state.brand)) state.brand = '';
@@ -1297,7 +1320,11 @@ function renderHome() {
 
 function openProduct(id, colorName) {
   const p = P(id);
-  if (!p) return;
+  if (!p || !p.brandAktif) {
+    toast('Brand atau produk ini tidak tersedia di Pesanan.');
+    go('catalog');
+    return;
+  }
   // Buka detail dengan warna yang SAMA seperti foto katalog (bestColor = stok terbanyak,
   // atau warna hasil pencarian kalau kartu ini dibuka dari hasil cari warna tertentu),
   // bukan warna index-0 — supaya tidak sempat kelihatan foto warna lain (mis. putih) dulu
@@ -1318,7 +1345,11 @@ function openProduct(id, colorName) {
 function renderProduct() {
   const s = state.sel,
     p = P(s.pid);
-  if (!p) return;
+  if (!p || !p.brandAktif) {
+    toast('Brand atau produk ini tidak tersedia di Pesanan.');
+    go('catalog');
+    return;
+  }
   const hasVar = p.colors.length > 0;
   if (hasVar && !s.size) {
     const firstSize = p.sizes[0];
@@ -1862,7 +1893,11 @@ function addSel(buy) {
   commitNumpadIfOpen();
   const s = state.sel,
     p = P(s.pid);
-  if (!p) return;
+  if (!p || !p.brandAktif) {
+    toast('Brand ini sudah tidak tersedia di Pesanan.');
+    go('catalog');
+    return;
+  }
   if (!p.colors.length) {
     toast('⚠️ Produk belum memiliki stok');
     return;
@@ -1900,7 +1935,11 @@ function renderCart() {
   const w = $('cartWrap');
   setCrumb('Beranda / <b>Keranjang</b>');
   const before = cart.length;
-  cart = cart.filter((c) => !!P(c.pid));
+  cart = cart.filter((c) => {
+    const product = P(c.pid);
+    return !!product && product.brandAktif;
+  });
+  if (cart.length < before) toast('Item dari brand yang tidak tersedia dihapus dari keranjang.');
   if (cart.length !== before) saveCart();
   if (!cart.length) {
     w.innerHTML =
@@ -2463,6 +2502,36 @@ async function placeOrder() {
     btnBuatPesanan.textContent = '⏳ Memproses...';
   }
   try {
+    if (sb) {
+      const { data: brandRows, error: brandError } = await sb
+        .from('pesanan_brand_meta')
+        .select('brand_id,aktif');
+      if (brandError) {
+        console.error('Gagal memvalidasi visibility brand sebelum checkout:', brandError);
+        toast('Tidak dapat memeriksa brand terbaru. Pesanan belum dibuat; coba lagi.');
+        return;
+      }
+      pesananBrandMeta = {};
+      (brandRows || []).forEach((row) => {
+        pesananBrandMeta[String(row.brand_id)] = {
+          brand_id: row.brand_id,
+          aktif: row.aktif === true,
+        };
+      });
+      buildProducts();
+      const beforeVisibilityCheck = cart.length;
+      cart = cart.filter((item) => {
+        const product = P(item.pid);
+        return !!product && product.brandAktif;
+      });
+      if (cart.length !== beforeVisibilityCheck) {
+        saveCart();
+        updateBadge();
+        toast('Brand yang dinonaktifkan tidak bisa dipesan. Item terkait dihapus dari keranjang.');
+        go('cart');
+        return;
+      }
+    }
     const code =
       state.draftCode ||
       'TRX-' + String(Math.floor(Math.random() * 90000) + 10000).padStart(5, '0');
@@ -4241,344 +4310,435 @@ async function retryOrderSync(i) {
     toast('❌ Gagal sinkron ulang: ' + (e.message || e.code || 'unknown error'));
   }
 }
-function adminProduk() {
-  if (!sb)
-    return '<p style="color:var(--muted)">🔌 Sambungkan ke Supabase dulu di tab Pengaturan.</p>';
-  if (!masterData.model.length)
-    return '<p style="color:var(--muted)">Belum ada data Model di aplikasi Inventory. Tambahkan Brand & Model dulu di sana — daftar produk di sini mengikuti data itu secara otomatis.</p>';
-  return masterData.model
-    .map((m) => {
-      const meta = produkMeta[m.id] || {};
-      const bUp = (m.brandNama || '').trim().toUpperCase(),
-        mUp = (m.nama || '').trim().toUpperCase();
-      const totalStok = stokRows
-        .filter((r) => r.brand === bUp && r.model === mUp)
-        .reduce((a, r) => a + Math.max(0, r.stok), 0);
-      // Daftar warna yang tersedia untuk model ini (sama seperti yang dipakai katalog) — dipakai untuk checklist invert overlay per warna.
-      const prod = PRODUCTS.find((x) => x.modelId === m.id);
-      const modelColors = prod ? prod.colors : [];
-      // Stok per warna (dipakai untuk urutkan & tampilkan angka stok di panel "Gambar per Warna").
-      const colorStok = {};
-      modelColors.forEach((c) => {
-        const cUp = (c.n || '').trim().toUpperCase();
-        colorStok[cUp] = stokRows
-          .filter((r) => r.brand === bUp && r.model === mUp && r.warna === cUp)
-          .reduce((a, r) => a + Math.max(0, r.stok), 0);
-      });
-      const colorsByStok = modelColors
-        .slice()
-        .sort(
-          (a, b) =>
-            (colorStok[(b.n || '').trim().toUpperCase()] || 0) -
-            (colorStok[(a.n || '').trim().toUpperCase()] || 0),
-        );
-      const pendingC = pendingColorImg[m.id] || {};
+function adminBrandVisibility() {
+  const brands = masterData.brand
+    .slice()
+    .sort((a, b) => (a.nama || '').localeCompare(b.nama || ''));
+  const rows = brands
+    .map((brand) => {
+      const id = String(brand.id);
+      const enabled = pesananBrandMeta[id]?.aktif === true;
+      const modelCount = masterData.model.filter(
+        (model) => brandIdForModel(model.brandId, model.brandNama) === id,
+      ).length;
+      const visibleCount = PRODUCTS.filter(
+        (product) => product.brandId === id && product.aktif,
+      ).length;
       return (
-        '<div class="a-order">' +
-        '<div class="top" style="align-items:center">' +
-        '<span style="display:flex;gap:10px;align-items:center"><img id="pm-preview-' +
-        m.id +
-        '" src="' +
-        esc(meta.gambar_url || PLACEHOLDER_IMG) +
-        '" style="width:46px;height:46px;border-radius:9px;object-fit:cover;background:#EEF1F7"><b style="font-size:13px">' +
-        esc(m.nama) +
-        ' <span style="color:var(--muted);font-weight:600">— ' +
-        esc(m.brandNama || '—') +
-        '</span></b></span>' +
-        '<div class="switch ' +
-        (meta.aktif === true ? 'on' : '') +
-        '" onclick="toggleProdukAktif(' +
-        m.id +
-        ')"></div></div>' +
-        '<div class="meta">📦 Stok saat ini: ' +
-        totalStok +
-        ' pcs • 💰 Harga: ' +
-        fmt(m.harga || 0) +
-        (meta.aktif !== true
-          ? ' • Belum diterbitkan ke katalog'
-          : totalStok <= 0
-            ? ' • <span style="color:var(--danger);font-weight:700">🙈 Tersembunyi otomatis (stok habis)</span>'
-            : '') +
-        '</div>' +
-        '<div style="display:flex;align-items:center;gap:10px;margin-top:10px;padding:10px 12px;background:var(--navy-50);border-radius:9px">' +
-        '<div class="switch ' +
-        (meta.auto_tint === true ? 'on' : '') +
-        '" onclick="toggleAutoTint(' +
-        m.id +
-        ')"></div>' +
-        '<div style="font-size:11.5px;color:var(--navy-800)"><b>Auto-Warna dari Gambar Utama</b><br><span style="color:var(--muted);font-weight:500">Kalau aktif, warna yang belum punya foto manual di bawah otomatis diwarnai dari Gambar Utama sesuai kode warna di Inventory. Paling akurat untuk foto kaos polos background putih — kalau ada sablon/print, sebaiknya nonaktifkan &amp; upload foto manual per warna.</span></div>' +
-        '</div>' +
-        '<div class="form-grid" style="grid-template-columns:1fr 1fr;margin-top:10px">' +
-        '<div style="grid-column:1/-1"><label>Gambar Utama (tampil di Katalog &amp; sebagai fallback bila warna belum punya foto sendiri)</label>' +
-        '<div style="display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap">' +
-        '<img id="pm-bigpreview-' +
-        m.id +
-        '" src="' +
-        esc(meta.gambar_url || PLACEHOLDER_IMG) +
-        '" onclick="openImgLightbox(this.src)" style="width:76px;height:76px;border-radius:10px;object-fit:cover;background:#EEF1F7;border:1px solid #E3E7F0;flex-shrink:0;cursor:zoom-in">' +
-        '<div style="flex:1;min-width:200px">' +
-        '<input type="file" accept="image/*" id="pm-file-' +
-        m.id +
-        '" onchange="handleImgUpload(' +
-        m.id +
-        ',this)" style="font-size:12px;width:100%">' +
-        '<input type="hidden" id="pm-img-' +
-        m.id +
-        '" value="' +
-        esc(meta.gambar_url || '') +
+        '<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)">' +
+        '<div style="min-width:0"><b>' +
+        esc(brand.nama || 'Brand tanpa nama') +
+        '</b><div style="font-size:11px;color:var(--muted);margin-top:3px">' +
+        modelCount +
+        ' model • ' +
+        visibleCount +
+        ' model tampil saat ini</div></div>' +
+        '<div style="display:flex;align-items:center;gap:9px;flex-shrink:0"><span style="font-size:10px;font-weight:800;color:' +
+        (enabled ? 'var(--ok)' : 'var(--muted)') +
         '">' +
-        '</div></div></div>' +
-        '<div style="grid-column:1/-1;margin-top:14px;padding-top:14px;border-top:1px dashed var(--line)">' +
-        '<label>Gambar per Warna (upload foto khusus untuk warna tertentu — misalnya kaos yang sudah ada sablon/print di kain itu)</label>' +
-        '<p style="font-size:11px;color:var(--muted);margin:2px 0 10px">Diurutkan dari stok terbanyak. Warna yang belum diupload fotonya di sini otomatis pakai Auto-Warna (jika aktif) atau Gambar Utama sebagai cadangan.</p>' +
-        (colorsByStok.length
-          ? colorsByStok
-              .map((c) => {
-                const cUp = (c.n || '').trim().toUpperCase();
-                const stokC = colorStok[cUp] || 0;
-                const pendingImg = Object.hasOwn(pendingC, cUp) ? pendingC[cUp] : null;
-                const curImg =
-                  pendingImg !== null
-                    ? pendingImg
-                    : (meta.gambar_warna && meta.gambar_warna[cUp]) || '';
-                const uid =
-                  'pm-cimg-' +
-                  m.id +
-                  '-' +
-                  cUp.replace(/[^A-Z0-9]/g, '') +
-                  '-' +
-                  Math.random().toString(36).slice(2, 7);
-                return (
-                  '<div style="display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)">' +
-                  '<img id="' +
-                  uid +
-                  '-preview" src="' +
-                  esc(curImg || PLACEHOLDER_IMG) +
-                  '" onclick="openImgLightbox(this.src)" style="width:44px;height:44px;border-radius:8px;object-fit:cover;background:#EEF1F7;border:1px solid #E3E7F0;flex-shrink:0;cursor:zoom-in">' +
-                  '<i style="width:14px;height:14px;border-radius:4px;border:1px solid var(--line);background:' +
-                  esc(c.h || '#CBD3E3') +
-                  ';flex-shrink:0"></i>' +
-                  '<div style="flex:1;min-width:0">' +
-                  '<div style="font-size:12.5px;font-weight:700;color:var(--navy-800)">' +
-                  esc(c.n) +
-                  ' <span style="font-weight:600;color:' +
-                  (stokC > 0 ? 'var(--muted)' : 'var(--danger)') +
-                  '">— ' +
-                  stokC +
-                  ' pcs</span></div>' +
-                  '<input type="file" accept="image/*" id="' +
-                  uid +
-                  '" data-model="' +
-                  m.id +
-                  '" data-color="' +
-                  esc(cUp) +
-                  '" data-preview="' +
-                  uid +
-                  '-preview" onchange="handleColorImgUpload(this)" style="font-size:11px;width:100%;margin-top:3px">' +
-                  '</div>' +
-                  (curImg
-                    ? '<button type="button" class="btn btn-outline btn-sm" style="font-size:10px;padding:4px 8px;flex-shrink:0" title="Hapus foto warna ini" onclick="clearColorImg(' +
-                      m.id +
-                      ",'" +
-                      cUp +
-                      "','" +
-                      uid +
-                      '-preview\')">🗑</button>'
-                    : '') +
-                  '</div>'
-                );
-              })
-              .join('')
-          : '<div style="font-size:11.5px;color:var(--muted)">Model ini belum punya data warna di Inventory</div>') +
-        '</div>' +
-        '<div style="grid-column:1/-1;margin-top:14px;padding-top:14px;border-top:1px dashed var(--line)">' +
-        '<label>Gambar Tambahan (Overlay/Print di atas Gambar Utama — opsional, untuk sablon/logo dsb.)</label>' +
-        '<div style="display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap">' +
-        '<div id="pm-ovpreview-' +
-        m.id +
-        '" onclick="toggleOvZoom(' +
-        m.id +
-        ')" style="position:relative;width:96px;height:96px;border-radius:10px;overflow:hidden;background:#EEF1F7;border:1px solid #E3E7F0;flex-shrink:0;cursor:zoom-in;transition:width .2s,height .2s">' +
-        '<img src="' +
-        esc(meta.gambar_url || PLACEHOLDER_IMG) +
-        '" style="width:100%;height:100%;object-fit:cover">' +
-        '<img id="pm-ovimg-' +
-        m.id +
-        '" src="' +
-        esc(meta.overlay_url || '') +
-        '" style="display:' +
-        (meta.overlay_url ? 'block' : 'none') +
-        ';position:absolute;left:' +
-        (meta.overlay_x != null ? meta.overlay_x : 50) +
-        '%;top:' +
-        (meta.overlay_y != null ? meta.overlay_y : 50) +
-        '%;width:' +
-        (meta.overlay_size != null ? meta.overlay_size : 40) +
-        '%;height:auto;max-width:none;max-height:none;object-fit:contain;transform:translate(-50%,-50%)">' +
-        '</div>' +
-        '<div style="width:100%;font-size:10px;color:var(--muted);font-weight:600;margin-top:-6px">👆 Ketuk gambar untuk perbesar tampilan preview</div>' +
-        '<div style="flex:1;min-width:220px">' +
-        '<input type="file" accept="image/*" id="pm-ovfile-' +
-        m.id +
-        '" onchange="handleOverlayUpload(' +
-        m.id +
-        ',this)" style="font-size:12px;width:100%">' +
-        '<input type="hidden" id="pm-ov-' +
-        m.id +
-        '" value="' +
-        esc(meta.overlay_url || '') +
-        '">' +
-        '<button type="button" class="btn btn-outline btn-sm" style="margin-top:6px;font-size:11px;padding:4px 10px" onclick="clearOverlay(' +
-        m.id +
-        ')">🗑 Hapus Gambar Tambahan</button>' +
-        '<div style="margin-top:10px"><label style="font-size:11px">Posisi Layer</label>' +
-        '<input type="hidden" id="pm-ovmode-' +
-        m.id +
-        '" value="' +
-        esc(meta.overlay_mode === 'under' ? 'under' : 'over') +
-        '">' +
-        '<div style="display:flex;gap:8px">' +
-        '<button type="button" class="btn btn-sm ' +
-        ((meta.overlay_mode || 'over') === 'over' ? 'btn-navy' : 'btn-outline') +
-        '" id="pm-ovmode-over-' +
-        m.id +
-        '" title="Di atas Tint — warna gambar ini TETAP, tidak ikut berubah saat warna produk diganti" onclick="setOverlayMode(' +
-        m.id +
-        ',\'over\')" style="flex:1;font-size:11px;font-weight:700;padding:8px 6px">🔒<br>Warna Tetap</button>' +
-        '<button type="button" class="btn btn-sm ' +
-        (meta.overlay_mode === 'under' ? 'btn-navy' : 'btn-outline') +
-        '" id="pm-ovmode-under-' +
-        m.id +
-        '" title="Di bawah Tint — gambar ikut diwarnai sesuai warna produk yang dipilih" onclick="setOverlayMode(' +
-        m.id +
-        ',\'under\')" style="flex:1;font-size:11px;font-weight:700;padding:8px 6px">🎨<br>Ikut Warna</button>' +
-        '</div></div>' +
-        '<div style="margin-top:10px"><label>Invert Warna Gambar Tambahan</label>' +
-        '<div style="display:flex;gap:10px;align-items:flex-start">' +
-        '<label style="display:flex;align-items:center;gap:6px;flex-shrink:0;padding:9px 12px;border:1.5px solid var(--line);border-radius:9px;cursor:pointer;font-size:13px;font-weight:600;color:var(--navy-800);white-space:nowrap">' +
-        '<input type="checkbox" id="pm-ovinvert-' +
-        m.id +
-        '" onchange="updateOverlayInvertVisibility(' +
-        m.id +
-        ')" ' +
-        (meta.overlay_invert !== false ? 'checked' : '') +
-        ' style="width:16px;height:16px">Aktif' +
-        '</label>' +
-        (function () {
-          const invSaved = Array.isArray(meta.overlay_invert_warna)
-            ? meta.overlay_invert_warna
-            : null;
-          const isChecked = (ck) => (invSaved ? invSaved.includes(ck) : true);
-          const checkedCount = modelColors.length
-            ? modelColors.filter((c) => isChecked((c.n || '').trim().toUpperCase())).length
-            : 0;
-          const labelTxt = !modelColors.length
-            ? 'Belum ada warna'
-            : checkedCount === modelColors.length
-              ? '✅ Semua warna (' + checkedCount + ')'
-              : checkedCount === 0
-                ? 'Tidak ada warna dipilih'
-                : checkedCount + ' dari ' + modelColors.length + ' warna';
-          return (
-            '<div class="csel csel-full" id="pm-ovinvwrap-' +
-            m.id +
-            '" style="flex:1;display:' +
-            (meta.overlay_invert !== false ? 'block' : 'none') +
-            '">' +
-            '<button type="button" class="csel-trigger" onclick="event.stopPropagation();cselToggle(\'pm-ovinvwrap-' +
-            m.id +
-            '\')"><span id="pm-ovinvwarna-label-' +
-            m.id +
-            '">' +
-            esc(labelTxt) +
-            '</span><span class="csel-arrow">▾</span></button>' +
-            '<div class="csel-menu">' +
-            (modelColors.length
-              ? '<div class="csel-opt" style="display:flex;gap:8px;border-bottom:1px solid var(--line);margin-bottom:4px;padding-bottom:8px" onclick="event.stopPropagation()">' +
-                '<span style="cursor:pointer;font-weight:700;color:var(--navy-700)" onclick="toggleAllOverlayInvertWarna(' +
-                m.id +
-                ',true)">✅ Pilih Semua</span>' +
-                '<span style="cursor:pointer;font-weight:700;color:var(--danger)" onclick="toggleAllOverlayInvertWarna(' +
-                m.id +
-                ',false)">❌ Kosongkan</span>' +
-                '</div>' +
-                modelColors
-                  .map((c, i) => {
-                    const ck = (c.n || '').trim().toUpperCase();
-                    return (
-                      '<label class="csel-opt" style="display:flex;align-items:center;gap:8px;cursor:pointer" onclick="event.stopPropagation()">' +
-                      '<input type="checkbox" id="pm-ovinvwarna-' +
-                      m.id +
-                      '-' +
-                      i +
-                      '" data-color="' +
-                      esc(ck) +
-                      '" onchange="updateOverlayInvertWarnaLabel(' +
-                      m.id +
-                      ')" ' +
-                      (isChecked(ck) ? 'checked' : '') +
-                      ' style="width:15px;height:15px;flex-shrink:0">' +
-                      '<i style="width:14px;height:14px;border-radius:4px;border:1px solid var(--line);background:' +
-                      esc(c.h || '#CBD3E3') +
-                      ';flex-shrink:0"></i>' +
-                      '<span>' +
-                      esc(c.n) +
-                      '</span></label>'
-                    );
-                  })
-                  .join('')
-              : '<div class="csel-opt" style="color:var(--muted)">Model ini belum punya data warna di Inventory</div>') +
-            '</div>' +
-            '</div>'
-          );
-        })() +
-        '</div>' +
-        '<p style="font-size:11px;color:var(--muted);margin:6px 0 0">Hanya berlaku untuk mode "Di atas Tint". Centang warna produk yang gambar tambahannya perlu dibalik (invert) — misalnya teks/logo hitam supaya kebaca di kain warna itu. Warna yang tidak dicentang, gambar tambahannya tetap apa adanya.</p>' +
-        '</div>' +
-        '<div style="display:flex;gap:10px;margin-top:10px;flex-wrap:wrap">' +
-        '<div style="flex:1;min-width:100px"><label style="font-size:11px">Ukuran (<span id="pm-ovsizeval-' +
-        m.id +
-        '">' +
-        (meta.overlay_size != null ? meta.overlay_size : 40) +
-        '</span>%)</label><input type="range" min="5" max="100" id="pm-ovsize-' +
-        m.id +
-        '" value="' +
-        (meta.overlay_size != null ? meta.overlay_size : 40) +
-        '" oninput="updateOverlayPreview(' +
-        m.id +
-        ')" style="width:100%"></div>' +
-        '<div style="flex:1;min-width:100px"><label style="font-size:11px">Posisi X (<span id="pm-ovxval-' +
-        m.id +
-        '">' +
-        (meta.overlay_x != null ? meta.overlay_x : 50) +
-        '</span>%)</label><input type="range" min="0" max="100" id="pm-ovx-' +
-        m.id +
-        '" value="' +
-        (meta.overlay_x != null ? meta.overlay_x : 50) +
-        '" oninput="updateOverlayPreview(' +
-        m.id +
-        ')" style="width:100%"></div>' +
-        '<div style="flex:1;min-width:100px"><label style="font-size:11px">Posisi Y (<span id="pm-ovyval-' +
-        m.id +
-        '">' +
-        (meta.overlay_y != null ? meta.overlay_y : 50) +
-        '</span>%)</label><input type="range" min="0" max="100" id="pm-ovy-' +
-        m.id +
-        '" value="' +
-        (meta.overlay_y != null ? meta.overlay_y : 50) +
-        '" oninput="updateOverlayPreview(' +
-        m.id +
-        ')" style="width:100%"></div>' +
-        '</div>' +
-        '</div></div></div>' +
-        '</div>' +
-        '<button class="btn btn-navy btn-sm" style="margin-top:10px" onclick="saveProdukMeta(' +
-        m.id +
-        ')">💾 Simpan</button>' +
-        '</div>'
+        (enabled ? 'ON' : 'OFF') +
+        '</span><button type="button" role="switch" aria-checked="' +
+        (enabled ? 'true' : 'false') +
+        '" aria-label="Ubah visibilitas brand ' +
+        esc(brand.nama || '') +
+        ' di Pesanan" title="' +
+        (enabled ? 'Matikan' : 'Aktifkan') +
+        ' brand di Pesanan" class="switch ' +
+        (enabled ? 'on' : '') +
+        '" onclick="togglePesananBrand(\'' +
+        esc(id) +
+        '\')" style="border:0;padding:0"></button></div></div>'
       );
     })
     .join('');
+  return (
+    '<div class="a-order"><div class="top"><b style="font-size:14px">Visibilitas Brand di Pesanan</b></div>' +
+    '<div class="meta">Hanya brand ON yang dapat ditemukan dan dipesan. Mengubah ini tidak mengubah Inventory, stok, atau sakelar aktif tiap model. Brand baru otomatis OFF sampai Owner mengaktifkannya.</div>' +
+    (rows || '<p style="font-size:12px;color:var(--muted)">Belum ada brand Inventory.</p>') +
+    '</div>'
+  );
+}
+async function togglePesananBrand(brandId) {
+  if (!sb) {
+    toast('⚠️ Belum tersambung ke Supabase.');
+    return;
+  }
+  const brand = masterData.brand.find((item) => String(item.id) === String(brandId));
+  if (!brand) {
+    toast('⚠️ Brand tidak ditemukan. Muat ulang daftar terlebih dahulu.');
+    return;
+  }
+  const key = String(brand.id);
+  const enabled = pesananBrandMeta[key]?.aktif === true;
+  const next = !enabled;
+  try {
+    const { error } = await sb
+      .from('pesanan_brand_meta')
+      .upsert(
+        { brand_id: brand.id, aktif: next, updated_at: new Date().toISOString() },
+        { onConflict: 'brand_id' },
+      );
+    if (error) throw error;
+  } catch (error) {
+    console.error('Gagal mengubah visibilitas brand Pesanan:', error);
+    toast('❌ Gagal menyimpan filter brand. Periksa akses Owner dan koneksi lalu coba lagi.');
+    return;
+  }
+  pesananBrandMeta[key] = { brand_id: brand.id, aktif: next };
+  buildProducts();
+  renderHome();
+  renderAdmin();
+  toast(
+    next
+      ? '✅ ' + brand.nama + ' sekarang tampil di Pesanan.'
+      : '✅ ' + brand.nama + ' disembunyikan dari Pesanan.',
+  );
+}
+function adminProduk() {
+  if (!sb)
+    return '<p style="color:var(--muted)">🔌 Sambungkan ke Supabase dulu di tab Pengaturan.</p>';
+  const brandVisibilityUI = adminBrandVisibility();
+  if (!masterData.model.length)
+    return (
+      brandVisibilityUI +
+      '<p style="color:var(--muted)">Belum ada data Model di aplikasi Inventory. Tambahkan Brand & Model dulu di sana — daftar produk di sini mengikuti data itu secara otomatis.</p>'
+    );
+  return (
+    brandVisibilityUI +
+    masterData.model
+      .map((m) => {
+        const meta = produkMeta[m.id] || {};
+        const bUp = (m.brandNama || '').trim().toUpperCase(),
+          mUp = (m.nama || '').trim().toUpperCase();
+        const totalStok = stokRows
+          .filter((r) => r.brand === bUp && r.model === mUp)
+          .reduce((a, r) => a + Math.max(0, r.stok), 0);
+        // Daftar warna yang tersedia untuk model ini (sama seperti yang dipakai katalog) — dipakai untuk checklist invert overlay per warna.
+        const prod = PRODUCTS.find((x) => x.modelId === m.id);
+        const modelColors = prod ? prod.colors : [];
+        // Stok per warna (dipakai untuk urutkan & tampilkan angka stok di panel "Gambar per Warna").
+        const colorStok = {};
+        modelColors.forEach((c) => {
+          const cUp = (c.n || '').trim().toUpperCase();
+          colorStok[cUp] = stokRows
+            .filter((r) => r.brand === bUp && r.model === mUp && r.warna === cUp)
+            .reduce((a, r) => a + Math.max(0, r.stok), 0);
+        });
+        const colorsByStok = modelColors
+          .slice()
+          .sort(
+            (a, b) =>
+              (colorStok[(b.n || '').trim().toUpperCase()] || 0) -
+              (colorStok[(a.n || '').trim().toUpperCase()] || 0),
+          );
+        const pendingC = pendingColorImg[m.id] || {};
+        return (
+          '<div class="a-order">' +
+          '<div class="top" style="align-items:center">' +
+          '<span style="display:flex;gap:10px;align-items:center"><img id="pm-preview-' +
+          m.id +
+          '" src="' +
+          esc(meta.gambar_url || PLACEHOLDER_IMG) +
+          '" style="width:46px;height:46px;border-radius:9px;object-fit:cover;background:#EEF1F7"><b style="font-size:13px">' +
+          esc(m.nama) +
+          ' <span style="color:var(--muted);font-weight:600">— ' +
+          esc(m.brandNama || '—') +
+          '</span></b></span>' +
+          '<div class="switch ' +
+          (meta.aktif === true ? 'on' : '') +
+          '" onclick="toggleProdukAktif(' +
+          m.id +
+          ')"></div></div>' +
+          '<div class="meta">📦 Stok saat ini: ' +
+          totalStok +
+          ' pcs • 💰 Harga: ' +
+          fmt(m.harga || 0) +
+          (meta.aktif !== true
+            ? ' • Belum diterbitkan ke katalog'
+            : totalStok <= 0
+              ? ' • <span style="color:var(--danger);font-weight:700">🙈 Tersembunyi otomatis (stok habis)</span>'
+              : '') +
+          '</div>' +
+          '<div style="display:flex;align-items:center;gap:10px;margin-top:10px;padding:10px 12px;background:var(--navy-50);border-radius:9px">' +
+          '<div class="switch ' +
+          (meta.auto_tint === true ? 'on' : '') +
+          '" onclick="toggleAutoTint(' +
+          m.id +
+          ')"></div>' +
+          '<div style="font-size:11.5px;color:var(--navy-800)"><b>Auto-Warna dari Gambar Utama</b><br><span style="color:var(--muted);font-weight:500">Kalau aktif, warna yang belum punya foto manual di bawah otomatis diwarnai dari Gambar Utama sesuai kode warna di Inventory. Paling akurat untuk foto kaos polos background putih — kalau ada sablon/print, sebaiknya nonaktifkan &amp; upload foto manual per warna.</span></div>' +
+          '</div>' +
+          '<div class="form-grid" style="grid-template-columns:1fr 1fr;margin-top:10px">' +
+          '<div style="grid-column:1/-1"><label>Gambar Utama (tampil di Katalog &amp; sebagai fallback bila warna belum punya foto sendiri)</label>' +
+          '<div style="display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap">' +
+          '<img id="pm-bigpreview-' +
+          m.id +
+          '" src="' +
+          esc(meta.gambar_url || PLACEHOLDER_IMG) +
+          '" onclick="openImgLightbox(this.src)" style="width:76px;height:76px;border-radius:10px;object-fit:cover;background:#EEF1F7;border:1px solid #E3E7F0;flex-shrink:0;cursor:zoom-in">' +
+          '<div style="flex:1;min-width:200px">' +
+          '<input type="file" accept="image/*" id="pm-file-' +
+          m.id +
+          '" onchange="handleImgUpload(' +
+          m.id +
+          ',this)" style="font-size:12px;width:100%">' +
+          '<input type="hidden" id="pm-img-' +
+          m.id +
+          '" value="' +
+          esc(meta.gambar_url || '') +
+          '">' +
+          '</div></div></div>' +
+          '<div style="grid-column:1/-1;margin-top:14px;padding-top:14px;border-top:1px dashed var(--line)">' +
+          '<label>Gambar per Warna (upload foto khusus untuk warna tertentu — misalnya kaos yang sudah ada sablon/print di kain itu)</label>' +
+          '<p style="font-size:11px;color:var(--muted);margin:2px 0 10px">Diurutkan dari stok terbanyak. Warna yang belum diupload fotonya di sini otomatis pakai Auto-Warna (jika aktif) atau Gambar Utama sebagai cadangan.</p>' +
+          (colorsByStok.length
+            ? colorsByStok
+                .map((c) => {
+                  const cUp = (c.n || '').trim().toUpperCase();
+                  const stokC = colorStok[cUp] || 0;
+                  const pendingImg = Object.hasOwn(pendingC, cUp) ? pendingC[cUp] : null;
+                  const curImg =
+                    pendingImg !== null
+                      ? pendingImg
+                      : (meta.gambar_warna && meta.gambar_warna[cUp]) || '';
+                  const uid =
+                    'pm-cimg-' +
+                    m.id +
+                    '-' +
+                    cUp.replace(/[^A-Z0-9]/g, '') +
+                    '-' +
+                    Math.random().toString(36).slice(2, 7);
+                  return (
+                    '<div style="display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)">' +
+                    '<img id="' +
+                    uid +
+                    '-preview" src="' +
+                    esc(curImg || PLACEHOLDER_IMG) +
+                    '" onclick="openImgLightbox(this.src)" style="width:44px;height:44px;border-radius:8px;object-fit:cover;background:#EEF1F7;border:1px solid #E3E7F0;flex-shrink:0;cursor:zoom-in">' +
+                    '<i style="width:14px;height:14px;border-radius:4px;border:1px solid var(--line);background:' +
+                    esc(c.h || '#CBD3E3') +
+                    ';flex-shrink:0"></i>' +
+                    '<div style="flex:1;min-width:0">' +
+                    '<div style="font-size:12.5px;font-weight:700;color:var(--navy-800)">' +
+                    esc(c.n) +
+                    ' <span style="font-weight:600;color:' +
+                    (stokC > 0 ? 'var(--muted)' : 'var(--danger)') +
+                    '">— ' +
+                    stokC +
+                    ' pcs</span></div>' +
+                    '<input type="file" accept="image/*" id="' +
+                    uid +
+                    '" data-model="' +
+                    m.id +
+                    '" data-color="' +
+                    esc(cUp) +
+                    '" data-preview="' +
+                    uid +
+                    '-preview" onchange="handleColorImgUpload(this)" style="font-size:11px;width:100%;margin-top:3px">' +
+                    '</div>' +
+                    (curImg
+                      ? '<button type="button" class="btn btn-outline btn-sm" style="font-size:10px;padding:4px 8px;flex-shrink:0" title="Hapus foto warna ini" onclick="clearColorImg(' +
+                        m.id +
+                        ",'" +
+                        cUp +
+                        "','" +
+                        uid +
+                        '-preview\')">🗑</button>'
+                      : '') +
+                    '</div>'
+                  );
+                })
+                .join('')
+            : '<div style="font-size:11.5px;color:var(--muted)">Model ini belum punya data warna di Inventory</div>') +
+          '</div>' +
+          '<div style="grid-column:1/-1;margin-top:14px;padding-top:14px;border-top:1px dashed var(--line)">' +
+          '<label>Gambar Tambahan (Overlay/Print di atas Gambar Utama — opsional, untuk sablon/logo dsb.)</label>' +
+          '<div style="display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap">' +
+          '<div id="pm-ovpreview-' +
+          m.id +
+          '" onclick="toggleOvZoom(' +
+          m.id +
+          ')" style="position:relative;width:96px;height:96px;border-radius:10px;overflow:hidden;background:#EEF1F7;border:1px solid #E3E7F0;flex-shrink:0;cursor:zoom-in;transition:width .2s,height .2s">' +
+          '<img src="' +
+          esc(meta.gambar_url || PLACEHOLDER_IMG) +
+          '" style="width:100%;height:100%;object-fit:cover">' +
+          '<img id="pm-ovimg-' +
+          m.id +
+          '" src="' +
+          esc(meta.overlay_url || '') +
+          '" style="display:' +
+          (meta.overlay_url ? 'block' : 'none') +
+          ';position:absolute;left:' +
+          (meta.overlay_x != null ? meta.overlay_x : 50) +
+          '%;top:' +
+          (meta.overlay_y != null ? meta.overlay_y : 50) +
+          '%;width:' +
+          (meta.overlay_size != null ? meta.overlay_size : 40) +
+          '%;height:auto;max-width:none;max-height:none;object-fit:contain;transform:translate(-50%,-50%)">' +
+          '</div>' +
+          '<div style="width:100%;font-size:10px;color:var(--muted);font-weight:600;margin-top:-6px">👆 Ketuk gambar untuk perbesar tampilan preview</div>' +
+          '<div style="flex:1;min-width:220px">' +
+          '<input type="file" accept="image/*" id="pm-ovfile-' +
+          m.id +
+          '" onchange="handleOverlayUpload(' +
+          m.id +
+          ',this)" style="font-size:12px;width:100%">' +
+          '<input type="hidden" id="pm-ov-' +
+          m.id +
+          '" value="' +
+          esc(meta.overlay_url || '') +
+          '">' +
+          '<button type="button" class="btn btn-outline btn-sm" style="margin-top:6px;font-size:11px;padding:4px 10px" onclick="clearOverlay(' +
+          m.id +
+          ')">🗑 Hapus Gambar Tambahan</button>' +
+          '<div style="margin-top:10px"><label style="font-size:11px">Posisi Layer</label>' +
+          '<input type="hidden" id="pm-ovmode-' +
+          m.id +
+          '" value="' +
+          esc(meta.overlay_mode === 'under' ? 'under' : 'over') +
+          '">' +
+          '<div style="display:flex;gap:8px">' +
+          '<button type="button" class="btn btn-sm ' +
+          ((meta.overlay_mode || 'over') === 'over' ? 'btn-navy' : 'btn-outline') +
+          '" id="pm-ovmode-over-' +
+          m.id +
+          '" title="Di atas Tint — warna gambar ini TETAP, tidak ikut berubah saat warna produk diganti" onclick="setOverlayMode(' +
+          m.id +
+          ',\'over\')" style="flex:1;font-size:11px;font-weight:700;padding:8px 6px">🔒<br>Warna Tetap</button>' +
+          '<button type="button" class="btn btn-sm ' +
+          (meta.overlay_mode === 'under' ? 'btn-navy' : 'btn-outline') +
+          '" id="pm-ovmode-under-' +
+          m.id +
+          '" title="Di bawah Tint — gambar ikut diwarnai sesuai warna produk yang dipilih" onclick="setOverlayMode(' +
+          m.id +
+          ',\'under\')" style="flex:1;font-size:11px;font-weight:700;padding:8px 6px">🎨<br>Ikut Warna</button>' +
+          '</div></div>' +
+          '<div style="margin-top:10px"><label>Invert Warna Gambar Tambahan</label>' +
+          '<div style="display:flex;gap:10px;align-items:flex-start">' +
+          '<label style="display:flex;align-items:center;gap:6px;flex-shrink:0;padding:9px 12px;border:1.5px solid var(--line);border-radius:9px;cursor:pointer;font-size:13px;font-weight:600;color:var(--navy-800);white-space:nowrap">' +
+          '<input type="checkbox" id="pm-ovinvert-' +
+          m.id +
+          '" onchange="updateOverlayInvertVisibility(' +
+          m.id +
+          ')" ' +
+          (meta.overlay_invert !== false ? 'checked' : '') +
+          ' style="width:16px;height:16px">Aktif' +
+          '</label>' +
+          (function () {
+            const invSaved = Array.isArray(meta.overlay_invert_warna)
+              ? meta.overlay_invert_warna
+              : null;
+            const isChecked = (ck) => (invSaved ? invSaved.includes(ck) : true);
+            const checkedCount = modelColors.length
+              ? modelColors.filter((c) => isChecked((c.n || '').trim().toUpperCase())).length
+              : 0;
+            const labelTxt = !modelColors.length
+              ? 'Belum ada warna'
+              : checkedCount === modelColors.length
+                ? '✅ Semua warna (' + checkedCount + ')'
+                : checkedCount === 0
+                  ? 'Tidak ada warna dipilih'
+                  : checkedCount + ' dari ' + modelColors.length + ' warna';
+            return (
+              '<div class="csel csel-full" id="pm-ovinvwrap-' +
+              m.id +
+              '" style="flex:1;display:' +
+              (meta.overlay_invert !== false ? 'block' : 'none') +
+              '">' +
+              '<button type="button" class="csel-trigger" onclick="event.stopPropagation();cselToggle(\'pm-ovinvwrap-' +
+              m.id +
+              '\')"><span id="pm-ovinvwarna-label-' +
+              m.id +
+              '">' +
+              esc(labelTxt) +
+              '</span><span class="csel-arrow">▾</span></button>' +
+              '<div class="csel-menu">' +
+              (modelColors.length
+                ? '<div class="csel-opt" style="display:flex;gap:8px;border-bottom:1px solid var(--line);margin-bottom:4px;padding-bottom:8px" onclick="event.stopPropagation()">' +
+                  '<span style="cursor:pointer;font-weight:700;color:var(--navy-700)" onclick="toggleAllOverlayInvertWarna(' +
+                  m.id +
+                  ',true)">✅ Pilih Semua</span>' +
+                  '<span style="cursor:pointer;font-weight:700;color:var(--danger)" onclick="toggleAllOverlayInvertWarna(' +
+                  m.id +
+                  ',false)">❌ Kosongkan</span>' +
+                  '</div>' +
+                  modelColors
+                    .map((c, i) => {
+                      const ck = (c.n || '').trim().toUpperCase();
+                      return (
+                        '<label class="csel-opt" style="display:flex;align-items:center;gap:8px;cursor:pointer" onclick="event.stopPropagation()">' +
+                        '<input type="checkbox" id="pm-ovinvwarna-' +
+                        m.id +
+                        '-' +
+                        i +
+                        '" data-color="' +
+                        esc(ck) +
+                        '" onchange="updateOverlayInvertWarnaLabel(' +
+                        m.id +
+                        ')" ' +
+                        (isChecked(ck) ? 'checked' : '') +
+                        ' style="width:15px;height:15px;flex-shrink:0">' +
+                        '<i style="width:14px;height:14px;border-radius:4px;border:1px solid var(--line);background:' +
+                        esc(c.h || '#CBD3E3') +
+                        ';flex-shrink:0"></i>' +
+                        '<span>' +
+                        esc(c.n) +
+                        '</span></label>'
+                      );
+                    })
+                    .join('')
+                : '<div class="csel-opt" style="color:var(--muted)">Model ini belum punya data warna di Inventory</div>') +
+              '</div>' +
+              '</div>'
+            );
+          })() +
+          '</div>' +
+          '<p style="font-size:11px;color:var(--muted);margin:6px 0 0">Hanya berlaku untuk mode "Di atas Tint". Centang warna produk yang gambar tambahannya perlu dibalik (invert) — misalnya teks/logo hitam supaya kebaca di kain warna itu. Warna yang tidak dicentang, gambar tambahannya tetap apa adanya.</p>' +
+          '</div>' +
+          '<div style="display:flex;gap:10px;margin-top:10px;flex-wrap:wrap">' +
+          '<div style="flex:1;min-width:100px"><label style="font-size:11px">Ukuran (<span id="pm-ovsizeval-' +
+          m.id +
+          '">' +
+          (meta.overlay_size != null ? meta.overlay_size : 40) +
+          '</span>%)</label><input type="range" min="5" max="100" id="pm-ovsize-' +
+          m.id +
+          '" value="' +
+          (meta.overlay_size != null ? meta.overlay_size : 40) +
+          '" oninput="updateOverlayPreview(' +
+          m.id +
+          ')" style="width:100%"></div>' +
+          '<div style="flex:1;min-width:100px"><label style="font-size:11px">Posisi X (<span id="pm-ovxval-' +
+          m.id +
+          '">' +
+          (meta.overlay_x != null ? meta.overlay_x : 50) +
+          '</span>%)</label><input type="range" min="0" max="100" id="pm-ovx-' +
+          m.id +
+          '" value="' +
+          (meta.overlay_x != null ? meta.overlay_x : 50) +
+          '" oninput="updateOverlayPreview(' +
+          m.id +
+          ')" style="width:100%"></div>' +
+          '<div style="flex:1;min-width:100px"><label style="font-size:11px">Posisi Y (<span id="pm-ovyval-' +
+          m.id +
+          '">' +
+          (meta.overlay_y != null ? meta.overlay_y : 50) +
+          '</span>%)</label><input type="range" min="0" max="100" id="pm-ovy-' +
+          m.id +
+          '" value="' +
+          (meta.overlay_y != null ? meta.overlay_y : 50) +
+          '" oninput="updateOverlayPreview(' +
+          m.id +
+          ')" style="width:100%"></div>' +
+          '</div>' +
+          '</div></div></div>' +
+          '</div>' +
+          '<button class="btn btn-navy btn-sm" style="margin-top:10px" onclick="saveProdukMeta(' +
+          m.id +
+          ')">💾 Simpan</button>' +
+          '</div>'
+        );
+      })
+      .join('')
+  );
 }
 // Upload file ke Supabase Storage bucket gambar-pesanan, return public URL
 async function _uploadGambarPesanan(file, prefix) {
@@ -5179,7 +5339,7 @@ async function toggleAutoTint(modelId) {
 }
 function adminSettings() {
   const SQL =
-    "-- RADJA Konveksi — Pesanan + Sinkron Stok Inventory (jalankan sekali)\ncreate table if not exists public.produksi_orders (\n  id bigint generated always as identity primary key,\n  order_code text unique not null,\n  items jsonb not null default '[]',\n  stage int not null default 0,\n  status_bayar text not null default 'belum_lunas',\n  created_at timestamptz not null default now()\n);\nalter table public.produksi_orders enable row level security;\n-- Jaga-jaga kalau tabel produksi_orders sudah ada sebelumnya (dibuat sebelum fitur status pembayaran ini):\nalter table public.produksi_orders add column if not exists status_bayar text not null default 'belum_lunas';\n-- Fitur catat nama/WA/alamat pelanggan sengaja TIDAK dipakai (kurang efisien untuk alur kerja saat ini) —\n-- hapus kolomnya kalau masih ada dari versi sebelumnya:\nalter table public.produksi_orders drop column if exists customer_name;\nalter table public.produksi_orders drop column if exists whatsapp;\nalter table public.produksi_orders drop column if exists address;\n-- Kolom catatan vendor (request/permintaan khusus saat checkout), muncul sebagai notifikasi di Admin:\nalter table public.produksi_orders add column if not exists note text;\n-- Kolom prioritas item: array key item yang ditandai URGENT oleh customer (dibaca app Inventory untuk badge notifikasi):\nalter table public.produksi_orders add column if not exists priority_items jsonb default '[]'::jsonb;\n-- Kolom penghubung di sisi app Inventory (transaksi.order_code) supaya pelunasan di Inventory\n-- otomatis meng-update status_bayar pesanan ini. Ditambahkan di sini juga (dengan IF EXISTS)\n-- supaya SQL ini aman dijalankan di urutan manapun terhadap SQL app Inventory.\ndo $$\nbegin\n  if exists (select 1 from information_schema.tables where table_name = 'transaksi') then\n    alter table transaksi add column if not exists order_code text;\n  end if;\nend $$;\ndrop policy if exists \"ord insert\" on public.produksi_orders;\ncreate policy \"ord insert\" on public.produksi_orders for insert with check (true);\ndrop policy if exists \"ord read\" on public.produksi_orders;\ncreate policy \"ord read\" on public.produksi_orders for select using (true);\ndrop policy if exists \"ord update\" on public.produksi_orders;\ncreate policy \"ord update\" on public.produksi_orders for update using (true);\ndrop policy if exists \"ord delete\" on public.produksi_orders;\ncreate policy \"ord delete\" on public.produksi_orders for delete using (true);\n\n-- Tabel metadata tampilan produk milik PESANAN saja (gambar, deskripsi, dst).\n-- TIDAK menyentuh tabel Inventory (brand/model/warna/ukuran/riwayat_input*/transaksi*).\ncreate table if not exists public.pesanan_produk_meta (\n  model_id bigint primary key,\n  gambar_url text,\n  gambar_warna jsonb default '{}'::jsonb,\n  auto_tint boolean default false,\n  overlay_url text,\n  overlay_mode text default 'over',\n  overlay_size numeric default 40,\n  overlay_x numeric default 50,\n  overlay_y numeric default 50,\n  overlay_invert boolean default true,\n  overlay_invert_warna jsonb,\n  kategori text,\n  deskripsi text,\n  min_order int default 1,\n  estimasi_hari text,\n  badge text,\n  aktif boolean default true,\n  updated_at timestamptz default now()\n);\nalter table public.pesanan_produk_meta disable row level security;\n-- Jaga-jaga kalau tabel pesanan_produk_meta sudah ada sebelumnya (dibuat sebelum fitur gambar per-warna & auto-warna ini):\nalter table public.pesanan_produk_meta add column if not exists gambar_warna jsonb default '{}'::jsonb;\nalter table public.pesanan_produk_meta add column if not exists auto_tint boolean default false;\n-- Gambar Tambahan (overlay/print) di atas Gambar Utama — posisi layer, ukuran & letak diatur admin:\nalter table public.pesanan_produk_meta add column if not exists overlay_url text;\nalter table public.pesanan_produk_meta add column if not exists overlay_mode text default 'over';\nalter table public.pesanan_produk_meta add column if not exists overlay_size numeric default 40;\nalter table public.pesanan_produk_meta add column if not exists overlay_x numeric default 50;\nalter table public.pesanan_produk_meta add column if not exists overlay_y numeric default 50;\nalter table public.pesanan_produk_meta add column if not exists overlay_invert boolean default true;\n-- Daftar nama warna (array JSON) yang gambar tambahannya di-invert — dipilih manual oleh admin lewat checklist,\n-- menggantikan deteksi otomatis gelap/terang. NULL (belum pernah disimpan/produk lama) = invert SEMUA warna\n-- (kompatibel dengan perilaku lama) sampai admin menyimpan pilihannya sendiri lewat panel admin.\nalter table public.pesanan_produk_meta add column if not exists overlay_invert_warna jsonb;\n\n-- View read-only yang menghitung stok bersih per brand+model+warna+ukuran,\n-- meniru logika hitungStokItem() di aplikasi Inventory (masuk - retur - keluar).\ncreate or replace view public.v_stok_ringkas as\nwith masuk as (\n  select upper(trim(ri.brand)) brand, upper(trim(ri.model)) model,\n         upper(trim(rii.warna)) warna, upper(trim(rii.ukuran)) ukuran,\n         case when ri.mode = 'retur' then -rii.qty else rii.qty end as qty_signed,\n         0 as qty_keluar\n  from riwayat_input ri join riwayat_input_item rii on rii.riwayat_input_id = ri.id\n),\nkeluar as (\n  select upper(trim(t.brand)) brand, upper(trim(t.model)) model,\n         upper(trim(ti.warna)) warna, upper(trim(ti.ukuran)) ukuran,\n         -ti.qty as qty_signed, ti.qty as qty_keluar\n  from transaksi t join transaksi_item ti on ti.transaksi_id = t.id\n),\ngab as (select * from masuk union all select * from keluar)\nselect brand, model, warna, ukuran,\n       sum(qty_signed)::int as stok,\n       sum(qty_keluar)::int as terjual\nfrom gab group by brand, model, warna, ukuran;\n\ngrant select on public.v_stok_ringkas to anon, authenticated;\n\n-- Realtime (agar Pesanan otomatis update saat stok Inventory berubah)\n-- PENTING: semua tabel Inventory yang dipantau di setupRealtimeStok() harus\n-- didaftarkan ke publication ini juga, kalau tidak event realtime tidak akan pernah terkirim\n-- (transaksi baru dari app Inventory tidak akan muncul otomatis di Pesanan sampai di-refresh manual).\ndo $$\nbegin\n  begin alter publication supabase_realtime add table pesanan_produk_meta; exception when duplicate_object then null; end;\n  begin alter publication supabase_realtime add table brand; exception when duplicate_object then null; end;\n  begin alter publication supabase_realtime add table model; exception when duplicate_object then null; end;\n  begin alter publication supabase_realtime add table warna; exception when duplicate_object then null; end;\n  begin alter publication supabase_realtime add table ukuran; exception when duplicate_object then null; end;\n  begin alter publication supabase_realtime add table riwayat_input; exception when duplicate_object then null; end;\n  begin alter publication supabase_realtime add table riwayat_input_item; exception when duplicate_object then null; end;\n  begin alter publication supabase_realtime add table transaksi; exception when duplicate_object then null; end;\n  begin alter publication supabase_realtime add table transaksi_item; exception when duplicate_object then null; end;\n  -- WAJIB: tanpa baris ini, app Inventory (index.html) yang dengar tabel produksi_orders\\n  -- untuk bel/toast/alarm/notifikasi pesanan baru TIDAK AKAN PERNAH menerima event realtime-nya.\\n  begin alter publication supabase_realtime add table produksi_orders; exception when duplicate_object then null; end;\nend $$;";
+    "-- RADJA Konveksi — Pesanan + Sinkron Stok Inventory (jalankan sekali)\ncreate table if not exists public.produksi_orders (\n  id bigint generated always as identity primary key,\n  order_code text unique not null,\n  items jsonb not null default '[]',\n  stage int not null default 0,\n  status_bayar text not null default 'belum_lunas',\n  created_at timestamptz not null default now()\n);\nalter table public.produksi_orders enable row level security;\n-- Jaga-jaga kalau tabel produksi_orders sudah ada sebelumnya (dibuat sebelum fitur status pembayaran ini):\nalter table public.produksi_orders add column if not exists status_bayar text not null default 'belum_lunas';\n-- Fitur catat nama/WA/alamat pelanggan sengaja TIDAK dipakai (kurang efisien untuk alur kerja saat ini) —\n-- hapus kolomnya kalau masih ada dari versi sebelumnya:\nalter table public.produksi_orders drop column if exists customer_name;\nalter table public.produksi_orders drop column if exists whatsapp;\nalter table public.produksi_orders drop column if exists address;\n-- Kolom catatan vendor (request/permintaan khusus saat checkout), muncul sebagai notifikasi di Admin:\nalter table public.produksi_orders add column if not exists note text;\n-- Kolom prioritas item: array key item yang ditandai URGENT oleh customer (dibaca app Inventory untuk badge notifikasi):\nalter table public.produksi_orders add column if not exists priority_items jsonb default '[]'::jsonb;\n-- Kolom penghubung di sisi app Inventory (transaksi.order_code) supaya pelunasan di Inventory\n-- otomatis meng-update status_bayar pesanan ini. Ditambahkan di sini juga (dengan IF EXISTS)\n-- supaya SQL ini aman dijalankan di urutan manapun terhadap SQL app Inventory.\ndo $$\nbegin\n  if exists (select 1 from information_schema.tables where table_name = 'transaksi') then\n    alter table transaksi add column if not exists order_code text;\n  end if;\nend $$;\ndrop policy if exists \"ord insert\" on public.produksi_orders;\ncreate policy \"ord insert\" on public.produksi_orders for insert with check (true);\ndrop policy if exists \"ord read\" on public.produksi_orders;\ncreate policy \"ord read\" on public.produksi_orders for select using (true);\ndrop policy if exists \"ord update\" on public.produksi_orders;\ncreate policy \"ord update\" on public.produksi_orders for update using (true);\ndrop policy if exists \"ord delete\" on public.produksi_orders;\ncreate policy \"ord delete\" on public.produksi_orders for delete using (true);\n\n-- Tabel metadata tampilan produk milik PESANAN saja (gambar, deskripsi, dst).\n-- TIDAK menyentuh tabel Inventory (brand/model/warna/ukuran/riwayat_input*/transaksi*).\ncreate table if not exists public.pesanan_produk_meta (\n  model_id bigint primary key,\n  gambar_url text,\n  gambar_warna jsonb default '{}'::jsonb,\n  auto_tint boolean default false,\n  overlay_url text,\n  overlay_mode text default 'over',\n  overlay_size numeric default 40,\n  overlay_x numeric default 50,\n  overlay_y numeric default 50,\n  overlay_invert boolean default true,\n  overlay_invert_warna jsonb,\n  kategori text,\n  deskripsi text,\n  min_order int default 1,\n  estimasi_hari text,\n  badge text,\n  aktif boolean default true,\n  updated_at timestamptz default now()\n);\nalter table public.pesanan_produk_meta enable row level security;\nrevoke all on public.pesanan_produk_meta from public,anon,authenticated;\ngrant select,insert,update,delete on public.pesanan_produk_meta to authenticated;\ndrop policy if exists rls_owner_all on public.pesanan_produk_meta;\ncreate policy rls_owner_all on public.pesanan_produk_meta for all to authenticated using (public.rls_app_role()='owner') with check (public.rls_app_role()='owner');\ndrop policy if exists rls_pesanan_meta_buyer_read on public.pesanan_produk_meta;\ncreate policy rls_pesanan_meta_buyer_read on public.pesanan_produk_meta for select to authenticated using (public.rls_app_role()='buyer');\n-- Jaga-jaga kalau tabel pesanan_produk_meta sudah ada sebelumnya (dibuat sebelum fitur gambar per-warna & auto-warna ini):\nalter table public.pesanan_produk_meta add column if not exists gambar_warna jsonb default '{}'::jsonb;\nalter table public.pesanan_produk_meta add column if not exists auto_tint boolean default false;\n-- Gambar Tambahan (overlay/print) di atas Gambar Utama — posisi layer, ukuran & letak diatur admin:\nalter table public.pesanan_produk_meta add column if not exists overlay_url text;\nalter table public.pesanan_produk_meta add column if not exists overlay_mode text default 'over';\nalter table public.pesanan_produk_meta add column if not exists overlay_size numeric default 40;\nalter table public.pesanan_produk_meta add column if not exists overlay_x numeric default 50;\nalter table public.pesanan_produk_meta add column if not exists overlay_y numeric default 50;\nalter table public.pesanan_produk_meta add column if not exists overlay_invert boolean default true;\n-- Daftar nama warna (array JSON) yang gambar tambahannya di-invert — dipilih manual oleh admin lewat checklist,\n-- menggantikan deteksi otomatis gelap/terang. NULL (belum pernah disimpan/produk lama) = invert SEMUA warna\n-- (kompatibel dengan perilaku lama) sampai admin menyimpan pilihannya sendiri lewat panel admin.\nalter table public.pesanan_produk_meta add column if not exists overlay_invert_warna jsonb;\n\n-- Filter brand khusus Pesanan: brand lama yang saat ini tampil dipertahankan, brand baru default OFF.\ncreate table if not exists public.pesanan_brand_meta (\n  brand_id bigint primary key references public.brand(id) on delete cascade,\n  aktif boolean not null default false,\n  updated_at timestamptz not null default now()\n);\ninsert into public.pesanan_brand_meta (brand_id,aktif)\nselect b.id,true from public.brand b\nwhere upper(trim(coalesce(b.nama,''))) not in ('BM','DAP KIDS','DUPLEK','DUPLEX','PESANAN','POLOSAN ANAK','ZOLAQU')\non conflict (brand_id) do nothing;\nalter table public.pesanan_brand_meta enable row level security;\nrevoke all on public.pesanan_brand_meta from public,anon,authenticated;\ngrant select,insert,update on public.pesanan_brand_meta to authenticated;\ndrop policy if exists rls_owner_all on public.pesanan_brand_meta;\ncreate policy rls_owner_all on public.pesanan_brand_meta for all to authenticated using (public.rls_app_role()='owner') with check (public.rls_app_role()='owner');\ndrop policy if exists rls_pesanan_brand_meta_read on public.pesanan_brand_meta;\ncreate policy rls_pesanan_brand_meta_read on public.pesanan_brand_meta for select to authenticated using (public.rls_app_role() in ('buyer','employee'));\ndrop policy if exists rls_buyer_catalog_read on public.brand;\ncreate policy rls_buyer_catalog_read on public.brand for select to authenticated using (public.rls_app_role()='buyer' and exists (select 1 from public.pesanan_brand_meta pbm where pbm.brand_id=brand.id and pbm.aktif is true));\ncreate or replace view public.radja_model_catalog with (security_barrier=true) as\n  select m.id,m.brand_id,m.brand_nama,m.nama,m.harga from public.model m where public.rls_app_role() in ('owner','employee') or (public.rls_app_role()='buyer' and exists (select 1 from public.pesanan_brand_meta pbm where pbm.brand_id=m.brand_id and pbm.aktif is true));\nrevoke all on public.radja_model_catalog from public,anon,authenticated;\ngrant select on public.radja_model_catalog to authenticated;\n-- View read-only yang menghitung stok bersih per brand+model+warna+ukuran,\n-- meniru logika hitungStokItem() di aplikasi Inventory (masuk - retur - keluar).\ncreate or replace view public.v_stok_ringkas as\nwith masuk as (\n  select upper(trim(ri.brand)) brand, upper(trim(ri.model)) model,\n         upper(trim(rii.warna)) warna, upper(trim(rii.ukuran)) ukuran,\n         case when ri.mode = 'retur' then -rii.qty else rii.qty end as qty_signed,\n         0 as qty_keluar\n  from riwayat_input ri join riwayat_input_item rii on rii.riwayat_input_id = ri.id\n),\nkeluar as (\n  select upper(trim(t.brand)) brand, upper(trim(t.model)) model,\n         upper(trim(ti.warna)) warna, upper(trim(ti.ukuran)) ukuran,\n         -ti.qty as qty_signed, ti.qty as qty_keluar\n  from transaksi t join transaksi_item ti on ti.transaksi_id = t.id\n),\ngab as (select * from masuk union all select * from keluar)\nselect brand, model, warna, ukuran,\n       sum(qty_signed)::int as stok,\n       sum(qty_keluar)::int as terjual\nfrom gab group by brand, model, warna, ukuran;\n\ngrant select on public.v_stok_ringkas to anon, authenticated;\n\n-- Realtime (agar Pesanan otomatis update saat stok Inventory berubah)\n-- PENTING: semua tabel Inventory yang dipantau di setupRealtimeStok() harus\n-- didaftarkan ke publication ini juga, kalau tidak event realtime tidak akan pernah terkirim\n-- (transaksi baru dari app Inventory tidak akan muncul otomatis di Pesanan sampai di-refresh manual).\ndo $$\nbegin\n  begin alter publication supabase_realtime add table pesanan_produk_meta; exception when duplicate_object then null; end;\n  begin alter publication supabase_realtime add table pesanan_brand_meta; exception when duplicate_object then null; end;\n  begin alter publication supabase_realtime add table brand; exception when duplicate_object then null; end;\n  begin alter publication supabase_realtime add table model; exception when duplicate_object then null; end;\n  begin alter publication supabase_realtime add table warna; exception when duplicate_object then null; end;\n  begin alter publication supabase_realtime add table ukuran; exception when duplicate_object then null; end;\n  begin alter publication supabase_realtime add table riwayat_input; exception when duplicate_object then null; end;\n  begin alter publication supabase_realtime add table riwayat_input_item; exception when duplicate_object then null; end;\n  begin alter publication supabase_realtime add table transaksi; exception when duplicate_object then null; end;\n  begin alter publication supabase_realtime add table transaksi_item; exception when duplicate_object then null; end;\n  -- WAJIB: tanpa baris ini, app Inventory (index.html) yang dengar tabel produksi_orders\\n  -- untuk bel/toast/alarm/notifikasi pesanan baru TIDAK AKAN PERNAH menerima event realtime-nya.\\n  begin alter publication supabase_realtime add table produksi_orders; exception when duplicate_object then null; end;\nend $$;";
   return (
     '<div class="panel" style="margin-bottom:14px"><h2>🔗 Koneksi Supabase</h2>' +
     '<p style="font-size:12px;color:var(--muted);margin-bottom:6px">' +

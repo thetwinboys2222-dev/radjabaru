@@ -66,7 +66,7 @@ grant execute on function public.rls_employee_profile() to authenticated;
 do $$
 declare p record; t text;
 begin
-  foreach t in array array['app_access_accounts','pengaturan','vendor','brand','model','warn','warna','ukuran','riwayat_input','riwayat_input_item','produksi_batch','produksi_batch_item','produksi_jahit_log','produksi_batch_linked_claim','produksi_orders','transaksi','transaksi_item','pelunasan','bayar_sebagian','beban_operasional','pesanan_produk_meta'] loop
+  foreach t in array array['app_access_accounts','pengaturan','vendor','brand','model','warn','warna','ukuran','riwayat_input','riwayat_input_item','produksi_batch','produksi_batch_item','produksi_jahit_log','produksi_batch_linked_claim','produksi_orders','transaksi','transaksi_item','pelunasan','bayar_sebagian','beban_operasional','pesanan_produk_meta','pesanan_brand_meta'] loop
     if to_regclass('public.'||t) is not null then
       for p in select policyname from pg_policies where schemaname='public' and tablename=t loop
         execute format('drop policy %I on public.%I',p.policyname,t);
@@ -218,7 +218,7 @@ create trigger trg_rls_guard_riwayat before insert or update or delete on public
 alter table public.app_access_accounts enable row level security;
 revoke all on public.app_access_accounts from public,anon,authenticated;
 do $$ declare t text; begin
-  foreach t in array array['pengaturan','vendor','brand','model','warn','warna','ukuran','riwayat_input','riwayat_input_item','produksi_batch','produksi_batch_item','produksi_jahit_log','produksi_batch_linked_claim','produksi_orders','transaksi','transaksi_item','pelunasan','bayar_sebagian','beban_operasional','pesanan_produk_meta'] loop
+  foreach t in array array['pengaturan','vendor','brand','model','warn','warna','ukuran','riwayat_input','riwayat_input_item','produksi_batch','produksi_batch_item','produksi_jahit_log','produksi_batch_linked_claim','produksi_orders','transaksi','transaksi_item','pelunasan','bayar_sebagian','beban_operasional','pesanan_produk_meta','pesanan_brand_meta'] loop
     if to_regclass('public.'||t) is not null then
       execute format('alter table public.%I enable row level security',t);
       execute format('revoke all on public.%I from public,anon,authenticated',t);
@@ -233,12 +233,26 @@ do $$ declare t text; begin
   foreach t in array array['brand','warna','ukuran'] loop
     if to_regclass('public.'||t) is not null then
       execute format('create policy rls_employee_catalog_read on public.%I for select to authenticated using (public.rls_app_role()=''employee'')',t);
-      execute format('create policy rls_buyer_catalog_read on public.%I for select to authenticated using (public.rls_app_role()=''buyer'')',t);
+      if t = 'brand' and to_regclass('public.pesanan_brand_meta') is not null then
+        execute 'create policy rls_buyer_catalog_read on public.brand for select to authenticated using (public.rls_app_role()=''buyer'' and exists (select 1 from public.pesanan_brand_meta pbm where pbm.brand_id=brand.id and pbm.aktif is true))';
+      else
+        execute format('create policy rls_buyer_catalog_read on public.%I for select to authenticated using (public.rls_app_role()=''buyer'')',t);
+      end if;
     end if;
   end loop;
 end $$;
-create or replace view public.radja_model_catalog with (security_barrier=true) as
-  select id,brand_id,brand_nama,nama,harga from public.model where public.rls_app_role() in ('owner','buyer','employee');
+-- SECURITY DEFINER is deliberate: public.model contains harga_modal and remains owner-only
+-- under base-table RLS. This safe projection exposes only buyer fields and enforces role and
+-- active-brand checks; SECURITY INVOKER would block buyer reads or require unsafe grants.
+do $$ begin
+  if to_regclass('public.pesanan_brand_meta') is not null then
+    execute $view$create or replace view public.radja_model_catalog with (security_barrier=true) as
+      select m.id,m.brand_id,m.brand_nama,m.nama,m.harga from public.model m where public.rls_app_role() in ('owner','employee') or (public.rls_app_role()='buyer' and exists(select 1 from public.pesanan_brand_meta pbm where pbm.brand_id=m.brand_id and pbm.aktif is true))$view$;
+  else
+    execute $view$create or replace view public.radja_model_catalog with (security_barrier=true) as
+      select id,brand_id,brand_nama,nama,harga from public.model where public.rls_app_role() in ('owner','buyer','employee')$view$;
+  end if;
+end $$;
 revoke all on public.radja_model_catalog from public,anon,authenticated;
 grant select on public.radja_model_catalog to authenticated;
 -- Block base-model reads from non-owners, even though Owner retains full access.
@@ -286,6 +300,11 @@ end $$;
 
 -- Product photos and merchandising metadata are visible in Pesanan; only Owner can edit.
 create policy rls_pesanan_meta_buyer_read on public.pesanan_produk_meta for select to authenticated using (public.rls_app_role()='buyer');
+do $$ begin
+  if to_regclass('public.pesanan_brand_meta') is not null then
+    execute 'create policy rls_pesanan_brand_meta_read on public.pesanan_brand_meta for select to authenticated using (public.rls_app_role() in (''buyer'',''employee''))';
+  end if;
+end $$;
 
 -- Payroll linked-claim RPCs: never trust caller's known-used count; derive capacity under batch lock.
 create or replace function public.rp_reserve_linked_batch(p_request_id text,p_batch_id bigint,p_qty integer,p_known_used integer default 0,p_production_stage text default null)
