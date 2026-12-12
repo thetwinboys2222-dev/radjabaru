@@ -16,6 +16,28 @@ html,body{background-color:#06142B !important;}.bg-darkBg{background-color:#0614
 .rp-tab-nav-backdrop,.rp-tab-nav-backdrop-h{position:fixed;bottom:0;left:0;right:0;z-index:35;height:calc(var(--nav-backdrop-h) + env(safe-area-inset-bottom));pointer-events:none;background:linear-gradient(to bottom,rgba(6,20,43,0) 0%,#06142B 28px,#06142B 100%);}.rp-tab-nav-backdrop-h{display:none;}@media print {
 html, body { background: #ffffff !important; }}</style>
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <style>
+        .rp-custom-select-source{position:absolute!important;width:1px!important;height:1px!important;opacity:0!important;pointer-events:none!important;clip:rect(0 0 0 0)!important;}
+        .rp-custom-select{position:relative;width:100%;}
+        .rp-custom-select-trigger{width:100%;min-height:42px;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border:2px solid rgba(118,153,201,.55);border-radius:10px;background:#0a1c38;color:#eef3fb;text-align:left;font:700 12px/1.25 Montserrat,sans-serif;cursor:pointer;transition:border-color .18s ease,box-shadow .18s ease,background .18s ease;}
+        .rp-custom-select-trigger:focus-visible,.rp-custom-select.is-open .rp-custom-select-trigger{outline:none;border-color:#ff8c00;box-shadow:0 0 0 3px rgba(255,140,0,.16);}
+        .rp-custom-select-trigger.is-placeholder{color:#8fa2bd;}
+        .rp-custom-select-trigger i{font-size:10px;color:#ffad2f;transition:transform .18s ease;}
+        .rp-custom-select.is-open .rp-custom-select-trigger i{transform:rotate(180deg);}
+        .rp-custom-select-menu{position:fixed;z-index:100001;display:none;max-height:min(280px,45vh);overflow-y:auto;padding:5px;border:2px solid rgba(118,153,201,.65);border-radius:12px;background:#0a1c38;box-shadow:0 16px 40px rgba(0,0,0,.35);overscroll-behavior:contain;}
+        .rp-custom-select.is-open .rp-custom-select-menu{display:block;}
+        .rp-custom-select-option{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:11px 12px;border:0;border-radius:8px;background:transparent;color:#eef3fb;text-align:left;font:700 11px/1.25 Montserrat,sans-serif;cursor:pointer;}
+        .rp-custom-select-option:hover,.rp-custom-select-option:focus-visible{outline:none;background:rgba(255,140,0,.16);color:#ffbd63;}
+        .rp-custom-select-option.is-selected{background:rgba(255,140,0,.22);color:#ffbd63;}
+        .rp-custom-select-option.is-selected i{display:block;}
+        .rp-custom-select-option i{display:none;color:#ff8c00;font-size:10px;}
+        .rp-custom-select.is-disabled{opacity:.55;pointer-events:none;}
+        .rp-custom-select-model .rp-custom-select-trigger{background:#f8fafc;color:#1a1d24;border-color:#7699c9;}
+        .rp-custom-select-model .rp-custom-select-trigger.is-placeholder{color:#64748b;}
+        .rp-custom-select-retur .rp-custom-select-trigger{border-color:rgba(239,68,68,.55);}
+        .rp-custom-select-retur .rp-custom-select-trigger:focus-visible,.rp-custom-select-retur.is-open .rp-custom-select-trigger{border-color:#ef4444;box-shadow:0 0 0 3px rgba(239,68,68,.14);}
+        @media (max-width:420px){.rp-custom-select-trigger{min-height:40px;padding:9px 10px;font-size:11px}.rp-custom-select-option{padding:12px 10px;font-size:10px}}
+    </style>
     <title>Radja Production - App</title>
 
     <meta name="theme-color" content="#06142B">
@@ -2611,7 +2633,7 @@ grid-template-columns: repeat(4, 1fr);}
                 <div class="grid grid-cols-2 gap-2">
                     <div class="flex flex-col gap-1.5">
                         <label class="text-[10px] font-bold text-black tracking-wider">PENYEBAB RETUR</label>
-                        <select id="input-retur-penyebab" data-rp-input-state-refresh class="w-full bg-cardBg border-2 border-red-500/40 rounded-lg px-3 py-2.5 text-xs text-black focus:outline-none focus:border-red-500">
+                        <select id="input-retur-penyebab" data-rp-custom-select data-rp-input-state-refresh class="w-full bg-cardBg border-2 border-red-500/40 rounded-lg px-3 py-2.5 text-xs text-black focus:outline-none focus:border-red-500">
                             <option value="BELUM DITENTUKAN">Belum ditentukan</option>
                             <option value="CUTTING">Cutting</option>
                             <option value="JAHIT">Jahit</option>
@@ -2624,7 +2646,7 @@ grid-template-columns: repeat(4, 1fr);}
                     </div>
                     <div class="flex flex-col gap-1.5">
                         <label class="text-[10px] font-bold text-black tracking-wider">DIBEBANKAN KE</label>
-                        <select id="input-retur-beban" data-rp-input-state-refresh class="w-full bg-cardBg border-2 border-red-500/40 rounded-lg px-3 py-2.5 text-xs text-black focus:outline-none focus:border-red-500">
+                        <select id="input-retur-beban" data-rp-custom-select data-rp-input-state-refresh class="w-full bg-cardBg border-2 border-red-500/40 rounded-lg px-3 py-2.5 text-xs text-black focus:outline-none focus:border-red-500">
                             <option value="HOLD">HOLD — PERLU CEK ADMIN</option>
                             <option value="TIM CUTTING">Tim Cutting</option>
                             <option value="TIM JAHIT">Tim Jahit</option>
@@ -3300,7 +3322,7 @@ END $$;</textarea>
                         <i id="model-tambah-chevron" class="fa-solid fa-chevron-down collapse-chevron" style="color:var(--input-accent);"></i>
                     </div>
                     <div id="model-tambah-collapse" class="collapse-body collapsed flex flex-col gap-3 px-4 pb-4 pt-3">
-                    <div class="flex flex-col gap-1.5"><label class="text-[10px] font-bold text-black tracking-wider">PILIH BRAND</label><div class="relative"><div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none"><i class="fa-solid fa-tags text-black text-xs"></i></div><select id="model-pilih-brand" class="w-full bg-darkBg border-2 border-borderDark rounded-lg pl-9 pr-3 py-2.5 text-xs text-black appearance-none focus:outline-none focus:border-[#7699C9] transition-colors" style="color:#1a1d24"><option value="">-- Pilih Brand --</option></select><div class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none"><i class="fa-solid fa-chevron-down text-black text-xs"></i></div></div></div>
+                    <div class="flex flex-col gap-1.5"><label class="text-[10px] font-bold text-black tracking-wider">PILIH BRAND</label><div class="relative"><div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none"><i class="fa-solid fa-tags text-black text-xs"></i></div><select id="model-pilih-brand" data-rp-custom-select class="w-full bg-darkBg border-2 border-borderDark rounded-lg pl-9 pr-3 py-2.5 text-xs text-black appearance-none focus:outline-none focus:border-[#7699C9] transition-colors" style="color:#1a1d24"><option value="">-- Pilih Brand --</option></select></div></div>
                     <div class="flex flex-col gap-1.5">
                         <label class="text-[10px] font-bold text-black tracking-wider">DAFTAR MODEL & HARGA</label>
                         <div class="rounded-xl overflow-hidden border-2 border-borderDark">
@@ -8406,6 +8428,7 @@ function updateSSK(tab, rowId) {
         if (!sel) return;
         const cur = sel.value;
         sel.innerHTML = '<option value="">-- Pilih Brand --</option>' + masterData.brand.map(b => `<option value="${b.id}" ${b.id==cur?'selected':''}>${b.nama}</option>`).join('');
+        _syncCustomSelect(sel);
     }
 
     // ==================== MASTER DATA: MODEL ====================
@@ -9081,6 +9104,127 @@ function updateSSK(tab, rowId) {
 
         _setActiveDropdown(popup, trigger);
     }
+
+    // ==== Native select -> custom dropdown ====
+    // Select asli tetap dipertahankan sebagai sumber nilai agar seluruh logika lama
+    // (validasi, reset form, dan listener change) tetap berjalan seperti sebelumnya.
+    let _activeCustomSelect = null;
+    function _closeCustomSelect(select) {
+        const root = select?._rpCustomRoot;
+        if (!root) return;
+        root.classList.remove('is-open');
+        root.querySelector('.rp-custom-select-trigger')?.setAttribute('aria-expanded', 'false');
+        if (_activeCustomSelect === select) _activeCustomSelect = null;
+    }
+    function _positionCustomSelect(select) {
+        const root = select._rpCustomRoot;
+        const trigger = root?.querySelector('.rp-custom-select-trigger');
+        const menu = root?.querySelector('.rp-custom-select-menu');
+        if (!trigger || !menu) return;
+        const rect = trigger.getBoundingClientRect();
+        const viewportH = window.visualViewport?.height || window.innerHeight;
+        const gap = 5;
+        const below = viewportH - rect.bottom - gap - 8;
+        const above = rect.top - gap - 8;
+        menu.style.left = rect.left + 'px';
+        menu.style.width = rect.width + 'px';
+        if (below >= 130 || below >= above) {
+            menu.style.top = rect.bottom + gap + 'px';
+            menu.style.bottom = 'auto';
+            menu.style.maxHeight = Math.max(100, Math.min(280, below)) + 'px';
+        } else {
+            menu.style.top = 'auto';
+            menu.style.bottom = (viewportH - rect.top + gap) + 'px';
+            menu.style.maxHeight = Math.max(100, Math.min(280, above)) + 'px';
+        }
+    }
+    function _syncCustomSelect(select) {
+        const root = select?._rpCustomRoot;
+        if (!root) return;
+        const trigger = root.querySelector('.rp-custom-select-trigger');
+        const label = root.querySelector('.rp-custom-select-label');
+        const menu = root.querySelector('.rp-custom-select-menu');
+        if (!trigger || !label || !menu) return;
+        menu.innerHTML = '';
+        Array.from(select.options).forEach(option => {
+            const item = document.createElement('button');
+            item.type = 'button';
+            item.className = 'rp-custom-select-option' + (option.value === select.value ? ' is-selected' : '');
+            item.setAttribute('role', 'option');
+            item.setAttribute('aria-selected', option.value === select.value ? 'true' : 'false');
+            item.innerHTML = `<span></span><i class="fa-solid fa-check"></i>`;
+            item.querySelector('span').textContent = option.textContent;
+            item.addEventListener('click', () => {
+                if (select.value !== option.value) {
+                    select.value = option.value;
+                    select.dispatchEvent(new Event('change', { bubbles: true }));
+                }
+                _closeCustomSelect(select);
+                _syncCustomSelect(select);
+                trigger.focus();
+            });
+            menu.appendChild(item);
+        });
+        const selected = select.options[select.selectedIndex];
+        label.textContent = selected?.textContent || 'Pilih opsi';
+        trigger.classList.toggle('is-placeholder', !select.value);
+        trigger.disabled = select.disabled;
+        root.classList.toggle('is-disabled', select.disabled);
+    }
+    function _initCustomSelect(select) {
+        if (!select || select._rpCustomRoot) return;
+        select.classList.add('rp-custom-select-source');
+        const root = document.createElement('div');
+        root.className = 'rp-custom-select';
+        if (select.id === 'model-pilih-brand') root.classList.add('rp-custom-select-model');
+        if (select.id === 'input-retur-penyebab' || select.id === 'input-retur-beban') root.classList.add('rp-custom-select-retur');
+        select.parentNode.insertBefore(root, select.nextSibling);
+        root.appendChild(select);
+        const trigger = document.createElement('button');
+        trigger.type = 'button';
+        trigger.className = 'rp-custom-select-trigger';
+        trigger.setAttribute('aria-haspopup', 'listbox');
+        trigger.setAttribute('aria-expanded', 'false');
+        trigger.innerHTML = '<span class="rp-custom-select-label"></span><i class="fa-solid fa-chevron-down" aria-hidden="true"></i>';
+        const menu = document.createElement('div');
+        menu.className = 'rp-custom-select-menu';
+        menu.setAttribute('role', 'listbox');
+        root.append(trigger, menu);
+        select._rpCustomRoot = root;
+        trigger.addEventListener('click', () => {
+            if (select.disabled) return;
+            if (_activeCustomSelect && _activeCustomSelect !== select) _closeCustomSelect(_activeCustomSelect);
+            const opening = !root.classList.contains('is-open');
+            root.classList.toggle('is-open', opening);
+            trigger.setAttribute('aria-expanded', opening ? 'true' : 'false');
+            _activeCustomSelect = opening ? select : null;
+            if (opening) _positionCustomSelect(select);
+        });
+        trigger.addEventListener('keydown', event => {
+            if (event.key === 'Escape') _closeCustomSelect(select);
+            if (event.key === 'ArrowDown' || event.key === 'Enter' || event.key === ' ') {
+                event.preventDefault();
+                trigger.click();
+            }
+        });
+        select.addEventListener('change', () => _syncCustomSelect(select));
+        new MutationObserver(() => _syncCustomSelect(select)).observe(select, { childList: true, subtree: true, attributes: true });
+        _syncCustomSelect(select);
+    }
+    function initCustomSelects() {
+        document.querySelectorAll('[data-rp-custom-select]').forEach(_initCustomSelect);
+    }
+    document.addEventListener('click', event => {
+        if (!_activeCustomSelect) return;
+        const root = _activeCustomSelect._rpCustomRoot;
+        if (root && !root.contains(event.target)) _closeCustomSelect(_activeCustomSelect);
+    }, true);
+    window.addEventListener('resize', () => {
+        if (_activeCustomSelect) _positionCustomSelect(_activeCustomSelect);
+    });
+    window.addEventListener('scroll', () => {
+        if (_activeCustomSelect) _positionCustomSelect(_activeCustomSelect);
+    }, true);
 
     let inputState = { mode: 'masuk', brandId: null, brandNama: '', modelId: null, modelNama: '' };
     window.inputState = inputState;
@@ -15418,6 +15562,7 @@ function updateSSK(tab, rowId) {
     // internalnya konsisten di device manapun tanpa perhitungan apa pun.
 
     window.addEventListener('DOMContentLoaded', function() {
+        initCustomSelects();
         const _loadingHintTimer = setTimeout(function() {
             const overlay = document.getElementById('loading-overlay');
             const hint = document.getElementById('loading-timeout-hint');
