@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./login.css?v=41">
+  <link rel="stylesheet" href="./login.css?v=42">
   <link rel="stylesheet" href="./login-mobile.css?v=29">
 </head>
 <body>
@@ -127,7 +127,9 @@
       if (registerDialog.open || registerDialog.classList.contains('is-closing')) return;
       registerDialog.insertBefore(signupOpenButton, registerDialog.firstChild);
       signupOpenButton.classList.add('is-sheet-header');
+      registerDialog.classList.add('signup-pending');
       registerDialog.showModal();
+      window.requestAnimationFrame(() => registerDialog.classList.remove('signup-pending'));
       signupOpenButton.classList.add('is-open');
       signupOpenButton.setAttribute('aria-expanded','true');
       if (!bagianOptionsLoaded) {
