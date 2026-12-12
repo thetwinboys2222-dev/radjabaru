@@ -848,6 +848,8 @@ html.auth-ready .form-surface { opacity: 1; animation: none; }
   .form-surface.register-mode { max-height: none; overflow: visible; overscroll-behavior: auto; scroll-padding-block: 0; }
   .page-dots.top { top: 8px; left: 9px; }
   .page-dots.bottom { right: 9px; bottom: 6px; }
+  body.registration-mode .auth-shell { justify-content: flex-start; }
+  body.registration-mode .form-surface.register-mode { flex: 1 0 auto; }
 }
 
 @media (max-width: 480px) {
