@@ -98,7 +98,7 @@
     align-items: stretch;
     justify-content: center;
     gap: 18px;
-    margin: max(24px, calc(env(safe-area-inset-top) + 12px)) auto 0;
+    margin: max(12px, calc(env(safe-area-inset-top) + 6px)) auto 0;
     padding: 26px 18px max(18px, env(safe-area-inset-bottom));
     overflow: visible;
     border: 3px solid rgba(255, 255, 255, .58);
