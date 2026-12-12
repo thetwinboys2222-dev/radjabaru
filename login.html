@@ -10,7 +10,7 @@
   <style>html,body{background:#06142B}</style>
   <link rel="icon" type="image/png" href="./pegawai/icon-192.png">
   <link rel="stylesheet" href="./assets/fonts/fonts.css">
-  <link rel="stylesheet" href="./login.css?v=78">
+  <link rel="stylesheet" href="./login.css?v=77">
   <link rel="stylesheet" href="./login-mobile.css?v=64">
 </head>
 <body>
@@ -68,17 +68,7 @@
         <form id="register-form" autocomplete="off">
           <div class="field-group"><label for="name">Nama</label><input class="custom-field" id="name" name="name" autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false" placeholder="Nama lengkap" required></div>
           <div class="field-group"><label for="bagian">Bagian</label><select class="custom-field" id="bagian" name="bagian" autocomplete="off" required disabled><option value="" selected disabled>Memuat daftar Bagian…</option></select><p id="bagian-status" class="hint" role="status" aria-live="polite" hidden></p></div>
-          <div class="field-group custom-select-group" id="kelompok-form-group">
-            <label id="kelompok-form-label">Kelompok form</label>
-            <select class="select-native-bridge" id="kelompok_form" name="kelompok_form" aria-hidden="true" tabindex="-1"><option value="">Pilih kelompok</option><option value="cutting">CUTTING</option><option value="primary">SEWING</option><option value="secondary">QC</option><option value="packing">PACKING</option></select>
-            <button class="custom-select-trigger custom-field" id="kelompok-form-trigger" type="button" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="kelompok-form-label kelompok-form-value"><span id="kelompok-form-value">Pilih kelompok</span></button>
-            <div class="custom-select-menu" id="kelompok-form-menu" role="listbox" aria-labelledby="kelompok-form-label" hidden>
-              <button class="custom-select-option" type="button" role="option" aria-selected="false" data-value="cutting">CUTTING</button>
-              <button class="custom-select-option" type="button" role="option" aria-selected="false" data-value="primary">SEWING</button>
-              <button class="custom-select-option" type="button" role="option" aria-selected="false" data-value="secondary">QC</button>
-              <button class="custom-select-option" type="button" role="option" aria-selected="false" data-value="packing">PACKING</button>
-            </div>
-          </div>
+          <div class="field-group"><label for="kelompok_form">Kelompok form</label><select class="custom-field" id="kelompok_form" name="kelompok_form" autocomplete="off" required><option value="" selected disabled>Pilih kelompok</option><option value="cutting">CUTTING</option><option value="primary">SEWING</option><option value="secondary">QC</option><option value="packing">PACKING</option></select></div>
           <div class="field-group"><label for="register-password">PIN</label><input class="custom-field" id="register-password" name="password" type="tel" inputmode="numeric" pattern="[0-9]{6}" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="done" minlength="6" maxlength="6" placeholder="Masukkan 6 digit angka" required></div>
           <button class="primary" type="submit">Kirim pendaftaran</button>
         </form>
@@ -92,7 +82,6 @@
     const notice = document.querySelector('#notice'), loginForm = document.querySelector('#login-form'), registerForm = document.querySelector('#register-form'), keypad = document.querySelector('.keypad');
     const pinInput = document.querySelector('#login-password'), pinSlots = [...document.querySelectorAll('.pin-slot')], pinHelper = document.querySelector('#pin-helper'), pinDisplay = document.querySelector('#pin-display'), pinChecking = document.querySelector('.pin-checking'), pinError = document.querySelector('.pin-error'), pinErrorCopy = document.querySelector('.pin-error-copy'), pinLockout = document.querySelector('.pin-lockout'), lockoutCount = document.querySelector('.lockout-count');
     const bagianSelect = document.querySelector('#bagian'), bagianStatus = document.querySelector('#bagian-status'), registerPassword = document.querySelector('#register-password'), registerButton = registerForm.querySelector('button[type="submit"]');
-    const groupSelect = document.querySelector('#kelompok_form'), groupTrigger = document.querySelector('#kelompok-form-trigger'), groupValue = document.querySelector('#kelompok-form-value'), groupMenu = document.querySelector('#kelompok-form-menu'), groupOptions = [...groupMenu.querySelectorAll('.custom-select-option')];
     const registerDialog = document.querySelector('#register-dialog'), signupOpenButton = document.querySelector('#signup-open-button'), signupDialogHeader = document.querySelector('.signup-dialog-header');
     let loginInFlight = false, loginLockoutTimer = null;
     const LOGIN_MAX_ATTEMPTS = 3, LOGIN_LOCKOUT_MS = 100000, LOGIN_ATTEMPTS_KEY = 'radja_login_failed_attempts', LOGIN_LOCKOUT_KEY = 'radja_login_lockout_until';
@@ -105,15 +94,6 @@
     const startLoginLockout = (until=Date.now()+LOGIN_LOCKOUT_MS) => { loginLockoutUntil=until; pinInput.value=''; pinDisplay.classList.remove('is-error','is-invalid','is-checking'); pinError.hidden=true; pinChecking.hidden=true; renderPin(); sessionStorage.setItem(LOGIN_LOCKOUT_KEY,String(until)); sessionStorage.setItem(LOGIN_ATTEMPTS_KEY,String(LOGIN_MAX_ATTEMPTS)); renderLockout(); setKeypadDisabled(true); window.clearInterval(loginLockoutTimer); loginLockoutTimer=window.setInterval(()=>{ if(isLoginLocked()){renderLockout();}else{clearLoginLockout();} },250); };
     function highlightInvalid(field, visualField=field) { field.setAttribute('aria-invalid','true'); visualField.classList.remove('is-invalid'); void visualField.offsetWidth; visualField.classList.add('is-invalid'); }
     function clearValidationFeedback() { pinInput.removeAttribute('aria-invalid'); registerPassword.removeAttribute('aria-invalid'); pinDisplay.classList.remove('is-invalid','is-error','is-checking'); pinError.hidden=true; pinErrorCopy.textContent=''; pinChecking.hidden=true; registerPassword.classList.remove('is-invalid'); if(notice.dataset.kind==='error'){notice.removeAttribute('data-kind');notice.textContent='';} }
-    const setGroupMenuOpen = (open, focusOption=false) => { groupMenu.hidden=!open; groupTrigger.setAttribute('aria-expanded',String(open)); if(open&&focusOption){const selected=groupOptions.find(option=>option.dataset.value===groupSelect.value)||groupOptions[0];selected?.focus();} };
-    const selectGroup = value => { const option=groupOptions.find(item=>item.dataset.value===value); if(!option)return; groupSelect.value=value; groupValue.textContent=option.textContent.trim(); groupOptions.forEach(item=>item.setAttribute('aria-selected',String(item===option))); groupTrigger.classList.remove('is-invalid'); groupTrigger.removeAttribute('aria-invalid'); groupSelect.dispatchEvent(new Event('change',{bubbles:true})); setGroupMenuOpen(false); groupTrigger.focus({preventScroll:true}); };
-    groupTrigger.addEventListener('click',()=>setGroupMenuOpen(groupMenu.hidden,groupMenu.hidden));
-    groupTrigger.addEventListener('keydown',event=>{if(event.key==='ArrowDown'||event.key==='ArrowUp'){event.preventDefault();setGroupMenuOpen(true,true);}});
-    groupMenu.addEventListener('click',event=>{const option=event.target.closest('.custom-select-option');if(option)selectGroup(option.dataset.value);});
-    groupMenu.addEventListener('keydown',event=>{const current=groupOptions.indexOf(document.activeElement);let next=current;if(event.key==='ArrowDown')next=Math.min(groupOptions.length-1,current+1);else if(event.key==='ArrowUp')next=Math.max(0,current-1);else if(event.key==='Home')next=0;else if(event.key==='End')next=groupOptions.length-1;else if(event.key==='Escape'){event.preventDefault();setGroupMenuOpen(false);groupTrigger.focus();return;}else return;event.preventDefault();groupOptions[next]?.focus();});
-    document.addEventListener('click',event=>{if(!event.target.closest('#kelompok-form-group'))setGroupMenuOpen(false);});
-    registerForm.addEventListener('reset',()=>window.setTimeout(()=>{groupValue.textContent='Pilih kelompok';groupOptions.forEach(option=>option.setAttribute('aria-selected','false'));groupTrigger.classList.remove('is-invalid');groupTrigger.removeAttribute('aria-invalid');setGroupMenuOpen(false);},0));
-    registerForm.addEventListener('submit',event=>{if(!groupSelect.value){event.preventDefault();event.stopImmediatePropagation();showMessage('Silakan pilih Kelompok form.','error');groupTrigger.classList.add('is-invalid');groupTrigger.setAttribute('aria-invalid','true');groupTrigger.focus();}},true);
     const showLoginError = text => { pinDisplay.classList.remove('is-checking'); pinDisplay.classList.add('is-error'); pinErrorCopy.textContent=text; pinError.hidden=false; pinChecking.hidden=true; notice.removeAttribute('data-kind'); notice.textContent=''; };
     const showChecking = () => { if(isLoginLocked())return; pinDisplay.classList.add('is-checking'); pinChecking.hidden=false; notice.removeAttribute('data-kind'); notice.textContent=''; };
     const setBusy = (form, busy, label) => { const button=form.querySelector('button[type="submit"]'); if(!button)return; button.disabled=busy; if(busy){button.dataset.label=button.textContent;button.textContent=label;} else if(button.dataset.label){button.textContent=button.dataset.label;delete button.dataset.label;} };
