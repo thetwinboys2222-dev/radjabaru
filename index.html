@@ -426,6 +426,22 @@
         padding-bottom: max(10px, env(safe-area-inset-bottom));
         overflow: hidden;
       }
+      .shell::after {
+        position: absolute;
+        z-index: 0;
+        right: 10%;
+        bottom: max(4px, env(safe-area-inset-bottom));
+        left: 10%;
+        height: 44px;
+        border-top: 1px solid rgba(255, 177, 26, .24);
+        border-radius: 50%;
+        background:
+          radial-gradient(circle at 18% 58%, rgba(255, 177, 26, .3) 0 2px, transparent 3px),
+          radial-gradient(circle at 82% 58%, rgba(66, 165, 255, .3) 0 2px, transparent 3px),
+          linear-gradient(90deg, transparent, rgba(255, 177, 26, .07), transparent);
+        opacity: .85;
+        pointer-events: none;
+      }
       .workspace-topbar { padding-top: max(14px, env(safe-area-inset-top)); }
       .hero-copy { padding-top: clamp(18px, 4svh, 34px); padding-bottom: clamp(14px, 3svh, 26px); }
       h1 { font-size: clamp(38px, 11vw, 54px); }
@@ -451,10 +467,26 @@
       .card-arrow { width: clamp(28px, 9vw, 36px); height: clamp(28px, 9vw, 36px); }
       .card-arrow svg { width: 16px; height: 16px; }
       .footer {
+        position: relative;
+        z-index: 1;
         display: flex;
         margin-top: clamp(8px, 1.8svh, 16px);
-        padding-bottom: 0;
+        padding: 6px 9px;
+        border: 1px solid rgba(154, 180, 213, .14);
+        border-radius: 10px;
+        background: rgba(7, 31, 64, .42);
         font-size: 9px;
+      }
+      .footer::before {
+        position: absolute;
+        top: -1px;
+        left: 12px;
+        width: 34px;
+        height: 2px;
+        border-radius: 999px;
+        background: var(--orange);
+        content: '';
+        opacity: .8;
       }
     }
 
