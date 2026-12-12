@@ -13,8 +13,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./login.css?v=58">
-  <link rel="stylesheet" href="./login-mobile.css?v=43">
+  <link rel="stylesheet" href="./login.css?v=59">
+  <link rel="stylesheet" href="./login-mobile.css?v=44">
 </head>
 <body>
   <span class="page-dots top" aria-hidden="true"></span><span class="page-dots bottom" aria-hidden="true"></span>
@@ -70,7 +70,6 @@
         <p class="register-kicker">Belum punya akun?</p>
         <h2 id="signup-heading">Daftar karyawan</h2>
       </div>
-      <button id="signup-close-button" class="signup-close-button" type="button" aria-label="Tutup pendaftaran">×</button>
     </div>
     <div class="signup-dialog-content">
       <section id="register-panel" aria-label="Daftar karyawan">
@@ -91,7 +90,7 @@
     const notice = document.querySelector('#notice'), loginForm = document.querySelector('#login-form'), registerForm = document.querySelector('#register-form'), keypad = document.querySelector('.keypad');
     const pinInput = document.querySelector('#login-password'), pinSlots = [...document.querySelectorAll('.pin-slot')], pinHelper = document.querySelector('#pin-helper'), pinDisplay = document.querySelector('#pin-display'), pinChecking = document.querySelector('.pin-checking'), pinError = document.querySelector('.pin-error'), pinErrorCopy = document.querySelector('.pin-error-copy'), pinLockout = document.querySelector('.pin-lockout'), lockoutCount = document.querySelector('.lockout-count');
     const bagianSelect = document.querySelector('#bagian'), bagianStatus = document.querySelector('#bagian-status'), registerPassword = document.querySelector('#register-password'), registerButton = registerForm.querySelector('button[type="submit"]');
-    const registerDialog = document.querySelector('#register-dialog'), signupOpenButton = document.querySelector('#signup-open-button'), signupCloseButton = document.querySelector('#signup-close-button');
+    const registerDialog = document.querySelector('#register-dialog'), signupOpenButton = document.querySelector('#signup-open-button'), signupDialogHeader = document.querySelector('.signup-dialog-header');
     let loginInFlight = false, loginLockoutTimer = null;
     const LOGIN_MAX_ATTEMPTS = 3, LOGIN_LOCKOUT_MS = 100000, LOGIN_ATTEMPTS_KEY = 'radja_login_failed_attempts', LOGIN_LOCKOUT_KEY = 'radja_login_lockout_until';
     let failedLoginAttempts = Number(sessionStorage.getItem(LOGIN_ATTEMPTS_KEY)) || 0, loginLockoutUntil = Number(sessionStorage.getItem(LOGIN_LOCKOUT_KEY)) || 0;
@@ -145,7 +144,7 @@
       }, 250);
     };
     signupOpenButton.addEventListener('click',openSignupDialog);
-    signupCloseButton.addEventListener('click',closeSignupDialog);
+    signupDialogHeader.addEventListener('click',closeSignupDialog);
     registerDialog.addEventListener('cancel',event=>{event.preventDefault();closeSignupDialog();});
     registerDialog.addEventListener('click',event=>{if(event.target===registerDialog)closeSignupDialog();});
     registerDialog.addEventListener('close',()=>{signupOpenButton.classList.remove('is-open');signupOpenButton.setAttribute('aria-expanded','false');});

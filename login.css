@@ -771,24 +771,13 @@ button.signup-open-button {
   position: relative;
   z-index: 2;
   flex: 0 0 auto;
+  cursor: pointer;
+  user-select: none;
 }
 .signup-dialog-header .register-heading { flex: 1; }
 .signup-dialog-header .register-heading .register-kicker,
 .signup-dialog-header .register-heading h2,
 .signup-dialog-header .register-heading p:last-child { color: #f5fffd; }
-.signup-close-button {
-  display: grid;
-  width: 40px;
-  height: 40px;
-  flex: 0 0 40px;
-  place-items: center;
-  border: 1px solid #dce4ed;
-  border-radius: 50%;
-  background: #fff;
-  color: #435169;
-  font: 500 1.5rem/1 'DM Sans', sans-serif;
-  cursor: pointer;
-}
 .signup-sheet-grabber { display: none; }
 @keyframes signup-sheet-enter {
   from { transform: translate3d(0,18px,0); }
