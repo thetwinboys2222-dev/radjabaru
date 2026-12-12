@@ -54,6 +54,7 @@ let stokRows = []; // dari view v_stok_ringkas: {brand,model,warna,ukuran,stok,t
 let produkMeta = {}; // dari tabel pesanan_produk_meta, keyed by model_id
 let pesananBrandMeta = {}; // visibility brand khusus Pesanan, keyed by brand_id
 let pendingColorImg = {}; // foto per-warna yg baru diupload admin tapi belum "Simpan" — {modelId:{WARNA:dataUrl atau '' utk hapus}}
+let pendingVariantImg = {}; // override foto warna+ukuran yang belum disimpan — {modelId:{WARNA||UKURAN:url}}
 let PRODUCTS = []; // hasil gabungan (dibangun oleh buildProducts())
 let invReady = false,
   invError = false; // status pemuatan data Inventory — dipakai renderCatalog() supaya tidak salah tampil "Tidak ada produk" saat data sebenarnya masih dimuat (koneksi lambat)
@@ -436,6 +437,19 @@ function brandIsEnabled(brandId, brandName) {
   const id = brandIdForModel(brandId, brandName);
   return !!id && pesananBrandMeta[id]?.aktif === true;
 }
+function variantImageKey(color, size) {
+  return (color || '').trim().toUpperCase() + '||' + (size || '').trim().toUpperCase();
+}
+function explicitImageForVariant(p, color, size) {
+  if (!p) return '';
+  const colorKey = (color || '').trim().toUpperCase();
+  const variantImage =
+    size && p.imgByVariant ? p.imgByVariant[variantImageKey(colorKey, size)] : '';
+  return variantImage || (p.imgByColor && p.imgByColor[colorKey]) || '';
+}
+function imageForVariant(p, color, size) {
+  return explicitImageForVariant(p, color, size) || p?.img || p?.baseImg || PLACEHOLDER_IMG;
+}
 function buildProducts() {
   const rowsByProduct = {};
   stokRows.forEach((r) => {
@@ -469,6 +483,16 @@ function buildProducts() {
       Object.keys(meta.gambar_warna).forEach((k) => {
         const v = (meta.gambar_warna[k] || '').trim();
         if (v) imgByColor[k] = v;
+      });
+    }
+    const imgByVariant = {};
+    if (meta.gambar_varian && typeof meta.gambar_varian === 'object') {
+      Object.entries(meta.gambar_varian).forEach(([key, url]) => {
+        const parts = key.split('||');
+        const value = (url || '').trim();
+        if (parts.length >= 2 && value) {
+          imgByVariant[variantImageKey(parts[0], parts.slice(1).join('||'))] = value;
+        }
       });
     }
     // Cari WARNA dengan STOK TERBANYAK — dipakai sebagai gambar utama katalog.
@@ -516,6 +540,7 @@ function buildProducts() {
       baseImg: meta.gambar_url || PLACEHOLDER_IMG,
       bestColor: bestColorObj,
       imgByColor,
+      imgByVariant,
       autoTint: meta.auto_tint === true,
       overlay,
       est: [m.harga || 0, m.harga || 0],
@@ -546,11 +571,15 @@ const _preloadedProductImages = new Set();
 function preloadProductImages() {
   const urls = new Set();
   PRODUCTS.forEach((p) => {
-    [p.baseImg, p.img, p.overlay && p.overlay.url, ...Object.values(p.imgByColor || {})].forEach(
-      (url) => {
-        if (url && url !== PLACEHOLDER_IMG && !_preloadedProductImages.has(url)) urls.add(url);
-      },
-    );
+    [
+      p.baseImg,
+      p.img,
+      p.overlay && p.overlay.url,
+      ...Object.values(p.imgByColor || {}),
+      ...Object.values(p.imgByVariant || {}),
+    ].forEach((url) => {
+      if (url && url !== PLACEHOLDER_IMG && !_preloadedProductImages.has(url)) urls.add(url);
+    });
   });
   const loadNext = () => {
     const url = urls.values().next().value;
@@ -746,12 +775,12 @@ function composeImage(baseSrc, ov, hex, cb) {
 // Gambar preview cepat (sinkron) untuk slide carousel prev/next: pakai foto khusus warna kalau ada,
 // kalau butuh proses tint/overlay pakai versi yang sudah ke-cache (kalau belum ke-cache, fallback ke foto dasar
 // sementara — nanti otomatis jadi akurat begitu warna itu benar-benar dipilih lewat renderProduct).
-function previewImgForColor(p, idx) {
+function previewImgForColor(p, idx, size) {
   if (!p || !p.colors || idx == null || !p.colors[idx]) return p ? p.img : PLACEHOLDER_IMG;
   const c = p.colors[idx];
-  const explicitImg = p.imgByColor[(c.n || '').trim().toUpperCase()] || '';
+  const explicitImg = explicitImageForVariant(p, c.n, size);
   if (explicitImg) return explicitImg;
-  const off = stokForColor(p, c.n) <= 0;
+  const off = size ? stokFor(p, c.n, size) <= 0 : stokForColor(p, c.n) <= 0;
   if (off) return p.img; // habis: foto dasar polos tanpa tint, efek abu-abu ditumpuk via CSS
   const tintHex = p.autoTint && c.h ? c.h : null;
   const hasOverlay = !!(p.overlay && p.overlay.url);
@@ -781,12 +810,12 @@ function previewImgForColor(p, idx) {
 }
 // True kalau warna ini butuh proses tint/overlay dan hasilnya belum ada di cache — dipakai untuk nampilkan
 // animasi shimmer supaya foto dasar/putih tidak sempat kelihatan sebelum warna yang benar siap.
-function colorTintPending(p, idx) {
+function colorTintPending(p, idx, size) {
   if (!p || !p.colors || idx == null || !p.colors[idx]) return false;
   const c = p.colors[idx];
-  const explicitImg = p.imgByColor[(c.n || '').trim().toUpperCase()] || '';
+  const explicitImg = explicitImageForVariant(p, c.n, size);
   if (explicitImg) return false;
-  if (stokForColor(p, c.n) <= 0) return false; // habis: tidak perlu proses tint, langsung pakai foto dasar
+  if (size ? stokFor(p, c.n, size) <= 0 : stokForColor(p, c.n) <= 0) return false; // habis: tidak perlu proses tint, langsung pakai foto dasar
   const tintHex = p.autoTint && c.h ? c.h : null;
   const hasOverlay = !!(p.overlay && p.overlay.url);
   if (!(p.img && p.img !== PLACEHOLDER_IMG && (tintHex || hasOverlay))) return false;
@@ -1365,9 +1394,7 @@ function renderProduct() {
   const curTot = hasVar ? stokForColor(p, curColorObj.n) : 0;
   const curSizeStok = hasVar && s.size ? stokFor(p, curColorObj.n, s.size) : curTot;
   const curOff = hasVar ? curTot <= 0 || curSizeStok <= 0 : p.totalStok <= 0;
-  const explicitImg = curColorObj
-    ? p.imgByColor[(curColorObj.n || '').trim().toUpperCase()] || ''
-    : '';
+  const explicitImg = curColorObj ? explicitImageForVariant(p, curColorObj.n, s.size) : '';
   // Kalau warna ini stoknya habis, jangan proses tint warna (biar foto dasar polos, lalu ditumpuk efek abu-abu/grayscale via CSS).
   const tintHex = p.autoTint && curColorObj && curColorObj.h && !curOff ? curColorObj.h : null;
   const hasOverlay = !!(p.overlay && p.overlay.url);
@@ -1416,10 +1443,14 @@ function renderProduct() {
   const prevIdx = canCarousel ? colorOrder[(posInOrder - 1 + nColors) % nColors] : null;
   const nextIdx = canCarousel ? colorOrder[(posInOrder + 1) % nColors] : null;
   const curPending = willProcess && !composeCache[composeKey];
-  const prevPending = canCarousel && colorTintPending(p, prevIdx);
-  const nextPending = canCarousel && colorTintPending(p, nextIdx);
-  const prevOff = canCarousel && stokForColor(p, p.colors[prevIdx].n) <= 0;
-  const nextOff = canCarousel && stokForColor(p, p.colors[nextIdx].n) <= 0;
+  const prevPending = canCarousel && colorTintPending(p, prevIdx, s.size);
+  const nextPending = canCarousel && colorTintPending(p, nextIdx, s.size);
+  const prevOff =
+    canCarousel &&
+    (s.size ? stokFor(p, p.colors[prevIdx].n, s.size) : stokForColor(p, p.colors[prevIdx].n)) <= 0;
+  const nextOff =
+    canCarousel &&
+    (s.size ? stokFor(p, p.colors[nextIdx].n, s.size) : stokForColor(p, p.colors[nextIdx].n)) <= 0;
   const offMark = '<span class="stok-off-mark">Habis</span>';
   const dots = '<div class="pd-loading"><span></span><span></span><span></span></div>';
   const imgBody = canCarousel
@@ -1430,7 +1461,7 @@ function renderProduct() {
       '"><img data-cidx="' +
       prevIdx +
       '" src="' +
-      esc(previewImgForColor(p, prevIdx)) +
+      esc(previewImgForColor(p, prevIdx, s.size)) +
       '" alt="">' +
       (prevOff ? offMark : '') +
       (prevPending ? dots : '') +
@@ -1452,7 +1483,7 @@ function renderProduct() {
       '"><img data-cidx="' +
       nextIdx +
       '" src="' +
-      esc(previewImgForColor(p, nextIdx)) +
+      esc(previewImgForColor(p, nextIdx, s.size)) +
       '" alt="">' +
       (nextOff ? offMark : '') +
       (nextPending ? dots : '') +
@@ -1681,7 +1712,7 @@ function renderBuyModal() {
   }
   const curColorObj = p.colors[s.color];
   const curStok = s.size ? stokFor(p, curColorObj.n, s.size) : 0;
-  const explicitImg = p.imgByColor[(curColorObj.n || '').trim().toUpperCase()] || '';
+  const explicitImg = explicitImageForVariant(p, curColorObj.n, s.size);
   const liveTag = $('pdImgTag');
   const curImgSrc = explicitImg || (liveTag ? liveTag.src : p.img);
   $('pbmBox').innerHTML =
@@ -1965,11 +1996,14 @@ function renderCart() {
     .map((c, i) => {
       const p = P(c.pid);
       const cObj = colorObjByName(p, c.color);
-      const explicitImg = cObj ? p.imgByColor[(cObj.n || '').trim().toUpperCase()] || '' : '';
+      const explicitImg = cObj ? explicitImageForVariant(p, cObj.n, c.size) : '';
       const baseImg = explicitImg || (p ? p.img : PLACEHOLDER_IMG);
+      const cartOff = p && stokFor(p, c.color, c.size) <= 0;
       return (
         '<div class="c-item"><img id="cart-img-' +
         i +
+        '" class="' +
+        (cartOff ? 'stok-off' : '') +
         '" src="' +
         baseImg +
         '">' +
@@ -2029,7 +2063,7 @@ function renderCart() {
     const p = P(c.pid);
     if (!p) return;
     const cObj = colorObjByName(p, c.color);
-    const explicitImg = cObj ? p.imgByColor[(cObj.n || '').trim().toUpperCase()] || '' : '';
+    const explicitImg = cObj ? explicitImageForVariant(p, cObj.n, c.size) : '';
     const hasOverlay = !!(p.overlay && p.overlay.url);
     const tintHex = p.autoTint && cObj && cObj.h ? cObj.h : null;
     if (explicitImg || !p.img || p.img === PLACEHOLDER_IMG || (!tintHex && !hasOverlay)) return;
@@ -4431,6 +4465,7 @@ function adminProduk() {
         // Daftar warna yang tersedia untuk model ini (sama seperti yang dipakai katalog) — dipakai untuk checklist invert overlay per warna.
         const prod = PRODUCTS.find((x) => x.modelId === m.id);
         const modelColors = prod ? prod.colors : [];
+        const modelSizes = prod ? prod.sizes : [];
         // Stok per warna (dipakai untuk urutkan & tampilkan angka stok di panel "Gambar per Warna").
         const colorStok = {};
         modelColors.forEach((c) => {
@@ -4447,6 +4482,7 @@ function adminProduk() {
               (colorStok[(a.n || '').trim().toUpperCase()] || 0),
           );
         const pendingC = pendingColorImg[m.id] || {};
+        const pendingV = pendingVariantImg[m.id] || {};
         return (
           '<details class="a-order produk-accordion" id="produk-editor-' +
           m.id +
@@ -4580,7 +4616,59 @@ function adminProduk() {
                         uid +
                         '-preview\')">🗑</button>'
                       : '') +
-                    '</div>'
+                    '</div>' +
+                    '<details class="variant-size-editor"><summary>Foto khusus ukuran <span>' +
+                    modelSizes.length +
+                    ' ukuran · opsional</span></summary><div class="variant-size-list">' +
+                    (modelSizes.length
+                      ? modelSizes
+                          .map((size, sizeIndex) => {
+                            const variantKey = variantImageKey(cUp, size);
+                            const pendingVariant = Object.hasOwn(pendingV, variantKey)
+                              ? pendingV[variantKey]
+                              : null;
+                            const variantImg =
+                              pendingVariant !== null
+                                ? pendingVariant
+                                : (meta.gambar_varian && meta.gambar_varian[variantKey]) || '';
+                            const variantUid = uid + '-size-' + sizeIndex;
+                            return (
+                              '<div class="variant-size-row"><img id="' +
+                              variantUid +
+                              '-preview" src="' +
+                              esc(variantImg || curImg || PLACEHOLDER_IMG) +
+                              '" alt=""><b>' +
+                              esc(size) +
+                              '</b><input type="file" accept="image/*" id="' +
+                              variantUid +
+                              '" data-model="' +
+                              m.id +
+                              '" data-color="' +
+                              esc(cUp) +
+                              '" data-size="' +
+                              esc(size) +
+                              '" data-preview="' +
+                              variantUid +
+                              '-preview" onchange="handleVariantImgUpload(this)" aria-label="Upload foto ' +
+                              esc(c.n + ' ukuran ' + size) +
+                              '">' +
+                              (variantImg
+                                ? '<button type="button" class="btn btn-outline btn-sm" data-model="' +
+                                  m.id +
+                                  '" data-color="' +
+                                  esc(cUp) +
+                                  '" data-size="' +
+                                  esc(size) +
+                                  '" data-preview="' +
+                                  variantUid +
+                                  '-preview" onclick="clearVariantImg(this.dataset.model,this.dataset.color,this.dataset.size,this.dataset.preview)" title="Hapus foto khusus ukuran ini">Hapus</button>'
+                                : '') +
+                              '</div>'
+                            );
+                          })
+                          .join('')
+                      : '<small>Model ini belum memiliki data ukuran di Inventory.</small>') +
+                    '</div></details>'
                   );
                 })
                 .join('')
@@ -4870,12 +4958,64 @@ async function handleColorImgUpload(inputEl) {
     toast('❌ Gagal upload foto warna: ' + e.message);
   }
 }
+async function handleVariantImgUpload(inputEl) {
+  const modelId = +inputEl.dataset.model;
+  const colorKey = inputEl.dataset.color;
+  const sizeKey = inputEl.dataset.size;
+  const previewId = inputEl.dataset.preview;
+  const file = inputEl.files && inputEl.files[0];
+  if (!file) return;
+  if (!file.type.startsWith('image/')) {
+    toast('⚠️ File harus berupa gambar');
+    inputEl.value = '';
+    return;
+  }
+  if (file.size > 15 * 1024 * 1024) {
+    toast('⚠️ Ukuran file terlalu besar (maks 15MB)');
+    inputEl.value = '';
+    return;
+  }
+  toast('⏳ Memproses foto ' + colorKey + ' ukuran ' + sizeKey + '...');
+  try {
+    const dataUrl = await compressImage(file, 591, 0.82);
+    const uploadFile = _dataUrlToFile(
+      dataUrl,
+      'varian_' + modelId + '_' + colorKey + '_' + sizeKey,
+    );
+    const url = await _uploadGambarPesanan(
+      uploadFile,
+      'varian_' +
+        modelId +
+        '_' +
+        colorKey.replace(/\s+/g, '_') +
+        '_' +
+        sizeKey.replace(/\s+/g, '_'),
+    );
+    if (!pendingVariantImg[modelId]) pendingVariantImg[modelId] = {};
+    pendingVariantImg[modelId][variantImageKey(colorKey, sizeKey)] = url;
+    const preview = $(previewId);
+    if (preview) preview.src = url;
+    toast('✅ Foto khusus ukuran diupload — klik Simpan untuk menyimpan');
+  } catch (e) {
+    console.error(e);
+    toast('❌ Gagal upload foto ukuran: ' + e.message);
+  }
+}
 function clearColorImg(modelId, colorKey, previewId) {
   if (!pendingColorImg[modelId]) pendingColorImg[modelId] = {};
   pendingColorImg[modelId][colorKey] = ''; // tanda: hapus foto warna ini saat Simpan
   const prev = $(previewId);
   if (prev) prev.src = PLACEHOLDER_IMG;
   toast('🗑 Foto warna dihapus — klik Simpan untuk menyimpan');
+}
+function clearVariantImg(modelId, colorKey, sizeKey, previewId) {
+  const id = String(modelId);
+  if (!pendingVariantImg[id]) pendingVariantImg[id] = {};
+  pendingVariantImg[id][variantImageKey(colorKey, sizeKey)] = '';
+  const preview = $(previewId);
+  const fallback = produkMeta[id]?.gambar_warna?.[(colorKey || '').trim().toUpperCase()];
+  if (preview) preview.src = fallback || produkMeta[id]?.gambar_url || PLACEHOLDER_IMG;
+  toast('🗑 Foto khusus ukuran dihapus — klik Simpan untuk menyimpan');
 }
 function compressImage(file, maxDim, quality) {
   // PNG (apalagi kalau ada transparansi) diekspor tetap sebagai PNG supaya alpha/background transparan
@@ -4992,7 +5132,7 @@ async function _deleteOldGambarPesanan(url) {
     console.warn('[BatchCompress] gagal hapus file lama', path, e);
   }
 }
-// Tool admin: periksa semua foto produk (Gambar Utama, Gambar per Warna, Gambar Tambahan/overlay) yang
+// Tool admin: periksa semua foto produk (utama, warna, varian warna+ukuran, tambahan/overlay) yang
 // sudah tersimpan di Supabase. Yang dimensinya melebihi batas (591px utk foto produk, 900px utk overlay)
 // dikompres ulang & diupload sbg file baru, URL-nya diganti di database. Yang sudah sesuai batas dilewati.
 async function batchRecompressImages() {
@@ -5047,6 +5187,20 @@ async function batchRecompressImages() {
         if (url)
           addTarget({ modelId: +modelId, field: 'gambar_warna', colorKey, url, maxDim: 591 });
       });
+    if (meta.gambar_varian && typeof meta.gambar_varian === 'object')
+      Object.entries(meta.gambar_varian).forEach(([variantKey, url]) => {
+        const [colorKey, ...sizeParts] = variantKey.split('||');
+        if (url && colorKey && sizeParts.length)
+          addTarget({
+            modelId: +modelId,
+            field: 'gambar_varian',
+            colorKey,
+            size: sizeParts.join('||'),
+            variantKey,
+            url,
+            maxDim: 591,
+          });
+      });
     if (meta.overlay_url)
       addTarget({ modelId: +modelId, field: 'overlay_url', url: meta.overlay_url, maxDim: 900 });
   });
@@ -5065,7 +5219,11 @@ async function batchRecompressImages() {
   for (const t of targets) {
     nChecked++;
     const label =
-      'model #' + t.modelId + ' — ' + t.field + (t.colorKey ? ' (' + t.colorKey + ')' : '');
+      'model #' +
+      t.modelId +
+      ' — ' +
+      t.field +
+      (t.colorKey ? ' (' + t.colorKey + (t.size ? ' / ' + t.size : '') + ')' : '');
     try {
       const dim = await _getImageDimensions(t.url);
       if (dim.width <= t.maxDim && dim.height <= t.maxDim) {
@@ -5091,13 +5249,26 @@ async function batchRecompressImages() {
           ? 'overlay_' + t.modelId
           : t.field === 'gambar_warna'
             ? 'warna_' + t.modelId + '_' + (t.colorKey || '').replace(/\s+/g, '_')
-            : 'produk_' + t.modelId;
+            : t.field === 'gambar_varian'
+              ? 'varian_' +
+                t.modelId +
+                '_' +
+                (t.colorKey || '').replace(/\s+/g, '_') +
+                '_' +
+                (t.size || '').replace(/\s+/g, '_')
+              : 'produk_' + t.modelId;
       const newUrl = await _uploadGambarPesanan(uploadFile, prefix);
       if (!updatesByModel[t.modelId]) updatesByModel[t.modelId] = {};
       if (t.field === 'gambar_warna') {
         if (!updatesByModel[t.modelId].gambar_warna)
           updatesByModel[t.modelId].gambar_warna = { ...meta_gambar_warna(t.modelId) };
         updatesByModel[t.modelId].gambar_warna[t.colorKey] = newUrl;
+      } else if (t.field === 'gambar_varian') {
+        if (!updatesByModel[t.modelId].gambar_varian)
+          updatesByModel[t.modelId].gambar_varian = {
+            ...(produkMeta[t.modelId]?.gambar_varian || {}),
+          };
+        updatesByModel[t.modelId].gambar_varian[t.variantKey] = newUrl;
       } else {
         updatesByModel[t.modelId][t.field] = newUrl;
       }
@@ -5302,6 +5473,12 @@ async function saveProdukMeta(modelId) {
     if (pendingC[k]) gambar_warna[k] = pendingC[k];
     else delete gambar_warna[k];
   });
+  const gambar_varian = { ...(cur.gambar_varian || {}) };
+  const pendingV = pendingVariantImg[modelId] || {};
+  Object.keys(pendingV).forEach((key) => {
+    if (pendingV[key]) gambar_varian[key] = pendingV[key];
+    else delete gambar_varian[key];
+  });
   const overlay_url = ($('pm-ov-' + modelId)?.value || '').trim();
   const overlay_invert_warna = [
     ...document.querySelectorAll('#pm-ovinvwrap-' + modelId + ' input[type=checkbox]:checked'),
@@ -5310,6 +5487,7 @@ async function saveProdukMeta(modelId) {
     model_id: modelId,
     gambar_url: $('pm-img-' + modelId).value.trim(),
     gambar_warna,
+    gambar_varian,
     auto_tint: cur.auto_tint === true,
     overlay_url,
     overlay_mode: $('pm-ovmode-' + modelId)?.value || 'over',
@@ -5328,12 +5506,11 @@ async function saveProdukMeta(modelId) {
   const { error } = await sb.from('pesanan_produk_meta').upsert(row, { onConflict: 'model_id' });
   if (error) {
     console.error(error);
-    toast(
-      '❌ Gagal simpan: cek apakah kolom gambar_warna/overlay_* sudah ada di tabel pesanan_produk_meta (lihat SQL di tab Pengaturan)',
-    );
+    toast('❌ Gagal simpan: pastikan kolom metadata gambar terbaru sudah tersedia di Supabase');
     return;
   }
   delete pendingColorImg[modelId];
+  delete pendingVariantImg[modelId];
   produkMeta[modelId] = { ...produkMeta[modelId], ...row };
   buildProducts();
   toast('💾 Produk disimpan');
@@ -5377,7 +5554,7 @@ async function toggleAutoTint(modelId) {
 }
 function adminSettings() {
   const SQL =
-    "-- RADJA Konveksi — Pesanan + Sinkron Stok Inventory (jalankan sekali)\ncreate table if not exists public.produksi_orders (\n  id bigint generated always as identity primary key,\n  order_code text unique not null,\n  items jsonb not null default '[]',\n  stage int not null default 0,\n  status_bayar text not null default 'belum_lunas',\n  created_at timestamptz not null default now()\n);\nalter table public.produksi_orders enable row level security;\n-- Jaga-jaga kalau tabel produksi_orders sudah ada sebelumnya (dibuat sebelum fitur status pembayaran ini):\nalter table public.produksi_orders add column if not exists status_bayar text not null default 'belum_lunas';\n-- Fitur catat nama/WA/alamat pelanggan sengaja TIDAK dipakai (kurang efisien untuk alur kerja saat ini) —\n-- hapus kolomnya kalau masih ada dari versi sebelumnya:\nalter table public.produksi_orders drop column if exists customer_name;\nalter table public.produksi_orders drop column if exists whatsapp;\nalter table public.produksi_orders drop column if exists address;\n-- Kolom catatan vendor (request/permintaan khusus saat checkout), muncul sebagai notifikasi di Admin:\nalter table public.produksi_orders add column if not exists note text;\n-- Kolom prioritas item: array key item yang ditandai URGENT oleh customer (dibaca app Inventory untuk badge notifikasi):\nalter table public.produksi_orders add column if not exists priority_items jsonb default '[]'::jsonb;\n-- Kolom penghubung di sisi app Inventory (transaksi.order_code) supaya pelunasan di Inventory\n-- otomatis meng-update status_bayar pesanan ini. Ditambahkan di sini juga (dengan IF EXISTS)\n-- supaya SQL ini aman dijalankan di urutan manapun terhadap SQL app Inventory.\ndo $$\nbegin\n  if exists (select 1 from information_schema.tables where table_name = 'transaksi') then\n    alter table transaksi add column if not exists order_code text;\n  end if;\nend $$;\ndrop policy if exists \"ord insert\" on public.produksi_orders;\ncreate policy \"ord insert\" on public.produksi_orders for insert with check (true);\ndrop policy if exists \"ord read\" on public.produksi_orders;\ncreate policy \"ord read\" on public.produksi_orders for select using (true);\ndrop policy if exists \"ord update\" on public.produksi_orders;\ncreate policy \"ord update\" on public.produksi_orders for update using (true);\ndrop policy if exists \"ord delete\" on public.produksi_orders;\ncreate policy \"ord delete\" on public.produksi_orders for delete using (true);\n\n-- Tabel metadata tampilan produk milik PESANAN saja (gambar, deskripsi, dst).\n-- TIDAK menyentuh tabel Inventory (brand/model/warna/ukuran/riwayat_input*/transaksi*).\ncreate table if not exists public.pesanan_produk_meta (\n  model_id bigint primary key,\n  gambar_url text,\n  gambar_warna jsonb default '{}'::jsonb,\n  auto_tint boolean default false,\n  overlay_url text,\n  overlay_mode text default 'over',\n  overlay_size numeric default 40,\n  overlay_x numeric default 50,\n  overlay_y numeric default 50,\n  overlay_invert boolean default true,\n  overlay_invert_warna jsonb,\n  kategori text,\n  deskripsi text,\n  min_order int default 1,\n  estimasi_hari text,\n  badge text,\n  aktif boolean default true,\n  updated_at timestamptz default now()\n);\nalter table public.pesanan_produk_meta enable row level security;\nrevoke all on public.pesanan_produk_meta from public,anon,authenticated;\ngrant select,insert,update,delete on public.pesanan_produk_meta to authenticated;\ndrop policy if exists rls_owner_all on public.pesanan_produk_meta;\ncreate policy rls_owner_all on public.pesanan_produk_meta for all to authenticated using (public.rls_app_role()='owner') with check (public.rls_app_role()='owner');\ndrop policy if exists rls_pesanan_meta_buyer_read on public.pesanan_produk_meta;\ncreate policy rls_pesanan_meta_buyer_read on public.pesanan_produk_meta for select to authenticated using (public.rls_app_role()='buyer');\n-- Jaga-jaga kalau tabel pesanan_produk_meta sudah ada sebelumnya (dibuat sebelum fitur gambar per-warna & auto-warna ini):\nalter table public.pesanan_produk_meta add column if not exists gambar_warna jsonb default '{}'::jsonb;\nalter table public.pesanan_produk_meta add column if not exists auto_tint boolean default false;\n-- Gambar Tambahan (overlay/print) di atas Gambar Utama — posisi layer, ukuran & letak diatur admin:\nalter table public.pesanan_produk_meta add column if not exists overlay_url text;\nalter table public.pesanan_produk_meta add column if not exists overlay_mode text default 'over';\nalter table public.pesanan_produk_meta add column if not exists overlay_size numeric default 40;\nalter table public.pesanan_produk_meta add column if not exists overlay_x numeric default 50;\nalter table public.pesanan_produk_meta add column if not exists overlay_y numeric default 50;\nalter table public.pesanan_produk_meta add column if not exists overlay_invert boolean default true;\n-- Daftar nama warna (array JSON) yang gambar tambahannya di-invert — dipilih manual oleh admin lewat checklist,\n-- menggantikan deteksi otomatis gelap/terang. NULL (belum pernah disimpan/produk lama) = invert SEMUA warna\n-- (kompatibel dengan perilaku lama) sampai admin menyimpan pilihannya sendiri lewat panel admin.\nalter table public.pesanan_produk_meta add column if not exists overlay_invert_warna jsonb;\n\n-- Filter brand khusus Pesanan: brand lama yang saat ini tampil dipertahankan, brand baru default OFF.\ncreate table if not exists public.pesanan_brand_meta (\n  brand_id bigint primary key references public.brand(id) on delete cascade,\n  aktif boolean not null default false,\n  updated_at timestamptz not null default now()\n);\ninsert into public.pesanan_brand_meta (brand_id,aktif)\nselect b.id,true from public.brand b\nwhere upper(trim(coalesce(b.nama,''))) not in ('BM','DAP KIDS','DUPLEK','DUPLEX','PESANAN','POLOSAN ANAK','ZOLAQU')\non conflict (brand_id) do nothing;\nalter table public.pesanan_brand_meta enable row level security;\nrevoke all on public.pesanan_brand_meta from public,anon,authenticated;\ngrant select,insert,update on public.pesanan_brand_meta to authenticated;\ndrop policy if exists rls_owner_all on public.pesanan_brand_meta;\ncreate policy rls_owner_all on public.pesanan_brand_meta for all to authenticated using (public.rls_app_role()='owner') with check (public.rls_app_role()='owner');\ndrop policy if exists rls_pesanan_brand_meta_read on public.pesanan_brand_meta;\ncreate policy rls_pesanan_brand_meta_read on public.pesanan_brand_meta for select to authenticated using (public.rls_app_role() in ('buyer','employee'));\ndrop policy if exists rls_buyer_catalog_read on public.brand;\ncreate policy rls_buyer_catalog_read on public.brand for select to authenticated using (public.rls_app_role()='buyer' and exists (select 1 from public.pesanan_brand_meta pbm where pbm.brand_id=brand.id and pbm.aktif is true));\ncreate or replace view public.radja_model_catalog with (security_barrier=true) as\n  select m.id,m.brand_id,m.brand_nama,m.nama,m.harga from public.model m where public.rls_app_role() in ('owner','employee') or (public.rls_app_role()='buyer' and exists (select 1 from public.pesanan_brand_meta pbm where pbm.brand_id=m.brand_id and pbm.aktif is true));\nrevoke all on public.radja_model_catalog from public,anon,authenticated;\ngrant select on public.radja_model_catalog to authenticated;\n-- View read-only yang menghitung stok bersih per brand+model+warna+ukuran,\n-- meniru logika hitungStokItem() di aplikasi Inventory (masuk - retur - keluar).\ncreate or replace view public.v_stok_ringkas as\nwith masuk as (\n  select upper(trim(ri.brand)) brand, upper(trim(ri.model)) model,\n         upper(trim(rii.warna)) warna, upper(trim(rii.ukuran)) ukuran,\n         case when ri.mode = 'retur' then -rii.qty else rii.qty end as qty_signed,\n         0 as qty_keluar\n  from riwayat_input ri join riwayat_input_item rii on rii.riwayat_input_id = ri.id\n),\nkeluar as (\n  select upper(trim(t.brand)) brand, upper(trim(t.model)) model,\n         upper(trim(ti.warna)) warna, upper(trim(ti.ukuran)) ukuran,\n         -ti.qty as qty_signed, ti.qty as qty_keluar\n  from transaksi t join transaksi_item ti on ti.transaksi_id = t.id\n),\ngab as (select * from masuk union all select * from keluar)\nselect brand, model, warna, ukuran,\n       sum(qty_signed)::int as stok,\n       sum(qty_keluar)::int as terjual\nfrom gab group by brand, model, warna, ukuran;\n\ngrant select on public.v_stok_ringkas to anon, authenticated;\n\n-- Realtime (agar Pesanan otomatis update saat stok Inventory berubah)\n-- PENTING: semua tabel Inventory yang dipantau di setupRealtimeStok() harus\n-- didaftarkan ke publication ini juga, kalau tidak event realtime tidak akan pernah terkirim\n-- (transaksi baru dari app Inventory tidak akan muncul otomatis di Pesanan sampai di-refresh manual).\ndo $$\nbegin\n  begin alter publication supabase_realtime add table pesanan_produk_meta; exception when duplicate_object then null; end;\n  begin alter publication supabase_realtime add table pesanan_brand_meta; exception when duplicate_object then null; end;\n  begin alter publication supabase_realtime add table brand; exception when duplicate_object then null; end;\n  begin alter publication supabase_realtime add table model; exception when duplicate_object then null; end;\n  begin alter publication supabase_realtime add table warna; exception when duplicate_object then null; end;\n  begin alter publication supabase_realtime add table ukuran; exception when duplicate_object then null; end;\n  begin alter publication supabase_realtime add table riwayat_input; exception when duplicate_object then null; end;\n  begin alter publication supabase_realtime add table riwayat_input_item; exception when duplicate_object then null; end;\n  begin alter publication supabase_realtime add table transaksi; exception when duplicate_object then null; end;\n  begin alter publication supabase_realtime add table transaksi_item; exception when duplicate_object then null; end;\n  -- WAJIB: tanpa baris ini, app Inventory (index.html) yang dengar tabel produksi_orders\\n  -- untuk bel/toast/alarm/notifikasi pesanan baru TIDAK AKAN PERNAH menerima event realtime-nya.\\n  begin alter publication supabase_realtime add table produksi_orders; exception when duplicate_object then null; end;\nend $$;";
+    "-- RADJA Konveksi — Pesanan + Sinkron Stok Inventory (jalankan sekali)\ncreate table if not exists public.produksi_orders (\n  id bigint generated always as identity primary key,\n  order_code text unique not null,\n  items jsonb not null default '[]',\n  stage int not null default 0,\n  status_bayar text not null default 'belum_lunas',\n  created_at timestamptz not null default now()\n);\nalter table public.produksi_orders enable row level security;\n-- Jaga-jaga kalau tabel produksi_orders sudah ada sebelumnya (dibuat sebelum fitur status pembayaran ini):\nalter table public.produksi_orders add column if not exists status_bayar text not null default 'belum_lunas';\n-- Fitur catat nama/WA/alamat pelanggan sengaja TIDAK dipakai (kurang efisien untuk alur kerja saat ini) —\n-- hapus kolomnya kalau masih ada dari versi sebelumnya:\nalter table public.produksi_orders drop column if exists customer_name;\nalter table public.produksi_orders drop column if exists whatsapp;\nalter table public.produksi_orders drop column if exists address;\n-- Kolom catatan vendor (request/permintaan khusus saat checkout), muncul sebagai notifikasi di Admin:\nalter table public.produksi_orders add column if not exists note text;\n-- Kolom prioritas item: array key item yang ditandai URGENT oleh customer (dibaca app Inventory untuk badge notifikasi):\nalter table public.produksi_orders add column if not exists priority_items jsonb default '[]'::jsonb;\n-- Kolom penghubung di sisi app Inventory (transaksi.order_code) supaya pelunasan di Inventory\n-- otomatis meng-update status_bayar pesanan ini. Ditambahkan di sini juga (dengan IF EXISTS)\n-- supaya SQL ini aman dijalankan di urutan manapun terhadap SQL app Inventory.\ndo $$\nbegin\n  if exists (select 1 from information_schema.tables where table_name = 'transaksi') then\n    alter table transaksi add column if not exists order_code text;\n  end if;\nend $$;\ndrop policy if exists \"ord insert\" on public.produksi_orders;\ncreate policy \"ord insert\" on public.produksi_orders for insert with check (true);\ndrop policy if exists \"ord read\" on public.produksi_orders;\ncreate policy \"ord read\" on public.produksi_orders for select using (true);\ndrop policy if exists \"ord update\" on public.produksi_orders;\ncreate policy \"ord update\" on public.produksi_orders for update using (true);\ndrop policy if exists \"ord delete\" on public.produksi_orders;\ncreate policy \"ord delete\" on public.produksi_orders for delete using (true);\n\n-- Tabel metadata tampilan produk milik PESANAN saja (gambar, deskripsi, dst).\n-- TIDAK menyentuh tabel Inventory (brand/model/warna/ukuran/riwayat_input*/transaksi*).\ncreate table if not exists public.pesanan_produk_meta (\n  model_id bigint primary key,\n  gambar_url text,\n  gambar_warna jsonb default '{}'::jsonb,\n  gambar_varian jsonb not null default '{}'::jsonb,\n  auto_tint boolean default false,\n  overlay_url text,\n  overlay_mode text default 'over',\n  overlay_size numeric default 40,\n  overlay_x numeric default 50,\n  overlay_y numeric default 50,\n  overlay_invert boolean default true,\n  overlay_invert_warna jsonb,\n  kategori text,\n  deskripsi text,\n  min_order int default 1,\n  estimasi_hari text,\n  badge text,\n  aktif boolean default true,\n  updated_at timestamptz default now()\n);\nalter table public.pesanan_produk_meta enable row level security;\nrevoke all on public.pesanan_produk_meta from public,anon,authenticated;\ngrant select,insert,update,delete on public.pesanan_produk_meta to authenticated;\ndrop policy if exists rls_owner_all on public.pesanan_produk_meta;\ncreate policy rls_owner_all on public.pesanan_produk_meta for all to authenticated using (public.rls_app_role()='owner') with check (public.rls_app_role()='owner');\ndrop policy if exists rls_pesanan_meta_buyer_read on public.pesanan_produk_meta;\ncreate policy rls_pesanan_meta_buyer_read on public.pesanan_produk_meta for select to authenticated using (public.rls_app_role()='buyer');\n-- Jaga-jaga kalau tabel pesanan_produk_meta sudah ada sebelumnya (dibuat sebelum fitur gambar per-warna & auto-warna ini):\nalter table public.pesanan_produk_meta add column if not exists gambar_warna jsonb default '{}'::jsonb;\nalter table public.pesanan_produk_meta add column if not exists gambar_varian jsonb not null default '{}'::jsonb;\nalter table public.pesanan_produk_meta add column if not exists auto_tint boolean default false;\n-- Gambar Tambahan (overlay/print) di atas Gambar Utama — posisi layer, ukuran & letak diatur admin:\nalter table public.pesanan_produk_meta add column if not exists overlay_url text;\nalter table public.pesanan_produk_meta add column if not exists overlay_mode text default 'over';\nalter table public.pesanan_produk_meta add column if not exists overlay_size numeric default 40;\nalter table public.pesanan_produk_meta add column if not exists overlay_x numeric default 50;\nalter table public.pesanan_produk_meta add column if not exists overlay_y numeric default 50;\nalter table public.pesanan_produk_meta add column if not exists overlay_invert boolean default true;\n-- Daftar nama warna (array JSON) yang gambar tambahannya di-invert — dipilih manual oleh admin lewat checklist,\n-- menggantikan deteksi otomatis gelap/terang. NULL (belum pernah disimpan/produk lama) = invert SEMUA warna\n-- (kompatibel dengan perilaku lama) sampai admin menyimpan pilihannya sendiri lewat panel admin.\nalter table public.pesanan_produk_meta add column if not exists overlay_invert_warna jsonb;\n\n-- Filter brand khusus Pesanan: brand lama yang saat ini tampil dipertahankan, brand baru default OFF.\ncreate table if not exists public.pesanan_brand_meta (\n  brand_id bigint primary key references public.brand(id) on delete cascade,\n  aktif boolean not null default false,\n  updated_at timestamptz not null default now()\n);\ninsert into public.pesanan_brand_meta (brand_id,aktif)\nselect b.id,true from public.brand b\nwhere upper(trim(coalesce(b.nama,''))) not in ('BM','DAP KIDS','DUPLEK','DUPLEX','PESANAN','POLOSAN ANAK','ZOLAQU')\non conflict (brand_id) do nothing;\nalter table public.pesanan_brand_meta enable row level security;\nrevoke all on public.pesanan_brand_meta from public,anon,authenticated;\ngrant select,insert,update on public.pesanan_brand_meta to authenticated;\ndrop policy if exists rls_owner_all on public.pesanan_brand_meta;\ncreate policy rls_owner_all on public.pesanan_brand_meta for all to authenticated using (public.rls_app_role()='owner') with check (public.rls_app_role()='owner');\ndrop policy if exists rls_pesanan_brand_meta_read on public.pesanan_brand_meta;\ncreate policy rls_pesanan_brand_meta_read on public.pesanan_brand_meta for select to authenticated using (public.rls_app_role() in ('buyer','employee'));\ndrop policy if exists rls_buyer_catalog_read on public.brand;\ncreate policy rls_buyer_catalog_read on public.brand for select to authenticated using (public.rls_app_role()='buyer' and exists (select 1 from public.pesanan_brand_meta pbm where pbm.brand_id=brand.id and pbm.aktif is true));\ncreate or replace view public.radja_model_catalog with (security_barrier=true) as\n  select m.id,m.brand_id,m.brand_nama,m.nama,m.harga from public.model m where public.rls_app_role() in ('owner','employee') or (public.rls_app_role()='buyer' and exists (select 1 from public.pesanan_brand_meta pbm where pbm.brand_id=m.brand_id and pbm.aktif is true));\nrevoke all on public.radja_model_catalog from public,anon,authenticated;\ngrant select on public.radja_model_catalog to authenticated;\n-- View read-only yang menghitung stok bersih per brand+model+warna+ukuran,\n-- meniru logika hitungStokItem() di aplikasi Inventory (masuk - retur - keluar).\ncreate or replace view public.v_stok_ringkas as\nwith masuk as (\n  select upper(trim(ri.brand)) brand, upper(trim(ri.model)) model,\n         upper(trim(rii.warna)) warna, upper(trim(rii.ukuran)) ukuran,\n         case when ri.mode = 'retur' then -rii.qty else rii.qty end as qty_signed,\n         0 as qty_keluar\n  from riwayat_input ri join riwayat_input_item rii on rii.riwayat_input_id = ri.id\n),\nkeluar as (\n  select upper(trim(t.brand)) brand, upper(trim(t.model)) model,\n         upper(trim(ti.warna)) warna, upper(trim(ti.ukuran)) ukuran,\n         -ti.qty as qty_signed, ti.qty as qty_keluar\n  from transaksi t join transaksi_item ti on ti.transaksi_id = t.id\n),\ngab as (select * from masuk union all select * from keluar)\nselect brand, model, warna, ukuran,\n       sum(qty_signed)::int as stok,\n       sum(qty_keluar)::int as terjual\nfrom gab group by brand, model, warna, ukuran;\n\ngrant select on public.v_stok_ringkas to anon, authenticated;\n\n-- Realtime (agar Pesanan otomatis update saat stok Inventory berubah)\n-- PENTING: semua tabel Inventory yang dipantau di setupRealtimeStok() harus\n-- didaftarkan ke publication ini juga, kalau tidak event realtime tidak akan pernah terkirim\n-- (transaksi baru dari app Inventory tidak akan muncul otomatis di Pesanan sampai di-refresh manual).\ndo $$\nbegin\n  begin alter publication supabase_realtime add table pesanan_produk_meta; exception when duplicate_object then null; end;\n  begin alter publication supabase_realtime add table pesanan_brand_meta; exception when duplicate_object then null; end;\n  begin alter publication supabase_realtime add table brand; exception when duplicate_object then null; end;\n  begin alter publication supabase_realtime add table model; exception when duplicate_object then null; end;\n  begin alter publication supabase_realtime add table warna; exception when duplicate_object then null; end;\n  begin alter publication supabase_realtime add table ukuran; exception when duplicate_object then null; end;\n  begin alter publication supabase_realtime add table riwayat_input; exception when duplicate_object then null; end;\n  begin alter publication supabase_realtime add table riwayat_input_item; exception when duplicate_object then null; end;\n  begin alter publication supabase_realtime add table transaksi; exception when duplicate_object then null; end;\n  begin alter publication supabase_realtime add table transaksi_item; exception when duplicate_object then null; end;\n  -- WAJIB: tanpa baris ini, app Inventory (index.html) yang dengar tabel produksi_orders\\n  -- untuk bel/toast/alarm/notifikasi pesanan baru TIDAK AKAN PERNAH menerima event realtime-nya.\\n  begin alter publication supabase_realtime add table produksi_orders; exception when duplicate_object then null; end;\nend $$;";
   return (
     '<div class="panel" style="margin-bottom:14px"><h2>🔗 Koneksi Supabase</h2>' +
     '<p style="font-size:12px;color:var(--muted);margin-bottom:6px">' +
@@ -5398,7 +5575,7 @@ function adminSettings() {
     '<p style="font-size:12px;color:var(--muted);margin-bottom:12px">Jika BRAND/MODEL column masih kosong di order history, gunakan tool ini:</p>' +
     '<button class="btn btn-outline btn-sm" onclick="batchMigrateBrandToOrders()">🔄 Auto-Fill Brand ke Semua Order</button></div>' +
     '<div class="panel"><h2>🗜️ Kompres Ulang Gambar Produk Lama</h2>' +
-    '<p style="font-size:12px;color:var(--muted);margin-bottom:12px">Foto produk yang diupload sebelum batas ukuran diperkecil ke 591×591px tidak otomatis ikut terkompres. Tool ini memeriksa semua foto produk (Gambar Utama &amp; Gambar per Warna, maks 591px) dan Gambar Tambahan/overlay (maks 900px) yang sudah tersimpan, lalu memperkecil &amp; mengganti otomatis foto yang ukurannya melebihi batas — hanya yang kelebihan yang diproses, sisanya dilewati begitu saja. Proses berjalan dari browser ini, bisa makan waktu tergantung jumlah &amp; ukuran foto, dan jangan tutup halaman selama berjalan.</p>' +
+    '<p style="font-size:12px;color:var(--muted);margin-bottom:12px">Foto produk yang diupload sebelum batas ukuran diperkecil ke 591×591px tidak otomatis ikut terkompres. Tool ini memeriksa semua foto produk (Gambar Utama, per Warna, per Ukuran; maks 591px) dan Gambar Tambahan/overlay (maks 900px) yang sudah tersimpan, lalu memperkecil &amp; mengganti otomatis foto yang ukurannya melebihi batas — hanya yang kelebihan yang diproses, sisanya dilewati begitu saja. Proses berjalan dari browser ini, bisa makan waktu tergantung jumlah &amp; ukuran foto, dan jangan tutup halaman selama berjalan.</p>' +
     '<button class="btn btn-outline btn-sm" id="btnBatchCompress" onclick="batchRecompressImages()">🗜️ Kompres Ulang Gambar Lama</button>' +
     '<button class="btn btn-outline btn-sm" onclick="syncOrderPeriod(\'2026-09-12\',\'2026-09-19\')">🔄 Sinkronkan Order 12–18 Sep 2026</button>' +
     '<pre id="batchCompressLog" style="display:none;margin-top:12px;max-height:220px;overflow:auto;background:var(--navy-950);color:#DCE4F7;font-size:11px;line-height:1.6;padding:10px 12px;border-radius:8px;white-space:pre-wrap"></pre></div>' +
