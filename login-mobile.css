@@ -18,7 +18,7 @@
     padding: max(18px, env(safe-area-inset-top)) max(18px, env(safe-area-inset-right)) max(18px, env(safe-area-inset-bottom)) max(18px, env(safe-area-inset-left));
   }
 
-  .signup-open-button {
+  button.signup-open-button {
     align-self: end;
     width: calc(100% + max(18px, env(safe-area-inset-left)) + max(18px, env(safe-area-inset-right)));
     max-width: none;
@@ -50,7 +50,7 @@
     background: #d4dbe4;
   }
 
-  .signup-open-button.is-open { border-radius: 26px 26px 0 0; }
+  button.signup-open-button.is-open { border-radius: 26px 26px 0 0; }
 
   @keyframes signup-sheet-enter-mobile {
     from { transform: translateY(100%); opacity: .84; }
