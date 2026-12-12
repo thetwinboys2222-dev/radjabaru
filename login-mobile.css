@@ -3,7 +3,8 @@
 @media screen and (max-width: 760px), screen and (hover: none) and (pointer: coarse) {
   body {
     display: grid;
-    min-height: 100dvh;
+    min-height: 100vh;
+    min-height: 100svh;
     place-items: center;
     overflow-x: hidden;
     overflow-y: auto;

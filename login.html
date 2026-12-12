@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#06142B">
   <meta name="description" content="Masuk ke aplikasi operasional Radja Production">
   <link rel="manifest" href="./manifest.json">
@@ -13,8 +13,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./login.css?v=35">
-  <link rel="stylesheet" href="./login-mobile.css?v=16">
+  <link rel="stylesheet" href="./login.css?v=36">
+  <link rel="stylesheet" href="./login-mobile.css?v=17">
 </head>
 <body>
   <span class="page-dots top" aria-hidden="true"></span><span class="page-dots bottom" aria-hidden="true"></span>
@@ -112,58 +112,6 @@
     pinDisplay.addEventListener('click',()=>{if(!isLoginLocked())pinInput.focus();}); renderPin(); if(isLoginLocked())startLoginLockout(loginLockoutUntil);else if(loginLockoutUntil)clearLoginLockout();
     registerPassword.addEventListener('input',()=>{registerPassword.value=registerPassword.value.replace(/\D/g,'').slice(0,6);clearValidationFeedback();});
     registerPassword.addEventListener('invalid',event=>{event.preventDefault();showMessage('PIN signup harus terdiri dari tepat 6 digit angka.','error');highlightInvalid(registerPassword);});
-    let registrationScrollTimer;
-    let registrationViewportResizeTimer;
-    let registrationKeyboardOpen = false;
-    function registrationPageScrollTop() {
-      return document.scrollingElement?.scrollTop ?? window.scrollY ?? 0;
-    }
-    let registrationScrollBeforeKeyboard = registrationPageScrollTop();
-    let registrationMaxViewportHeight = Math.max(window.visualViewport?.height || 0, window.innerHeight, document.documentElement.clientHeight || 0);
-    function restoreRegistrationScroll() {
-      const focusedField = document.activeElement;
-      if (registerForm.contains(focusedField) && focusedField.matches('input')) focusedField.blur();
-      const restore = () => {
-        const top = registrationScrollBeforeKeyboard;
-        if (document.scrollingElement) document.scrollingElement.scrollTop = top;
-        document.documentElement.scrollTop = top;
-        document.body.scrollTop = top;
-        window.scrollTo(0, top);
-      };
-      restore();
-      window.requestAnimationFrame(restore);
-      window.setTimeout(restore, 240);
-    }
-    function keepRegistrationFieldVisible() {
-      window.clearTimeout(registrationScrollTimer);
-      registrationScrollTimer = window.setTimeout(() => {
-        const field = document.activeElement;
-        if (!registerForm.contains(field) || !field.matches('input, select')) return;
-        field.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'smooth' });
-      }, 180);
-    }
-    registerForm.addEventListener('focusin', () => {
-      if (!registrationKeyboardOpen) registrationScrollBeforeKeyboard = registrationPageScrollTop();
-      keepRegistrationFieldVisible();
-    });
-    function handleRegistrationViewportResize() {
-      window.clearTimeout(registrationViewportResizeTimer);
-      registrationViewportResizeTimer = window.setTimeout(() => {
-        const viewportHeight = Math.min(window.visualViewport?.height ?? window.innerHeight, window.innerHeight, document.documentElement.clientHeight || window.innerHeight);
-        registrationMaxViewportHeight = Math.max(registrationMaxViewportHeight, viewportHeight);
-        const keyboardOpen = registrationMaxViewportHeight - viewportHeight > 120;
-        if (keyboardOpen) {
-          registrationKeyboardOpen = true;
-          keepRegistrationFieldVisible();
-        } else if (registrationKeyboardOpen) {
-          registrationKeyboardOpen = false;
-          window.clearTimeout(registrationScrollTimer);
-          restoreRegistrationScroll();
-        }
-      }, 160);
-    }
-    window.visualViewport?.addEventListener('resize', handleRegistrationViewportResize);
-    window.addEventListener('resize', handleRegistrationViewportResize);
     async function loadBagianOptions() { try { const sections=await listEmployeeSections(); bagianSelect.replaceChildren(new Option('Pilih Bagian','',true,true)); for(const section of sections) bagianSelect.add(new Option(section,section)); bagianSelect.disabled=sections.length===0; registerButton.disabled=sections.length===0; bagianStatus.hidden=sections.length>0; bagianStatus.textContent=sections.length?'':'Belum ada Bagian di master Payroll.'; } catch { bagianSelect.replaceChildren(new Option('Daftar Bagian gagal dimuat','',true,true)); bagianSelect.disabled=true; registerButton.disabled=true; bagianStatus.hidden=false; bagianStatus.textContent='Tidak dapat memuat master Bagian. Muat ulang halaman untuk mencoba lagi.'; } }
     let bagianOptionsLoaded = false;
     function animateModeChange(activePanel) {
@@ -178,7 +126,7 @@
       });
     }
     function setLoginMode(login) { const loginCardHeight=login?0:formSurface.getBoundingClientRect().height; const mobileViewport=window.matchMedia('(max-width: 760px), (hover: none) and (pointer: coarse)').matches; loginPanel.classList.toggle('hidden',!login); registerPanel.classList.toggle('hidden',login); formSurface.classList.toggle('register-mode',!login); formSurface.style.height=login||mobileViewport?'':`${loginCardHeight}px`; if(!login) formSurface.scrollTop=0; loginHeading.innerHTML=login?'Operasional <span>lebih terarah.</span>':'Daftar <span>karyawan.</span>'; heroDescription.textContent=login?'Satu akses aman untuk mengelola produksi, persediaan, pesanan, dan payroll.':'Lengkapi data berikut untuk mengirim pendaftaran.'; modeSwitchPrompt.textContent=login?'Belum punya akun?':'Sudah punya akun?'; modeSwitchButton.textContent=login?'Daftar':'Masuk'; modeSwitchButton.dataset.target=login?'register':'login'; modeSwitchButton.setAttribute('aria-controls',login?'register-panel':'login-panel'); notice.removeAttribute('data-kind'); notice.textContent=''; animateModeChange(login?loginPanel:registerPanel); }
-    modeSwitchButton.addEventListener('click',()=>{const target=modeSwitchButton.dataset.target;setLoginMode(target==='login');document.body.classList.toggle('registration-mode',target==='register');if(target==='register'&&!bagianOptionsLoaded){bagianOptionsLoaded=true;loadBagianOptions();}});
+    modeSwitchButton.addEventListener('click',()=>{const target=modeSwitchButton.dataset.target;setLoginMode(target==='login');if(target==='register'&&!bagianOptionsLoaded){bagianOptionsLoaded=true;loadBagianOptions();}});
     loginForm.addEventListener('submit',async event=>{ event.preventDefault(); if(loginInFlight||isLoginLocked())return; if(!/^\d{6}$/.test(pinInput.value)){showLoginError('PIN harus terdiri dari tepat 6 digit angka.');highlightInvalid(pinInput,pinDisplay);pinInput.focus();return;} setLoginBusy(true); showChecking(); try { const profile=await loginRadja(pinInput.value); sessionStorage.removeItem(LOGIN_ATTEMPTS_KEY); sessionStorage.removeItem(LOGIN_LOCKOUT_KEY); sessionStorage.setItem('radja_login_complete','1'); const next=new URLSearchParams(location.search).get('next'); const allowNext=next&&next.startsWith(RADJA_BASE_PATH)&&!next.startsWith('//')?next:null; location.replace(allowNext?new URL(allowNext,location.origin).href:radjaHomeForRole(profile.role)); } catch(error) { failedLoginAttempts+=1; sessionStorage.setItem(LOGIN_ATTEMPTS_KEY,String(failedLoginAttempts)); if(failedLoginAttempts>=LOGIN_MAX_ATTEMPTS){startLoginLockout();}else{showLoginError(error.message||'Tidak dapat masuk. Coba lagi.');highlightInvalid(pinInput,pinDisplay);} } finally { setLoginBusy(false); } });
     registerForm.addEventListener('submit',async event=>{event.preventDefault();if(!/^\d{6}$/.test(registerPassword.value)){showMessage('PIN signup harus terdiri dari tepat 6 digit angka.','error');highlightInvalid(registerPassword);registerPassword.focus();return;}setBusy(registerForm,true,'Mengirim…');try{await registerEmployee(Object.fromEntries(new FormData(registerForm)));registerForm.reset();showMessage('Pendaftaran berhasil dikirim dan menunggu persetujuan Owner di Payroll Settings.','success');}catch(error){const detail=error.message||'Pendaftaran gagal. Coba lagi.';const duplicate=/PIN_ALREADY_EXISTS|PIN already exists|PIN.*sudah digunakan/i.test(detail);showMessage(duplicate?'PIN ini sudah digunakan akun lain. Silakan pilih PIN lain.':detail,'error');if(duplicate)highlightInvalid(registerPassword);}finally{setBusy(registerForm,false);}});
   </script>
