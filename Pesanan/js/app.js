@@ -447,9 +447,6 @@ function explicitImageForVariant(p, color, size) {
     size && p.imgByVariant ? p.imgByVariant[variantImageKey(colorKey, size)] : '';
   return variantImage || (p.imgByColor && p.imgByColor[colorKey]) || '';
 }
-function imageForVariant(p, color, size) {
-  return explicitImageForVariant(p, color, size) || p?.img || p?.baseImg || PLACEHOLDER_IMG;
-}
 function buildProducts() {
   const rowsByProduct = {};
   stokRows.forEach((r) => {
