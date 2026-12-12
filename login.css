@@ -765,7 +765,7 @@ button.signup-open-button {
   margin: -25px -25px 16px;
   padding: 25px 25px 20px;
   border-radius: 25px 25px 0 0;
-  background: linear-gradient(135deg, var(--signup-blue-start), var(--signup-blue-end));
+  background: linear-gradient(135deg, var(--navy-2), var(--navy));
   position: relative;
   z-index: 2;
   flex: 0 0 auto;
