@@ -68,7 +68,15 @@ const CATEGORIES = [
   'jenisPinjaman',
   'tarif',
 ];
-const FORM_GROUPS = new Set(['cutting', 'primary', 'secondary', 'packing']);
+const FORM_GROUP_ALIASES = new Map([
+  ['cutting', 'cutting'],
+  ['sewing', 'primary'],
+  ['primary', 'primary'],
+  ['produksi', 'primary'],
+  ['qc', 'secondary'],
+  ['secondary', 'secondary'],
+  ['packing', 'packing'],
+]);
 const normalizeHeader = (value) =>
   String(value == null ? '' : value)
     .trim()
@@ -427,16 +435,15 @@ export function buildMasterImportPlan(parsedData, existing = {}, initialErrors =
         throw new Error(
           `Bagian "${sectionName}" tidak ditemukan. Isi lebih dahulu di lembar Bagian atau gunakan bagian yang sudah ada.`,
         );
-      const group = safeText(
+      const groupInput = safeText(
         raw.kelompok_form,
         'Pegawai',
         raw._source.row,
         'Kelompok Form',
       ).toLowerCase();
-      if (!FORM_GROUPS.has(group))
-        throw new Error(
-          'Kelompok Form harus salah satu dari: cutting, primary, secondary, packing.',
-        );
+      const group = FORM_GROUP_ALIASES.get(groupInput);
+      if (!group)
+        throw new Error('Kelompok Form harus salah satu dari: cutting, sewing, qc, packing.');
       const subName = safeText(raw.subbagian, 'Pegawai', raw._source.row, 'Subbagian', {
         required: false,
         upper: true,

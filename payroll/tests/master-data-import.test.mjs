@@ -43,7 +43,7 @@ test('planner skips existing and workbook duplicates while resolving sheet depen
     ],
     Pegawai: [
       ['Nama Pegawai', 'Bagian', 'Kelompok Form', 'Subbagian'],
-      ['budi', 'jahit', 'PRIMARY', 'obras'],
+      ['budi', 'jahit', 'SEWING', 'obras'],
     ],
     'Tarif Pekerjaan': [
       ['Brand', 'Bagian', 'Pekerjaan', 'Tarif (Rp)'],

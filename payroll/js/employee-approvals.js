@@ -8,7 +8,7 @@ import {
 
 const groups = [
   ['cutting', 'CUTTING'],
-  ['primary', 'PRODUKSI'],
+  ['primary', 'SEWING'],
   ['secondary', 'QC'],
   ['packing', 'PACKING'],
 ];

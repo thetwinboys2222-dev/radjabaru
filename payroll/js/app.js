@@ -23,7 +23,7 @@ const COL = {
 };
 const PRODUCTION_FORM_GROUPS = [
   { value: 'cutting', label: 'CUTTING' },
-  { value: 'primary', label: 'PRODUKSI' },
+  { value: 'primary', label: 'SEWING' },
   { value: 'secondary', label: 'QC' },
   { value: 'packing', label: 'PACKING' },
 ];
