@@ -11,6 +11,11 @@
     padding: max(18px, env(safe-area-inset-top)) max(18px, env(safe-area-inset-right)) max(18px, env(safe-area-inset-bottom)) max(18px, env(safe-area-inset-left));
   }
 
+  html:has(.form-surface.register-mode),
+  body:has(.form-surface.register-mode) {
+    overscroll-behavior-y: none;
+  }
+
   .auth-shell {
     display: flex;
     width: min(100%, 560px);
