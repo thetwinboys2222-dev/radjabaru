@@ -84,6 +84,8 @@ alter table public.produksi_batch add column if not exists created_by uuid;
 alter table public.produksi_batch alter column created_by set default public.rls_access_account_id();
 alter table public.produksi_batch_item add column if not exists actor_id uuid;
 alter table public.produksi_batch_item alter column actor_id set default public.rls_access_account_id();
+alter table public.produksi_batch_item add column if not exists packing_actor_id uuid;
+alter table public.produksi_batch_item add column if not exists packing_locked_at timestamptz;
 alter table public.produksi_jahit_log add column if not exists actor_id uuid;
 alter table public.produksi_jahit_log alter column actor_id set default public.rls_access_account_id();
 alter table public.produksi_batch_linked_claim add column if not exists actor_id uuid;
@@ -163,7 +165,8 @@ begin
     if v_creator is distinct from public.rls_access_account_id() then raise exception 'NOT_BATCH_CREATOR'; end if;
     new.actor_id:=public.rls_access_account_id(); return new;
   elsif tg_op='UPDATE' and public.rls_employee_stage('PACKING') then
-    if (to_jsonb(new)-array['qty_final','retur_packing','actor_id']) is distinct from (to_jsonb(old)-array['qty_final','retur_packing','actor_id']) then raise exception 'PACKING_FIELDS_ONLY'; end if;
+    if old.packing_locked_at is not null then raise exception 'PACKING_ITEM_LOCKED:%', old.ukuran; end if;
+    if (to_jsonb(new)-array['qty_final','retur_packing','packing_actor_id','packing_locked_at','actor_id']) is distinct from (to_jsonb(old)-array['qty_final','retur_packing','packing_actor_id','packing_locked_at','actor_id']) then raise exception 'PACKING_FIELDS_ONLY'; end if;
     new.actor_id:=old.actor_id; return new;
   end if;
   raise exception 'STAGE_NOT_AUTHORIZED';

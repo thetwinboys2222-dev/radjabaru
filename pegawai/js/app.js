@@ -1034,7 +1034,9 @@ function _renderPackingRows() {
   }
   invSb
     .from('produksi_batch_item')
-    .select('ukuran,qty_cutting,retur_jahit,qty_final')
+    .select(
+      'ukuran,qty_cutting,retur_jahit,qty_final,retur_packing,packing_actor_id,packing_locked_at',
+    )
     .eq('batch_id', id)
     .order('id')
     .then(({ data, error }) => {
@@ -1048,7 +1050,7 @@ function _renderPackingRows() {
         (data || [])
           .map(
             (x) =>
-              `<div class="packing-size-row"><div class="packing-cut-cell"><div class="packing-cut-main"><strong>${x.qty_cutting || 0}</strong><em>pcs</em><span class="packing-size-name">${_escProd(x.ukuran)}</span></div><small>Retur jahit ${x.retur_jahit || 0}</small></div><label>Final baik<input class="f-input prod-final-qty" data-size="${_escProd(x.ukuran)}" data-cut="${x.qty_cutting}" data-jahit-retur="${x.retur_jahit || 0}" type="number" min="0" max="${Math.max(0, Number(x.qty_cutting || 0) - Number(x.retur_jahit || 0))}" placeholder="0"></label><label>Retur<input class="f-input prod-pack-retur" data-size="${_escProd(x.ukuran)}" type="number" min="0" placeholder="0" readonly></label></div>`,
+              `<div class="packing-size-row${x.packing_locked_at ? ' packing-size-locked' : ''}"><div class="packing-cut-cell"><div class="packing-cut-main"><strong>${x.qty_cutting || 0}</strong><em>pcs</em><span class="packing-size-name">${_escProd(x.ukuran)}</span></div><small>Retur jahit ${x.retur_jahit || 0}</small>${x.packing_locked_at ? '<small class="packing-locked-note">Sudah diklaim pegawai lain</small>' : '<small class="packing-locked-note">Pilih ukuran ini untuk dikerjakan</small>'}</div><label>Final baik<input class="f-input prod-final-qty" data-size="${_escProd(x.ukuran)}" data-cut="${x.qty_cutting}" data-jahit-retur="${x.retur_jahit || 0}" type="number" min="0" max="${Math.max(0, Number(x.qty_cutting || 0) - Number(x.retur_jahit || 0))}" placeholder="0" value="${x.qty_final == null ? '' : x.qty_final}"${x.packing_locked_at ? ' disabled' : ''}></label><label>Retur<input class="f-input prod-pack-retur" data-size="${_escProd(x.ukuran)}" type="number" min="0" placeholder="0" readonly value="${x.retur_packing || ''}"${x.packing_locked_at ? ' disabled' : ''}></label></div>`,
           )
           .join('');
       el.querySelectorAll('.prod-final-qty').forEach((input) => {
@@ -1057,16 +1059,20 @@ function _renderPackingRows() {
           const cut = Math.max(0, Number(input.dataset.cut || 0)),
             jahitRetur = Math.max(0, Number(input.dataset.jahitRetur || 0)),
             maxBaik = Math.max(0, cut - jahitRetur);
+          const retur = input.closest('.packing-size-row')?.querySelector('.prod-pack-retur');
+          if (String(input.value || '').trim() === '') {
+            if (retur && !input.disabled) retur.value = '';
+            return;
+          }
           let baik = Math.max(0, Number(input.value || 0));
           if (baik > maxBaik) {
             baik = maxBaik;
             input.value = String(maxBaik);
           }
-          const retur = input.closest('.packing-size-row')?.querySelector('.prod-pack-retur');
           if (retur) retur.value = String(Math.max(0, cut - jahitRetur - baik));
         };
         input.addEventListener('input', syncRetur);
-        syncRetur();
+        if (!input.disabled) syncRetur();
       });
       _updateProductionTotal();
     });
@@ -1241,27 +1247,33 @@ async function _saveProductionData(nama, bagian) {
   const finals = [...document.querySelectorAll('.prod-final-qty')],
     packs = [...document.querySelectorAll('.prod-pack-retur')];
   if (!finals.length) throw new Error('Rincian ukuran belum tersedia.');
+  const selectedFinals = finals.filter((f) => !f.disabled && String(f.value || '').trim() !== '');
+  if (!selectedFinals.length) throw new Error('Pilih minimal satu ukuran yang belum diklaim.');
   let totalFinal = 0,
     totalRetur = 0,
     totalKoreksiStok = 0;
-  for (const f of finals) {
+  let selectedUpstreamTotal = 0;
+  for (const f of selectedFinals) {
     const p = packs.find((x) => x.dataset.size === f.dataset.size),
       baik = Number(f.value || 0),
       rp = Number(p?.value || 0);
     totalFinal += baik;
     totalRetur += rp;
+    selectedUpstreamTotal += Math.max(
+      0,
+      Number(f.dataset.cut || 0) - Number(f.dataset.jahitRetur || 0),
+    );
     totalKoreksiStok += Math.max(0, Number(f.dataset.cut || 0) - baik);
   }
-  const upstreamTotal = _batchForwardQty(batch);
-  if (totalFinal + totalRetur !== upstreamTotal)
-    throw new Error(`Total Packing harus ${upstreamTotal} pcs (baik + retur packing).`);
+  if (totalFinal + totalRetur !== selectedUpstreamTotal)
+    throw new Error(`Total ukuran yang dipilih harus ${selectedUpstreamTotal} pcs (baik + retur).`);
   if (!_isPackingStockSection())
     return `✅ QC selesai dicatat: ${totalFinal} baik + ${totalRetur} retur. Stok tetap dikelola Packing.`;
   const now = new Date();
   const { error } = await invSb.rpc('rp_record_packing_production', {
     p_batch_id: batchId,
     p_total_final: totalFinal,
-    p_items: finals.map((f) => ({
+    p_items: selectedFinals.map((f) => ({
       ukuran: f.dataset.size,
       qty_final: Number(f.value || 0),
       retur_packing: Number(packs.find((x) => x.dataset.size === f.dataset.size)?.value || 0),
