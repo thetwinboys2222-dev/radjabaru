@@ -11,13 +11,17 @@
     overscroll-behavior-y: none;
   }
 
+  html.signup-scroll body {
+    overflow-y: visible;
+  }
+
   body {
     display: grid;
     min-height: 100vh;
     min-height: 100svh;
     place-items: center;
     overflow-x: hidden;
-    overflow-y: visible;
+    overflow-y: hidden;
     padding: max(18px, env(safe-area-inset-top)) max(18px, env(safe-area-inset-right)) max(18px, env(safe-area-inset-bottom)) max(18px, env(safe-area-inset-left));
   }
 
