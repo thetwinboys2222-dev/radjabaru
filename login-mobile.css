@@ -106,6 +106,7 @@
       radial-gradient(ellipse at 5% 0%, rgba(51, 103, 177, .22), transparent 40%),
       linear-gradient(145deg, #0c2345, #06142b 75%);
     box-shadow: none;
+    transform: translateY(-clamp(12px, 3vh, 26px));
   }
 
   .auth-shell > .intro,
