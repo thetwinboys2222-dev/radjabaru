@@ -13,8 +13,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./login.css?v=48">
-  <link rel="stylesheet" href="./login-mobile.css?v=35">
+  <link rel="stylesheet" href="./login.css?v=49">
+  <link rel="stylesheet" href="./login-mobile.css?v=37">
 </head>
 <body>
   <span class="page-dots top" aria-hidden="true"></span><span class="page-dots bottom" aria-hidden="true"></span>
@@ -62,10 +62,10 @@
       <p class="login-trust">Jaga kerahasiaan PIN dan jangan bagikan kepada orang lain.</p>
     </div>
   </main>
-  <button id="signup-open-button" class="signup-open-button primary" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="register-dialog"><span>Belum punya akun?</span><strong>Daftar karyawan</strong></button>
-  <dialog id="register-dialog" class="signup-dialog" aria-labelledby="signup-heading">
+  <dialog id="register-dialog" class="signup-dialog is-collapsed" aria-labelledby="signup-heading" open>
     <div class="signup-dialog-header">
       <span class="signup-sheet-grabber" aria-hidden="true"></span>
+      <div class="signup-collapsed-copy" aria-hidden="true"><span>Belum punya akun?</span><strong>Daftar karyawan</strong></div>
       <div class="register-heading">
         <p class="register-kicker">PENDAFTARAN PEGAWAI</p>
         <h2 id="signup-heading">Mulai bergabung</h2>
@@ -90,7 +90,7 @@
     const notice = document.querySelector('#notice'), loginForm = document.querySelector('#login-form'), registerForm = document.querySelector('#register-form'), keypad = document.querySelector('.keypad');
     const pinInput = document.querySelector('#login-password'), pinSlots = [...document.querySelectorAll('.pin-slot')], pinHelper = document.querySelector('#pin-helper'), pinDisplay = document.querySelector('#pin-display'), pinChecking = document.querySelector('.pin-checking'), pinError = document.querySelector('.pin-error'), pinErrorCopy = document.querySelector('.pin-error-copy'), pinLockout = document.querySelector('.pin-lockout'), lockoutCount = document.querySelector('.lockout-count');
     const bagianSelect = document.querySelector('#bagian'), bagianStatus = document.querySelector('#bagian-status'), registerPassword = document.querySelector('#register-password'), registerButton = registerForm.querySelector('button[type="submit"]');
-    const registerDialog = document.querySelector('#register-dialog'), signupOpenButton = document.querySelector('#signup-open-button'), signupCloseButton = document.querySelector('#signup-close-button');
+    const registerDialog = document.querySelector('#register-dialog'), signupCloseButton = document.querySelector('#signup-close-button');
     let loginInFlight = false, loginLockoutTimer = null;
     const LOGIN_MAX_ATTEMPTS = 3, LOGIN_LOCKOUT_MS = 100000, LOGIN_ATTEMPTS_KEY = 'radja_login_failed_attempts', LOGIN_LOCKOUT_KEY = 'radja_login_lockout_until';
     let failedLoginAttempts = Number(sessionStorage.getItem(LOGIN_ATTEMPTS_KEY)) || 0, loginLockoutUntil = Number(sessionStorage.getItem(LOGIN_LOCKOUT_KEY)) || 0;
@@ -122,32 +122,31 @@
     let bagianOptionsLoaded = false;
     let signupCloseTimer = null;
     const openSignupDialog = () => {
-      if (registerDialog.open || registerDialog.classList.contains('is-closing')) return;
-      signupOpenButton.classList.add('is-open');
+      if (!registerDialog.open || registerDialog.classList.contains('is-closing')) return;
+      registerDialog.classList.remove('is-collapsed');
+      registerDialog.classList.add('is-expanded');
+      registerDialog.close();
       registerDialog.showModal();
-      signupOpenButton.setAttribute('aria-expanded','true');
       if (!bagianOptionsLoaded) {
         bagianOptionsLoaded = true;
         window.requestAnimationFrame(loadBagianOptions);
       }
     };
     const closeSignupDialog = () => {
-      if (!registerDialog.open || registerDialog.classList.contains('is-closing')) return;
+      if (!registerDialog.open || registerDialog.classList.contains('is-collapsed') || registerDialog.classList.contains('is-closing')) return;
       registerDialog.classList.add('is-closing');
-      signupOpenButton.setAttribute('aria-expanded','false');
       window.clearTimeout(signupCloseTimer);
       signupCloseTimer = window.setTimeout(() => {
         registerDialog.classList.remove('is-closing');
         registerDialog.close();
-        signupOpenButton.classList.remove('is-open');
-        signupOpenButton.focus({ preventScroll: true });
+        registerDialog.classList.remove('is-expanded');
+        registerDialog.classList.add('is-collapsed');
+        registerDialog.show();
       }, 250);
     };
-    signupOpenButton.addEventListener('click',openSignupDialog);
     signupCloseButton.addEventListener('click',closeSignupDialog);
     registerDialog.addEventListener('cancel',event=>{event.preventDefault();closeSignupDialog();});
-    registerDialog.addEventListener('click',event=>{if(event.target===registerDialog)closeSignupDialog();});
-    registerDialog.addEventListener('close',()=>{signupOpenButton.classList.remove('is-open');signupOpenButton.setAttribute('aria-expanded','false');});
+    registerDialog.addEventListener('click',event=>{if(registerDialog.classList.contains('is-collapsed'))openSignupDialog();else if(event.target===registerDialog)closeSignupDialog();});
     loginForm.addEventListener('submit',async event=>{ event.preventDefault(); if(loginInFlight||isLoginLocked())return; if(!/^\d{6}$/.test(pinInput.value)){showLoginError('PIN harus terdiri dari tepat 6 digit angka.');highlightInvalid(pinInput,pinDisplay);pinInput.focus();return;} setLoginBusy(true); showChecking(); try { const profile=await loginRadja(pinInput.value); sessionStorage.removeItem(LOGIN_ATTEMPTS_KEY); sessionStorage.removeItem(LOGIN_LOCKOUT_KEY); sessionStorage.setItem('radja_login_complete','1'); const next=new URLSearchParams(location.search).get('next'); const allowNext=next&&next.startsWith(RADJA_BASE_PATH)&&!next.startsWith('//')?next:null; location.replace(allowNext?new URL(allowNext,location.origin).href:radjaHomeForRole(profile.role)); } catch(error) { failedLoginAttempts+=1; sessionStorage.setItem(LOGIN_ATTEMPTS_KEY,String(failedLoginAttempts)); if(failedLoginAttempts>=LOGIN_MAX_ATTEMPTS){startLoginLockout();}else{showLoginError(error.message||'Tidak dapat masuk. Coba lagi.');highlightInvalid(pinInput,pinDisplay);} } finally { setLoginBusy(false); } });
     registerForm.addEventListener('submit',async event=>{event.preventDefault();if(!/^\d{6}$/.test(registerPassword.value)){showMessage('PIN signup harus terdiri dari tepat 6 digit angka.','error');highlightInvalid(registerPassword);registerPassword.focus();return;}setBusy(registerForm,true,'Mengirim…');try{await registerEmployee(Object.fromEntries(new FormData(registerForm)));registerForm.reset();showMessage('Pendaftaran berhasil dikirim dan menunggu persetujuan Owner di Payroll Settings.','success');}catch(error){const detail=error.message||'Pendaftaran gagal. Coba lagi.';const duplicate=/PIN_ALREADY_EXISTS|PIN already exists|PIN.*sudah digunakan/i.test(detail);showMessage(duplicate?'PIN ini sudah digunakan akun lain. Silakan pilih PIN lain.':detail,'error');if(duplicate)highlightInvalid(registerPassword);}finally{setBusy(registerForm,false);}});
   </script>
