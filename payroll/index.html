@@ -3468,6 +3468,62 @@
     #settingPage .setting-header-toggle #appStatusToggleLabel{display:none}
     #settingPage .setting-header-toggle #appStatusToggleTrack{box-shadow:0 2px 8px rgba(0,0,0,.2)}
   </style>
+
+  <style id="payroll-input-redesign">
+    /* Input Data: navy surface, contrast jelas, dan alur input yang mudah dipindai. */
+    #inputPage{background:#0b2138!important;color:#f7fbff!important}
+    #inputPage .page-header{padding:calc(14px + var(--safe-top)) 16px 15px;gap:12px;background:linear-gradient(145deg,#102e48,#173f5a)!important;border-bottom:1px solid rgba(151,190,219,.3);box-shadow:0 12px 28px rgba(0,0,0,.24)}
+    #inputPage .page-title-wrap{min-width:0;display:flex;flex-direction:column;gap:3px}
+    #inputPage .page-title{font-size:18px;letter-spacing:-.02em;color:#f8fbff!important}
+    #inputPage .page-subtitle{font-size:10px;color:rgba(228,239,248,.76);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    #inputPage .page-back{background:rgba(104,230,163,.14)!important;color:#f8fbff!important;border:1px solid rgba(151,190,219,.34)}
+    #inputPage .page-body{padding:14px 14px calc(106px + var(--safe-bottom))!important;background:transparent!important;overflow-y:auto!important}
+    #inputPage .page-body>div:first-child{background:linear-gradient(120deg,#173f5a,#205672)!important;border:1px solid rgba(134,211,242,.36)!important;border-radius:16px!important;padding:13px 15px!important;margin-bottom:12px!important;box-shadow:0 10px 24px rgba(0,0,0,.2)!important;text-align:left!important}
+    #inputPage .page-body>div:first-child span{display:flex;align-items:center;gap:9px;font-size:12px!important;letter-spacing:.08em!important;color:#f8fbff!important}
+    #inputPage .page-body>div:first-child span:before{content:'\f303';font-family:'Font Awesome 6 Free';font-weight:900;display:grid;place-items:center;width:28px;height:28px;border-radius:9px;background:rgba(104,230,163,.18);color:#8cf0bd;font-size:12px}
+    #inputPage .tab-switch{display:grid!important;grid-template-columns:1fr 1fr;gap:5px;padding:5px!important;border:1px solid rgba(151,190,219,.3);border-radius:14px!important;background:rgba(16,39,63,.9)!important;box-shadow:none!important}
+    #inputPage .tab-switch .tab-btn{min-height:42px;padding:10px 8px!important;border:1px solid transparent!important;border-radius:10px!important;background:transparent!important;color:#aac0d1!important;font-size:11px!important;font-weight:800!important;box-shadow:none!important}
+    #inputPage .tab-switch .tab-btn.active{background:linear-gradient(135deg,#20a568,#68e6a3)!important;color:#08251b!important;box-shadow:0 5px 14px rgba(104,230,163,.2)!important}
+    #inputPage .tab-switch .tab-btn i{margin-right:5px}
+    #inputPage #inpPanelInput>div:first-child{padding:16px!important;margin-bottom:12px!important;border-radius:18px!important;background:linear-gradient(155deg,rgba(25,57,83,.98),rgba(16,39,63,.98))!important;border:1px solid rgba(151,190,219,.4)!important;box-shadow:0 14px 32px rgba(0,0,0,.22)!important}
+    #inputPage #inpPanelInput>div:first-child>div{margin-top:15px!important}
+    #inputPage #inpPanelInput>div:first-child>div:first-child{margin-top:0!important}
+    #inputPage #inpPanelInput div[style*="letter-spacing:.1em"][style*="text-transform:uppercase"]{margin-bottom:7px!important;color:#dceaf4!important;font-size:9px!important;letter-spacing:.1em!important}
+    #inputPage #inpPanelInput select,#inputPage #inpPanelInput input[type="text"]{box-sizing:border-box!important;min-height:48px!important;padding:12px 13px!important;border:1px solid rgba(151,190,219,.58)!important;border-radius:11px!important;background:#204766!important;color:#f8fbff!important;-webkit-text-fill-color:#f8fbff!important;font-size:13px!important;font-weight:700!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.04)!important}
+    #inputPage #inpPanelInput select:focus,#inputPage #inpPanelInput input[type="text"]:focus,#inputPage #inpPanelInput .popup-input-trigger:focus-within{border-color:#68e6a3!important;box-shadow:0 0 0 3px rgba(104,230,163,.16)!important;outline:none!important}
+    #inputPage #inpPanelInput select:disabled{background:#183750!important;color:#adc2d2!important;-webkit-text-fill-color:#adc2d2!important;border-color:rgba(117,156,184,.45)!important;opacity:1!important}
+    #inputPage #inpPanelInput select option{background:#193953!important;color:#f8fbff!important}
+    #inputPage #inpPanelInput input::placeholder{color:#b2c6d6!important;-webkit-text-fill-color:#b2c6d6!important}
+    #inputPage #inp_batch_hint{padding:7px 9px!important;border-left:2px solid #69c7ee;color:#b9d0df!important;background:rgba(82,195,235,.08);border-radius:0 7px 7px 0;font-size:10px!important}
+    #inputPage #inp_qty_trigger{border-radius:11px;transition:opacity .2s,filter .2s}
+    #inputPage #inp_qty_trigger[style*="opacity: 0.4"]{filter:saturate(.45)}
+    #inputPage #inp_qty_display{text-align:center!important;font-size:16px!important;letter-spacing:.04em}
+    #inputPage #btnTambahInput,#inputPage #btnSimpanInput{min-height:50px!important;padding:13px 16px!important;border-radius:12px!important;font-size:13px!important;letter-spacing:.05em!important}
+    #inputPage #btnTambahInput{background:rgba(38,82,116,.78)!important;color:#d8e8f2!important;border:1px dashed rgba(134,211,242,.58)!important;box-shadow:none!important}
+    #inputPage #btnTambahInput:not(:disabled){background:linear-gradient(115deg,#17628b,#278bb4)!important;color:#fff!important;border:1px solid rgba(134,211,242,.55)!important;box-shadow:0 8px 20px rgba(13,93,135,.25)!important}
+    #inputPage #btnTambahInput:disabled,#inputPage #btnSimpanInput:disabled{opacity:1!important;cursor:not-allowed!important;background:#183750!important;color:#86a1b5!important;border:1px solid rgba(117,156,184,.34)!important}
+    #inputPage #btnSimpanInput:not(:disabled){background:linear-gradient(135deg,#20a568,#68e6a3)!important;color:#08251b!important;border:1px solid rgba(134,242,189,.55)!important;box-shadow:0 8px 22px rgba(104,230,163,.22)!important}
+    #inputPage #stagingSection{border-radius:16px!important;background:rgba(25,57,83,.96)!important;border:1px solid rgba(151,190,219,.38)!important;box-shadow:0 12px 28px rgba(0,0,0,.2)!important}
+    #inputPage #stagingSection>div:first-child{padding:13px 14px 11px!important;border-bottom:1px solid rgba(151,190,219,.28)!important}
+    #inputPage #stagingSection>div:first-child>div:first-child{color:#8cf0bd!important;font-size:10px!important}
+    #inputPage #stagingCount{background:#20a568!important;color:#08251b!important}
+    #inputPage #stagingTotal{color:#8cf0bd!important;font-size:12px!important}
+    #inputPage #stagingSection table{color:#edf6fd!important;background:#10263c!important}
+    #inputPage #stagingSection thead tr,#inputPage #stagingSection thead th{background:#204766!important;color:#d8e8f2!important;border-color:rgba(151,190,219,.3)!important}
+    #inputPage #stagingSection tbody tr{background:rgba(16,39,63,.72)!important;border-bottom:1px solid rgba(151,190,219,.2)!important}
+    #inputPage #stagingSection tbody td{color:#f8fbff!important;border-color:rgba(151,190,219,.2)!important}
+    #inputPage #inpPanelRiwayat #qsCard{background:linear-gradient(145deg,#173f5a,#205672)!important;border:1px solid rgba(134,211,242,.38);box-shadow:0 12px 28px rgba(0,0,0,.22)!important;border-radius:18px!important;padding:15px!important}
+    #inputPage #inpPanelRiwayat #qsCard>div:first-child{margin-bottom:12px!important}
+    #inputPage #inpPanelRiwayat #qsCard>div:nth-child(2)>div{background:rgba(104,230,163,.12)!important;border:1px solid rgba(151,190,219,.2)}
+    #inputPage #inpPanelRiwayat #qsRecentBox{background:rgba(16,39,63,.54)!important;border:1px solid rgba(151,190,219,.2)}
+    #inputPage #inpPanelRiwayat #qs_recent>div{color:#b9d0df!important}
+    #inputPage .back-bar{padding:12px 14px calc(12px + var(--safe-bottom));background:rgba(16,39,63,.98)!important;border-top-color:rgba(151,190,219,.3)!important}
+    #inputPage .back-bar-btn{min-height:48px;border-radius:12px!important;font-size:12px!important}
+    @media(max-width:420px){
+      #inputPage #inpPanelInput>div:first-child>div:first-child,#inputPage #inpPanelInput>div:first-child>div:nth-child(4){grid-template-columns:1fr!important;gap:13px!important}
+      #inputPage #inpPanelInput select,#inputPage #inpPanelInput input[type="text"]{font-size:14px!important}
+    }
+  </style>
 </head>
 <body>
   <!-- LOADING: paling awal agar halaman tidak sempat terlihat sebelum proses boot selesai -->
@@ -3679,7 +3735,10 @@
   <div class="page" id="inputPage">
     <div class="page-header">
       <div class="page-back" data-inline-click="tutupInputData()"><i class="fa-solid fa-chevron-left"></i></div>
-      <div class="page-title">INPUT DATA</div>
+      <div class="page-title-wrap">
+        <div class="page-title">Input Data</div>
+        <div class="page-subtitle">Catat pekerjaan dan hasil produksi pegawai</div>
+      </div>
     </div>
     <div class="page-body" style="padding:12px 14px;">
       <div style="background:linear-gradient(135deg, var(--primary3), var(--primary));border-radius:14px;padding:13px 16px;text-align:center;box-shadow:0 4px 16px rgba(0,180,216,.30);margin-bottom:10px;">
