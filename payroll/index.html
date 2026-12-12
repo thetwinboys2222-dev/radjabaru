@@ -3454,6 +3454,21 @@
     #settingPage .back-bar-btn{border-radius:12px;font-size:12px;min-height:48px}
     @media (max-width:360px){#settingPage .list-btn{padding:7px 7px;font-size:8px!important}#settingPage .setting-row{padding-left:8px!important;padding-right:8px!important}}
   </style>
+
+  <style id="payroll-setting-account-accordion">
+    #settingPage .setting-account-card{display:block;padding:0 15px;margin:0 0 12px;border-radius:17px;background:rgba(25,57,83,.76);border:1px solid rgba(151,190,219,.26);box-shadow:0 12px 30px rgba(0,0,0,.16)}
+    #settingPage .setting-account-card>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 0;cursor:pointer;user-select:none}
+    #settingPage .setting-account-card>summary::-webkit-details-marker{display:none}
+    #settingPage .setting-accordion-heading{display:flex;align-items:center;gap:7px;color:#f8fbff;font-size:11px;font-weight:900;letter-spacing:.08em}
+    #settingPage .setting-accordion-heading i{color:#8cf0bd}
+    #settingPage .setting-accordion-meta{display:flex;align-items:center;gap:8px;color:#aec3d4;font-size:9px;font-weight:600;text-align:right}
+    #settingPage .setting-accordion-chevron{color:#8cf0bd;transition:transform .2s ease}
+    #settingPage .setting-account-card[open] .setting-accordion-chevron{transform:rotate(180deg)}
+    #settingPage .setting-account-body{padding:0 0 15px}
+    #settingPage .setting-account-body>div:first-child{margin:0 0 13px!important;padding:11px!important}
+    #settingPage .setting-account-card:not([open]) .setting-account-body{display:none}
+    @media(max-width:420px){#settingPage .setting-accordion-meta{max-width:130px;line-height:1.35}#settingPage .setting-accordion-heading{font-size:10px}}
+  </style>
 </head>
 <body>
   <!-- LOADING: paling awal agar halaman tidak sempat terlihat sebelum proses boot selesai -->
@@ -3874,27 +3889,6 @@
         </div>
       </div>
       <div style="height:1px;background:var(--muted);margin:16px 0;"></div>
-      <div class="setting-form-box setting-account-card">
-        <div style="background:linear-gradient(135deg, #104150, #1b6764);border-radius:10px;padding:10px 14px;margin-bottom:14px;">
-          <span style="color:#fff;font-weight:800;font-size:12px;letter-spacing:.08em;"><i class="fa-solid fa-user-check" style="margin-right:6px;"></i>AKUN PEGAWAI (APP INPUT)</span>
-        </div>
-        <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; background:var(--card2); border:1.5px solid var(--border); border-radius:12px; padding:12px 14px; margin-bottom:14px;">
-          <div>
-            <div style="font-size:12.5px; font-weight:800; color:var(--text);"><i class="fa-solid fa-lock" style="margin-right:6px;"></i>Status Input Pegawai</div>
-            <div style="font-size:10.5px; color:var(--muted); font-weight:600; margin-top:3px; max-width:210px;">DITUTUP akan mematikan tombol Simpan di app Input Pegawai untuk semua orang.</div>
-          </div>
-          <div id="pegawaiInputToggleWrap" data-inline-click="togglePegawaiInputStatus()" style="flex-shrink:0; display:flex; flex-direction:column; align-items:center; gap:5px; cursor:pointer; user-select:none;">
-            <div id="pegawaiInputToggleTrack" style="width:40px; height:22px; border-radius:11px; background:var(--primary); transition:background .25s; position:relative;">
-              <div id="pegawaiInputToggleThumb" style="position:absolute; top:2px; left:18px; width:18px; height:18px; border-radius:50%; background:#fff; transition:left .25s; box-shadow:0 1px 4px rgba(0,0,0,.2);"></div>
-            </div>
-            <span id="pegawaiInputToggleLabel" style="font-size:9px; font-weight:800; letter-spacing:.03em; color:var(--primary);">TERBUKA</span>
-          </div>
-        </div>
-        <div style="font-size:11px;color:var(--muted);font-weight:600;line-height:1.5;">
-          Nama dan bagian pada Input Pegawai mengikuti akun yang masuk. Setiap pegawai hanya dapat menginput atas identitas akunnya sendiri.
-        </div>
-      </div>
-      <div style="height:1px;background:var(--muted);margin:16px 0;"></div>
       <div class="setting-form-box setting-employee-card">
         <div style="background:linear-gradient(135deg, var(--primary3), var(--primary));border-radius:10px;padding:10px 14px;margin-bottom:14px;">
           <span style="color:#fff;font-weight:800;font-size:12px;letter-spacing:.08em;">TAMBAHAN PEGAWAI</span>
@@ -3949,6 +3943,31 @@
         <button class="save-big-btn" id="btnSimpanPegawaiBaru" disabled data-inline-click="simpanPegawai()" style="display:none;padding:13px;">SAVE</button>
         <button data-inline-click="clearFormPegawai()" style="width:100%;margin-top:8px;padding:11px;border-radius:14px;border:1.5px solid var(--muted);background:transparent;color:var(--muted);font-family:inherit;font-size:13px;font-weight:700;letter-spacing:.06em;cursor:pointer;">CLEAR</button>
       </div>
+
+      <div style="height:1px;background:var(--muted);margin:16px 0;"></div>
+      <details id="pegawaiInputAccordion" class="setting-account-card setting-accordion-card">
+        <summary class="setting-accordion-summary">
+          <span class="setting-accordion-heading"><i class="fa-solid fa-user-check" aria-hidden="true"></i>AKUN PEGAWAI (APP INPUT)</span>
+          <span class="setting-accordion-meta">Kontrol akses aplikasi Input Pegawai <i class="fa-solid fa-chevron-down setting-accordion-chevron" aria-hidden="true"></i></span>
+        </summary>
+        <div class="setting-account-body">
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; background:var(--card2); border:1.5px solid var(--border); border-radius:12px; padding:12px 14px; margin-bottom:14px;">
+          <div>
+            <div style="font-size:12.5px; font-weight:800; color:var(--text);"><i class="fa-solid fa-lock" style="margin-right:6px;"></i>Status Input Pegawai</div>
+            <div style="font-size:10.5px; color:var(--muted); font-weight:600; margin-top:3px; max-width:210px;">DITUTUP akan mematikan tombol Simpan di app Input Pegawai untuk semua orang.</div>
+          </div>
+          <div id="pegawaiInputToggleWrap" data-inline-click="togglePegawaiInputStatus()" style="flex-shrink:0; display:flex; flex-direction:column; align-items:center; gap:5px; cursor:pointer; user-select:none;">
+            <div id="pegawaiInputToggleTrack" style="width:40px; height:22px; border-radius:11px; background:var(--primary); transition:background .25s; position:relative;">
+              <div id="pegawaiInputToggleThumb" style="position:absolute; top:2px; left:18px; width:18px; height:18px; border-radius:50%; background:#fff; transition:left .25s; box-shadow:0 1px 4px rgba(0,0,0,.2);"></div>
+            </div>
+            <span id="pegawaiInputToggleLabel" style="font-size:9px; font-weight:800; letter-spacing:.03em; color:var(--primary);">TERBUKA</span>
+          </div>
+        </div>
+        <div style="font-size:11px;color:var(--muted);font-weight:600;line-height:1.5;">
+          Nama dan bagian pada Input Pegawai mengikuti akun yang masuk. Setiap pegawai hanya dapat menginput atas identitas akunnya sendiri.
+        </div>
+        </div>
+      </details>
 
       <div style="height:1px;background:var(--muted);margin:16px 0;"></div>
 
