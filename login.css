@@ -750,8 +750,20 @@ button.signup-open-button {
 .signup-dialog[open] { animation: signup-sheet-enter .24s cubic-bezier(.22,.8,.25,1) both; }
 .signup-dialog[open].is-closing { animation: signup-sheet-exit .24s cubic-bezier(.55,.05,.68,.19) both; }
 .signup-dialog[open].is-closing::backdrop { animation: signup-backdrop-exit .24s ease both; }
-.signup-dialog-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+.signup-dialog-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin: -25px -25px 16px;
+  padding: 25px 25px 20px;
+  border-radius: 25px 25px 0 0;
+  background: linear-gradient(135deg, #28577f, #4d83dd);
+}
 .signup-dialog-header .register-heading { flex: 1; }
+.signup-dialog-header .register-heading .register-kicker,
+.signup-dialog-header .register-heading h2,
+.signup-dialog-header .register-heading p:last-child { color: #f5fffd; }
 .signup-close-button {
   display: grid;
   width: 40px;

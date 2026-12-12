@@ -65,9 +65,10 @@
     position: sticky;
     top: -10px;
     z-index: 2;
-    margin: 0 0 8px;
-    padding: 10px 0 13px;
-    background: var(--surface);
+    margin: 0 -20px 16px;
+    padding: 10px 20px 20px;
+    border-radius: 0 0 20px 20px;
+    background: linear-gradient(135deg, #28577f, #4d83dd);
   }
 
   .signup-dialog-header .register-heading { margin: 0; }
