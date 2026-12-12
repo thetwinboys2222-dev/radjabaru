@@ -699,7 +699,38 @@ button:disabled { opacity: .64; cursor: wait; }
 }
 .mode-switch button:hover { color: #c95800; text-decoration: underline; }
 
-.signup-collapsed-copy { display: none; }
+button.signup-open-button {
+  grid-row: 2;
+  grid-column: 1;
+  position: relative;
+  z-index: 2;
+  justify-self: center;
+  width: min(100%, 390px);
+  min-height: 62px;
+  margin: 0;
+  padding: 8px 18px;
+  border-radius: 14px 14px 14px 38px;
+  background: linear-gradient(135deg, var(--signup-blue-start), var(--signup-blue-end));
+  color: #f5fffd;
+  text-align: center;
+  box-shadow: 0 10px 24px rgba(20, 73, 94, .28), inset 0 1px 0 rgba(255,255,255,.2);
+  transition: filter .18s, transform .24s cubic-bezier(.22,.8,.25,1), border-radius .24s, box-shadow .24s;
+}
+.signup-open-button:hover:not(:disabled) {
+  filter: brightness(1.08);
+  box-shadow: 0 13px 28px rgba(20, 73, 94, .34), inset 0 1px 0 rgba(255,255,255,.24);
+}
+.signup-open-button.is-open {
+  border-radius: 14px 14px 0 0;
+  box-shadow: 0 5px 15px rgba(20, 73, 94, .18), inset 0 1px 0 rgba(255,255,255,.2);
+  transform: translateY(2px);
+  visibility: hidden;
+  pointer-events: none;
+}
+.signup-open-button span,
+.signup-open-button strong { display: block; }
+.signup-open-button span { color: rgba(245,255,253,.76); font-size: .68rem; font-weight: 700; }
+.signup-open-button strong { color: #f5fffd; font: 800 .96rem 'DM Sans', sans-serif; }
 
 .signup-dialog {
   position: fixed;
@@ -724,14 +755,6 @@ button:disabled { opacity: .64; cursor: wait; }
 .signup-dialog[open] { animation: signup-sheet-enter .24s cubic-bezier(.22,.8,.25,1) both; }
 .signup-dialog[open].is-closing { animation: signup-sheet-exit .24s cubic-bezier(.55,.05,.68,.19) both; }
 .signup-dialog[open].is-closing::backdrop { animation: signup-backdrop-exit .24s ease both; }
-.signup-dialog[open].is-collapsed {
-  height: 62px;
-  max-height: 62px;
-  padding: 0 25px;
-  overflow: hidden;
-  border: 0;
-  animation: none !important;
-}
 .signup-dialog-header {
   display: flex;
   align-items: flex-start;
@@ -746,25 +769,6 @@ button:disabled { opacity: .64; cursor: wait; }
 .signup-dialog-header .register-heading .register-kicker,
 .signup-dialog-header .register-heading h2,
 .signup-dialog-header .register-heading p:last-child { color: #f5fffd; }
-.signup-dialog.is-collapsed .signup-dialog-header {
-  align-items: center;
-  height: 62px;
-  margin: 0 -25px;
-  padding: 8px 25px;
-  border-radius: 25px 25px 0 0;
-}
-.signup-dialog.is-collapsed .signup-sheet-grabber,
-.signup-dialog.is-collapsed .register-heading,
-.signup-dialog.is-collapsed .signup-close-button { display: none; }
-.signup-dialog.is-collapsed .signup-collapsed-copy {
-  display: block;
-  width: 100%;
-  text-align: center;
-}
-.signup-collapsed-copy span,
-.signup-collapsed-copy strong { display: block; }
-.signup-collapsed-copy span { color: rgba(245,255,253,.76); font-size: .68rem; font-weight: 700; }
-.signup-collapsed-copy strong { color: #f5fffd; font: 800 .96rem 'DM Sans', sans-serif; }
 .signup-close-button {
   display: grid;
   width: 40px;
