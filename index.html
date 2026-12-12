@@ -97,6 +97,18 @@
       padding: 0 30px 24px;
       isolation: isolate;
     }
+    .shell::before {
+      position: absolute;
+      z-index: 0;
+      bottom: 8px;
+      left: 10px;
+      width: 120px;
+      height: 120px;
+      background: url('./payroll/radja-mark.png') center / contain no-repeat;
+      content: '';
+      opacity: .08;
+      pointer-events: none;
+    }
 
     .workspace-hero {
       position: relative;
