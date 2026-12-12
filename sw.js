@@ -4,7 +4,7 @@ const SHELL = [
   './index.html',
   './login.html',
   './login.css?v=51',
-  './login-mobile.css?v=36',
+  './login-mobile.css?v=37',
   './shared/radja-access.js',
   './manifest.json',
   './app/workspace-industrial.webp',
