@@ -98,18 +98,71 @@ function mount() {
     list.replaceChildren();
     try {
       const employees = (await listEmployees()).filter((item) => item.role === 'employee');
-      employees.sort(
-        (a, b) => (a.status === 'pending' ? -1 : 1) - (b.status === 'pending' ? -1 : 1),
-      );
       if (!employees.length) {
         status.textContent = 'Belum ada pendaftaran pegawai.';
         return;
       }
-      status.textContent = `${employees.filter((item) => item.status === 'pending').length} menunggu persetujuan · ${employees.length} akun pegawai`;
+      const statusGroups = [
+        {
+          key: 'pending',
+          title: 'BELUM DISETUJUI · PERLU TINDAKAN',
+          description: 'Akun belum bisa digunakan sampai disetujui.',
+          color: '#ffe2a3',
+          border: '#9b742e',
+          background: 'rgba(77,55,20,.25)',
+        },
+        {
+          key: 'active',
+          title: 'SUDAH DISETUJUI',
+          description: 'Akun pegawai sudah aktif.',
+          color: '#baf5d5',
+          border: '#347859',
+          background: 'rgba(23,77,57,.2)',
+        },
+        {
+          key: 'rejected',
+          title: 'DITOLAK',
+          description: 'Pendaftaran pegawai ditolak.',
+          color: '#ffd0d0',
+          border: '#8a4148',
+          background: 'rgba(99,45,50,.2)',
+        },
+      ];
+      const counts = Object.fromEntries(
+        statusGroups.map((group) => [
+          group.key,
+          employees.filter((employee) => employee.status === group.key).length,
+        ]),
+      );
+      status.textContent = `Belum disetujui: ${counts.pending} · Sudah disetujui: ${counts.active} · Ditolak: ${counts.rejected} · Total: ${employees.length}`;
+      const groupLists = new Map();
+      for (const group of statusGroups) {
+        const section = el('section');
+        section.style.cssText = `padding:12px;border:1px solid ${group.border};border-radius:12px;background:${group.background}`;
+        const groupHeading = el('div');
+        groupHeading.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:5px';
+        const groupTitle = el('strong', group.title);
+        groupTitle.style.cssText = `font-size:11px;letter-spacing:.04em;color:${group.color}`;
+        const groupCount = el('span', String(counts[group.key]));
+        groupCount.style.cssText = `min-width:24px;padding:4px 8px;border-radius:999px;background:${group.border};color:#fff;text-align:center;font-size:11px;font-weight:900`;
+        groupHeading.append(groupTitle, groupCount);
+        const groupDescription = el('p', group.description);
+        groupDescription.style.cssText = 'margin:0 0 10px;color:#c0d2e2;font-size:10px;line-height:1.5';
+        const cards = el('div');
+        cards.style.cssText = 'display:grid;gap:8px';
+        if (!counts[group.key]) {
+          const empty = el('div', 'Tidak ada akun pada status ini.');
+          empty.style.cssText = 'padding:8px 0;color:#9db2c5;font-size:10px';
+          cards.append(empty);
+        }
+        section.append(groupHeading, groupDescription, cards);
+        list.append(section);
+        groupLists.set(group.key, cards);
+      }
       for (const employee of employees) {
         const card = el('article');
         card.style.cssText =
-          'padding:12px;border:1px solid #365a76;border-radius:12px;background:rgba(5,20,38,.55)';
+          `padding:12px;border:1px solid ${employee.status === 'pending' ? '#8b6a30' : employee.status === 'active' ? '#2d694d' : '#743940'};border-radius:12px;background:${employee.status === 'pending' ? 'rgba(30,25,15,.48)' : employee.status === 'active' ? 'rgba(5,30,24,.42)' : 'rgba(35,15,19,.42)'}`;
         const top = el('div');
         top.style.cssText =
           'display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px';
@@ -118,9 +171,9 @@ function mount() {
         const badge = el(
           'span',
           employee.status === 'pending'
-            ? 'MENUNGGU'
+            ? 'BELUM DISETUJUI'
             : employee.status === 'active'
-              ? 'AKTIF'
+              ? 'SUDAH DISETUJUI'
               : 'DITOLAK',
         );
         badge.style.cssText = `font-size:9px;font-weight:900;letter-spacing:.07em;padding:5px 8px;border-radius:999px;color:${employee.status === 'pending' ? '#ffe2a3' : employee.status === 'active' ? '#baf5d5' : '#ffd0d0'};background:${employee.status === 'pending' ? '#664a1a' : employee.status === 'active' ? '#174d39' : '#632d32'}`;
@@ -255,7 +308,7 @@ function mount() {
 
         actions.append(save, approve, resetToggle, message);
         card.append(top, fields, actions, resetForm);
-        list.append(card);
+        (groupLists.get(employee.status) || groupLists.get('rejected')).append(card);
       }
     } catch (error) {
       status.textContent = error.message || 'Tidak dapat memuat daftar pegawai.';
