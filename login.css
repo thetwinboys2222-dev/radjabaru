@@ -695,6 +695,61 @@ button:disabled { opacity: .64; cursor: wait; }
 }
 .mode-switch button:hover { color: #c95800; text-decoration: underline; }
 
+.signup-open-button {
+  grid-column: 2;
+  grid-row: 2;
+  justify-self: end;
+  width: min(100%, 390px);
+  min-height: 62px;
+  margin: -8px 0 0;
+  padding: 8px 18px;
+  border-radius: 14px 14px 14px 38px;
+  text-align: center;
+}
+.signup-open-button span,
+.signup-open-button strong { display: block; }
+.signup-open-button span { color: rgba(17,17,17,.68); font-size: .68rem; font-weight: 700; }
+.signup-open-button strong { font: 800 .96rem 'DM Sans', sans-serif; }
+
+.signup-dialog {
+  position: fixed;
+  inset: auto 0 24px;
+  width: min(calc(100% - 32px), 540px);
+  max-width: none;
+  max-height: min(86dvh, 760px);
+  margin: 0 auto;
+  padding: 25px;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  border: 1px solid rgba(255,255,255,.72);
+  border-radius: 25px;
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 28px 80px rgba(0,0,0,.38);
+}
+.signup-dialog::backdrop { background: rgba(2,9,20,.68); backdrop-filter: blur(5px); }
+.signup-dialog[open] { animation: signup-sheet-enter .34s cubic-bezier(.22,.8,.25,1) both; }
+.signup-dialog-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+.signup-dialog-header .register-heading { flex: 1; }
+.signup-close-button {
+  display: grid;
+  width: 40px;
+  height: 40px;
+  flex: 0 0 40px;
+  place-items: center;
+  border: 1px solid #dce4ed;
+  border-radius: 50%;
+  background: #fff;
+  color: #435169;
+  font: 500 1.5rem/1 'DM Sans', sans-serif;
+  cursor: pointer;
+}
+.signup-sheet-grabber { display: none; }
+@keyframes signup-sheet-enter {
+  from { transform: translateY(100%); opacity: .92; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
 .register-heading { margin: 0 0 23px; }
 .register-heading .register-kicker {
   margin: 0 0 8px;
