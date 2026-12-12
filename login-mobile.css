@@ -38,8 +38,8 @@
     -webkit-overflow-scrolling: touch;
   }
 
-  .signup-dialog[open] { animation-name: signup-sheet-enter-mobile; }
-  .signup-dialog[open].is-closing { animation-name: signup-sheet-exit-mobile; }
+  .signup-dialog[open] { animation: signup-sheet-enter-mobile .32s cubic-bezier(.16,1,.3,1) both; }
+  .signup-dialog[open].is-closing { animation: signup-sheet-exit-mobile .26s cubic-bezier(.55,.05,.68,.19) both; }
 
   .signup-sheet-grabber {
     display: block;
@@ -56,18 +56,18 @@
 
   button.signup-open-button.is-open { border-radius: 26px 26px 0 0; }
   @keyframes signup-sheet-enter-mobile {
-    from { transform: translateY(100%); opacity: .84; }
-    to { transform: translateY(0); opacity: 1; }
+    from { transform: translate3d(0,100%,0); opacity: .9; }
+    to { transform: translate3d(0,0,0); opacity: 1; }
   }
 
   @keyframes signup-sheet-exit-mobile {
-    from { transform: translateY(0); opacity: 1; }
-    to { transform: translateY(100%); opacity: 0; }
+    from { transform: translate3d(0,0,0); opacity: 1; }
+    to { transform: translate3d(0,100%,0); opacity: 0; }
   }
 
   .signup-dialog-header {
-    position: sticky;
-    top: -10px;
+    position: relative;
+    top: auto;
     z-index: 2;
     margin: 0 -20px 16px;
     padding: 24px 20px 20px;
