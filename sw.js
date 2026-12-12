@@ -1,4 +1,4 @@
-const CACHE_NAME = 'radjabaru-shell-v99';
+const CACHE_NAME = 'radjabaru-shell-v100';
 const FONT_ASSETS = [
   './assets/fonts/fonts.css',
   './assets/fonts/barlow-700.woff2',
@@ -20,6 +20,8 @@ const SHELL = [
   './login.css?v=79',
   './login-mobile.css?v=65',
   './shared/radja-access.js',
+  './shared/route-guard.js',
+  './pegawai/',
   './manifest.json',
   './app/workspace-industrial.webp',
   './assets/login-team-decor-v2.png',
@@ -50,6 +52,8 @@ self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET' || new URL(event.request.url).origin !== self.location.origin)
     return;
   const requestUrl = new URL(event.request.url);
+  const employeeRoutePrefix = new URL('./pegawai/', self.location.href).pathname;
+  const isEmployeeRoute = requestUrl.pathname.startsWith(employeeRoutePrefix);
   const isLoginAsset =
     requestUrl.pathname.endsWith('/login.html') ||
     requestUrl.pathname.endsWith('/login.css') ||
@@ -92,6 +96,12 @@ self.addEventListener('fetch', (event) => {
         try {
           return await refreshPage;
         } catch {
+          if (isEmployeeRoute) {
+            return (
+              (await caches.match('./pegawai/', { ignoreSearch: true })) ||
+              (await caches.match('./login.html'))
+            );
+          }
           return (await caches.match('./index.html')) || caches.match('./login.html');
         }
       })(),
