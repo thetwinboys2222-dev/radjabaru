@@ -162,7 +162,7 @@ Deno.serve(async (req) => {
       const { data: matches, error } = await admin.rpc("radja_access_account_by_pin", { p_pin: pin });
       if (error || !Array.isArray(matches) || matches.length !== 1) return fail("Invalid PIN or account", 401);
       const account = matches[0];
-      if (account.status === "pending") return response({ ok: false, status: "pending", message: "Akun menunggu persetujuan pemilik." }, 403);
+      if (account.status === "pending") return response({ ok: false, status: "pending", message: "akun sedang diproses Admin" }, 403);
       if (account.status !== "active") return fail("Invalid PIN or account", 401);
       if (account.role === "buyer" && project !== "inventory") return fail("Invalid PIN or account", 401);
       const user = await ensureAuthUser(admin, account as Account, pin);
