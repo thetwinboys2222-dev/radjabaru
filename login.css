@@ -785,7 +785,7 @@ button.signup-open-button {
 }
 .signup-dialog:not([open]) { display: none; }
 .signup-dialog::backdrop { background: rgba(2,9,20,.68); }
-.signup-dialog[open] { animation: signup-sheet-enter .6s cubic-bezier(.4,0,.2,1) both; }
+.signup-dialog[open] { animation: signup-sheet-enter 1s cubic-bezier(.16,1,.3,1) both; }
 .signup-dialog[open].is-closing { animation: signup-sheet-exit .6s cubic-bezier(.8,0,.6,1) both; }
 .signup-dialog[open].is-closing::backdrop { animation: signup-backdrop-exit .6s linear both; }
 .signup-dialog-header {
@@ -815,8 +815,8 @@ button.signup-open-button {
 .signup-dialog-header .register-heading p:last-child { color: #f5fffd; }
 .signup-sheet-grabber { display: none; }
 @keyframes signup-sheet-enter {
-  from { transform: translate3d(0,18px,0); }
-  to { transform: translate3d(0,0,0); }
+  from { opacity: .88; transform: translate3d(0,28px,0) scale(.99); }
+  to { opacity: 1; transform: translate3d(0,0,0) scale(1); }
 }
 @keyframes signup-sheet-exit {
   from { transform: translate3d(0,0,0); }
