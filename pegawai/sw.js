@@ -3,33 +3,19 @@
 // walau sinyal jelek. Data (Supabase) TETAP butuh koneksi internet karena
 // selalu diambil realtime, sengaja TIDAK dicache di sini.
 
-const CACHE_NAME = 'input-radja-shell-v16';
+const CACHE_NAME = 'input-radja-shell-v17';
 const SHELL_FILES = [
   './index.html',
   './manifest.json',
   './icon-192.png',
   './icon-512.png',
-  './factory-background.jpg',
+  './factory-background.webp',
   '../assets/fonts/fonts.css',
-  '../assets/fonts/barlow-700.woff2',
-  '../assets/fonts/barlow-800.woff2',
-  '../assets/fonts/dm-sans-400.woff2',
-  '../assets/fonts/dm-sans-500.woff2',
-  '../assets/fonts/dm-sans-600.woff2',
-  '../assets/fonts/dm-sans-700.woff2',
-  '../assets/fonts/dm-sans-800.woff2',
-  '../assets/fonts/montserrat-400.woff2',
-  '../assets/fonts/montserrat-600.woff2',
-  '../assets/fonts/montserrat-700.woff2',
-  '../assets/fonts/montserrat-900.woff2',
   '../assets/fonts/plus-jakarta-sans-400.woff2',
   '../assets/fonts/plus-jakarta-sans-500.woff2',
   '../assets/fonts/plus-jakarta-sans-600.woff2',
   '../assets/fonts/plus-jakarta-sans-700.woff2',
   '../assets/fonts/plus-jakarta-sans-800.woff2',
-  '../assets/fonts/space-grotesk-500.woff2',
-  '../assets/fonts/space-grotesk-600.woff2',
-  '../assets/fonts/space-grotesk-700.woff2',
   '../assets/fonts/fontawesome/all.min.css',
   '../assets/fonts/fontawesome/fa-brands-400.woff2',
   '../assets/fonts/fontawesome/fa-regular-400.woff2',
@@ -79,16 +65,12 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Cache-first untuk asset statis lain (ikon, manifest).
-  event.respondWith(
-    fetch(new Request(req, { cache: 'no-store' }))
-      .then((res) => {
-        if (res.ok) {
-          const copy = res.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));
-        }
-        return res;
-      })
-      .catch(() => caches.match(req)),
-  );
+  // Cache-first untuk asset statis lain, lalu refresh tanpa menahan UI.
+  const cachedAsset = caches.match(req);
+  const refreshAsset = fetch(new Request(req, { cache: 'no-store' })).then((res) => {
+    if (res.ok) caches.open(CACHE_NAME).then((cache) => cache.put(req, res.clone()));
+    return res;
+  });
+  event.respondWith(cachedAsset.then((cached) => cached || refreshAsset).catch(() => refreshAsset));
+  event.waitUntil(refreshAsset.catch(() => undefined));
 });

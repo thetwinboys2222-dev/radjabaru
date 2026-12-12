@@ -567,14 +567,10 @@ function buildProducts() {
 const _preloadedProductImages = new Set();
 function preloadProductImages() {
   const urls = new Set();
-  PRODUCTS.forEach((p) => {
-    [
-      p.baseImg,
-      p.img,
-      p.overlay && p.overlay.url,
-      ...Object.values(p.imgByColor || {}),
-      ...Object.values(p.imgByVariant || {}),
-    ].forEach((url) => {
+  // Hanya siapkan gambar utama beberapa produk pertama saat idle.
+  // Foto variasi/warna dimuat ketika pengguna membuka detail produk.
+  PRODUCTS.slice(0, 8).forEach((p) => {
+    [p.baseImg, p.img].forEach((url) => {
       if (url && url !== PLACEHOLDER_IMG && !_preloadedProductImages.has(url)) urls.add(url);
     });
   });
@@ -587,9 +583,13 @@ function preloadProductImages() {
     img.onload = img.onerror = () => setTimeout(loadNext, 0);
     img.src = url;
   };
-  // Mulai setelah UI selesai dirender; preload berjalan bertahap agar tidak mengganggu klik user.
-  let n = 0;
-  while (n++ < 4) loadNext();
+  // Tunggu browser idle agar first paint dan interaksi awal tidak terganggu.
+  const start = () => {
+    let n = 0;
+    while (n++ < 2) loadNext();
+  };
+  if ('requestIdleCallback' in window) requestIdleCallback(start, { timeout: 1800 });
+  else setTimeout(start, 900);
 }
 // ============ AUTO-TINT: mewarnai foto putih/polos secara otomatis sesuai kode warna Inventory ============
 // Dipakai HANYA kalau admin mengaktifkan toggle "Auto-Warna" untuk model tsb, dan warna itu belum

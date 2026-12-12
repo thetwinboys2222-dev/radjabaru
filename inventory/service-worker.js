@@ -2,9 +2,22 @@
 // SERVICE WORKER - RADJA PRODUCTION PWA
 // ============================================
 
-const CACHE_NAME = 'radja-production-v11.9';
-const STATIC_CACHE = 'radja-static-v11.9';
+const CACHE_NAME = 'radja-production-v12.0';
+const STATIC_CACHE = 'radja-static-v12.0';
 const BASE = '/inventory';
+
+const FONT_ASSETS = [
+  BASE + '/assets/fonts/fonts.css',
+  BASE + '/assets/fonts/montserrat-400.woff2',
+  BASE + '/assets/fonts/montserrat-600.woff2',
+  BASE + '/assets/fonts/montserrat-700.woff2',
+  BASE + '/assets/fonts/montserrat-900.woff2',
+  BASE + '/assets/fonts/fontawesome/all.min.css',
+  BASE + '/assets/fonts/fontawesome/fa-brands-400.woff2',
+  BASE + '/assets/fonts/fontawesome/fa-regular-400.woff2',
+  BASE + '/assets/fonts/fontawesome/fa-solid-900.woff2',
+  BASE + '/assets/fonts/fontawesome/fa-v4compatibility.woff2',
+];
 
 const STATIC_ASSETS = [
   BASE + '/manifest.json',
@@ -13,31 +26,7 @@ const STATIC_ASSETS = [
   BASE + '/radja_transaksi_background.webp',
   BASE + '/icon-192.png',
   BASE + '/icon-512.png',
-  BASE + '/assets/fonts/fonts.css',
-  BASE + '/assets/fonts/barlow-700.woff2',
-  BASE + '/assets/fonts/barlow-800.woff2',
-  BASE + '/assets/fonts/dm-sans-400.woff2',
-  BASE + '/assets/fonts/dm-sans-500.woff2',
-  BASE + '/assets/fonts/dm-sans-600.woff2',
-  BASE + '/assets/fonts/dm-sans-700.woff2',
-  BASE + '/assets/fonts/dm-sans-800.woff2',
-  BASE + '/assets/fonts/montserrat-400.woff2',
-  BASE + '/assets/fonts/montserrat-600.woff2',
-  BASE + '/assets/fonts/montserrat-700.woff2',
-  BASE + '/assets/fonts/montserrat-900.woff2',
-  BASE + '/assets/fonts/plus-jakarta-sans-400.woff2',
-  BASE + '/assets/fonts/plus-jakarta-sans-500.woff2',
-  BASE + '/assets/fonts/plus-jakarta-sans-600.woff2',
-  BASE + '/assets/fonts/plus-jakarta-sans-700.woff2',
-  BASE + '/assets/fonts/plus-jakarta-sans-800.woff2',
-  BASE + '/assets/fonts/space-grotesk-500.woff2',
-  BASE + '/assets/fonts/space-grotesk-600.woff2',
-  BASE + '/assets/fonts/space-grotesk-700.woff2',
-  BASE + '/assets/fonts/fontawesome/all.min.css',
-  BASE + '/assets/fonts/fontawesome/fa-brands-400.woff2',
-  BASE + '/assets/fonts/fontawesome/fa-regular-400.woff2',
-  BASE + '/assets/fonts/fontawesome/fa-solid-900.woff2',
-  BASE + '/assets/fonts/fontawesome/fa-v4compatibility.woff2',
+  ...FONT_ASSETS,
 ];
 
 // ==================== PUSH NOTIFICATION (FCM) — jalan walau app tertutup total ====================
@@ -109,7 +98,7 @@ self.addEventListener('notificationclick', (event) => {
 
 // ===== INSTALL =====
 self.addEventListener('install', (event) => {
-  console.log('[SW] Installing v11.9...');
+  console.log('[SW] Installing v12.0...');
   event.waitUntil(
     caches.open(STATIC_CACHE).then((cache) => {
       console.log('[SW] Caching static assets');
@@ -132,7 +121,7 @@ self.addEventListener('message', (event) => {
 
 // ===== ACTIVATE =====
 self.addEventListener('activate', (event) => {
-  console.log('[SW] Activating v11.9...');
+  console.log('[SW] Activating v12.0...');
   event.waitUntil(
     caches
       .keys()
@@ -202,16 +191,12 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // File lain — network first
-  event.respondWith(
-    fetch(request)
-      .then((response) => {
-        if (response.status === 200) {
-          const clone = response.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(request, clone));
-        }
-        return response;
-      })
-      .catch(() => caches.match(request)),
-  );
+  // File lokal — cache-first agar first paint tidak menunggu jaringan.
+  const cachedAsset = caches.match(request);
+  const refreshAsset = fetch(request).then((response) => {
+    if (response.status === 200) caches.open(CACHE_NAME).then((cache) => cache.put(request, response.clone()));
+    return response;
+  });
+  event.respondWith(cachedAsset.then((cached) => cached || refreshAsset).catch(() => refreshAsset));
+  event.waitUntil(refreshAsset.catch(() => undefined));
 });

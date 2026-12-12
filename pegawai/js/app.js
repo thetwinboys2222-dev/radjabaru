@@ -1,9 +1,4 @@
-let createClient;
-try {
-  ({ createClient } = await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm'));
-} catch {
-  ({ createClient } = await import('https://esm.sh/@supabase/supabase-js@2'));
-}
+const { createClient } = await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');
 
 // ===== KONEKSI — sama persis dengan aplikasi utama Payroll Radja =====
 // (tabel & kredensial dipakai bersama supaya data yang diinput di sini

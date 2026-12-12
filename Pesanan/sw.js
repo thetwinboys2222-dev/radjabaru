@@ -1,6 +1,15 @@
 /* RADJA Production — Service Worker (Robust Multi-Tab Update Handler) */
-const CACHE_VERSION = 'radja-pwa-v12.0';
-const RUNTIME_CACHE = 'radja-runtime-v12.0'; // Cache untuk dynamic content
+const CACHE_VERSION = 'radja-pwa-v13.0';
+const RUNTIME_CACHE = 'radja-runtime-v13.0'; // Cache untuk dynamic content
+const APP_FONT_ASSETS = [
+  '../assets/fonts/fonts.css',
+  '../assets/fonts/plus-jakarta-sans-400.woff2',
+  '../assets/fonts/plus-jakarta-sans-500.woff2',
+  '../assets/fonts/plus-jakarta-sans-600.woff2',
+  '../assets/fonts/plus-jakarta-sans-700.woff2',
+  '../assets/fonts/plus-jakarta-sans-800.woff2',
+];
+
 const APP_SHELL = [
   './index.html',
   './js/app.js',
@@ -17,31 +26,7 @@ const APP_SHELL = [
   './icon-256.png',
   './icon-384.png',
   './icon-512.png',
-  '../assets/fonts/fonts.css',
-  '../assets/fonts/barlow-700.woff2',
-  '../assets/fonts/barlow-800.woff2',
-  '../assets/fonts/dm-sans-400.woff2',
-  '../assets/fonts/dm-sans-500.woff2',
-  '../assets/fonts/dm-sans-600.woff2',
-  '../assets/fonts/dm-sans-700.woff2',
-  '../assets/fonts/dm-sans-800.woff2',
-  '../assets/fonts/montserrat-400.woff2',
-  '../assets/fonts/montserrat-600.woff2',
-  '../assets/fonts/montserrat-700.woff2',
-  '../assets/fonts/montserrat-900.woff2',
-  '../assets/fonts/plus-jakarta-sans-400.woff2',
-  '../assets/fonts/plus-jakarta-sans-500.woff2',
-  '../assets/fonts/plus-jakarta-sans-600.woff2',
-  '../assets/fonts/plus-jakarta-sans-700.woff2',
-  '../assets/fonts/plus-jakarta-sans-800.woff2',
-  '../assets/fonts/space-grotesk-500.woff2',
-  '../assets/fonts/space-grotesk-600.woff2',
-  '../assets/fonts/space-grotesk-700.woff2',
-  '../assets/fonts/fontawesome/all.min.css',
-  '../assets/fonts/fontawesome/fa-brands-400.woff2',
-  '../assets/fonts/fontawesome/fa-regular-400.woff2',
-  '../assets/fonts/fontawesome/fa-solid-900.woff2',
-  '../assets/fonts/fontawesome/fa-v4compatibility.woff2',
+  ...APP_FONT_ASSETS,
 ];
 
 self.addEventListener('install', (event) => {
@@ -135,17 +120,15 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Aset aplikasi: network-first agar file terbaru langsung dipakai saat refresh.
-  // Cache tetap menjadi fallback ketika perangkat offline.
-  event.respondWith(
-    fetch(req, { cache: 'no-store' })
-      .then((res) => {
-        if (res.ok) {
-          const clone = res.clone();
-          caches.open(CACHE_VERSION).then((cache) => cache.put(req, clone));
-        }
-        return res;
-      })
-      .catch(() => caches.match(req)),
-  );
+  // Aset statis: cache-first untuk first paint cepat, lalu diperbarui di belakang layar.
+  const cachedAsset = caches.match(req);
+  const refreshAsset = fetch(req, { cache: 'no-store' }).then((res) => {
+    if (res.ok) {
+      const clone = res.clone();
+      caches.open(CACHE_VERSION).then((cache) => cache.put(req, clone));
+    }
+    return res;
+  });
+  event.respondWith(cachedAsset.then((cached) => cached || refreshAsset).catch(() => refreshAsset));
+  event.waitUntil(refreshAsset.catch(() => undefined));
 });
