@@ -713,9 +713,13 @@ button.signup-open-button {
   background: linear-gradient(135deg, var(--navy-2), var(--navy)) !important;
   color: #f5fffd;
   text-align: center;
+  -webkit-tap-highlight-color: transparent;
+  outline: none;
   box-shadow: 0 10px 24px rgba(20, 73, 94, .28), inset 0 1px 0 rgba(255,255,255,.2);
   transition: filter .18s, transform .24s cubic-bezier(.22,.8,.25,1), border-radius .24s, box-shadow .24s;
 }
+.signup-open-button:focus { outline: none; }
+.signup-open-button:focus-visible { outline: 2px solid rgba(255,177,26,.9); outline-offset: 3px; }
 .signup-open-button:hover:not(:disabled) {
   filter: brightness(1.08);
   box-shadow: 0 13px 28px rgba(20, 73, 94, .34), inset 0 1px 0 rgba(255,255,255,.24);
