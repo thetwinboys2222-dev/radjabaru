@@ -564,9 +564,9 @@ h1 .headline-now {
 .key {
   min-width: 0;
   height: 56px;
-  border: 1px solid #e3e9f1;
+  border: 1px solid #dce6f3;
   border-radius: 13px;
-  background: #fff;
+  background: linear-gradient(155deg, #fff 12%, #f3f7fd 100%);
   color: var(--navy-2);
   font: 700 1.26rem 'DM Sans', sans-serif;
   cursor: pointer;
@@ -574,22 +574,27 @@ h1 .headline-now {
   user-select: none;
   -webkit-user-select: none;
   -webkit-tap-highlight-color: transparent;
-  box-shadow: 0 3px 8px rgba(24,48,79,.035);
+  box-shadow: 0 3px 0 rgba(198,211,230,.7), 0 6px 13px rgba(24,48,79,.07), inset 0 1px 0 rgba(255,255,255,.95);
   transition: border-color .15s, background .15s, color .15s, transform .12s, box-shadow .15s;
 }
 .key:hover {
-  border-color: #b9cbe2;
-  background: #f3f7fc;
-  box-shadow: 0 5px 13px rgba(24,48,79,.075);
+  border-color: #98b5dc;
+  background: linear-gradient(155deg, #fff 5%, #eaf2fd 100%);
+  box-shadow: 0 3px 0 rgba(152,181,220,.55), 0 8px 16px rgba(24,48,79,.12), inset 0 1px 0 #fff;
   transform: translateY(-1px);
 }
-.key:active { transform: scale(.96); background: #eaf1fa; }
+.key:active { transform: translateY(2px) scale(.98); background: #eaf1fa; box-shadow: 0 1px 2px rgba(24,48,79,.08); }
+.key[data-key="2"], .key[data-key="4"], .key[data-key="6"], .key[data-key="8"], .key[data-key="0"] {
+  background: linear-gradient(155deg, #fff 8%, #edf4ff 100%);
+}
 .key:focus-visible, :where(button):focus-visible {
   outline: 3px solid rgba(77,131,221,.36);
   outline-offset: 2px;
 }
 .key.action {
-  color: #77859a;
+  border-color: #f0d9aa;
+  background: linear-gradient(155deg, #fffdf8 8%, #fff3d8 100%);
+  color: #9b6815;
   font-size: 1.1rem;
 }
 .keypad-hint {
