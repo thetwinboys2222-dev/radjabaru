@@ -8468,9 +8468,9 @@ async function _loadInventoryPayrollModels(forceRefresh = false) {
     try {
       const headers = { apikey: INVENTORY_ANON_KEY, Authorization: `Bearer ${INVENTORY_ANON_KEY}` };
       const [brandRes, modelRes] = await Promise.all([
-        fetch(`${INVENTORY_URL}/rest/v1/brand?select=id,nama&order=nama.asc`, { headers }),
+        fetch(`${INVENTORY_URL}/rest/v1/radja_public_brand_catalog?select=id,nama&order=nama.asc`, { headers }),
         fetch(
-          `${INVENTORY_URL}/rest/v1/model?select=id,nama,brand_nama,brand:brand_id(nama)&order=nama.asc`,
+          `${INVENTORY_URL}/rest/v1/radja_public_model_catalog?select=id,nama,brand_nama&order=nama.asc`,
           { headers },
         ),
       ]);
