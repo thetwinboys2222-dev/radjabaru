@@ -1,10 +1,10 @@
-const CACHE_NAME = 'radjabaru-shell-v46';
+const CACHE_NAME = 'radjabaru-shell-v47';
 const SHELL = [
   './',
   './index.html',
   './login.html',
   './login.css?v=36',
-  './login-mobile.css?v=18',
+  './login-mobile.css?v=19',
   './shared/radja-access.js',
   './manifest.json',
   './app/workspace-industrial.webp',
