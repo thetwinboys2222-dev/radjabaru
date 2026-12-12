@@ -56,13 +56,13 @@
 
   button.signup-open-button.is-open { border-radius: 26px 26px 0 0; }
   @keyframes signup-sheet-enter-mobile {
-    from { transform: translate3d(0,100%,0); opacity: .9; }
-    to { transform: translate3d(0,0,0); opacity: 1; }
+    from { transform: translate3d(0,100%,0); }
+    to { transform: translate3d(0,0,0); }
   }
 
   @keyframes signup-sheet-exit-mobile {
-    from { transform: translate3d(0,0,0); opacity: 1; }
-    to { transform: translate3d(0,100%,0); opacity: 0; }
+    from { transform: translate3d(0,0,0); }
+    to { transform: translate3d(0,100%,0); }
   }
 
   .signup-dialog-header {
@@ -72,7 +72,7 @@
     margin: 0 -20px 16px;
     padding: 24px 20px 20px;
     border-radius: 26px 26px 0 0;
-    background: linear-gradient(135deg, #28577f, #4d83dd);
+    background: linear-gradient(135deg, var(--signup-blue-start), var(--signup-blue-end));
   }
 
   .signup-dialog-header .register-heading { margin: 0; }
