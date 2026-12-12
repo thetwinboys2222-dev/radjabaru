@@ -79,17 +79,12 @@ function mount() {
   reload.style.cssText =
     'border:1px solid #68e6a3;border-radius:9px;padding:8px 11px;background:#173f4a;color:#baf5d5;font-weight:800;cursor:pointer';
   heading.append(title, reload);
-  const hint = el(
-    'p',
-    'Periksa dan edit data pendaftar. Tombol OK menyetujui akun di Payroll dan Inventory. Untuk pegawai yang lupa PIN, Owner dapat menetapkan PIN baru dari kartu pegawai di bawah.',
-  );
-  hint.style.cssText = 'margin:0 0 12px;color:#c0d2e2;font-size:11px;line-height:1.5';
   const status = el('div', 'Tekan “Muat ulang” untuk melihat pendaftar.');
   status.setAttribute('role', 'status');
   status.style.cssText = 'margin:8px 0;color:#c0d2e2;font-size:11px';
   const list = el('div');
   list.style.cssText = 'display:grid;gap:10px';
-  panel.append(heading, hint, status, list);
+  panel.append(heading, status, list);
   settings.append(panel);
 
   const load = async () => {
