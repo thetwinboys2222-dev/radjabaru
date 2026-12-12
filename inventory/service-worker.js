@@ -22,7 +22,6 @@ const FONT_ASSETS = [
 const STATIC_ASSETS = [
   BASE + '/manifest.json',
   BASE + '/styles/app.css',
-  BASE + '/radja_stock_background.webp',
   BASE + '/radja_transaksi_background.webp',
   BASE + '/icon-192.png',
   BASE + '/icon-512.png',
