@@ -2236,10 +2236,9 @@ window.simpanData = async () => {
             : role === 'jahit'
               ? Number($('prod_jahit_baik')?.value || 0)
               : role === 'packing'
-                ? [...document.querySelectorAll('.prod-final-qty')].reduce(
-                    (s, x) => s + Number(x.value || 0),
-                    0,
-                  )
+                ? [...document.querySelectorAll('.prod-final-qty:not(:disabled)')]
+                    .filter((x) => String(x.value || '').trim() !== '')
+                    .reduce((s, x) => s + Number(x.value || 0), 0)
                 : role === 'linked'
                   ? Number($('prod_linked_baik')?.value || 0) +
                     (_stageIsSecondary(_currentLinkedStage())
@@ -2269,15 +2268,17 @@ window.simpanData = async () => {
             : _isMaklunMode()
               ? [{ ukuran: 'ALL', qty: _maklunQty(role) }]
               : role === 'packing'
-                ? [...document.querySelectorAll('.prod-final-qty')].map((x) => ({
-                    ukuran: x.dataset.size,
-                    qty_final: Number(x.value || 0),
-                    retur_jahit: Number(x.dataset.jahitRetur || 0),
-                    retur_packing: Number(
-                      document.querySelector(`.prod-pack-retur[data-size="${x.dataset.size}"]`)
-                        ?.value || 0,
-                    ),
-                  }))
+                ? [...document.querySelectorAll('.prod-final-qty:not(:disabled)')]
+                    .filter((x) => String(x.value || '').trim() !== '')
+                    .map((x) => ({
+                      ukuran: x.dataset.size,
+                      qty_final: Number(x.value || 0),
+                      retur_jahit: Number(x.dataset.jahitRetur || 0),
+                      retur_packing: Number(
+                        document.querySelector(`.prod-pack-retur[data-size="${x.dataset.size}"]`)
+                          ?.value || 0,
+                      ),
+                    }))
                 : [];
         const productionBatchCode =
           productionStage === 'cutting' ? (message.match(/CUT-[A-Z0-9-]+/) || [])[0] || '' : '';
