@@ -100,14 +100,16 @@
     .shell::before {
       position: absolute;
       z-index: 0;
-      bottom: 8px;
-      left: 10px;
-      width: 120px;
-      height: 120px;
+      bottom: -78px;
+      left: -54px;
+      width: clamp(220px, 27vw, 360px);
+      height: clamp(220px, 27vw, 360px);
       background: url('./payroll/radja-mark.png') center / contain no-repeat;
       content: '';
-      opacity: .08;
+      opacity: .06;
       pointer-events: none;
+      transform: rotate(-14deg);
+      transform-origin: center;
     }
 
     .workspace-hero {
