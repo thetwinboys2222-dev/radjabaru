@@ -6223,7 +6223,7 @@ window.cetakMassal = () => {
 
     pw.document.write(`<!DOCTYPE html><html><head>
       <meta charset="UTF-8">
-      <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+      <link rel="stylesheet" href="${new URL('../assets/fonts/fonts.css', window.location.href).href}">
       <style>${_css}</style>
     </head><body>${bodyHTML}</body></html>`);
     pw.document.close();
@@ -6280,7 +6280,7 @@ function _buatHtmlSlip(
   let tamHTML = tambahanHTML || '';
   return `<!DOCTYPE html>
 <html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Slip - ${nama}</title>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="${new URL('../assets/fonts/fonts.css', window.location.href).href}">
 <style>
   :root { --primary: #1A2A8C; }
   * { margin:0; padding:0; box-sizing:border-box; -webkit-print-color-adjust:exact; print-color-adjust:exact; }

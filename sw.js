@@ -1,4 +1,32 @@
 const CACHE_NAME = 'radjabaru-shell-v88';
+const FONT_ASSETS = [
+  './assets/fonts/fonts.css',
+  './assets/fonts/barlow-700.woff2',
+  './assets/fonts/barlow-800.woff2',
+  './assets/fonts/dm-sans-400.woff2',
+  './assets/fonts/dm-sans-500.woff2',
+  './assets/fonts/dm-sans-600.woff2',
+  './assets/fonts/dm-sans-700.woff2',
+  './assets/fonts/dm-sans-800.woff2',
+  './assets/fonts/montserrat-400.woff2',
+  './assets/fonts/montserrat-600.woff2',
+  './assets/fonts/montserrat-700.woff2',
+  './assets/fonts/montserrat-900.woff2',
+  './assets/fonts/plus-jakarta-sans-400.woff2',
+  './assets/fonts/plus-jakarta-sans-500.woff2',
+  './assets/fonts/plus-jakarta-sans-600.woff2',
+  './assets/fonts/plus-jakarta-sans-700.woff2',
+  './assets/fonts/plus-jakarta-sans-800.woff2',
+  './assets/fonts/space-grotesk-500.woff2',
+  './assets/fonts/space-grotesk-600.woff2',
+  './assets/fonts/space-grotesk-700.woff2',
+  './assets/fonts/fontawesome/all.min.css',
+  './assets/fonts/fontawesome/fa-brands-400.woff2',
+  './assets/fonts/fontawesome/fa-regular-400.woff2',
+  './assets/fonts/fontawesome/fa-solid-900.woff2',
+  './assets/fonts/fontawesome/fa-v4compatibility.woff2',
+];
+
 const SHELL = [
   './',
   './index.html',
@@ -12,6 +40,7 @@ const SHELL = [
   './pegawai/icon-192.png',
   './pegawai/icon-512.png',
   './pegawai/icon-512-maskable.png',
+  ...FONT_ASSETS,
 ];
 
 self.addEventListener('install', (event) => {

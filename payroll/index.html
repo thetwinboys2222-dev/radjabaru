@@ -50,13 +50,8 @@
   <meta name="msapplication-navbutton-color" content="#09111F">
   <meta name="msapplication-starturl" content="./">
   <link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
-  <link rel="dns-prefetch" href="//fonts.googleapis.com">
-  <link rel="dns-prefetch" href="//cdnjs.cloudflare.com">
-  <link rel="preload" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" as="style" data-inline-load="this.onload=null;this.rel=&#x27;stylesheet&#x27;">
-  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap"></noscript>
+  <link rel="stylesheet" href="../assets/fonts/fonts.css">
+  <link rel="stylesheet" href="../assets/fonts/fontawesome/all.min.css">
   <script>
     (function () {
       function loadStyle(url, id) {
@@ -69,7 +64,7 @@
       }
 
       window.ensureFaCss = function () {
-        loadStyle('https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css', 'data-fa-css');
+        loadStyle('../assets/fonts/fontawesome/all.min.css', 'data-fa-css');
       };
 
       window.ensureHtml2Canvas = function () {
@@ -11087,7 +11082,7 @@ window.cetakMassal = () => {
 
     pw.document.write(`<!DOCTYPE html><html><head>
       <meta charset="UTF-8">
-      <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+      <link rel="stylesheet" href="${new URL('../assets/fonts/fonts.css', window.location.href).href}">
       <style>${_css}</style>
     </head><body>${bodyHTML}</body></html>`);
     pw.document.close();
@@ -11144,7 +11139,7 @@ function _buatHtmlSlip(
   let tamHTML = tambahanHTML || '';
   return `<!DOCTYPE html>
 <html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Slip - ${nama}</title>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="${new URL('../assets/fonts/fonts.css', window.location.href).href}">
 <style>
   :root { --primary: #1A2A8C; }
   * { margin:0; padding:0; box-sizing:border-box; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
