@@ -748,16 +748,15 @@ button.signup-open-button {
   border-radius: 25px;
   background: var(--surface);
   color: var(--ink);
-  box-shadow: 0 28px 80px rgba(0,0,0,.38);
-  will-change: transform, opacity;
-  contain: layout paint;
+  box-shadow: 0 16px 44px rgba(0,0,0,.28);
+  will-change: transform;
   backface-visibility: hidden;
 }
 .signup-dialog:not([open]) { display: none; }
 .signup-dialog::backdrop { background: rgba(2,9,20,.68); }
-.signup-dialog[open] { animation: signup-sheet-enter .24s cubic-bezier(.22,.8,.25,1) both; }
-.signup-dialog[open].is-closing { animation: signup-sheet-exit .24s cubic-bezier(.55,.05,.68,.19) both; }
-.signup-dialog[open].is-closing::backdrop { animation: signup-backdrop-exit .24s ease both; }
+.signup-dialog[open] { animation: signup-sheet-enter .2s cubic-bezier(.2,.75,.25,1) both; }
+.signup-dialog[open].is-closing { animation: signup-sheet-exit .2s cubic-bezier(.55,.05,.68,.19) both; }
+.signup-dialog[open].is-closing::backdrop { animation: signup-backdrop-exit .2s linear both; }
 .signup-dialog-header {
   display: flex;
   align-items: flex-start;
