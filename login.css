@@ -752,7 +752,7 @@ button.signup-open-button {
   border-radius: 25px;
   background: var(--surface);
   color: var(--ink);
-  box-shadow: 0 16px 44px rgba(0,0,0,.28);
+  box-shadow: 0 2px 6px rgba(0,0,0,.16);
   will-change: transform;
   backface-visibility: hidden;
 }
