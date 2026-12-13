@@ -435,7 +435,8 @@ function brandIdForModel(brandId, brandName) {
 }
 function brandIsEnabled(brandId, brandName) {
   const id = brandIdForModel(brandId, brandName);
-  return !!id && pesananBrandMeta[id]?.aktif === true;
+  const hasBrandVisibilityConfig = Object.keys(pesananBrandMeta).length > 0;
+  return !!id && (!hasBrandVisibilityConfig || pesananBrandMeta[id]?.aktif === true);
 }
 function variantImageKey(color, size) {
   return (color || '').trim().toUpperCase() + '||' + (size || '').trim().toUpperCase();
