@@ -873,6 +873,10 @@
       .flow-intro-actions .tab-btn i{font-size:15px!important}
       .flow-title{font-size:22px}
     }
+
+    /* Ringkasan header hanya relevan untuk tampilan Riwayat Minggu Ini. */
+    .app-header .hdr-stats{display:none!important}
+    .app-header.history-visible .hdr-stats{display:grid!important}
   </style>
 </head>
 <body>
@@ -3413,6 +3417,7 @@ window.switchTab = (n) => {
   $('tabBtn2').classList.toggle('active', n === 2);
   $('tabPanel1').classList.toggle('active', n === 1);
   $('tabPanel2').classList.toggle('active', n === 2);
+  document.querySelector('.app-header')?.classList.toggle('history-visible', n === 2);
   if (n === 2) window.muatRiwayat();
 };
 
