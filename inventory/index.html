@@ -2112,7 +2112,9 @@ color:#64b5f6!important;}@media (max-width:360px){
 </style>
 <style id="inventory-ui-ux-polish">
   #tab-master{background:transparent!important}
-  #tab-master::before,#tab-master::after{content:none!important;display:none!important;background:none!important;background-image:none!important}
+  #tab-master::before{content:""!important;display:block!important;background-image:url('radja_transaksi_background.webp')!important;background-size:cover!important;background-position:center center!important;background-repeat:no-repeat!important}
+  #tab-master::after{content:none!important;display:none!important;background:none!important;background-image:none!important}
+  body[data-active-tab="master"] #master-tab-nav-backdrop{background:none!important}
   :where(button,input,select,textarea,[tabindex]):focus-visible{outline:3px solid #68e6a3!important;outline-offset:3px}
   @media (max-width:640px){button.w-5.h-5,button.w-7.h-7,button.w-8.h-8{min-width:44px!important;min-height:44px!important}}
   /* Sisakan area aman agar kartu dan catatan stok tidak tertutup FAB/navbar. */
