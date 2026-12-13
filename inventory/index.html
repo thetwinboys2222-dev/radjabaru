@@ -8369,12 +8369,12 @@ function updateSSK(tab, rowId) {
             list.innerHTML = '<div class="text-center text-black text-[11px] py-8 flex flex-col items-center gap-2"><i class="fa-solid fa-inbox text-2xl opacity-40"></i>Belum ada vendor.</div>';
             return;
         }
-        list.innerHTML = masterData.vendor.map(v => `
+        list.innerHTML = masterData.vendor.map((v, index) => `
             <div class="flex items-center justify-between px-4 py-2.5 hover:bg-darkBg transition-colors">
                 <div class="flex items-center gap-3">
                     <div class="w-8 h-8 rounded-lg brand-bg flex items-center justify-center flex-shrink-0"><i class="fa-solid fa-truck-fast text-black text-xs"></i></div>
                     <div>
-                        <div class="text-[11px] font-bold text-black uppercase">${v.nama}</div>
+                        <div class="text-[11px] font-bold text-black uppercase"><span class="text-slate-500 mr-1">${index + 1}.</span>${v.nama}</div>
                         ${v.telp ? `<div class="text-[9px] text-black"><i class="fa-solid fa-phone mr-1"></i>${v.telp}</div>` : ''}
                     </div>
                 </div>
