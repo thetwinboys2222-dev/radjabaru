@@ -1001,11 +1001,15 @@ document.addEventListener('focusout', (e) => {
 async function refreshTrackData() {
   if (!sb) return;
   try {
-    const [ordersRes, vendorTrx] = await Promise.all([
-      sb.from(ORDERS_TABLE).select('*').order('created_at', { ascending: false }).limit(2000),
-      loadVendorTrxHistory(),
-    ]);
+    const ordersRes = await sb
+      .from(ORDERS_TABLE)
+      .select('*')
+      .order('created_at', { ascending: false })
+      .limit(2000);
     if (ordersRes.error) throw ordersRes.error;
+    const vendorTrx = await loadVendorTrxHistory(
+      new Set((ordersRes.data || []).map((row) => row.order_code).filter(Boolean)),
+    );
     window._history = ordersRes.data
       .map(rowToOrder)
       .filter((o) => Array.isArray(o.items) && o.items.length > 0)
@@ -2668,12 +2672,10 @@ function closeOrderModal() {
   go('home');
 }
 
-// Transaksi yang diinput LANGSUNG di app Inventory untuk vendor tetap "BANG FARID" (bukan
-// lewat checkout Pesanan Online) tetap ditagihkan ke Bang Farid — jadi harus ikut muncul di
-// Riwayat Transaksi Pesanan supaya total tagihannya benar & lengkap. Baris `transaksi` yang
-// order_code-nya TERISI adalah hasil sinkron otomatis dari checkout online (lihat
-// syncStokKeluarPesanan) dan SUDAH terwakili lewat produksi_orders — sengaja difilter
-// order_code IS NULL di sini supaya tidak dobel hitung dengan pesanan online.
+// Transaksi Inventory untuk vendor tetap "BANG FARID" masuk ke Invoice Pesanan.
+// Transaksi dengan order_code hanya dikecualikan bila order induknya masih ada di
+// produksi_orders; bila order induknya sudah terhapus/gagal tersimpan, transaksi tersebut
+// diperlakukan sebagai transaksi orphan dan tetap ditampilkan agar tagihan tidak hilang.
 function trxRowToOrder(t) {
   const items = (t.transaksi_item || []).map((i) => ({
     brand: t.brand,
@@ -2695,18 +2697,19 @@ function trxRowToOrder(t) {
     note: '',
   };
 }
-async function loadVendorTrxHistory() {
+async function loadVendorTrxHistory(existingOrderCodes = new Set()) {
   if (!sb) return [];
   try {
     const { data, error } = await sb
       .from('transaksi')
       .select('*, transaksi_item(*)')
       .eq('vendor', VENDOR_APP)
-      .is('order_code', null)
       .order('created_at', { ascending: false })
       .limit(2000);
     if (error) throw error;
-    return (data || []).map(trxRowToOrder);
+    return (data || [])
+      .filter((row) => !row.order_code || !existingOrderCodes.has(row.order_code))
+      .map(trxRowToOrder);
   } catch (e) {
     console.error('Gagal memuat transaksi vendor dari Inventory:', e);
     return [];
@@ -2755,11 +2758,15 @@ async function renderTrack() {
   box.innerHTML =
     '<p style="color:var(--muted);font-size:13px;margin-top:12px">Memuat riwayat transaksi…</p>';
   try {
-    const [ordersRes, vendorTrx] = await Promise.all([
-      sb.from(ORDERS_TABLE).select('*').order('created_at', { ascending: false }).limit(2000),
-      loadVendorTrxHistory(),
-    ]);
+    const ordersRes = await sb
+      .from(ORDERS_TABLE)
+      .select('*')
+      .order('created_at', { ascending: false })
+      .limit(2000);
     if (ordersRes.error) throw ordersRes.error;
+    const vendorTrx = await loadVendorTrxHistory(
+      new Set((ordersRes.data || []).map((row) => row.order_code).filter(Boolean)),
+    );
     const list = ordersRes.data
       .map(rowToOrder)
       .filter((o) => Array.isArray(o.items) && o.items.length > 0)
