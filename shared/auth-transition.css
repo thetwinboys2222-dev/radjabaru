@@ -6,7 +6,7 @@
   font-family:'Plus Jakarta Sans',system-ui,sans-serif;opacity:1;visibility:visible;
   transition:opacity .3s ease,visibility .3s ease
 }
-#radja-auth-transition::before{position:absolute;inset:-3%;background-image:url('../assets/loading-background.png');background-repeat:no-repeat;background-position:center center;background-size:auto 102%;content:'';animation:authTransitionScene 8s ease-in-out infinite alternate;transform-origin:center center;will-change:transform,background-position;pointer-events:none}
+#radja-auth-transition::before{position:absolute;inset:0;background-image:url('../assets/loading-background.png');background-repeat:no-repeat;background-position:center center;background-size:auto 100%;content:'';animation:none;transform:none;transform-origin:center center;will-change:auto;pointer-events:none}
 #radja-auth-transition::after{position:absolute;inset:0;background:rgba(255,255,255,.08);content:'';pointer-events:none}
 #radja-auth-transition.is-hiding{opacity:0;visibility:hidden;pointer-events:none}
 #radja-auth-transition .auth-transition-content{
@@ -28,7 +28,6 @@
 html.radja-auth-transitioning body{visibility:visible!important}
 html.radja-auth-transitioning body>:not(#radja-auth-transition){visibility:hidden!important}
 html.app-booting.radja-auth-transitioning body{visibility:visible!important}
-@keyframes authTransitionScene{0%{transform:scale(1);background-position:48% 50%}50%{transform:scale(1.025) translate3d(1%,-.4%,0);background-position:52% 49%}100%{transform:scale(1.045) translate3d(-1%,.5%,0);background-position:50% 51%}}
 @keyframes authTransitionSpin{to{transform:rotate(360deg)}}
 @keyframes authTransitionFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
 @keyframes authTransitionDot{0%,80%,100%{transform:scale(.65);opacity:.38}40%{transform:scale(1);opacity:1}}
