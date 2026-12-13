@@ -14,7 +14,7 @@ begin
     raise exception 'OWNER_REQUIRED';
   end if;
 
-  delete from public.produksi_batch_linked_claim;
+  delete from public.produksi_batch_linked_claim where request_id is not null;
   get diagnostics v_deleted = row_count;
   return v_deleted;
 end;
