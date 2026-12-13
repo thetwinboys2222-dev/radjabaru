@@ -7,9 +7,10 @@
 <script>
   (() => {
     try {
-      const returningFromInventory = new URLSearchParams(location.search).get('return') === 'inventory'
+      const returnTarget = new URLSearchParams(location.search).get('return');
+      const returningFromApp = ['inventory', 'pesanan'].includes(returnTarget)
         || sessionStorage.getItem('radja_return_to_dashboard') === '1';
-      if (!returningFromInventory && (!localStorage.getItem('radja_access_profile') || sessionStorage.getItem('radja_login_complete') !== '1'))
+      if (!returningFromApp && (!localStorage.getItem('radja_access_profile') || sessionStorage.getItem('radja_login_complete') !== '1'))
         location.replace('./login.html');
     } catch {
       location.replace('./login.html');
@@ -19,14 +20,15 @@
 <script type="module">
   import { getRadjaProfile, logoutRadja, radjaUrls, dispatchRadjaHub } from './shared/radja-access.js';
   const loginComplete = sessionStorage.getItem('radja_login_complete') === '1';
-  const returningFromInventory = new URLSearchParams(location.search).get('return') === 'inventory'
+  const returnTarget = new URLSearchParams(location.search).get('return');
+  const returningFromApp = ['inventory', 'pesanan'].includes(returnTarget)
     || sessionStorage.getItem('radja_return_to_dashboard') === '1';
   sessionStorage.removeItem('radja_login_complete');
-  if (returningFromInventory) sessionStorage.removeItem('radja_return_to_dashboard');
-  if (!returningFromInventory && (!getRadjaProfile() || !loginComplete))
+  if (returningFromApp) sessionStorage.removeItem('radja_return_to_dashboard');
+  if (!returningFromApp && (!getRadjaProfile() || !loginComplete))
     location.replace(radjaUrls().login);
   else {
-    if (returningFromInventory) {
+    if (returningFromApp) {
       const homePath = new URL(radjaUrls().home).pathname;
       history.replaceState(null, '', `${homePath}${location.hash}`);
     } else {
