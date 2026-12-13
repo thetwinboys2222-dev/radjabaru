@@ -2204,8 +2204,6 @@ window.tutupRiwayatSheet = () => {
   if (!dialog?.open || dialog.classList.contains('is-closing')) return;
   $('tabBtn1').classList.add('active');
   $('tabBtn2').classList.remove('active');
-  $('tabPanel1').classList.add('active');
-  document.querySelector('.app-header')?.classList.remove('history-visible');
   dialog.classList.add('is-closing');
   window.clearTimeout(_historySheetCloseTimer);
   _historySheetCloseTimer = window.setTimeout(() => {
@@ -2214,6 +2212,8 @@ window.tutupRiwayatSheet = () => {
     dialog.classList.remove('is-dragging');
     dialog.style.removeProperty('--history-drag-offset');
     dialog.close();
+    $('tabPanel1').classList.add('active');
+    document.querySelector('.app-header')?.classList.remove('history-visible');
     $('tabBtn2')?.focus({ preventScroll: true });
   }, 420);
 };
@@ -2260,9 +2260,9 @@ window.switchTab = (n) => {
   const showHistory = n === 2;
   $('tabBtn1').classList.toggle('active', n === 1);
   $('tabBtn2').classList.toggle('active', showHistory);
-  $('tabPanel1').classList.add('active');
-  document.querySelector('.app-header')?.classList.toggle('history-visible', showHistory);
   if (showHistory) {
+    $('tabPanel1').classList.remove('active');
+    document.querySelector('.app-header')?.classList.add('history-visible');
     window.clearTimeout(_historySheetCloseTimer);
     dialog.classList.remove('is-closing');
     dialog.classList.remove('is-dragging');
