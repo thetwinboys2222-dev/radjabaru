@@ -116,10 +116,13 @@ test('maintenance reset clears every Inventory and Payroll table and restarts ID
   const cleared = await maintenance.resetAllApplicationData(payrollClient);
   const inventoryTables = calls.map((call) => call.table);
   const payrollTables = payrollCalls.map((call) => call.table);
+  const inventoryDirectTables = RPMaintenanceRepository.RESET_TABLES.filter(
+    (table) => table !== 'produksi_batch_linked_claim',
+  );
 
   assert.deepEqual(
     JSON.parse(JSON.stringify(inventoryTables)),
-    JSON.parse(JSON.stringify(RPMaintenanceRepository.RESET_TABLES)),
+    JSON.parse(JSON.stringify(inventoryDirectTables)),
   );
   assert.deepEqual(
     JSON.parse(JSON.stringify(payrollTables)),
@@ -133,10 +136,11 @@ test('maintenance reset clears every Inventory and Payroll table and restarts ID
     JSON.parse(JSON.stringify(cleared.payroll)),
     JSON.parse(JSON.stringify(RPMaintenanceRepository.PAYROLL_RESET_TABLES)),
   );
-  assert.equal(inventoryTables[0], 'produksi_batch_linked_claim');
+  assert.equal(inventoryTables[0], 'produksi_jahit_log');
   assert.ok(inventoryTables.indexOf('transaksi_item') < inventoryTables.indexOf('transaksi'));
   assert.ok(inventoryTables.indexOf('model') < inventoryTables.indexOf('brand'));
   assert.ok(inventoryTables.includes('pengaturan'));
+  assert.equal(events[0], 'rpc:rp_reset_linked_claims');
   assert.ok(payrollTables.includes('payroll_input'));
   assert.ok(calls.every((call) => call.filters[0].op === 'not.is'));
   assert.ok(
@@ -146,6 +150,29 @@ test('maintenance reset clears every Inventory and Payroll table and restarts ID
   );
   assert.ok(events.indexOf('inventory:pengaturan') < events.indexOf('payroll:payroll_bayar'));
   assert.equal(events.at(-1), 'rpc:fix_id_sequences');
+});
+
+test('maintenance reset stops before direct table deletes when linked-claim RPC fails', async () => {
+  let directDeletes = 0;
+  const { RPMaintenanceRepository } = loadBrowserModule('js/data/maintenance-repository.js');
+  const maintenance = RPMaintenanceRepository.create({
+    writes: {
+      removeWhere: async () => {
+        directDeletes += 1;
+        return { error: null };
+      },
+    },
+    rpc: async (name) => {
+      if (name === 'rp_reset_linked_claims') throw new Error('OWNER_REQUIRED');
+      return null;
+    },
+  });
+
+  await assert.rejects(
+    maintenance.resetAllApplicationData({ from: () => ({}) }),
+    /OWNER_REQUIRED/,
+  );
+  assert.equal(directDeletes, 0);
 });
 
 test('maintenance reset stops on the first failed Inventory table', async () => {
@@ -160,8 +187,8 @@ test('maintenance reset stops on the first failed Inventory table', async () => 
           : { error: null };
       },
     },
-    rpc: async () => {
-      calls.push('rpc:fix_id_sequences');
+    rpc: async (name) => {
+      calls.push(`rpc:${name}`);
       return null;
     },
   });

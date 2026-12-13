@@ -292,6 +292,20 @@ create policy rls_history_item_delete_actor on public.riwayat_input_item for del
 -- Claims have no table API at all. All access is via the validated RPCs below.
 revoke all on public.produksi_batch_linked_claim from public,anon,authenticated;
 
+-- Full reset may clear claims only through this narrow, Owner-validated RPC.
+create or replace function public.rp_reset_linked_claims()
+returns bigint language plpgsql volatile security definer
+set search_path=pg_catalog,public,pg_temp as $$
+declare v_deleted bigint;
+begin
+ if public.rls_app_role() is distinct from 'owner' then raise exception 'OWNER_REQUIRED'; end if;
+ delete from public.produksi_batch_linked_claim;
+ get diagnostics v_deleted = row_count;
+ return v_deleted;
+end $$;
+revoke all on function public.rp_reset_linked_claims() from public,anon,authenticated;
+grant execute on function public.rp_reset_linked_claims() to authenticated;
+
 -- Buyers may read/create orders only. The deployment has one active buyer account; no update/delete.
 -- Order ownership is not assumed because its schema is not supplied; buyer role is server-account validated.
 do $$ begin

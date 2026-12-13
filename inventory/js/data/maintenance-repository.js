@@ -16,7 +16,7 @@
     ];
 
     const RESET_TABLES = [
-        { table: 'produksi_batch_linked_claim', primaryKey: 'request_id' },
+        { table: 'produksi_batch_linked_claim', primaryKey: 'request_id', resetRpc: 'rp_reset_linked_claims' },
         { table: 'produksi_jahit_log', primaryKey: 'id' },
         { table: 'produksi_batch_item', primaryKey: 'id' },
         { table: 'produksi_batch', primaryKey: 'id' },
@@ -76,9 +76,11 @@
             try {
                 for (const entry of RESET_TABLES) {
                     try {
-                        const result = await repository.writes.removeWhere(entry.table, [
-                            { column: entry.primaryKey, op: 'not.is', value: null },
-                        ]);
+                        const result = entry.resetRpc
+                            ? await repository.rpc(entry.resetRpc)
+                            : await repository.writes.removeWhere(entry.table, [
+                                  { column: entry.primaryKey, op: 'not.is', value: null },
+                              ]);
                         if (result && result.error) throw result.error;
                         clearedTables.inventory.push(entry.table);
                     } catch (error) {
