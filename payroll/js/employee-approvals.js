@@ -61,8 +61,8 @@ function pinField(label) {
 
 function mount() {
   const profile = getRadjaProfile();
-  const settings = document.getElementById('settingPage');
-  if (profile?.role !== 'owner' || !settings || document.getElementById('radjaEmployeeApprovals'))
+  const settingsBody = document.querySelector('#settingPage .page-body');
+  if (profile?.role !== 'owner' || !settingsBody || document.getElementById('radjaEmployeeApprovals'))
     return;
 
   const panel = el('section');
@@ -85,7 +85,7 @@ function mount() {
   const list = el('div');
   list.style.cssText = 'display:grid;gap:10px';
   panel.append(heading, status, list);
-  settings.append(panel);
+  settingsBody.append(panel);
 
   const load = async () => {
     reload.disabled = true;
