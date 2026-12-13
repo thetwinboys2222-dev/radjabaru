@@ -1,4 +1,4 @@
-const CACHE_NAME = 'radjabaru-shell-v112';
+const CACHE_NAME = 'radjabaru-shell-v113';
 const FONT_ASSETS = [
   './assets/fonts/fonts.css',
   './assets/fonts/barlow-700.woff2',
@@ -57,7 +57,9 @@ self.addEventListener('fetch', (event) => {
     return;
   const requestUrl = new URL(event.request.url);
   const employeeRoutePrefix = new URL('./pegawai/', self.location.href).pathname;
+  const inventoryRoutePrefix = new URL('./inventory/', self.location.href).pathname;
   const isEmployeeRoute = requestUrl.pathname.startsWith(employeeRoutePrefix);
+  const isInventoryRoute = requestUrl.pathname.startsWith(inventoryRoutePrefix);
   const isLoginAsset =
     requestUrl.pathname.endsWith('/login.html') ||
     requestUrl.pathname.endsWith('/login.css') ||
@@ -80,6 +82,14 @@ self.addEventListener('fetch', (event) => {
   if (event.request.mode === 'navigate' && isInventoryReturn) {
     event.respondWith(
       fetch(event.request, { cache: 'no-store' }).catch(() => caches.match('./index.html')),
+    );
+    return;
+  }
+  if (event.request.mode === 'navigate' && isInventoryRoute) {
+    event.respondWith(
+      fetch(event.request, { cache: 'no-store' }).catch(() =>
+        caches.match(event.request, { ignoreSearch: true }),
+      ),
     );
     return;
   }
