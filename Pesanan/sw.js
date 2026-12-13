@@ -1,6 +1,6 @@
 /* RADJA Production — Service Worker (Robust Multi-Tab Update Handler) */
-const CACHE_VERSION = 'radja-pwa-v14.0';
-const RUNTIME_CACHE = 'radja-runtime-v14.0'; // Cache untuk dynamic content
+const CACHE_VERSION = 'radja-pwa-v14.1';
+const RUNTIME_CACHE = 'radja-runtime-v14.1'; // Cache untuk dynamic content
 const APP_FONT_ASSETS = [
   '../assets/fonts/fonts.css',
   '../assets/fonts/plus-jakarta-sans-400.woff2',
