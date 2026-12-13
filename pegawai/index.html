@@ -881,6 +881,10 @@
     /* Identitas pegawai dan detail pekerjaan tampil sebagai satu kartu alur. */
     #employeePickerCard{position:relative;z-index:2;margin-bottom:-16px!important;border-bottom-color:transparent!important;border-radius:24px 24px 0 0!important;padding-bottom:11px!important;box-shadow:0 4px 14px rgba(0,8,24,.16),inset 0 1px rgba(255,255,255,.08)!important}
     #employeePickerCard + .card-brand{position:relative;z-index:1;margin-top:0!important;border-top-color:transparent!important;border-left-color:var(--menu-blue)!important;border-radius:0 0 24px 24px!important;padding-top:13px!important;box-shadow:0 10px 26px rgba(0,8,24,.28),inset 0 1px rgba(255,255,255,.08)!important}
+    .history-back-row{display:flex;align-items:center;margin:0 0 2px}
+    .history-back-btn{display:inline-flex;align-items:center;gap:8px;min-height:42px;padding:0 14px;border:1px solid rgba(66,165,255,.42);border-radius:13px;background:rgba(9,39,80,.78);color:#dff1ff;font:800 11px/1 'Plus Jakarta Sans',sans-serif;letter-spacing:.02em;cursor:pointer;box-shadow:0 6px 14px rgba(0,8,24,.2);transition:transform .15s ease,background .15s ease}
+    .history-back-btn i{font-size:12px;color:#42a5ff}
+    .history-back-btn:active{transform:scale(.96);background:rgba(24,73,128,.95)}
   </style>
 </head>
 <body>
@@ -1103,6 +1107,11 @@
 
     <!-- TAB 2: RIWAYAT MINGGU INI -->
     <div class="tab-panel" id="tabPanel2">
+    <div class="history-back-row">
+      <button class="history-back-btn" type="button" data-inline-click="switchTab(1)" aria-label="Kembali ke Input Data">
+        <i class="fa-solid fa-arrow-left" aria-hidden="true"></i><span>Kembali ke Input Data</span>
+      </button>
+    </div>
     <div class="card riwayat-card">
       <div class="rw-head">
         <div class="rw-head-l"><i class="fa-solid fa-clock-rotate-left"></i> RIWAYAT MINGGU INI</div>
