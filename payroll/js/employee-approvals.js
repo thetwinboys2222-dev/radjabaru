@@ -262,15 +262,25 @@ function mount() {
         resetMessage.setAttribute('role', 'status');
         resetMessage.style.cssText =
           'grid-column:1/-1;color:#ffe2a3;font-size:11px;line-height:1.5';
+        const setResetDuplicateState = (duplicate) => {
+          resetSubmit.style.background = duplicate ? '#ef4444' : '#f0c674';
+          resetSubmit.style.color = duplicate ? '#fff' : '#2d2413';
+          resetMessage.style.color = duplicate ? '#ffd0d0' : '#ffe2a3';
+        };
+        const clearResetDuplicateState = () => setResetDuplicateState(false);
+        newPin.input.addEventListener('input', clearResetDuplicateState);
+        confirmPin.input.addEventListener('input', clearResetDuplicateState);
         resetForm.append(newPin.wrap, confirmPin.wrap, resetSubmit, cancelReset, resetMessage);
         resetForm.addEventListener('submit', async (event) => {
           event.preventDefault();
           if (!/^\d{6}$/.test(newPin.input.value)) {
+            clearResetDuplicateState();
             resetMessage.textContent = 'PIN baru harus tepat 6 digit angka.';
             newPin.input.focus();
             return;
           }
           if (newPin.input.value !== confirmPin.input.value) {
+            clearResetDuplicateState();
             resetMessage.textContent = 'Konfirmasi PIN tidak sama.';
             confirmPin.input.focus();
             return;
@@ -289,7 +299,10 @@ function mount() {
             message.textContent =
               'PIN baru tersimpan di Payroll dan Inventory. Sampaikan PIN tersebut langsung dan secara pribadi kepada pegawai; jangan bagikan di grup. Akun dan bagian pegawai tetap sama.';
           } catch (error) {
-            resetMessage.textContent = error.message || 'Gagal mereset PIN.';
+            const detail = error.message || 'Gagal mereset PIN.';
+            const duplicate = /PIN.*(digunakan|used|already exists)|duplicate|already exists/i.test(detail);
+            setResetDuplicateState(duplicate);
+            resetMessage.textContent = detail;
           } finally {
             resetSubmit.disabled = false;
             resetToggle.disabled = false;
