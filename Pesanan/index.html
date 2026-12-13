@@ -5,11 +5,23 @@
 <script src="../shared/auth-transition.js?v=109"></script>
 <script type="module">
   import { guardRadjaRoute } from '../shared/route-guard.js';
-  import { logoutRadja } from '../shared/radja-access.js';
+  import { getRadjaProfile, logoutRadja, radjaUrls } from '../shared/radja-access.js';
   window.logoutPesanan = async function () {
     try { await logoutRadja(); } finally { window.location.replace('../login.html'); }
   };
+  window.goPesananOwnerHome = function () {
+    const homeUrl = new URL(radjaUrls().home);
+    homeUrl.searchParams.set('return', 'pesanan');
+    homeUrl.searchParams.set('v', String(Date.now()));
+    window.location.href = homeUrl.href;
+  };
+  window.initPesananOwnerHome = function () {
+    const button = document.getElementById('pesanan-owner-home');
+    if (button && getRadjaProfile()?.role === 'owner') button.classList.add('show');
+  };
   guardRadjaRoute();
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', window.initPesananOwnerHome);
+  else window.initPesananOwnerHome();
 </script>
 
 <script id="inline-handler-runtime">
@@ -597,6 +609,12 @@ body.hide-footer footer{display:none}
 
 #toast{position:fixed;bottom:26px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--navy-900);color:#fff;padding:13px 24px;border-radius:12px;font-size:13px;font-weight:700;box-shadow:var(--shadow-lg);border-left:4px solid var(--accent);transition:.35s;opacity:0;z-index:999;max-width:90vw;text-align:center}
 #toast.show{transform:translateX(-50%);opacity:1}
+#pesanan-owner-home{position:fixed;right:101px;bottom:14px;width:70px;height:70px;padding:0;border:0;border-radius:50%;display:none;flex-direction:column;align-items:center;justify-content:center;gap:3px;background:linear-gradient(145deg,#ffb11a,#ff7300);color:#111;font-weight:900;letter-spacing:.03em;box-shadow:0 12px 28px rgba(255,115,0,.35);z-index:155;cursor:pointer;transition:transform .15s ease,box-shadow .15s ease}
+#pesanan-owner-home.show{display:flex}
+#pesanan-owner-home:hover{transform:translateY(-2px);box-shadow:0 15px 30px rgba(255,115,0,.45)}
+#pesanan-owner-home:active{transform:scale(.92)}
+#pesanan-owner-home svg{width:23px;height:23px;fill:currentColor}
+#pesanan-owner-home span{font-size:8px;line-height:1}
 
 #orderModal{position:fixed;inset:0;background:rgba(8,15,38,.55);display:none;align-items:center;justify-content:center;z-index:1000;padding:20px}
 #orderModal.show{display:flex}
@@ -934,6 +952,11 @@ body.boot-lock{overflow:hidden}
     <div class="f-bottom"><span>© 2026 RADJA Production. All rights reserved.</span></div>
   </div>
 </footer>
+
+<button type="button" id="pesanan-owner-home" aria-label="Kembali ke halaman utama" title="HOME" data-inline-click="goPesananOwnerHome()">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.8 12 3l9 7.8v8.1a2.1 2.1 0 0 1-2.1 2.1H5.1A2.1 2.1 0 0 1 3 18.9v-8.1Zm5.2 8.2h2.6v-4.8h2.4V19h2.6v-6.8h-7.6V19Z"/></svg>
+  <span>HOME</span>
+</button>
 
 <div id="toast"></div>
 <div id="orderModal"><div class="om-box" id="omBox"></div></div>
