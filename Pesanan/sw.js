@@ -1,6 +1,6 @@
 /* RADJA Production — Service Worker (Robust Multi-Tab Update Handler) */
-const CACHE_VERSION = 'radja-pwa-v14.4';
-const RUNTIME_CACHE = 'radja-runtime-v14.4'; // Cache untuk dynamic content
+const CACHE_VERSION = 'radja-pwa-v14.5';
+const RUNTIME_CACHE = 'radja-runtime-v14.5'; // Cache untuk dynamic content
 const APP_FONT_ASSETS = [
   '../assets/fonts/fonts.css',
   '../assets/fonts/plus-jakarta-sans-400.woff2',
@@ -107,7 +107,20 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  if (url.pathname.endsWith('/radja-kids-bg.webp') || url.pathname.endsWith('/js/app.js')) {
+  if (url.pathname.endsWith('/js/app.js')) {
+    const cachedResponse = caches.match(req);
+    const networkResponse = fetch(req, { cache: 'no-store' }).then((res) => {
+      if (res.ok) {
+        const clone = res.clone();
+        caches.open(CACHE_VERSION).then((cache) => cache.put(req, clone));
+      }
+      return res;
+    });
+    event.respondWith(networkResponse.catch(() => cachedResponse));
+    return;
+  }
+
+  if (url.pathname.endsWith('/radja-kids-bg.webp')) {
     const cachedResponse = caches.match(req);
     const networkResponse = fetch(req, { cache: 'no-store' }).then((res) => {
       if (res.ok) {
