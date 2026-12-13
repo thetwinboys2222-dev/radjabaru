@@ -272,6 +272,10 @@
 
 /* Layered mobile composition: the team illustration sits above the login panel. */
 @media screen and (max-width: 760px), screen and (hover: none) and (pointer: coarse) {
+  .auth-shell {
+    transform: translateY(54px);
+  }
+
   .login-team-decor {
     z-index: 4;
     bottom: -1vh;
@@ -283,7 +287,7 @@
   .auth-shell > .form-surface {
     position: relative;
     z-index: 2;
-    transform: translateY(42px);
+    transform: translateY(-8px);
   }
 
   button.signup-open-button {
