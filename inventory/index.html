@@ -71,6 +71,7 @@ html, body { background: #ffffff !important; }}</style>
                     return (filters || []).reduce((current, filter) => {
                         if (!filter || !filter.column) return current;
                         if (filter.op === 'in') return current.in(filter.column, filter.value);
+                        if (filter.op === 'ilike') return current.ilike(filter.column, filter.value);
                         if (filter.op === 'neq') return current.neq(filter.column, filter.value);
                         if (filter.op === 'not.is') return current.not(filter.column, 'is', filter.value);
                         return current.eq(filter.column, filter.value);
@@ -8385,8 +8386,9 @@ function updateSSK(tab, rowId) {
             { table: 'transaksi', column: 'brand', label: 'transaksi' },
             { table: 'riwayat_input', column: 'brand', label: 'riwayat stok masuk' },
         ];
+        const namaLiteral = nama.replace(/[\\%_]/g, '\\$&');
         for (const check of checks) {
-            if (await masterRepository.exists(check.table, [{ column: check.column, value: nama }])) return check.label;
+            if (await masterRepository.exists(check.table, [{ column: check.column, op: 'ilike', value: namaLiteral }])) return check.label;
         }
         return null;
     }

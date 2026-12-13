@@ -89,6 +89,7 @@ test('supabase repository checks filtered row existence with a one-row limit', a
     from: (table) => ({
       select: (columns) => { calls.push(['select', table, columns]); return {
         eq(column, value) { calls.push(['eq', column, value]); return this; },
+        ilike(column, value) { calls.push(['ilike', column, value]); return this; },
         limit(count) { calls.push(['limit', count]); return Promise.resolve({ data: matchingRows, error: null }); },
       }; },
     }),
@@ -100,9 +101,16 @@ test('supabase repository checks filtered row existence with a one-row limit', a
   assert.equal(await repository.exists('transaksi', filters), true);
   matchingRows = [];
   assert.equal(await repository.exists('transaksi', filters), false);
+  matchingRows = [{ id: 5 }];
+  assert.equal(await repository.exists('transaksi', [{ column: 'brand', op: 'ilike', value: 'Radja' }]), true);
   assert.deepEqual(JSON.parse(JSON.stringify(calls.slice(0, 3))), [
     ['select', 'transaksi', 'id'],
     ['eq', 'vendor', 'Lama'],
+    ['limit', 1],
+  ]);
+  assert.deepEqual(JSON.parse(JSON.stringify(calls.slice(6, 9))), [
+    ['select', 'transaksi', 'id'],
+    ['ilike', 'brand', 'Radja'],
     ['limit', 1],
   ]);
 });
