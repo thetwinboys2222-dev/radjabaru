@@ -40,12 +40,19 @@ const PEGAWAI_LOADING_MIN_MS = 2000;
 const PEGAWAI_LOADING_STARTED_AT = performance.now();
 const showLoading = (t) => {
   $('loadingText').textContent = t || 'MEMUAT DATA...';
+  if (window.RadjaAuthTransition?.isActive())
+    window.RadjaAuthTransition.update(String(t || 'MEMUAT DATA...').toUpperCase());
   $('loadingOverlay').classList.add('active');
 };
 let _pegawaiInitialLoading = true;
 const hideLoading = () => {
   const overlay = $('loadingOverlay');
   if (!overlay) return;
+  if (window.RadjaAuthTransition?.isActive()) {
+    _pegawaiInitialLoading = false;
+    overlay.classList.remove('active');
+    return;
+  }
   if (!_pegawaiInitialLoading) {
     overlay.classList.remove('active');
     return;
@@ -1299,8 +1306,7 @@ function _refreshProductionForm() {
   const brandJobRow = $('p_brand_job_row'),
     payrollQty = $('p_payroll_qty_field'),
     priceHint = $('p_hargaHint');
-  if (brandJobRow)
-    brandJobRow.style.gridTemplateColumns = role === 'linked' ? '1fr 1fr' : active ? '1fr' : '';
+  if (brandJobRow) brandJobRow.style.gridTemplateColumns = 'repeat(2,minmax(0,1fr))';
   if (payrollQty) payrollQty.style.display = role ? 'none' : '';
   if (priceHint) priceHint.style.display = role === 'linked' ? '' : 'none';
   ['p_brand', 'p_jenis'].forEach((id) => {
@@ -1724,6 +1730,7 @@ function _tryInit() {
   }
   _retryPendingInputs();
   _showUpdateNotifIfNeeded();
+  window.RadjaAuthTransition?.finish();
 }
 
 // ID unik untuk update tampilan ini. Kalau nanti ada update tampilan baru,
@@ -1733,11 +1740,9 @@ function _tryInit() {
 const UPDATE_NOTIF_ID = 'ui_2026_08_08';
 const UPDATE_NOTIF_KEY = 'radja_update_seen';
 function _showUpdateNotifIfNeeded() {
-  try {
-    if (localStorage.getItem(UPDATE_NOTIF_KEY) === UPDATE_NOTIF_ID) return;
-  } catch {}
-  const el = $('updateNotifOverlay');
-  if (el) el.classList.add('active');
+  // Notifikasi update tampilan dinonaktifkan agar tidak mengganggu alur input.
+  // Popup tetap dipertahankan di markup untuk kompatibilitas, tetapi tidak lagi dibuka otomatis.
+  return;
 }
 window.tutupUpdateNotif = () => {
   try {
@@ -1749,6 +1754,7 @@ window.tutupUpdateNotif = () => {
 
 function _showDbError(msg) {
   clearTimeout(_initTimeout);
+  window.RadjaAuthTransition?.finish();
   const el = $('loadingText');
   el.innerHTML = msg;
   el.style.color = '#EF4444';
@@ -2192,12 +2198,80 @@ window.numpadConfirm = () => {
 };
 
 // ===== TAB SWITCH =====
+let _historySheetCloseTimer = null;
+window.tutupRiwayatSheet = () => {
+  const dialog = $('tabPanel2');
+  if (!dialog?.open || dialog.classList.contains('is-closing')) return;
+  $('tabBtn1').classList.add('active');
+  $('tabBtn2').classList.remove('active');
+  $('tabPanel1').classList.add('active');
+  document.querySelector('.app-header')?.classList.remove('history-visible');
+  dialog.classList.add('is-closing');
+  window.clearTimeout(_historySheetCloseTimer);
+  _historySheetCloseTimer = window.setTimeout(() => {
+    if (!dialog.open) return;
+    dialog.classList.remove('is-closing');
+    dialog.classList.remove('is-dragging');
+    dialog.style.removeProperty('--history-drag-offset');
+    dialog.close();
+    $('tabBtn2')?.focus({ preventScroll: true });
+  }, 420);
+};
+
+const _historyDialog = $('tabPanel2');
+const _historyGrabber = document.querySelector('.history-sheet-grabber');
+let _historyDragStartY = null;
+if (_historyDialog) {
+  _historyDialog.addEventListener('cancel', (event) => {
+    event.preventDefault();
+    window.tutupRiwayatSheet();
+  });
+  _historyDialog.addEventListener('click', (event) => {
+    if (event.target === _historyDialog) window.tutupRiwayatSheet();
+  });
+}
+if (_historyGrabber && _historyDialog) {
+  _historyGrabber.addEventListener('pointerdown', (event) => {
+    if (event.button !== 0 || !_historyDialog.open) return;
+    _historyDragStartY = event.clientY;
+    _historyDialog.classList.add('is-dragging');
+    _historyGrabber.setPointerCapture(event.pointerId);
+    event.preventDefault();
+  });
+  _historyGrabber.addEventListener('pointermove', (event) => {
+    if (_historyDragStartY === null) return;
+    const distance = Math.max(0, event.clientY - _historyDragStartY);
+    _historyDialog.style.setProperty('--history-drag-offset', `${distance}px`);
+  });
+  const finishHistorySwipe = (event) => {
+    if (_historyDragStartY === null) return;
+    const distance = Math.max(0, event.clientY - _historyDragStartY);
+    _historyDragStartY = null;
+    _historyDialog.classList.remove('is-dragging');
+    _historyDialog.style.removeProperty('--history-drag-offset');
+    if (distance > 72) window.tutupRiwayatSheet();
+  };
+  _historyGrabber.addEventListener('pointerup', finishHistorySwipe);
+  _historyGrabber.addEventListener('pointercancel', finishHistorySwipe);
+}
+
 window.switchTab = (n) => {
+  const dialog = $('tabPanel2');
+  const showHistory = n === 2;
   $('tabBtn1').classList.toggle('active', n === 1);
-  $('tabBtn2').classList.toggle('active', n === 2);
-  $('tabPanel1').classList.toggle('active', n === 1);
-  $('tabPanel2').classList.toggle('active', n === 2);
-  if (n === 2) window.muatRiwayat();
+  $('tabBtn2').classList.toggle('active', showHistory);
+  $('tabPanel1').classList.add('active');
+  document.querySelector('.app-header')?.classList.toggle('history-visible', showHistory);
+  if (showHistory) {
+    window.clearTimeout(_historySheetCloseTimer);
+    dialog.classList.remove('is-closing');
+    dialog.classList.remove('is-dragging');
+    dialog.style.removeProperty('--history-drag-offset');
+    if (!dialog.open) dialog.showModal();
+    window.muatRiwayat();
+  } else {
+    window.tutupRiwayatSheet();
+  }
 };
 
 // ===== SIMPAN LANGSUNG (tanpa staging) =====

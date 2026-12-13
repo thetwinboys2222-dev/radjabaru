@@ -886,6 +886,34 @@
     .history-back-btn i{font-size:12px;color:#42a5ff}
     .history-back-btn:active{transform:scale(.96);background:rgba(24,73,128,.95)}
     #p_brand_job_row{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important}
+
+    /* Riwayat tampil sebagai bottom-sheet, senada dengan popup daftar di login. */
+    .history-dialog#tabPanel2{position:fixed;inset:auto 0 0;width:min(100%,560px);max-width:none;height:82vh;height:min(82dvh,760px);max-height:calc(100dvh - var(--safe-top) - 8px);margin:0 auto;padding:0 14px calc(14px + var(--safe-bottom));display:none;flex-direction:column;gap:12px;overflow:hidden;overscroll-behavior:contain;border:1px solid rgba(255,255,255,.2);border-bottom:0;border-radius:26px 26px 0 0;background:linear-gradient(155deg,#173b58 0%,#10283d 72%);color:#f5fffd;box-shadow:0 -14px 45px rgba(0,0,0,.34);will-change:transform;backface-visibility:hidden}
+    .history-dialog#tabPanel2[open]{display:flex!important;animation:history-sheet-enter .62s cubic-bezier(.16,1,.3,1) both}
+    .history-dialog#tabPanel2::backdrop{background:rgba(2,9,20,.68)}
+    .history-dialog#tabPanel2[open]::backdrop{animation:history-backdrop-enter .4s ease both}
+    .history-dialog#tabPanel2.is-closing{animation:history-sheet-exit .42s cubic-bezier(.8,0,.6,1) both}
+    .history-dialog#tabPanel2.is-closing::backdrop{animation:history-backdrop-exit .42s linear both}
+    .history-dialog#tabPanel2.is-dragging{animation:none!important;transition:none!important;transform:translate3d(0,var(--history-drag-offset,0px),0)!important}
+    @keyframes history-sheet-enter{from{opacity:.9;transform:translate3d(0,100%,0)}to{opacity:1;transform:translate3d(0,0,0)}}
+    @keyframes history-sheet-exit{from{transform:translate3d(0,0,0)}to{transform:translate3d(0,100%,0)}}
+    @keyframes history-backdrop-enter{from{opacity:0}to{opacity:1}}
+    @keyframes history-backdrop-exit{from{opacity:1}to{opacity:0}}
+    .history-sheet-top{position:relative;display:flex;align-items:center;gap:12px;flex:0 0 auto;min-height:82px;padding:22px 2px 7px}
+    .history-sheet-grabber{position:absolute;top:8px;left:50%;width:54px;height:25px;transform:translateX(-50%);display:grid;place-items:center;padding:0;border:0;border-radius:999px;background:transparent;cursor:grab;touch-action:none}
+    .history-sheet-grabber::before{content:'';width:42px;height:4px;border-radius:999px;background:rgba(245,255,253,.62);transition:background .16s ease}
+    .history-sheet-grabber:active{cursor:grabbing}
+    .history-sheet-grabber:focus-visible{outline:2px solid #f7c96a;outline-offset:1px}
+    .history-sheet-copy{display:grid;gap:3px;min-width:0;flex:1}
+    .history-sheet-copy span{font-size:8px;letter-spacing:.13em;font-weight:800;color:#9db6c8}
+    .history-sheet-copy strong{font-size:16px;line-height:1.2;color:#f5fffd}
+    .history-sheet-copy small{font-size:10px;color:#adc1cf}
+    .history-sheet-close{display:grid;place-items:center;flex:0 0 auto;width:38px;height:38px;border:1px solid rgba(255,255,255,.14);border-radius:13px;background:rgba(255,255,255,.08);color:#f5fffd;font-size:15px;cursor:pointer;transition:background .16s ease,transform .16s ease}
+    .history-sheet-close:active{transform:scale(.93);background:rgba(255,255,255,.16)}
+    .history-dialog#tabPanel2 .riwayat-card{min-height:0;flex:1;overflow:hidden;gap:0}
+    .history-dialog#tabPanel2 .rw-list{flex:1;min-height:120px;max-height:none;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+    @media(max-width:560px){.history-dialog#tabPanel2{width:100%;border-left:0;border-right:0}}
+    @media(prefers-reduced-motion:reduce){.history-dialog#tabPanel2[open],.history-dialog#tabPanel2[open]::backdrop,.history-dialog#tabPanel2.is-closing,.history-dialog#tabPanel2.is-closing::backdrop{animation-duration:.01ms!important}}
   </style>
 </head>
 <body>
@@ -1107,11 +1135,11 @@
     <!-- /TAB 1 -->
 
     <!-- TAB 2: RIWAYAT MINGGU INI -->
-    <div class="tab-panel" id="tabPanel2">
-    <div class="history-back-row">
-      <button class="history-back-btn" type="button" data-inline-click="switchTab(1)" aria-label="Kembali ke Input Data">
-        <i class="fa-solid fa-arrow-left" aria-hidden="true"></i><span>Kembali ke Input Data</span>
-      </button>
+    <dialog class="tab-panel history-dialog" id="tabPanel2" aria-labelledby="historyDialogTitle" aria-describedby="historyDialogHint">
+    <div class="history-sheet-top">
+      <button class="history-sheet-grabber" type="button" data-inline-click="switchTab(1)" aria-label="Tutup riwayat atau geser ke bawah" title="Geser ke bawah untuk menutup"></button>
+      <div class="history-sheet-copy"><span>RUANG KERJA · RADJA PRODUCTION</span><strong id="historyDialogTitle">Ringkasan minggu ini</strong><small id="historyDialogHint">Geser panel ke bawah untuk menutup</small></div>
+      <button class="history-sheet-close" type="button" data-inline-click="switchTab(1)" aria-label="Tutup riwayat" title="Tutup riwayat"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
     </div>
     <div class="card riwayat-card">
       <div class="rw-head">
@@ -1124,7 +1152,7 @@
       </div>
       <div class="rw-list" id="rwList"><div class="rw-empty">Pilih nama untuk melihat riwayat</div></div>
     </div>
-    </div>
+    </dialog>
     <!-- /TAB 2 -->
 
   </div>
@@ -3424,13 +3452,80 @@ window.numpadConfirm = () => {
 };
 
 // ===== TAB SWITCH =====
+let _historySheetCloseTimer = null;
+window.tutupRiwayatSheet = () => {
+  const dialog = $('tabPanel2');
+  if (!dialog?.open || dialog.classList.contains('is-closing')) return;
+  $('tabBtn1').classList.add('active');
+  $('tabBtn2').classList.remove('active');
+  $('tabPanel1').classList.add('active');
+  document.querySelector('.app-header')?.classList.remove('history-visible');
+  dialog.classList.add('is-closing');
+  window.clearTimeout(_historySheetCloseTimer);
+  _historySheetCloseTimer = window.setTimeout(() => {
+    if (!dialog.open) return;
+    dialog.classList.remove('is-closing');
+    dialog.classList.remove('is-dragging');
+    dialog.style.removeProperty('--history-drag-offset');
+    dialog.close();
+    $('tabBtn2')?.focus({ preventScroll: true });
+  }, 420);
+};
+
+const _historyDialog = $('tabPanel2');
+const _historyGrabber = document.querySelector('.history-sheet-grabber');
+let _historyDragStartY = null;
+if (_historyDialog) {
+  _historyDialog.addEventListener('cancel', (event) => {
+    event.preventDefault();
+    window.tutupRiwayatSheet();
+  });
+  _historyDialog.addEventListener('click', (event) => {
+    if (event.target === _historyDialog) window.tutupRiwayatSheet();
+  });
+}
+if (_historyGrabber && _historyDialog) {
+  _historyGrabber.addEventListener('pointerdown', (event) => {
+    if (event.button !== 0 || !_historyDialog.open) return;
+    _historyDragStartY = event.clientY;
+    _historyDialog.classList.add('is-dragging');
+    _historyGrabber.setPointerCapture(event.pointerId);
+    event.preventDefault();
+  });
+  _historyGrabber.addEventListener('pointermove', (event) => {
+    if (_historyDragStartY === null) return;
+    const distance = Math.max(0, event.clientY - _historyDragStartY);
+    _historyDialog.style.setProperty('--history-drag-offset', `${distance}px`);
+  });
+  const finishHistorySwipe = (event) => {
+    if (_historyDragStartY === null) return;
+    const distance = Math.max(0, event.clientY - _historyDragStartY);
+    _historyDragStartY = null;
+    _historyDialog.classList.remove('is-dragging');
+    _historyDialog.style.removeProperty('--history-drag-offset');
+    if (distance > 72) window.tutupRiwayatSheet();
+  };
+  _historyGrabber.addEventListener('pointerup', finishHistorySwipe);
+  _historyGrabber.addEventListener('pointercancel', finishHistorySwipe);
+}
+
 window.switchTab = (n) => {
+  const dialog = $('tabPanel2');
+  const showHistory = n === 2;
   $('tabBtn1').classList.toggle('active', n === 1);
-  $('tabBtn2').classList.toggle('active', n === 2);
-  $('tabPanel1').classList.toggle('active', n === 1);
-  $('tabPanel2').classList.toggle('active', n === 2);
-  document.querySelector('.app-header')?.classList.toggle('history-visible', n === 2);
-  if (n === 2) window.muatRiwayat();
+  $('tabBtn2').classList.toggle('active', showHistory);
+  $('tabPanel1').classList.add('active');
+  document.querySelector('.app-header')?.classList.toggle('history-visible', showHistory);
+  if (showHistory) {
+    window.clearTimeout(_historySheetCloseTimer);
+    dialog.classList.remove('is-closing');
+    dialog.classList.remove('is-dragging');
+    dialog.style.removeProperty('--history-drag-offset');
+    if (!dialog.open) dialog.showModal();
+    window.muatRiwayat();
+  } else {
+    window.tutupRiwayatSheet();
+  }
 };
 
 // ===== SIMPAN LANGSUNG (tanpa staging) =====
