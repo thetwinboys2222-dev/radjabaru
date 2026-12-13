@@ -876,7 +876,7 @@
 
     /* Ringkasan header hanya relevan untuk tampilan Riwayat Minggu Ini. */
     .app-header .hdr-stats{display:none!important}
-    .app-header.history-visible .hdr-stats{display:grid!important}
+    .app-header.history-visible{visibility:hidden!important}
 
     /* Identitas pegawai dan detail pekerjaan tampil sebagai satu kartu alur. */
     #employeePickerCard{position:relative;z-index:2;margin-bottom:-16px!important;border-bottom-color:transparent!important;border-radius:24px 24px 0 0!important;padding-bottom:11px!important;box-shadow:0 4px 14px rgba(0,8,24,.16),inset 0 1px rgba(255,255,255,.08)!important}
@@ -911,6 +911,7 @@
     .history-sheet-close{display:grid;place-items:center;flex:0 0 auto;width:38px;height:38px;border:1px solid rgba(255,255,255,.14);border-radius:13px;background:rgba(255,255,255,.08);color:#f5fffd;font-size:15px;cursor:pointer;transition:background .16s ease,transform .16s ease}
     .history-sheet-close:active{transform:scale(.93);background:rgba(255,255,255,.16)}
     .history-dialog#tabPanel2 .riwayat-card{min-height:0;flex:1;overflow:hidden;gap:0}
+    .history-dialog#tabPanel2 .hdr-stats{margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;flex:0 0 auto}
     .history-dialog#tabPanel2 .rw-list{flex:1;min-height:120px;max-height:none;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
     @media(max-width:560px){.history-dialog#tabPanel2{width:100%;border-left:0;border-right:0}}
     @media(prefers-reduced-motion:reduce){.history-dialog#tabPanel2[open],.history-dialog#tabPanel2[open]::backdrop,.history-dialog#tabPanel2.is-closing,.history-dialog#tabPanel2.is-closing::backdrop{animation-duration:.01ms!important}}
@@ -3466,6 +3467,9 @@ window.tutupRiwayatSheet = () => {
     dialog.classList.remove('is-dragging');
     dialog.style.removeProperty('--history-drag-offset');
     dialog.close();
+    if (_historyStats && _historyStatsHome && _historyStats.parentElement !== _historyStatsHome)
+      _historyStatsHome.append(_historyStats);
+    if (_historyIncomeStat) _historyIncomeStat.setAttribute('data-inline-click', _historyIncomeHandler);
     $('tabPanel1').classList.add('active');
     document.querySelector('.app-header')?.classList.remove('history-visible');
     $('tabBtn2')?.focus({ preventScroll: true });
@@ -3474,6 +3478,10 @@ window.tutupRiwayatSheet = () => {
 
 const _historyDialog = $('tabPanel2');
 const _historyGrabber = document.querySelector('.history-sheet-grabber');
+const _historyStats = document.querySelector('.app-header .hdr-stats');
+const _historyStatsHome = _historyStats?.parentElement;
+const _historyIncomeStat = $('hdrStatKotor');
+const _historyIncomeHandler = _historyIncomeStat?.getAttribute('data-inline-click') || '';
 let _historyDragStartY = null;
 if (_historyDialog) {
   _historyDialog.addEventListener('cancel', (event) => {
@@ -3521,6 +3529,13 @@ window.switchTab = (n) => {
     dialog.classList.remove('is-closing');
     dialog.classList.remove('is-dragging');
     dialog.style.removeProperty('--history-drag-offset');
+    if (_historyStats && _historyStats.parentElement !== dialog)
+      dialog.querySelector('.history-sheet-top')?.after(_historyStats);
+    if (_historyIncomeStat)
+      _historyIncomeStat.setAttribute(
+        'data-inline-click',
+        'window.tutupRiwayatSheet(); window.setTimeout(() => window.bukaDetailPendapatan(), 450)',
+      );
     if (!dialog.open) dialog.showModal();
     window.muatRiwayat();
   } else {

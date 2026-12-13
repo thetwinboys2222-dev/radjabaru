@@ -2212,6 +2212,9 @@ window.tutupRiwayatSheet = () => {
     dialog.classList.remove('is-dragging');
     dialog.style.removeProperty('--history-drag-offset');
     dialog.close();
+    if (_historyStats && _historyStatsHome && _historyStats.parentElement !== _historyStatsHome)
+      _historyStatsHome.append(_historyStats);
+    if (_historyIncomeStat) _historyIncomeStat.setAttribute('data-inline-click', _historyIncomeHandler);
     $('tabPanel1').classList.add('active');
     document.querySelector('.app-header')?.classList.remove('history-visible');
     $('tabBtn2')?.focus({ preventScroll: true });
@@ -2220,6 +2223,10 @@ window.tutupRiwayatSheet = () => {
 
 const _historyDialog = $('tabPanel2');
 const _historyGrabber = document.querySelector('.history-sheet-grabber');
+const _historyStats = document.querySelector('.app-header .hdr-stats');
+const _historyStatsHome = _historyStats?.parentElement;
+const _historyIncomeStat = $('hdrStatKotor');
+const _historyIncomeHandler = _historyIncomeStat?.getAttribute('data-inline-click') || '';
 let _historyDragStartY = null;
 if (_historyDialog) {
   _historyDialog.addEventListener('cancel', (event) => {
@@ -2267,6 +2274,13 @@ window.switchTab = (n) => {
     dialog.classList.remove('is-closing');
     dialog.classList.remove('is-dragging');
     dialog.style.removeProperty('--history-drag-offset');
+    if (_historyStats && _historyStats.parentElement !== dialog)
+      dialog.querySelector('.history-sheet-top')?.after(_historyStats);
+    if (_historyIncomeStat)
+      _historyIncomeStat.setAttribute(
+        'data-inline-click',
+        'window.tutupRiwayatSheet(); window.setTimeout(() => window.bukaDetailPendapatan(), 450)',
+      );
     if (!dialog.open) dialog.showModal();
     window.muatRiwayat();
   } else {
