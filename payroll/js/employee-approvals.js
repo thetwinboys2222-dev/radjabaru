@@ -300,7 +300,7 @@ function mount() {
               'PIN baru tersimpan di Payroll dan Inventory. Sampaikan PIN tersebut langsung dan secara pribadi kepada pegawai; jangan bagikan di grup. Akun dan bagian pegawai tetap sama.';
           } catch (error) {
             const detail = error.message || 'Gagal mereset PIN.';
-            const duplicate = /PIN.*(digunakan|used|already exists)|duplicate|already exists/i.test(detail);
+            const duplicate = /PIN(?:_ALREADY_EXISTS|.*(?:digunakan|dipakai|used|already exists|already in use))|duplicate/i.test(detail);
             setResetDuplicateState(duplicate);
             if (duplicate) {
               newPin.input.value = '';
