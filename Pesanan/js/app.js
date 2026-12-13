@@ -4500,7 +4500,7 @@ function adminProduk() {
         const pendingC = pendingColorImg[m.id] || {};
         const pendingV = pendingVariantImg[m.id] || {};
         return (
-          '<details class="a-order produk-accordion" id="produk-editor-' +
+          '<div class="a-order produk-card-shell"><details class="produk-accordion" id="produk-editor-' +
           m.id +
           '" ' +
           (String(state.adminProductOpen) === String(m.id) ? 'open' : '') +
@@ -4873,10 +4873,11 @@ function adminProduk() {
           '</div>' +
           '</div></div></div>' +
           '</div></div>' +
+          '</div></details>' +
           '<div class="produk-save-row"><button type="button" class="btn btn-navy btn-sm" onclick="saveProdukMeta(' +
           m.id +
-          ')">💾 Simpan Produk Ini</button></div>' +
-          '</div></details>'
+          ')\">💾 Simpan Produk Ini</button></div>' +
+          '</div>'
         );
       })
       .join('')
