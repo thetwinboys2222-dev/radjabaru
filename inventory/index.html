@@ -8423,39 +8423,26 @@ function updateSSK(tab, rowId) {
             input.focus();
             return;
         }
-        const references = type === 'vendor' ? [
-            { table: 'transaksi', filters: [{ column: 'vendor', value: oldName }], values: { vendor: newName }, rollback: { vendor: oldName } },
-            { table: 'pelunasan', filters: [{ column: 'vendor', value: oldName }], values: { vendor: newName }, rollback: { vendor: oldName } },
-            { table: 'bayar_sebagian', filters: [{ column: 'vendor', value: oldName }], values: { vendor: newName }, rollback: { vendor: oldName } },
-        ] : [
+        const references = type === 'brand' ? [
             { table: 'model', filters: [{ column: 'brand_id', value: id }], values: { brand_nama: newName }, rollback: { brand_nama: oldName } },
-            { table: 'riwayat_input', filters: [{ column: 'brand', value: oldName }], values: { brand: newName }, rollback: { brand: oldName } },
-            { table: 'transaksi', filters: [{ column: 'brand', value: oldName }], values: { brand: newName }, rollback: { brand: oldName } },
-        ];
+        ] : [];
         const description = type === 'vendor'
-            ? `Nama vendor akan berubah dari "${oldName}" menjadi "${newName}". Nama pada transaksi dan riwayat pembayaran terkait juga akan diperbarui.`
-            : `Nama brand akan berubah dari "${oldName}" menjadi "${newName}". Nama pada model, data stok masuk, dan transaksi terkait juga akan diperbarui.`;
+            ? `Nama pada Master Vendor akan berubah dari "${oldName}" menjadi "${newName}". Transaksi dan riwayat pembayaran lama tetap menyimpan nama sebelumnya.`
+            : `Nama pada Master Brand dan daftar Model terkait akan berubah dari "${oldName}" menjadi "${newName}". Riwayat stok masuk dan transaksi lama tetap menyimpan nama sebelumnya.`;
         showConfirm(description, async () => {
             _masterRenameBusy = true;
             try {
                 await updateMasterNameAndReferences(type, id, oldName, newName, references);
                 item.nama = newName;
                 if (type === 'vendor') {
-                    appData.riwayatTransaksi.forEach(row => { if (row.vendor === oldName) row.vendor = newName; });
-                    appData.pelunasan.forEach(row => { if (row.vendor === oldName) row.vendor = newName; });
-                    appData.bayarSebagian.forEach(row => { if (row.vendor === oldName) row.vendor = newName; });
                     _masterNameEditing.vendor = null;
                     renderVendorList();
                 } else {
                     masterData.model.forEach(row => { if (row.brandId == id) row.brandNama = newName; });
-                    appData.riwayatInput.forEach(row => { if (row.brand === oldName) row.brand = newName; });
-                    appData.riwayatTransaksi.forEach(row => { if (row.brand === oldName) row.brand = newName; });
                     _masterNameEditing.brand = null;
                     renderBrandList();
                     renderBrandOptions();
                     renderModelList();
-                    if (_stockVariantServer instanceof Map) await fetchStockVariantServer();
-                    else if (typeof _invalidateStokItemCache === 'function') _invalidateStokItemCache();
                 }
                 showToast(`✅ Nama ${type === 'vendor' ? 'vendor' : 'brand'} berhasil diperbarui.`);
             } catch (error) {
