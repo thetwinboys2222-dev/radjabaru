@@ -560,7 +560,7 @@ footer{flex-shrink:0}
 .a-order .top{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center}
 .a-order .meta{font-size:12px;color:var(--muted);margin:6px 0 10px}
 .a-order .acts{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.produk-accordion{padding:0;overflow:hidden}
+.produk-accordion{padding:0!important;overflow:hidden;margin:0 0 13px!important}
 .produk-summary{list-style:none;display:flex;align-items:center;gap:12px;padding:12px 15px;cursor:pointer;min-height:70px}
 .produk-summary::-webkit-details-marker{display:none}
 .produk-summary::marker{content:''}
@@ -574,9 +574,9 @@ footer{flex-shrink:0}
 .produk-summary-chevron{font-size:17px;color:var(--muted);transition:transform .2s}
 .produk-accordion[open]>.produk-summary{border-bottom:1px solid var(--line);background:#FCFDFF}
 .produk-accordion[open]>.produk-summary .produk-summary-chevron{transform:rotate(180deg)}
-.produk-editor{padding:14px 16px 16px}
-.produk-save-row{display:flex;justify-content:flex-end;margin:0;padding:12px 15px 14px;border-top:1px solid var(--line);min-height:66px}
-.produk-save-row .btn{width:170px!important;min-width:170px!important;max-width:170px!important;height:40px;min-height:40px;padding:8px 12px!important;flex:0 0 170px!important;white-space:nowrap;line-height:1}
+.produk-editor{padding:0}
+.produk-save-row{display:flex;align-items:center;justify-content:flex-end;box-sizing:border-box;margin:0;padding:12px 15px;height:66px;min-height:66px;border-top:1px solid var(--line)}
+.produk-save-row .btn{box-sizing:border-box;width:170px!important;min-width:170px!important;max-width:170px!important;height:40px;min-height:40px;padding:8px 12px!important;flex:0 0 170px!important;white-space:nowrap;line-height:1}
 .product-publish-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px;background:var(--navy-50);border-radius:10px}
 .product-publish-row>span{display:flex;flex-direction:column;gap:2px;font-size:12px;color:var(--navy-800)}
 .product-publish-row small{font-size:10.5px;color:var(--muted)}
