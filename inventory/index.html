@@ -8085,6 +8085,12 @@ function updateSSK(tab, rowId) {
             if (Number.isFinite(id)) {
                 if (target.dataset.rpAction === 'hapus-vendor') hapusVendor(id);
                 if (target.dataset.rpAction === 'hapus-brand') hapusBrand(id);
+                if (target.dataset.rpAction === 'edit-vendor') mulaiEditNamaMaster('vendor', id);
+                if (target.dataset.rpAction === 'edit-brand') mulaiEditNamaMaster('brand', id);
+                if (target.dataset.rpAction === 'save-vendor-name') simpanEditNamaMaster('vendor', id);
+                if (target.dataset.rpAction === 'save-brand-name') simpanEditNamaMaster('brand', id);
+                if (target.dataset.rpAction === 'cancel-vendor-name') batalEditNamaMaster('vendor');
+                if (target.dataset.rpAction === 'cancel-brand-name') batalEditNamaMaster('brand');
                 if (target.dataset.rpAction === 'hapus-warna') hapusWarna(id);
                 if (target.dataset.rpAction === 'hapus-ukuran') hapusUkuran(id);
                 if (target.dataset.rpAction === 'edit-nama-model') editNamaModel(id);
@@ -8354,6 +8360,112 @@ function updateSSK(tab, rowId) {
         _updateHapusTrxBtn();
     });
 
+    const _masterNameEditing = { vendor: null, brand: null };
+    let _masterRenameBusy = false;
+    function escapeMasterHtml(value) {
+        return String(value == null ? '' : value).replace(/[&<>"']/g, ch => ({
+            '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+        })[ch]);
+    }
+    function mulaiEditNamaMaster(type, id) {
+        if (_masterRenameBusy || !['vendor', 'brand'].includes(type)) return;
+        _masterNameEditing[type] = id;
+        if (type === 'vendor') renderVendorList(); else renderBrandList();
+        const input = document.getElementById(`${type}-edit-name-${id}`);
+        input?.focus();
+        input?.select();
+    }
+    function batalEditNamaMaster(type) {
+        if (!['vendor', 'brand'].includes(type)) return;
+        _masterNameEditing[type] = null;
+        if (type === 'vendor') renderVendorList(); else renderBrandList();
+    }
+    async function updateMasterNameAndReferences(table, id, oldName, newName, references) {
+        let baseUpdated = false;
+        const completed = [];
+        try {
+            const baseResult = await masterRepository.update(table, { nama: newName }, id);
+            if (baseResult?.error) throw new Error(`Gagal memperbarui master ${table}: ${baseResult.error.message}`);
+            baseUpdated = true;
+            for (const ref of references) {
+                const result = await masterRepository.updateWhere(ref.table, ref.values, ref.filters);
+                if (result?.error) throw new Error(`Gagal memperbarui ${ref.table}: ${result.error.message}`);
+                completed.push(ref);
+            }
+        } catch (error) {
+            const rollbackErrors = [];
+            for (const ref of completed.reverse()) {
+                const rollback = await masterRepository.updateWhere(ref.table, ref.rollback, ref.filters);
+                if (rollback?.error) rollbackErrors.push(`${ref.table}: ${rollback.error.message}`);
+            }
+            if (baseUpdated) {
+                const rollback = await masterRepository.update(table, { nama: oldName }, id);
+                if (rollback?.error) rollbackErrors.push(`${table}: ${rollback.error.message}`);
+            }
+            if (rollbackErrors.length) error.message += `\nRollback juga bermasalah (${rollbackErrors.join('; ')}). Mohon cek data terkait.`;
+            throw error;
+        }
+    }
+    function simpanEditNamaMaster(type, id) {
+        if (_masterRenameBusy || !['vendor', 'brand'].includes(type)) return;
+        const rows = type === 'vendor' ? masterData.vendor : masterData.brand;
+        const item = rows.find(row => row.id == id);
+        const input = document.getElementById(`${type}-edit-name-${id}`);
+        if (!item || !input) return;
+        const label = type === 'vendor' ? 'Nama vendor' : 'Nama brand';
+        const validation = RPMasterRules.validateName(input.value, label);
+        if (!validation.valid) { showAlert(validation.message, { type: 'warning' }); input.focus(); return; }
+        const oldName = item.nama;
+        const newName = type === 'brand' ? validation.value.toUpperCase() : validation.value;
+        if (newName === oldName) { batalEditNamaMaster(type); return; }
+        if (RPMasterRules.isDuplicate(rows, newName, row => row?.nama, id)) {
+            showAlert(`${label} "${newName}" sudah ada.`, { type: 'warning' });
+            input.focus();
+            return;
+        }
+        const references = type === 'vendor' ? [
+            { table: 'transaksi', filters: [{ column: 'vendor', value: oldName }], values: { vendor: newName }, rollback: { vendor: oldName } },
+            { table: 'pelunasan', filters: [{ column: 'vendor', value: oldName }], values: { vendor: newName }, rollback: { vendor: oldName } },
+            { table: 'bayar_sebagian', filters: [{ column: 'vendor', value: oldName }], values: { vendor: newName }, rollback: { vendor: oldName } },
+        ] : [
+            { table: 'model', filters: [{ column: 'brand_id', value: id }], values: { brand_nama: newName }, rollback: { brand_nama: oldName } },
+            { table: 'riwayat_input', filters: [{ column: 'brand', value: oldName }], values: { brand: newName }, rollback: { brand: oldName } },
+            { table: 'transaksi', filters: [{ column: 'brand', value: oldName }], values: { brand: newName }, rollback: { brand: oldName } },
+        ];
+        const description = type === 'vendor'
+            ? `Nama vendor akan berubah dari "${oldName}" menjadi "${newName}". Nama pada transaksi dan riwayat pembayaran terkait juga akan diperbarui.`
+            : `Nama brand akan berubah dari "${oldName}" menjadi "${newName}". Nama pada model, data stok masuk, dan transaksi terkait juga akan diperbarui.`;
+        showConfirm(description, async () => {
+            _masterRenameBusy = true;
+            try {
+                await updateMasterNameAndReferences(type, id, oldName, newName, references);
+                item.nama = newName;
+                if (type === 'vendor') {
+                    appData.riwayatTransaksi.forEach(row => { if (row.vendor === oldName) row.vendor = newName; });
+                    appData.pelunasan.forEach(row => { if (row.vendor === oldName) row.vendor = newName; });
+                    appData.bayarSebagian.forEach(row => { if (row.vendor === oldName) row.vendor = newName; });
+                    _masterNameEditing.vendor = null;
+                    renderVendorList();
+                } else {
+                    masterData.model.forEach(row => { if (row.brandId == id) row.brandNama = newName; });
+                    appData.riwayatInput.forEach(row => { if (row.brand === oldName) row.brand = newName; });
+                    appData.riwayatTransaksi.forEach(row => { if (row.brand === oldName) row.brand = newName; });
+                    _masterNameEditing.brand = null;
+                    renderBrandList();
+                    renderBrandOptions();
+                    renderModelList();
+                    if (typeof _invalidateStokItemCache === 'function') _invalidateStokItemCache();
+                }
+                showToast(`✅ Nama ${type === 'vendor' ? 'vendor' : 'brand'} berhasil diperbarui.`);
+            } catch (error) {
+                console.error(`Gagal rename ${type}:`, error);
+                showAlert(`❌ Gagal memperbarui nama ${type === 'vendor' ? 'vendor' : 'brand'}: ${error.message}`, { type: 'danger' });
+            } finally {
+                _masterRenameBusy = false;
+            }
+        }, { title: `EDIT NAMA ${type.toUpperCase()}`, type: 'warning', icon: '✏️', ok: 'YA, SIMPAN' });
+    }
+
     function renderVendorList() {
         const list = document.getElementById('vendor-list');
         document.getElementById('vendor-count').textContent = masterData.vendor.length + ' data';
@@ -8361,19 +8473,25 @@ function updateSSK(tab, rowId) {
             list.innerHTML = '<div class="text-center text-black text-[11px] py-8 flex flex-col items-center gap-2"><i class="fa-solid fa-inbox text-2xl opacity-40"></i>Belum ada vendor.</div>';
             return;
         }
-        list.innerHTML = masterData.vendor.map((v, index) => `
+        list.innerHTML = masterData.vendor.map((v, index) => {
+            const editing = _masterNameEditing.vendor == v.id;
+            const name = escapeMasterHtml(v.nama);
+            return `
             <div class="flex items-center justify-between px-4 py-2.5 hover:bg-darkBg transition-colors">
-                <div class="flex items-center gap-3">
+                <div class="flex items-center gap-3 min-w-0">
                     <div class="w-8 h-8 rounded-lg brand-bg flex items-center justify-center flex-shrink-0"><i class="fa-solid fa-truck-fast text-black text-xs"></i></div>
-                    <div>
-                        <div class="text-[11px] font-bold text-black uppercase"><span class="text-slate-500 mr-1">${index + 1}.</span>${v.nama}</div>
-                        ${v.telp ? `<div class="text-[9px] text-black"><i class="fa-solid fa-phone mr-1"></i>${v.telp}</div>` : ''}
+                    <div class="min-w-0">
+                        ${editing ? `<div class="flex items-center gap-1"><input id="vendor-edit-name-${v.id}" type="text" value="${name}" maxlength="120" class="flex-1 min-w-0 bg-darkBg border border-borderDark rounded-lg px-2 py-1.5 text-xs text-black" aria-label="Edit nama vendor"><button data-rp-action="save-vendor-name" data-id="${v.id}" aria-label="Simpan nama vendor" class="w-7 h-7 rounded-lg bg-green-500/20 border border-green-500/40 text-green-400"><i class="fa-solid fa-check"></i></button><button data-rp-action="cancel-vendor-name" data-id="${v.id}" aria-label="Batal edit vendor" class="w-7 h-7 rounded-lg bg-gray-500/20 border border-gray-500/40 text-black"><i class="fa-solid fa-xmark"></i></button></div>` : `<div class="text-[11px] font-bold text-black uppercase"><span class="text-slate-500 mr-1">${index + 1}.</span>${name}</div>`}
+                        ${v.telp ? `<div class="text-[9px] text-black"><i class="fa-solid fa-phone mr-1"></i>${escapeMasterHtml(v.telp)}</div>` : ''}
                     </div>
                 </div>
-                <button data-rp-action="hapus-vendor" data-id="${v.id}" class="w-7 h-7 rounded-lg bg-red-500/10 border-2 border-red-500/30 text-red-400 flex items-center justify-center hover:bg-red-500/20 transition-colors flex-shrink-0"><i class="fa-regular fa-trash-can text-[10px]"></i></button>
-            </div>`).join('');
+                <div class="flex items-center gap-1 flex-shrink-0">
+                    ${editing ? '' : `<button data-rp-action="edit-vendor" data-id="${v.id}" aria-label="Edit nama vendor ${name}" title="Edit nama vendor" class="w-7 h-7 rounded-lg bg-blue-500/10 border border-blue-500/30 text-blue-300 flex items-center justify-center"><i class="fa-solid fa-pen text-[10px]"></i></button>`}
+                    <button data-rp-action="hapus-vendor" data-id="${v.id}" aria-label="Hapus vendor ${name}" class="w-7 h-7 rounded-lg bg-red-500/10 border-2 border-red-500/30 text-red-400 flex items-center justify-center hover:bg-red-500/20 transition-colors"><i class="fa-regular fa-trash-can text-[10px]"></i></button>
+                </div>
+            </div>`;
+        }).join('');
     }
-
     // ==================== MASTER DATA: BRAND ====================
     async function simpanBrand() {
         const namaResult = RPMasterRules.validateName(document.getElementById('input-brand-nama').value, 'Nama brand');
@@ -8416,14 +8534,21 @@ function updateSSK(tab, rowId) {
             list.innerHTML = '<div class="text-center text-black text-[11px] py-8 flex flex-col items-center gap-2"><i class="fa-solid fa-inbox text-2xl opacity-40"></i>Belum ada brand.</div>';
             return;
         }
-        list.innerHTML = masterData.brand.map(b => `
+        list.innerHTML = masterData.brand.map(b => {
+            const editing = _masterNameEditing.brand == b.id;
+            const name = escapeMasterHtml(b.nama);
+            return `
             <div class="flex items-center justify-between px-4 py-2.5 hover:bg-darkBg transition-colors">
-                <div class="flex items-center gap-3">
+                <div class="flex items-center gap-3 min-w-0">
                     <div class="w-8 h-8 rounded-lg brand-bg flex items-center justify-center flex-shrink-0"><i class="fa-solid fa-tag text-black text-xs"></i></div>
-                    <div class="text-[11px] font-bold text-black">${b.nama}</div>
+                    ${editing ? `<div class="flex items-center gap-1 flex-1 min-w-0"><input id="brand-edit-name-${b.id}" type="text" value="${name}" maxlength="120" class="flex-1 min-w-0 bg-darkBg border border-borderDark rounded-lg px-2 py-1.5 text-xs text-black" aria-label="Edit nama brand"><button data-rp-action="save-brand-name" data-id="${b.id}" aria-label="Simpan nama brand" class="w-7 h-7 rounded-lg bg-green-500/20 border border-green-500/40 text-green-400"><i class="fa-solid fa-check"></i></button><button data-rp-action="cancel-brand-name" data-id="${b.id}" aria-label="Batal edit brand" class="w-7 h-7 rounded-lg bg-gray-500/20 border border-gray-500/40 text-black"><i class="fa-solid fa-xmark"></i></button></div>` : `<div class="text-[11px] font-bold text-black min-w-0">${name}</div>`}
                 </div>
-                <button data-rp-action="hapus-brand" data-id="${b.id}" class="w-7 h-7 rounded-lg bg-red-500/10 border-2 border-red-500/30 text-red-400 flex items-center justify-center hover:bg-red-500/20 transition-colors flex-shrink-0"><i class="fa-regular fa-trash-can text-[10px]"></i></button>
-            </div>`).join('');
+                <div class="flex items-center gap-1 flex-shrink-0">
+                    ${editing ? '' : `<button data-rp-action="edit-brand" data-id="${b.id}" aria-label="Edit nama brand ${name}" title="Edit nama brand" class="w-7 h-7 rounded-lg bg-blue-500/10 border border-blue-500/30 text-blue-300 flex items-center justify-center"><i class="fa-solid fa-pen text-[10px]"></i></button>`}
+                    <button data-rp-action="hapus-brand" data-id="${b.id}" aria-label="Hapus brand ${name}" class="w-7 h-7 rounded-lg bg-red-500/10 border-2 border-red-500/30 text-red-400 flex items-center justify-center"><i class="fa-regular fa-trash-can text-[10px]"></i></button>
+                </div>
+            </div>`;
+        }).join('');
     }
     function renderBrandOptions() {
         const sel = document.getElementById('model-pilih-brand');

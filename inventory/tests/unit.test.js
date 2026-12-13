@@ -542,6 +542,10 @@ test('master rules normalize and validate master-data input', () => {
 test('master repository facade delegates master queries consistently', async () => {
   const calls = [];
   const repository = {
+    writes: {
+      update: async (...args) => { calls.push(['update', ...args]); return { error: null }; },
+      updateWhere: async (...args) => { calls.push(['updateWhere', ...args]); return { error: null }; },
+    },
     master: {
       vendor: async () => {
         calls.push('vendor');
@@ -573,6 +577,9 @@ test('master repository facade delegates master queries consistently', async () 
   const facade = context.RPMasterRepository.create(repository);
   await facade.all();
   await facade.settings();
+  const brandFilters = [{ column: 'brand', value: 'OLD' }];
+  await facade.update('brand', { nama: 'NEW' }, 7);
+  await facade.updateWhere('transaksi', { brand: 'NEW' }, brandFilters);
 
   assert.deepEqual(JSON.parse(JSON.stringify(calls)), [
     'vendor',
@@ -581,6 +588,8 @@ test('master repository facade delegates master queries consistently', async () 
     'warna',
     'ukuran',
     'settings',
+    ['update', 'brand', { nama: 'NEW' }, 'id', 7],
+    ['updateWhere', 'transaksi', { brand: 'NEW' }, brandFilters],
   ]);
 });
 
