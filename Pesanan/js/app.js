@@ -5797,6 +5797,35 @@ bootApp();
 
 let swController = null;
 let updateNotified = false; // Track jika user sudah diberi notif
+const UPDATE_NOTICE_KEY = 'radja-pesanan-last-update-notice';
+
+function _readServiceWorkerVersion(worker) {
+  return new Promise((resolve) => {
+    if (!worker) {
+      resolve(null);
+      return;
+    }
+    const channel = new MessageChannel();
+    const timer = setTimeout(() => resolve(null), 1500);
+    channel.port1.onmessage = (event) => {
+      clearTimeout(timer);
+      resolve(event.data?.type === 'SW_VERSION' ? event.data.version : null);
+    };
+    try {
+      worker.postMessage({ type: 'GET_VERSION' }, [channel.port2]);
+    } catch (e) {
+      clearTimeout(timer);
+      resolve(null);
+    }
+  });
+}
+
+async function _notifyNewServiceWorker(worker) {
+  const version = await _readServiceWorkerVersion(worker);
+  if (!version || localStorage.getItem(UPDATE_NOTICE_KEY) === version) return;
+  localStorage.setItem(UPDATE_NOTICE_KEY, version);
+  _notifyAppUpdate('statechange');
+}
 
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
@@ -5816,7 +5845,7 @@ if ('serviceWorker' in navigator) {
           newWorker.addEventListener('statechange', () => {
             if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
               // Ada SW lama yang masih aktif, jadi ada update
-              _notifyAppUpdate('statechange');
+              _notifyNewServiceWorker(newWorker);
             }
           });
         });

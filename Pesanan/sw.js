@@ -1,6 +1,6 @@
 /* RADJA Production — Service Worker (Robust Multi-Tab Update Handler) */
-const CACHE_VERSION = 'radja-pwa-v13.0';
-const RUNTIME_CACHE = 'radja-runtime-v13.0'; // Cache untuk dynamic content
+const CACHE_VERSION = 'radja-pwa-v14.0';
+const RUNTIME_CACHE = 'radja-runtime-v14.0'; // Cache untuk dynamic content
 const APP_FONT_ASSETS = [
   '../assets/fonts/fonts.css',
   '../assets/fonts/plus-jakarta-sans-400.woff2',
@@ -58,6 +58,11 @@ self.addEventListener('activate', (event) => {
       }),
   );
   self.clients.claim(); // Langsung kontrol semua client existing
+});
+
+self.addEventListener('message', (event) => {
+  if (event.data?.type !== 'GET_VERSION' || !event.ports?.[0]) return;
+  event.ports[0].postMessage({ type: 'SW_VERSION', version: CACHE_VERSION });
 });
 
 self.addEventListener('fetch', (event) => {
