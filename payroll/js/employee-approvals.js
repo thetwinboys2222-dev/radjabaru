@@ -302,6 +302,11 @@ function mount() {
             const detail = error.message || 'Gagal mereset PIN.';
             const duplicate = /PIN.*(digunakan|used|already exists)|duplicate|already exists/i.test(detail);
             setResetDuplicateState(duplicate);
+            if (duplicate) {
+              newPin.input.value = '';
+              confirmPin.input.value = '';
+              newPin.input.focus();
+            }
             resetMessage.textContent = detail;
           } finally {
             resetSubmit.disabled = false;
