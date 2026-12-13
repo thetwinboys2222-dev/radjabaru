@@ -80,9 +80,23 @@ const LS = {
   },
 };
 let cart = LS.get('rj_cart', []);
-let orders = LS.get('rj_orders', null);
-if (!orders) {
-  orders = seedOrders();
+// Jangan menampilkan order contoh di aplikasi produksi. Sebelumnya cache kosong
+// diisi oleh seedOrders(), sehingga Dashboard terlihat berisi dua order demo
+// (RJA-10257/RJA-10263) dengan satu item masing-masing, walaupun server belum
+// memiliki pesanan. Pesanan nyata tetap dimuat dari produksi_orders di Supabase.
+const LEGACY_DEMO_ORDER_CODES = new Set(['RJA-10257', 'RJA-10263']);
+let orders = LS.get('rj_orders', []);
+if (!Array.isArray(orders)) orders = [];
+if (
+  orders.length > 0 &&
+  orders.every(
+    (order) =>
+      LEGACY_DEMO_ORDER_CODES.has(order?.code) &&
+      order?.mine === false &&
+      Array.isArray(order?.items),
+  )
+) {
+  orders = [];
   LS.set('rj_orders', orders);
 }
 const SUPABASE_URL = 'https://lkguasmeqbucsserqujd.supabase.co';
