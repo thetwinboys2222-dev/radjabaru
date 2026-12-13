@@ -18,6 +18,7 @@
             remove: (table, id) => repository.writes.remove(table, 'id', id),
             updateWhere: (table, values, filters) =>
                 repository.writes.updateWhere(table, values, filters),
+            exists: (table, filters) => repository.exists(table, filters),
             upsert: (table, payload, options) => repository.writes.upsert(table, payload, options),
             all: () =>
                 Promise.all([

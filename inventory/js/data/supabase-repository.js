@@ -83,6 +83,13 @@
             return result.data || [];
         }
 
+        async function exists(table, filters) {
+            const query = applyFilters(client.from(table).select('id'), filters).limit(1);
+            const result = await query;
+            if (result.error) throw result.error;
+            return (result.data || []).length > 0;
+        }
+
         async function rpc(functionName, params) {
             const result = await client.rpc(functionName, params || {});
             if (result.error) throw result.error;
@@ -94,6 +101,7 @@
             rows: (table, select, options) => list(table, select, options),
             one,
             probe,
+            exists,
             rpc,
             master: {
                 vendor: () => list('vendor', '*'),

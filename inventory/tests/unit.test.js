@@ -82,6 +82,31 @@ test('supabase repository can target every row by a non-null primary key', async
   assert.deepEqual(JSON.parse(JSON.stringify(filters)), [['request_id', 'is', null]]);
 });
 
+test('supabase repository checks filtered row existence with a one-row limit', async () => {
+  const calls = [];
+  let matchingRows = [{ id: 4 }];
+  const client = {
+    from: (table) => ({
+      select: (columns) => { calls.push(['select', table, columns]); return {
+        eq(column, value) { calls.push(['eq', column, value]); return this; },
+        limit(count) { calls.push(['limit', count]); return Promise.resolve({ data: matchingRows, error: null }); },
+      }; },
+    }),
+  };
+  const { RPDataRepository } = loadBrowserModule('js/data/supabase-repository.js');
+  const repository = RPDataRepository.create(client);
+  const filters = [{ column: 'vendor', value: 'Lama' }];
+
+  assert.equal(await repository.exists('transaksi', filters), true);
+  matchingRows = [];
+  assert.equal(await repository.exists('transaksi', filters), false);
+  assert.deepEqual(JSON.parse(JSON.stringify(calls.slice(0, 3))), [
+    ['select', 'transaksi', 'id'],
+    ['eq', 'vendor', 'Lama'],
+    ['limit', 1],
+  ]);
+});
+
 test('maintenance reset clears every Inventory and Payroll table and restarts IDs', async () => {
   const calls = [];
   const payrollCalls = [];
@@ -546,6 +571,7 @@ test('master repository facade delegates master queries consistently', async () 
       update: async (...args) => { calls.push(['update', ...args]); return { error: null }; },
       updateWhere: async (...args) => { calls.push(['updateWhere', ...args]); return { error: null }; },
     },
+    exists: async (...args) => { calls.push(['exists', ...args]); return false; },
     master: {
       vendor: async () => {
         calls.push('vendor');
@@ -580,6 +606,7 @@ test('master repository facade delegates master queries consistently', async () 
   const brandFilters = [{ column: 'brand', value: 'OLD' }];
   await facade.update('brand', { nama: 'NEW' }, 7);
   await facade.updateWhere('transaksi', { brand: 'NEW' }, brandFilters);
+  await facade.exists('transaksi', brandFilters);
 
   assert.deepEqual(JSON.parse(JSON.stringify(calls)), [
     'vendor',
@@ -590,6 +617,7 @@ test('master repository facade delegates master queries consistently', async () 
     'settings',
     ['update', 'brand', { nama: 'NEW' }, 'id', 7],
     ['updateWhere', 'transaksi', { brand: 'NEW' }, brandFilters],
+    ['exists', 'transaksi', brandFilters],
   ]);
 });
 

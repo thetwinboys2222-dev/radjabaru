@@ -140,6 +140,13 @@ html, body { background: #ffffff !important; }}</style>
                     return result.data || [];
                 }
 
+                async function exists(table, filters) {
+                    const query = applyFilters(client.from(table).select('id'), filters).limit(1);
+                    const result = await query;
+                    if (result.error) throw result.error;
+                    return (result.data || []).length > 0;
+                }
+
                 async function rpc(functionName, params) {
                     const result = await client.rpc(functionName, params || {});
                     if (result.error) throw result.error;
@@ -151,6 +158,7 @@ html, body { background: #ffffff !important; }}</style>
                     rows: (table, select, options) => list(table, select, options),
                     one,
                     probe,
+                    exists,
                     rpc,
                     master: {
                         vendor: () => list('vendor', '*'),
@@ -231,6 +239,7 @@ html, body { background: #ffffff !important; }}</style>
                     remove: (table, id) => repository.writes.remove(table, 'id', id),
                     updateWhere: (table, values, filters) =>
                         repository.writes.updateWhere(table, values, filters),
+                    exists: (table, filters) => repository.exists(table, filters),
                     upsert: (table, payload, options) => repository.writes.upsert(table, payload, options),
                     all: () =>
                         Promise.all([
@@ -8367,13 +8376,40 @@ function updateSSK(tab, rowId) {
             '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
         })[ch]);
     }
-    function mulaiEditNamaMaster(type, id) {
+    async function cekPenggunaanHistorisMaster(type, nama) {
+        const checks = type === 'vendor' ? [
+            { table: 'transaksi', column: 'vendor', label: 'transaksi' },
+            { table: 'pelunasan', column: 'vendor', label: 'pelunasan' },
+            { table: 'bayar_sebagian', column: 'vendor', label: 'pembayaran sebagian' },
+        ] : [
+            { table: 'transaksi', column: 'brand', label: 'transaksi' },
+            { table: 'riwayat_input', column: 'brand', label: 'riwayat stok masuk' },
+        ];
+        for (const check of checks) {
+            if (await masterRepository.exists(check.table, [{ column: check.column, value: nama }])) return check.label;
+        }
+        return null;
+    }
+    async function mulaiEditNamaMaster(type, id) {
         if (_masterRenameBusy || !['vendor', 'brand'].includes(type)) return;
-        _masterNameEditing[type] = id;
-        if (type === 'vendor') renderVendorList(); else renderBrandList();
-        const input = document.getElementById(`${type}-edit-name-${id}`);
-        input?.focus();
-        input?.select();
+        const rows = type === 'vendor' ? masterData.vendor : masterData.brand;
+        const item = rows.find(row => row.id == id);
+        if (!item) return;
+        try {
+            const linkedTo = await cekPenggunaanHistorisMaster(type, item.nama);
+            if (linkedTo) {
+                showAlert(`Nama ${type === 'vendor' ? 'Vendor' : 'Brand'} tidak dapat diedit karena sudah digunakan pada ${linkedTo}. Data lama tetap aman.`, { type: 'warning' });
+                return;
+            }
+            _masterNameEditing[type] = id;
+            if (type === 'vendor') renderVendorList(); else renderBrandList();
+            const input = document.getElementById(`${type}-edit-name-${id}`);
+            input?.focus();
+            input?.select();
+        } catch (error) {
+            console.error(`Gagal memeriksa penggunaan ${type}:`, error);
+            showAlert(`Nama tidak dapat diedit karena status penggunaan di database gagal diperiksa. Coba lagi setelah koneksi pulih.`, { type: 'danger' });
+        }
     }
     function batalEditNamaMaster(type) {
         if (!['vendor', 'brand'].includes(type)) return;
@@ -8432,6 +8468,13 @@ function updateSSK(tab, rowId) {
         showConfirm(description, async () => {
             _masterRenameBusy = true;
             try {
+                const linkedTo = await cekPenggunaanHistorisMaster(type, oldName);
+                if (linkedTo) {
+                    if (type === 'vendor') _masterNameEditing.vendor = null; else _masterNameEditing.brand = null;
+                    if (type === 'vendor') renderVendorList(); else renderBrandList();
+                    showAlert(`Nama tidak dapat diedit karena sudah digunakan pada ${linkedTo}. Data lama tetap aman.`, { type: 'warning' });
+                    return;
+                }
                 await updateMasterNameAndReferences(type, id, oldName, newName, references);
                 item.nama = newName;
                 if (type === 'vendor') {
