@@ -4873,9 +4873,9 @@ function adminProduk() {
           '</div>' +
           '</div></div></div>' +
           '</div></details></div>' +
-          '<button class="btn btn-navy btn-sm" style="margin-top:10px" onclick="saveProdukMeta(' +
+          '<div class="produk-save-row"><button type="button" class="btn btn-navy btn-sm" onclick="saveProdukMeta(' +
           m.id +
-          ')">💾 Simpan</button>' +
+          ')">💾 Simpan Produk Ini</button></div>' +
           '</div></details>'
         );
       })
