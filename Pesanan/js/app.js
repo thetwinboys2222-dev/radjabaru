@@ -852,6 +852,9 @@ async function loadInventoryData() {
     ]);
     const failedQuery = [b, m, w, u, s, pm, bm].find((result) => result.error);
     if (failedQuery) throw failedQuery.error;
+    const brandNamesById = new Map(
+      (b.data || []).map((brand) => [String(brand.id), (brand.nama || '').trim()]),
+    );
     inventoryModelPricesById = new Map();
     inventoryModelPricesByName = new Map();
     inventoryModelPricesByBrandAndName = new Map();
@@ -860,7 +863,14 @@ async function loadInventoryData() {
       if (!Number.isFinite(price)) return;
       const modelId = String(model.id);
       const modelName = (model.nama || '').trim().toUpperCase();
-      const brandName = (model.brand_nama || model.brand?.nama || '').trim().toUpperCase();
+      const brandName = (
+        model.brand_nama ||
+        model.brand?.nama ||
+        brandNamesById.get(String(model.brand_id)) ||
+        ''
+      )
+        .trim()
+        .toUpperCase();
       inventoryModelPricesById.set(modelId, price);
       const brandModelKey = brandName + '||' + modelName;
       inventoryModelPricesByBrandAndName.set(brandModelKey, price);
@@ -875,7 +885,8 @@ async function loadInventoryData() {
       .map((x) => ({
         id: x.id,
         brandId: x.brand_id,
-        brandNama: x.brand_nama || x.brand?.nama || '',
+        brandNama:
+          x.brand_nama || x.brand?.nama || brandNamesById.get(String(x.brand_id)) || '',
         nama: x.nama,
         harga: x.harga || 0,
       }))
