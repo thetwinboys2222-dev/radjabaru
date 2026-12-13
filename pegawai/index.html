@@ -885,6 +885,10 @@
     .history-back-btn{display:inline-flex;align-items:center;gap:8px;min-height:42px;padding:0 14px;border:1px solid rgba(66,165,255,.42);border-radius:13px;background:rgba(9,39,80,.78);color:#dff1ff;font:800 11px/1 'Plus Jakarta Sans',sans-serif;letter-spacing:.02em;cursor:pointer;box-shadow:0 6px 14px rgba(0,8,24,.2);transition:transform .15s ease,background .15s ease}
     .history-back-btn i{font-size:12px;color:#42a5ff}
     .history-back-btn:active{transform:scale(.96);background:rgba(24,73,128,.95)}
+    #p_brand_job_row{display:block!important;grid-template-columns:none!important}
+    #p_jenis_qty_row{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important}
+    #p_jenis_qty_row #p_payroll_qty_field{margin-top:0!important}
+    @media(max-width:380px){#p_jenis_qty_row{grid-template-columns:minmax(0,1fr)!important;gap:13px!important}}
   </style>
 </head>
 <body>
@@ -1010,7 +1014,7 @@
           </button>
         </div>
       </div>
-      <div class="field-row2 field-group" id="p_brand_job_row">
+      <div class="field-group" id="p_brand_job_row">
         <div>
           <label class="card-label" id="p_brandLabel" for="p_brandPickerTrigger">Brand</label>
           <select class="f-input" id="p_brand" disabled data-inline-change="onGantiBrand()" aria-hidden="true" tabindex="-1" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;">
@@ -1021,6 +1025,8 @@
             <i class="fa-solid fa-chevron-down employee-picker-trigger-chevron" aria-hidden="true"></i>
           </button>
         </div>
+      </div>
+      <div class="field-row2 field-group" id="p_jenis_qty_row">
         <div>
           <label class="card-label" id="p_jenisLabel" for="p_jenisPickerTrigger">Pekerjaan</label>
           <select class="f-input" id="p_jenis" disabled data-inline-change="onGantiJenis()" aria-hidden="true" tabindex="-1" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;">
@@ -1031,6 +1037,13 @@
             <i class="fa-solid fa-chevron-down employee-picker-trigger-chevron" aria-hidden="true"></i>
           </button>
         </div>
+        <div class="field-group" id="p_payroll_qty_field">
+          <label class="card-label" for="p_qtyDisplay">Jumlah hasil kerja</label>
+          <div class="qty-trigger" id="p_qtyTrigger" data-inline-click="bukaNumpad()">
+            <input class="f-input f-placeholder" type="text" id="p_qtyDisplay" readonly placeholder="ketuk qty..." inputmode="none">
+            <input type="hidden" id="p_qty" value="">
+          </div>
+        </div>
       </div>
       <div id="produksiLinkedDetails" style="display:none;">
         <div id="prodLinkedMaklunFields" style="display:none;"><div class="production-stage-note">Maklun tidak memakai batch. Pilih master Brand, Model, Warna, lalu isi Qty total.</div><div class="field-group"><label class="card-label">Warna Maklun</label><select class="f-input" id="prod_linked_maklun_warna" data-inline-change="_updateProductionTotal()"><option value="">-- pilih warna --</option></select></div><div class="field-group"><label class="card-label" for="prod_linked_maklun_qty">Qty Maklun</label><input class="f-input" id="prod_linked_maklun_qty" type="number" min="1" placeholder="0" data-inline-input="this.value=this.value.replace(/\D/g,'');_updateProductionTotal()" data-inline-keydown="if(['e','E','+','-','.',','].includes(event.key))event.preventDefault()"></div></div>
@@ -1040,13 +1053,6 @@
         </div>
         <div class="field-group" id="prod_linked_retur_reason_field" style="display:none;"><label class="card-label" for="prod_linked_retur_reason">Alasan retur / cacat</label><input class="f-input" id="prod_linked_retur_reason" placeholder="wajib jika ada retur"></div>
         <div id="prod_linked_total_hint" class="linked-total-hint" aria-live="polite"></div>
-      </div>
-      <div class="field-group" id="p_payroll_qty_field">
-        <label class="card-label" for="p_qtyDisplay">Jumlah hasil kerja</label>
-        <div class="qty-trigger" id="p_qtyTrigger" data-inline-click="bukaNumpad()">
-          <input class="f-input f-placeholder" type="text" id="p_qtyDisplay" readonly placeholder="ketuk qty..." inputmode="none">
-          <input type="hidden" id="p_qty" value="">
-        </div>
       </div>
       <div class="qty-meta">
         <div class="harga-hint show" id="p_hargaHint">Harga satuan: <b>Rp 0</b></div>
