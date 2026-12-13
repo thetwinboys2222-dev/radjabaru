@@ -853,6 +853,26 @@
     #tabPanel2 .rw-item button[title="Hapus riwayat"] { background: transparent !important; border-color: rgba(248,113,113,.68) !important; color: #ff8585 !important; box-shadow: none !important; }
     #tabPanel2 .rw-item button[title="Hapus riwayat"] svg { width: 16px; height: 16px; display: block; stroke: currentColor; }
     #tabPanel2 .rw-item button[title="Hapus riwayat"]:hover { background: rgba(248,113,113,.14) !important; }
+
+    /* Navigasi Input Pegawai: tombol dibuat bulat dan ditempatkan di sisi judul. */
+    .flow-intro{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 2px 4px!important}
+    .flow-intro-copy{min-width:0;flex:1}
+    .flow-intro-actions{display:flex;align-items:center;gap:8px;flex:0 0 auto}
+    .flow-intro-actions .tab-btn{position:relative;display:grid;place-items:center;width:48px;height:48px;min-height:48px!important;padding:0!important;border:1px solid rgba(255,255,255,.24)!important;border-radius:50%!important;background:rgba(9,39,80,.78)!important;color:#a9c0d8!important;font-size:0!important;box-shadow:0 7px 16px rgba(0,8,24,.24)!important;transition:transform .15s ease,background .15s ease,color .15s ease,border-color .15s ease}
+    .flow-intro-actions .tab-btn i{margin:0!important;font-size:16px!important;line-height:1}
+    .flow-intro-actions .tab-btn.active{background:linear-gradient(145deg,#42a5ff,#2477d0)!important;border-color:rgba(164,220,255,.82)!important;color:#061b36!important;box-shadow:0 8px 18px rgba(66,165,255,.3)!important}
+    .flow-intro-actions .tab-btn:not(.active):active,.flow-intro-actions .tab-btn.active:active{transform:scale(.91)!important}
+    .flow-intro-actions .tab-btn:not(.active):hover{border-color:rgba(66,165,255,.7)!important;color:#dff1ff!important}
+    .flow-intro-actions .tab-btn .tab-btn-text{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+    .flow-intro-actions #inpRiwayatBadge{position:absolute;top:-3px;right:-3px;display:none!important;min-width:17px;height:17px;margin:0!important;padding:0 4px!important;place-items:center;border:2px solid #10283d;line-height:1!important}
+    .flow-intro-actions #inpRiwayatBadge[style*="display"]{display:grid!important}
+    @media(max-width:380px){
+      .flow-intro{gap:8px}
+      .flow-intro-actions{gap:6px}
+      .flow-intro-actions .tab-btn{width:44px;height:44px;min-height:44px!important}
+      .flow-intro-actions .tab-btn i{font-size:15px!important}
+      .flow-title{font-size:22px}
+    }
   </style>
 </head>
 <body>
@@ -920,18 +940,23 @@
 
   <div class="app-body">
 
-    <!-- TAB BAR -->
-    <div class="tab-bar">
-      <button class="tab-btn active" id="tabBtn1" data-inline-click="switchTab(1)"><i class="fa-solid fa-pen-to-square"></i> Input Data</button>
-      <button class="tab-btn" id="tabBtn2" data-inline-click="switchTab(2)"><i class="fa-solid fa-clock-rotate-left"></i> Riwayat Minggu Ini</button>
-    </div>
-
     <!-- TAB 1: INPUT DATA -->
     <div class="tab-panel active" id="tabPanel1">
 
     <section class="flow-intro" aria-labelledby="flowTitle">
-      <div class="flow-kicker">Input kerja harian</div>
-      <h1 class="flow-title" id="flowTitle">Catat hasil kerja kamu</h1>
+      <div class="flow-intro-copy">
+        <div class="flow-kicker">Input kerja harian</div>
+        <h1 class="flow-title" id="flowTitle">Catat hasil kerja kamu</h1>
+      </div>
+      <div class="flow-intro-actions" aria-label="Navigasi input pegawai">
+        <button class="tab-btn active" id="tabBtn1" type="button" aria-label="Input Data" title="Input Data" data-inline-click="switchTab(1)">
+          <i class="fa-solid fa-pen-to-square" aria-hidden="true"></i><span class="tab-btn-text">Input Data</span>
+        </button>
+        <button class="tab-btn" id="tabBtn2" type="button" aria-label="Riwayat Minggu Ini" title="Riwayat Minggu Ini" data-inline-click="switchTab(2)">
+          <i class="fa-solid fa-clock-rotate-left" aria-hidden="true"></i><span class="tab-btn-text">Riwayat Minggu Ini</span>
+          <span id="inpRiwayatBadge" style="display:none;background:var(--red);color:#fff;font-size:9px;font-weight:800;border-radius:99px;padding:1px 6px;margin-left:4px;">0</span>
+        </button>
+      </div>
     </section>
 
     <!-- KARTU INPUT DITUTUP (tampil kalau admin menutup input dari app Payroll) -->
