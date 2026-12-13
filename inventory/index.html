@@ -8454,7 +8454,8 @@ function updateSSK(tab, rowId) {
                     renderBrandList();
                     renderBrandOptions();
                     renderModelList();
-                    if (typeof _invalidateStokItemCache === 'function') _invalidateStokItemCache();
+                    if (_stockVariantServer instanceof Map) await fetchStockVariantServer();
+                    else if (typeof _invalidateStokItemCache === 'function') _invalidateStokItemCache();
                 }
                 showToast(`✅ Nama ${type === 'vendor' ? 'vendor' : 'brand'} berhasil diperbarui.`);
             } catch (error) {
