@@ -15855,5 +15855,29 @@ function updateSSK(tab, rowId) {
         <img id="foto-beban-lightbox-img" src="" style="max-width:92vw;max-height:88vh;object-fit:contain;border-radius:8px;">
     </div>
 
+
+    <style id="master-input-color-lock">
+      /* Palet tunggal untuk seluruh form Master, termasuk baris yang dibuat via JavaScript. */
+      body.bg-light #tab-master input:not([type="checkbox"]):not([type="radio"]):not([type="color"]):not([type="range"]):not([type="file"]),
+      body.bg-light #tab-master select,
+      body.bg-light #tab-master textarea {
+        background-color:#06142B !important;
+        color:#f4f7fb !important;
+        -webkit-text-fill-color:#f4f7fb !important;
+        caret-color:#f4f7fb !important;
+        border-color:rgba(118,153,201,.5) !important;
+      }
+      body.bg-light #tab-master input:not([type="checkbox"]):not([type="radio"]):not([type="color"]):not([type="range"]):not([type="file"])::placeholder,
+      body.bg-light #tab-master textarea::placeholder {
+        color:#91a3bd !important;
+        -webkit-text-fill-color:#91a3bd !important;
+        opacity:1 !important;
+      }
+      body.bg-light #tab-master input:not([type="checkbox"]):not([type="radio"]):not([type="color"]):not([type="range"]):not([type="file"]):focus,
+      body.bg-light #tab-master select:focus,
+      body.bg-light #tab-master textarea:focus { border-color:#7699C9 !important; outline:none !important; }
+      body.bg-light #tab-master select option { background:#06142B !important; color:#f4f7fb !important; }
+      body.bg-light #tab-master input[type="date"]::-webkit-calendar-picker-indicator { filter:invert(1) brightness(1.5); }
+    </style>
 </body>
 </html>
