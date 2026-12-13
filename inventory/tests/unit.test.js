@@ -58,6 +58,37 @@ test('supabase repository paginates rows in safe chunks', async () => {
   ]);
 });
 
+test('supabase repository includes rows beyond the default 1000-row page', async () => {
+  const ranges = [];
+  const firstPage = Array.from({ length: 1000 }, (_, index) => ({ id: index + 1 }));
+  const secondPage = [{ id: 1001 }];
+  const client = {
+    from: () => ({
+      select() {
+        return this;
+      },
+      order() {
+        return this;
+      },
+      range(from, to) {
+        ranges.push([from, to]);
+        const page = ranges.length === 1 ? firstPage : secondPage;
+        return Promise.resolve({ data: page, error: null });
+      },
+    }),
+  };
+  const { RPDataRepository } = loadBrowserModule('js/data/supabase-repository.js');
+  const repository = RPDataRepository.create(client);
+  const rows = await repository.rows('transaksi', 'id');
+
+  assert.equal(rows.length, 1001);
+  assert.equal(rows.at(-1).id, 1001);
+  assert.deepEqual(JSON.parse(JSON.stringify(ranges)), [
+    [0, 999],
+    [1000, 1999],
+  ]);
+});
+
 test('supabase repository can target every row by a non-null primary key', async () => {
   const filters = [];
   const query = {
