@@ -2966,11 +2966,9 @@ function _tryInit() {
 const UPDATE_NOTIF_ID = 'ui_2026_08_08';
 const UPDATE_NOTIF_KEY = 'radja_update_seen';
 function _showUpdateNotifIfNeeded() {
-  try {
-    if (localStorage.getItem(UPDATE_NOTIF_KEY) === UPDATE_NOTIF_ID) return;
-  } catch {}
-  const el = $('updateNotifOverlay');
-  if (el) el.classList.add('active');
+  // Notifikasi update tampilan dinonaktifkan agar tidak mengganggu alur input.
+  // Popup tetap dipertahankan di markup untuk kompatibilitas, tetapi tidak lagi dibuka otomatis.
+  return;
 }
 window.tutupUpdateNotif = () => {
   try {
