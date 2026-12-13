@@ -539,7 +539,6 @@ function buildProducts() {
       bestColor: bestColorObj,
       imgByColor,
       imgByVariant,
-      autoTint: meta.auto_tint === true,
       overlay,
       est: [m.harga || 0, m.harga || 0],
       min: meta.min_order || 1,
@@ -592,43 +591,17 @@ function preloadProductImages() {
   if ('requestIdleCallback' in window) requestIdleCallback(start, { timeout: 1800 });
   else setTimeout(start, 900);
 }
-// ============ AUTO-TINT: mewarnai foto putih/polos secara otomatis sesuai kode warna Inventory ============
-// Dipakai HANYA kalau admin mengaktifkan toggle "Auto-Warna" untuk model tsb, dan warna itu belum
-// punya foto manual sendiri di "Gambar per Warna". Teknik: canvas blend-mode 'color' (mengambil hue/saturasi
-// dari warna target, tapi mempertahankan shading/lipatan kain dari foto asli) — paling akurat untuk foto
-// kaos POLOS dengan background putih bersih. Kurang akurat untuk foto dengan sablon/print banyak warna.
-function colorObjByName(p, warnaName) {
-  if (!p) return null;
-  const key = (warnaName || '').trim().toUpperCase();
-  return (p.colors || []).find((c) => (c.n || '').trim().toUpperCase() === key) || null;
-}
-function applyTintToCanvas(ctx, cv, hex) {
-  let h = (hex || '').replace('#', '');
-  if (h.length === 3)
-    h = h
-      .split('')
-      .map((c) => c + c)
-      .join('');
-  const hr = parseInt(h.substring(0, 2), 16) || 0,
-    hg = parseInt(h.substring(2, 4), 16) || 0,
-    hb = parseInt(h.substring(4, 6), 16) || 0;
-  const imgData = ctx.getImageData(0, 0, cv.width, cv.height);
-  const d = imgData.data;
-  for (let i = 0; i < d.length; i += 4) {
-    if (d[i + 3] === 0) continue;
-    const l = (0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2]) / 255;
-    d[i] = l * hr;
-    d[i + 1] = l * hg;
-    d[i + 2] = l * hb;
-  }
-  ctx.putImageData(imgData, 0, 0);
-}
 // Tentukan apakah overlay perlu di-invert UNTUK warna produk tertentu (dipilih manual oleh admin lewat
 // checklist warna di panel admin), bukan lagi otomatis dari gelap/terangnya warna.
 function shouldInvertForColor(ov, colorName) {
   if (!ov || ov.invertAktif === false) return false;
   if (!Array.isArray(ov.invertWarna)) return true; // belum pernah disimpan -> invert semua warna (default lama)
   return ov.invertWarna.includes((colorName || '').trim().toUpperCase());
+}
+function colorObjByName(p, warnaName) {
+  if (!p) return null;
+  const key = (warnaName || '').trim().toUpperCase();
+  return (p.colors || []).find((c) => (c.n || '').trim().toUpperCase() === key) || null;
 }
 // Balik warna (invert) piksel gambar overlay — dipakai kalau mode="Di atas Tint" DAN warna produk yang
 // sedang dipilih ada di daftar "Warna yang Di-invert" pilihan admin, supaya gambar/teks gelap (mis. teks
@@ -652,7 +625,7 @@ function invertedOverlayCanvas(ovImg) {
   } catch (e) {}
   return oc;
 }
-// ============ COMPOSE: gabungkan Gambar Utama + Gambar Tambahan (overlay/print), lalu terapkan Auto-Warna ============
+// ============ COMPOSE: gabungkan Gambar Utama + Gambar Tambahan (overlay/print), ============
 // ov = {url, mode:'under'|'over', size, x, y, invert} atau null/undefined kalau produk tidak punya Gambar Tambahan.
 // ov.invert di sini adalah keputusan invert yang SUDAH dihitung oleh pemanggil (renderProduct/renderCart)
 // lewat shouldInvertForColor() berdasarkan warna yang lagi dipilih — composeImage tidak menghitung ulang.
@@ -723,7 +696,6 @@ function composeImage(baseSrc, ov, hex, cb) {
       const ctx = cv.getContext('2d');
       const finishNoOverlay = () => {
         ctx.drawImage(baseImg, 0, 0, cv.width, cv.height);
-        if (hex) applyTintToCanvas(ctx, cv, hex);
         done(cv.toDataURL('image/png'));
       };
       if (!hasOv) {
@@ -746,10 +718,8 @@ function composeImage(baseSrc, ov, hex, cb) {
           if (ov.mode === 'under') {
             ctx.drawImage(baseImg, 0, 0, cv.width, cv.height);
             drawOverlay();
-            if (hex) applyTintToCanvas(ctx, cv, hex);
           } else {
             ctx.drawImage(baseImg, 0, 0, cv.width, cv.height);
-            if (hex) applyTintToCanvas(ctx, cv, hex);
             drawOverlay();
           }
           done(cv.toDataURL('image/png'));
@@ -780,7 +750,7 @@ function previewImgForColor(p, idx, size) {
   if (explicitImg) return explicitImg;
   const off = size ? stokFor(p, c.n, size) <= 0 : stokForColor(p, c.n) <= 0;
   if (off) return p.img; // habis: foto dasar polos tanpa tint, efek abu-abu ditumpuk via CSS
-  const tintHex = p.autoTint && c.h ? c.h : null;
+  const tintHex = null;
   const hasOverlay = !!(p.overlay && p.overlay.url);
   if (p.img && p.img !== PLACEHOLDER_IMG && (tintHex || hasOverlay)) {
     const invertNow = hasOverlay ? shouldInvertForColor(p.overlay, c.n) : false;
@@ -814,7 +784,7 @@ function colorTintPending(p, idx, size) {
   const explicitImg = explicitImageForVariant(p, c.n, size);
   if (explicitImg) return false;
   if (size ? stokFor(p, c.n, size) <= 0 : stokForColor(p, c.n) <= 0) return false; // habis: tidak perlu proses tint, langsung pakai foto dasar
-  const tintHex = p.autoTint && c.h ? c.h : null;
+  const tintHex = null;
   const hasOverlay = !!(p.overlay && p.overlay.url);
   if (!(p.img && p.img !== PLACEHOLDER_IMG && (tintHex || hasOverlay))) return false;
   const invertNow = hasOverlay ? shouldInvertForColor(p.overlay, c.n) : false;
@@ -1200,7 +1170,7 @@ function cardHTML(p, dispColor) {
     '<small>harga / pcs</small></div></div></div>'
   );
 }
-// Setelah kartu katalog dirender: kalau warna dengan stok terbanyak butuh proses Auto-Warna/overlay
+// Setelah kartu katalog dirender: kalau warna dengan stok terbanyak butuh proses overlay
 // (belum ada foto manual per-warna), susulkan versi foto ter-tint warna itu secara async lalu ganti <img> src.
 let _catImgGen = 0;
 let _catImgObserver = null; // IntersectionObserver aktif untuk render katalog saat ini
@@ -1211,7 +1181,7 @@ function _processCatalogBestColorImg(p, gen, dispColor) {
   const cUp = colorName.trim().toUpperCase();
   if (p.imgByColor && p.imgByColor[cUp]) return; // sudah pakai foto manual warna itu, tak perlu proses
   if (p.totalStok <= 0) return; // produk habis: pakai foto dasar polos, tak perlu tint
-  const tintHex = p.autoTint && dispColor && dispColor.h ? dispColor.h : null;
+  const tintHex = null;
   const hasOverlay = !!(p.overlay && p.overlay.url);
   if (!tintHex && !hasOverlay) return; // tak ada yang perlu diproses
   if (!p.baseImg || p.baseImg === PLACEHOLDER_IMG) return;
@@ -1409,7 +1379,7 @@ function renderProduct() {
   const curOff = hasVar ? curTot <= 0 || curSizeStok <= 0 : p.totalStok <= 0;
   const explicitImg = curColorObj ? explicitImageForVariant(p, curColorObj.n, s.size) : '';
   // Kalau warna ini stoknya habis, jangan proses tint warna (biar foto dasar polos, lalu ditumpuk efek abu-abu/grayscale via CSS).
-  const tintHex = p.autoTint && curColorObj && curColorObj.h && !curOff ? curColorObj.h : null;
+  const tintHex = null;
   const hasOverlay = !!(p.overlay && p.overlay.url);
   const invertNow = hasOverlay
     ? shouldInvertForColor(p.overlay, curColorObj ? curColorObj.n : '')
@@ -1630,7 +1600,7 @@ function preloadColorVariants(p, pid) {
     const explicitImg = p.imgByColor[(c.n || '').trim().toUpperCase()] || '';
     if (explicitImg) return;
     if (stokForColor(p, c.n) <= 0) return; // habis: tak perlu proses tint, biarkan foto dasar polos
-    const tintHex = p.autoTint && c.h ? c.h : null;
+    const tintHex = null;
     if (!tintHex && !hasOverlay) return;
     const invertNow = hasOverlay ? shouldInvertForColor(p.overlay, c.n) : false;
     const ov = hasOverlay ? Object.assign({}, p.overlay, { invert: invertNow }) : null;
@@ -2078,7 +2048,7 @@ function renderCart() {
     const cObj = colorObjByName(p, c.color);
     const explicitImg = cObj ? explicitImageForVariant(p, cObj.n, c.size) : '';
     const hasOverlay = !!(p.overlay && p.overlay.url);
-    const tintHex = p.autoTint && cObj && cObj.h ? cObj.h : null;
+    const tintHex = null;
     if (explicitImg || !p.img || p.img === PLACEHOLDER_IMG || (!tintHex && !hasOverlay)) return;
     const invertNow = hasOverlay ? shouldInvertForColor(p.overlay, c.color) : false;
     const ovNow = hasOverlay ? Object.assign({}, p.overlay, { invert: invertNow }) : null;
@@ -4545,14 +4515,6 @@ function adminProduk() {
               ? ' • <span style="color:var(--danger);font-weight:700">Foto tetap tampil grayscale (stok habis)</span>'
               : '') +
           '</div>' +
-          '<div style="display:flex;align-items:center;gap:10px;margin-top:10px;padding:10px 12px;background:var(--navy-50);border-radius:9px">' +
-          '<div class="switch ' +
-          (meta.auto_tint === true ? 'on' : '') +
-          '" onclick="toggleAutoTint(' +
-          m.id +
-          ')"></div>' +
-          '<div style="font-size:11.5px;color:var(--navy-800)"><b>Auto-Warna dari Gambar Utama</b><br><span style="color:var(--muted);font-weight:500">Kalau aktif, warna yang belum punya foto manual di bawah otomatis diwarnai dari Gambar Utama sesuai kode warna di Inventory. Paling akurat untuk foto kaos polos background putih — kalau ada sablon/print, sebaiknya nonaktifkan &amp; upload foto manual per warna.</span></div>' +
-          '</div>' +
           '<div class="form-grid" style="grid-template-columns:1fr 1fr;margin-top:10px">' +
           '<div style="grid-column:1/-1"><label>Gambar Utama (tampil di Katalog &amp; sebagai fallback bila warna belum punya foto sendiri)</label>' +
           '<div style="display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap">' +
@@ -4577,7 +4539,7 @@ function adminProduk() {
           '<details class="produk-section"><summary>🖼️ Foto per warna <span>' +
           colorsByStok.length +
           ' warna</span></summary><div class="produk-section-body">' +
-          '<p style="font-size:11px;color:var(--muted);margin:2px 0 10px">Diurutkan dari stok terbanyak. Foto dipakai bersama oleh semua ukuran warna tersebut. Jika kosong, Auto-Warna (jika aktif) atau Gambar Utama menjadi cadangan.</p>' +
+          '<p style="font-size:11px;color:var(--muted);margin:2px 0 10px">Diurutkan dari stok terbanyak. Foto dipakai bersama oleh semua ukuran warna tersebut. Jika kosong, Gambar Utama menjadi cadangan.</p>' +
           (colorsByStok.length
             ? colorsByStok
                 .map((c) => {
@@ -5505,7 +5467,6 @@ async function saveProdukMeta(modelId) {
     gambar_url: $('pm-img-' + modelId).value.trim(),
     gambar_warna,
     gambar_varian,
-    auto_tint: cur.auto_tint === true,
     overlay_url,
     overlay_mode: $('pm-ovmode-' + modelId)?.value || 'over',
     overlay_size: +($('pm-ovsize-' + modelId)?.value || 40),
@@ -5550,24 +5511,6 @@ async function toggleProdukAktif(modelId) {
   buildProducts();
   renderAdmin();
   toast(!cur ? 'Produk ditampilkan' : 'Produk disembunyikan dari katalog');
-}
-async function toggleAutoTint(modelId) {
-  if (!sb) {
-    toast('⚠️ Belum tersambung ke Supabase');
-    return;
-  }
-  const cur = produkMeta[modelId]?.auto_tint === true;
-  const row = { model_id: modelId, auto_tint: !cur };
-  const { error } = await sb.from('pesanan_produk_meta').upsert(row, { onConflict: 'model_id' });
-  if (error) {
-    console.error(error);
-    toast('❌ Gagal update: cek apakah kolom auto_tint sudah ada (lihat SQL di tab Pengaturan)');
-    return;
-  }
-  produkMeta[modelId] = { ...produkMeta[modelId], ...row };
-  buildProducts();
-  renderAdmin();
-  toast(!cur ? '✅ Auto-Warna diaktifkan' : 'Auto-Warna dinonaktifkan');
 }
 function adminSettings() {
   const SQL =
