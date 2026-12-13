@@ -454,10 +454,6 @@ function buildProducts() {
     const key = (r.brand || '') + '||' + (r.model || '');
     (rowsByProduct[key] || (rowsByProduct[key] = [])).push(r);
   });
-  // Instalasi baru belum memiliki baris metadata katalog. Dalam kondisi ini,
-  // tampilkan model Inventory agar katalog tidak kosong; setelah Owner mulai
-  // mengatur metadata, status aktif kembali mengikuti pengaturan per produk.
-  const hasProductVisibilityConfig = Object.keys(produkMeta).length > 0;
   PRODUCTS = masterData.model.map((m) => {
     const meta = produkMeta[m.id] || {};
     const resolvedBrandId = brandIdForModel(m.brandId, m.brandNama);
@@ -560,10 +556,10 @@ function buildProducts() {
       sizes,
       stokIndex,
       totalStok,
-      aktifAdmin: hasProductVisibilityConfig ? meta.aktif === true : true,
+      aktifAdmin: meta.aktif === true,
       // Produk tetap terlihat saat stok kosong agar buyer tetap melihat gambarnya.
       // Validasi stok tetap dilakukan sebelum item masuk keranjang.
-      aktif: (hasProductVisibilityConfig ? meta.aktif === true : true) && brandAktif,
+      aktif: meta.aktif === true && brandAktif,
     };
   });
 }
