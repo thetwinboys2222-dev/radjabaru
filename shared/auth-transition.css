@@ -4,33 +4,42 @@
   background-color:#f7f7f5;background-image:url('../assets/loading-background.png');background-repeat:no-repeat;
   background-position:center center;background-size:auto 100%;color:#06142b;text-align:center;
   font-family:'Plus Jakarta Sans',system-ui,sans-serif;opacity:1;visibility:visible;
-  transition:opacity .28s ease,visibility .28s ease
+  transition:opacity .32s cubic-bezier(.22,1,.36,1),visibility .32s ease
 }
 #radja-auth-transition::before{position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,255,255,.03),rgba(255,255,255,.08) 42%,rgba(255,255,255,.03));content:'';pointer-events:none}
+#radja-auth-transition::after{position:absolute;top:10%;left:50%;width:1px;height:80%;background:linear-gradient(180deg,transparent,rgba(255,140,0,.16),transparent);content:'';pointer-events:none}
 #radja-auth-transition.is-hiding{opacity:0;visibility:hidden;pointer-events:none}
 #radja-auth-transition .auth-transition-content{
-  position:relative;z-index:1;display:flex;width:min(100%,390px);flex-direction:column;align-items:center;gap:15px;
-  padding:21px 24px 20px;border:1px solid rgba(6,20,43,.10);border-radius:24px;
-  background:rgba(255,255,255,.88);box-shadow:0 16px 42px rgba(6,20,43,.15),inset 0 1px 0 rgba(255,255,255,.9);
-  -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)
+  position:relative;z-index:1;display:flex;width:min(100%,390px);flex-direction:column;align-items:center;gap:14px;
+  padding:28px 24px 24px;border:1px solid rgba(6,20,43,.13);border-radius:28px;
+  background:rgba(255,255,255,.91);box-shadow:0 20px 50px rgba(6,20,43,.17),inset 0 1px 0 rgba(255,255,255,.96);
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);isolation:isolate
 }
-#radja-auth-transition .auth-transition-mark{position:relative;width:88px;height:88px;display:flex;align-items:center;justify-content:center}
-#radja-auth-transition .auth-transition-ring{position:absolute;inset:0;border:3px solid rgba(255,140,0,.16);border-top-color:#ff8c00;border-right-color:#ffb347;border-radius:50%;animation:authTransitionSpin .95s cubic-bezier(.55,.15,.45,.85) infinite}
-#radja-auth-transition .auth-transition-ring.outer{inset:-8px;border-width:2px;border-top-color:transparent;border-right-color:transparent;border-bottom-color:rgba(255,140,0,.56);border-left-color:rgba(6,20,43,.18);animation:authTransitionSpinReverse 1.9s linear infinite}
-#radja-auth-transition .auth-transition-logo{width:62px;height:62px;display:flex;align-items:center;justify-content:center;overflow:hidden;border:1px solid rgba(255,140,0,.20);border-radius:18px;background:linear-gradient(145deg,#fff 0%,#fff8ed 100%);box-shadow:0 6px 18px rgba(255,140,0,.16),inset 0 1px 0 #fff}
-#radja-auth-transition .auth-transition-logo img{width:78%;height:78%;object-fit:contain}
-#radja-auth-transition .auth-transition-brand{display:flex;flex-direction:column;gap:4px}
-#radja-auth-transition .auth-transition-brand strong{color:#06142b;font-size:14px;font-weight:900;letter-spacing:.15em}
-#radja-auth-transition .auth-transition-brand span{color:#c66b00;font-size:9px;font-weight:800;letter-spacing:.20em;text-transform:uppercase}
-#radja-auth-transition .auth-transition-copy{max-width:290px;min-height:16px;color:#26344a;font-size:10px;font-weight:800;letter-spacing:.075em;line-height:1.55;text-transform:uppercase}
-#radja-auth-transition .auth-transition-progress{position:relative;width:min(200px,55vw);height:5px;margin-top:2px;overflow:hidden;border-radius:99px;background:rgba(6,20,43,.10)}
-#radja-auth-transition .auth-transition-progress::before{display:block;width:38%;height:100%;border-radius:inherit;background:linear-gradient(90deg,#ff8c00,#ffb347);box-shadow:0 0 10px rgba(255,140,0,.38);content:'';animation:authTransitionProgress 1.4s ease-in-out infinite}
+#radja-auth-transition .auth-transition-content::before{position:absolute;inset:9px;border:1px dashed rgba(6,20,43,.12);border-radius:21px;content:'';pointer-events:none}
+#radja-auth-transition .auth-transition-content::after{position:absolute;top:0;left:24px;right:24px;height:3px;border-radius:0 0 8px 8px;background:linear-gradient(90deg,#06142b 0 24%,#ff8c00 24% 76%,#06142b 76%);content:''}
+#radja-auth-transition .auth-transition-mark{position:relative;width:104px;height:104px;display:flex;align-items:center;justify-content:center;margin:2px 0 1px}
+#radja-auth-transition .auth-transition-mark::before{position:absolute;inset:-1px;border:1px solid rgba(255,140,0,.24);border-radius:50%;content:'';animation:authTransitionPulse 2.2s ease-out infinite}
+#radja-auth-transition .auth-transition-mark::after{position:absolute;inset:-14px;border:1px dashed rgba(6,20,43,.18);border-radius:50%;content:'';animation:authTransitionSpinReverse 12s linear infinite}
+#radja-auth-transition .auth-transition-ring{position:absolute;inset:8px;border:3px solid rgba(255,140,0,.16);border-top-color:#ff8c00;border-right-color:#ffb347;border-radius:50%;animation:authTransitionSpin .9s cubic-bezier(.55,.15,.45,.85) infinite;filter:drop-shadow(0 3px 4px rgba(255,140,0,.13))}
+#radja-auth-transition .auth-transition-ring.outer{inset:-5px;border-width:2px;border-top-color:transparent;border-right-color:transparent;border-bottom-color:rgba(255,140,0,.64);border-left-color:rgba(6,20,43,.20);animation:authTransitionSpinReverse 2.4s linear infinite}
+#radja-auth-transition .auth-transition-logo{position:relative;width:68px;height:68px;display:flex;align-items:center;justify-content:center;overflow:hidden;border:1px solid rgba(255,140,0,.28);border-radius:22px;background:linear-gradient(145deg,#fff 0%,#fff8ed 100%);box-shadow:0 8px 22px rgba(255,140,0,.20),inset 0 1px 0 #fff;animation:authTransitionFloat 2.8s ease-in-out infinite}
+#radja-auth-transition .auth-transition-logo::before{position:absolute;inset:5px;border:1px solid rgba(255,140,0,.18);border-radius:17px;content:''}
+#radja-auth-transition .auth-transition-logo img{position:relative;z-index:1;width:76%;height:76%;object-fit:contain}
+#radja-auth-transition .auth-transition-brand{display:flex;flex-direction:column;gap:5px;position:relative}
+#radja-auth-transition .auth-transition-brand strong{color:#06142b;font-size:15px;font-weight:900;letter-spacing:.17em}
+#radja-auth-transition .auth-transition-brand span{color:#c66b00;font-size:9px;font-weight:800;letter-spacing:.22em;text-transform:uppercase}
+#radja-auth-transition .auth-transition-copy{max-width:290px;min-height:16px;margin-top:3px;color:#26344a;font-size:10px;font-weight:800;letter-spacing:.075em;line-height:1.55;text-transform:uppercase}
+#radja-auth-transition .auth-transition-progress{position:relative;width:min(230px,63vw);height:7px;margin-top:1px;overflow:hidden;border:1px solid rgba(6,20,43,.10);border-radius:99px;background:rgba(6,20,43,.08);box-shadow:inset 0 1px 2px rgba(6,20,43,.08)}
+#radja-auth-transition .auth-transition-progress::before{display:block;width:34%;height:100%;border-radius:inherit;background:linear-gradient(90deg,#ff8c00,#ffb347,#ff8c00);box-shadow:0 0 12px rgba(255,140,0,.52);content:'';animation:authTransitionProgress 1.35s cubic-bezier(.45,0,.55,1) infinite}
+#radja-auth-transition .auth-transition-progress::after{position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 28px,rgba(255,255,255,.50) 28px 29px);content:'';opacity:.55}
 html.radja-auth-transitioning body{visibility:visible!important}
 html.radja-auth-transitioning body>:not(#radja-auth-transition){visibility:hidden!important}
 html.app-booting.radja-auth-transitioning body{visibility:visible!important}
 @keyframes authTransitionSpin{to{transform:rotate(360deg)}}
 @keyframes authTransitionSpinReverse{to{transform:rotate(-360deg)}}
-@keyframes authTransitionProgress{0%{transform:translateX(-110%)}50%{transform:translateX(120%)}100%{transform:translateX(280%)}}
+@keyframes authTransitionProgress{0%{transform:translateX(-135%)}50%{transform:translateX(170%)}100%{transform:translateX(350%)}}
+@keyframes authTransitionPulse{0%,100%{transform:scale(.92);opacity:.25}50%{transform:scale(1.08);opacity:.8}}
+@keyframes authTransitionFloat{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-4px) rotate(2deg)}}
 @media(min-aspect-ratio:4/3){#radja-auth-transition{background-size:auto 100%}}
-@media(max-height:640px){#radja-auth-transition{padding-top:clamp(54px,9vh,80px)}#radja-auth-transition .auth-transition-content{gap:10px;padding:14px 20px}#radja-auth-transition .auth-transition-mark{width:72px;height:72px}#radja-auth-transition .auth-transition-logo{width:52px;height:52px}}
-@media(prefers-reduced-motion:reduce){#radja-auth-transition,#radja-auth-transition .auth-transition-ring,#radja-auth-transition .auth-transition-progress::before{animation:none;transition:none}}
+@media(max-height:640px){#radja-auth-transition{padding-top:clamp(54px,9vh,80px)}#radja-auth-transition .auth-transition-content{gap:9px;padding:18px 20px 16px}#radja-auth-transition .auth-transition-mark{width:78px;height:78px}#radja-auth-transition .auth-transition-logo{width:52px;height:52px;border-radius:17px}#radja-auth-transition .auth-transition-ring{inset:5px}#radja-auth-transition .auth-transition-brand strong{font-size:13px}}
+@media(prefers-reduced-motion:reduce){#radja-auth-transition,#radja-auth-transition .auth-transition-ring,#radja-auth-transition .auth-transition-ring.outer,#radja-auth-transition .auth-transition-mark::before,#radja-auth-transition .auth-transition-mark::after,#radja-auth-transition .auth-transition-logo,#radja-auth-transition .auth-transition-progress::before{animation:none;transition:none}}
