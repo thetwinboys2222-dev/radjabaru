@@ -39,6 +39,28 @@ html, body { background: #ffffff !important; }}</style>
         @media (max-width:420px){.rp-custom-select-trigger{min-height:40px;padding:9px 10px;font-size:11px}.rp-custom-select-option{padding:12px 10px;font-size:10px}}
     </style>
     <title>Radja Production - App</title>
+    <style>
+        @media screen {
+            body {
+                position: relative;
+                isolation: isolate;
+                background-color: #06142B !important;
+            }
+            body::before {
+                content: "";
+                position: fixed;
+                inset: 0;
+                z-index: -1;
+                pointer-events: none;
+                background:
+                    linear-gradient(180deg, rgba(6, 20, 43, .72) 0%, rgba(6, 20, 43, .88) 52%, rgba(6, 20, 43, .96) 100%),
+                    url('../app/workspace-team.webp') center top / cover no-repeat;
+            }
+        }
+        @media print {
+            body::before { display: none !important; }
+        }
+    </style>
 
     <meta name="theme-color" content="#06142B">
     <link rel="manifest" href="./manifest.json">
