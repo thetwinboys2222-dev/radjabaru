@@ -979,10 +979,14 @@ html:not(.auth-ready) .signup-open-button {
   animation: none;
 }
 html.auth-ready .auth-shell { animation: login-shell-in 700ms cubic-bezier(.22,.61,.36,1) both; }
-html.auth-ready .signup-open-button { animation: login-screen-in 420ms cubic-bezier(.16,1,.3,1) both; }
-html.auth-ready .form-surface { opacity: 1; animation: none; }
+html.auth-ready .form-surface {
+  animation: login-card-in 700ms 760ms cubic-bezier(.22,.61,.36,1) both;
+}
+html.auth-ready .signup-open-button {
+  animation: login-screen-in 520ms 1540ms cubic-bezier(.22,.61,.36,1) both;
+}
 html.auth-ready .login-team-decor {
-  animation: login-team-in 2100ms 1500ms cubic-bezier(.25,.46,.45,.94) both;
+  animation: login-team-in 2100ms 2200ms cubic-bezier(.25,.46,.45,.94) both;
 }
 
 @media (max-width: 920px) {
