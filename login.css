@@ -24,6 +24,17 @@ html, body {
   background: var(--navy);
 }
 
+/* Tahan seluruh isi sampai font, latar, dan layout awal siap.
+   Ini mencegah dekorasi atas tampil satu-dua frame sebelum kartu login. */
+html:not(.auth-ready) body > * {
+  visibility: hidden;
+}
+
+html:not(.auth-ready) body::before,
+html:not(.auth-ready) body::after {
+  visibility: hidden;
+}
+
 body {
   min-height: 100vh;
   min-height: 100dvh;

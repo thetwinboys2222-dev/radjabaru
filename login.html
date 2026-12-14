@@ -14,8 +14,8 @@
   <style>html,body{background:#06142B}</style>
   <link rel="icon" type="image/png" href="./pegawai/icon-192.png">
   <link rel="stylesheet" href="./assets/fonts/fonts.css">
-  <link rel="preload" as="image" href="./app/workspace-team.webp"><link rel="preload" as="image" href="./assets/login-team-decor-mobile.webp" media="(max-width: 760px)"><link rel="preload" as="image" href="./assets/login-team-decor.webp" media="(min-width: 761px)"><link rel="stylesheet" href="./login.css?v=85">
-  <link rel="stylesheet" href="./login-mobile.css?v=70">
+  <link rel="preload" as="image" href="./app/workspace-team.webp"><link rel="preload" as="image" href="./assets/login-team-decor-mobile.webp" media="(max-width: 760px)"><link rel="preload" as="image" href="./assets/login-team-decor.webp" media="(min-width: 761px)"><link rel="stylesheet" href="./login.css?v=86">
+  <link rel="stylesheet" href="./login-mobile.css?v=71">
   <link rel="stylesheet" href="./shared/auth-transition.css?v=115">
   <script>try{sessionStorage.removeItem('radja_auth_transition_active');sessionStorage.removeItem('radja_auth_transition_label')}catch{}</script>
   <script src="./shared/auth-transition.js?v=109"></script>
@@ -172,7 +172,41 @@
   </script>
   <script>
     (() => {
-      const markReady = () => window.requestAnimationFrame(() => document.documentElement.classList.add('auth-ready'));
+      const waitForFrame = () => new Promise(resolve => window.requestAnimationFrame(resolve));
+      const ignoreFailure = promise => Promise.resolve(promise).catch(() => {});
+      const decodeImage = image => {
+        if (!image) return Promise.resolve();
+        if (image.complete && image.naturalWidth > 0 && typeof image.decode === 'function') {
+          return ignoreFailure(image.decode());
+        }
+        return new Promise(resolve => {
+          const finish = () => { image.removeEventListener('load', finish); image.removeEventListener('error', finish); resolve(); };
+          image.addEventListener('load', finish, { once: true });
+          image.addEventListener('error', finish, { once: true });
+          if (image.complete) finish();
+        });
+      };
+      const decodeBackground = () => {
+        const image = new Image();
+        image.src = './app/workspace-team.webp';
+        return decodeImage(image);
+      };
+      const markReady = async () => {
+        const assetsReady = Promise.all([
+          document.fonts?.ready || Promise.resolve(),
+          decodeBackground(),
+          decodeImage(document.querySelector('.brand-logo')),
+          decodeImage(document.querySelector('.auth-watermark')),
+          decodeImage(document.querySelector('.login-team-decor')),
+        ]);
+        await Promise.race([
+          assetsReady,
+          new Promise(resolve => window.setTimeout(resolve, 1500)),
+        ]);
+        await waitForFrame();
+        await waitForFrame();
+        document.documentElement.classList.add('auth-ready');
+      };
       markReady();
     })();
   </script>
