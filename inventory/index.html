@@ -2354,6 +2354,62 @@ color:#64b5f6!important;}@media (max-width:360px){
     display:none!important;transition:none!important;
   }
 </style>
+<style id="rp-transaksi-orange-borders">
+/* Kontur Input Transaksi disamakan dengan aksen kuning/oranye Stok Produk. */
+#tab-transaksi {
+  --trx-border: rgba(255,171,24,.6);
+  --trx-border-strong: rgba(255,140,0,.72);
+  --trx-border-soft: rgba(255,171,24,.42);
+}
+#tab-transaksi .border-borderDark,
+#action-bar-transaksi .border-borderDark,
+#trx-select-panel,
+#trx-vendor-selector,
+#trx-brand-selector,
+#trx-model-selector,
+#trx-variasi-card,
+#trx-tabel-header,
+#btn-tambah-variasi-trx,
+#tab-transaksi .input-variation-card,
+#tab-transaksi .input-warna-trigger-compact,
+#tab-transaksi .input-ukuran-trigger-compact,
+#tab-transaksi .input-ukuran-pill,
+#tab-transaksi .input-inline-qty,
+#tab-transaksi .input-inline-ssk {
+  border-width: 1.5px !important;
+  border-color: var(--trx-border) !important;
+}
+#tab-transaksi .rp-input-select-panel,
+#tab-transaksi .rp-input-variasi-card {
+  box-shadow: 0 8px 22px rgba(0,0,0,.18);
+}
+#tab-transaksi .rp-input-select-row:hover,
+#tab-transaksi .rp-input-select-row:focus-visible,
+#tab-transaksi .input-warna-trigger-compact:hover,
+#tab-transaksi .input-ukuran-trigger-compact:hover,
+#tab-transaksi .input-inline-qty:focus,
+#tab-transaksi .input-inline-ssk:focus {
+  border-color: var(--trx-border-strong) !important;
+}
+#tab-transaksi .rp-input-select-row:active,
+#tab-transaksi .input-variation-card.is-filled,
+#tab-transaksi .input-ukuran-pill.active,
+#tab-transaksi .input-warna-trigger-compact:active,
+#tab-transaksi .input-ukuran-trigger-compact:active {
+  border-color: var(--trx-border-strong) !important;
+}
+#tab-transaksi .input-variation-card.inline {
+  border: 1.5px solid var(--trx-border) !important;
+  border-radius: 12px;
+}
+#tab-transaksi .input-variation-card.inline:last-child {
+  border-bottom: 1.5px solid var(--trx-border) !important;
+}
+#tab-transaksi .rp-input-add-btn {
+  border-width: 2px !important;
+  border-color: var(--trx-border-strong) !important;
+}
+</style>
 </head>
 <body class="w-full min-h-screen overflow-x-hidden bg-light">
     <style id="comfortable-contrast-theme">
