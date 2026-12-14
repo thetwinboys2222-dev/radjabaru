@@ -1,10 +1,10 @@
 {
-  "id": "./",
+  "id": "https://radjaproduction.web.id/",
   "name": "RadjaBaru",
   "short_name": "RadjaBaru",
   "description": "Menu aplikasi Radja Production",
-  "start_url": "./login.html",
-  "scope": "./",
+  "start_url": "https://radjaproduction.web.id/login.html",
+  "scope": "https://radjaproduction.web.id/",
   "display": "standalone",
   "background_color": "#06142B",
   "theme_color": "#06142B",
