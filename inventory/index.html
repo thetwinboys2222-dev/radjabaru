@@ -2337,6 +2337,7 @@ color:#64b5f6!important;}@media (max-width:360px){
       }
       .rp-inventory-back-button span{display:inline;font-size:9px;font-weight:900;letter-spacing:.03em}
       .rp-inventory-back-button:active{transform:scale(.93);background:#173963}
+      .rp-inventory-back-button.rp-inventory-back-hidden{display:none!important}
     </style>
     <style id="comfortable-contrast-theme">
       /* Inventory mengikuti navy medium aplikasi operasional agar input tidak tenggelam. */
@@ -3700,14 +3701,19 @@ END $$;</textarea>
         <button type="button" id="rp-fab-master" class="rp-menu-shortcut rp-back-hidden" data-rp-tab="master" aria-label="Buka Master">
             <i class="fa-solid fa-database"></i><span>Master</span>
         </button>
-        <button type="button" id="rp-inventory-back-button" class="rp-inventory-back-button" aria-label="Kembali ke Menu Utama" title="Kembali ke Menu Utama">
+        <button type="button" id="rp-inventory-back-button" class="rp-inventory-back-button rp-inventory-back-hidden" aria-label="Kembali ke Stok Produk" title="Kembali ke Stok Produk">
             <i class="fa-solid fa-arrow-left" aria-hidden="true"></i><span>KEMBALI</span>
         </button>
         <button type="button" id="rp-main-menu-button" aria-label="Kembali ke Menu Utama" title="Kembali ke Menu Utama">
             <i class="fa-solid fa-house"></i><span>MENU</span>
         </button>
         <script>
-            const goToRadjaDashboard = () => {
+            const goToStockProduct = () => {
+                if (typeof _closeAnyBlockingOverlay === 'function' && _closeAnyBlockingOverlay()) return;
+                if (typeof switchTab === 'function') switchTab('stok');
+            };
+            document.getElementById('rp-inventory-back-button')?.addEventListener('click', goToStockProduct);
+            document.getElementById('rp-main-menu-button')?.addEventListener('click', () => {
                 try {
                     sessionStorage.setItem('radja_login_complete', '1');
                     sessionStorage.setItem('radja_return_to_dashboard', '1');
@@ -3717,9 +3723,7 @@ END $$;</textarea>
                 dashboardUrl.searchParams.set('return', 'inventory');
                 dashboardUrl.searchParams.set('v', String(Date.now()));
                 window.location.href = dashboardUrl.href;
-            };
-            document.getElementById('rp-inventory-back-button')?.addEventListener('click', goToRadjaDashboard);
-            document.getElementById('rp-main-menu-button')?.addEventListener('click', goToRadjaDashboard);
+            });
         </script>
 
         <!-- TOMBOL BACK: di sebelah kiri tombol menu hamburger. Otomatis hilang
@@ -3895,6 +3899,11 @@ END $$;</textarea>
         // Di luar Menu Utama, tombol Home lama disembunyikan karena hamburger
         // sudah mengambil alih fungsi kembali ke Menu Utama.
         backBtn.classList.toggle('rp-back-hidden', !isRiwayat || !navOpen);
+        const inventoryBackBtn = document.getElementById('rp-inventory-back-button');
+        if (inventoryBackBtn) {
+            const showInventoryBack = !stokActive || detailOpen;
+            inventoryBackBtn.classList.toggle('rp-inventory-back-hidden', !showInventoryBack);
+        }
         // Ganti ikon sesuai mode
         const icon = backBtn.querySelector('i');
         if (icon) {
