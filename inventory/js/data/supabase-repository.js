@@ -97,6 +97,12 @@
             return result.data;
         }
 
+        async function edgeFunction(functionName, body) {
+            const result = await client.functions.invoke(functionName, { body: body || {} });
+            if (result.error) throw result.error;
+            return result.data;
+        }
+
         return {
             writes,
             rows: (table, select, options) => list(table, select, options),
@@ -104,6 +110,7 @@
             probe,
             exists,
             rpc,
+            edgeFunction,
             master: {
                 vendor: () => list('vendor', '*'),
                 brand: () => list('brand', '*'),

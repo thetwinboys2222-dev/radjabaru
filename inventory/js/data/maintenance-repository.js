@@ -19,7 +19,7 @@
         {
             table: 'produksi_batch_linked_claim',
             primaryKey: 'request_id',
-            resetRpc: 'rp_reset_linked_claims',
+            resetOperation: 'reset-linked-claims',
         },
         { table: 'produksi_jahit_log', primaryKey: 'id' },
         { table: 'produksi_batch_item', primaryKey: 'id' },
@@ -58,6 +58,20 @@
         if (!repository?.writes || typeof repository.rpc !== 'function')
             throw new TypeError('Maintenance repository membutuhkan data repository.');
 
+        const maintenanceOperation = (operation) => {
+            if (typeof repository.edgeFunction === 'function') {
+                return repository.edgeFunction('radja-access', {
+                    project: 'inventory',
+                    action: 'maintenance',
+                    operation,
+                });
+            }
+            // Unit-test seam only; the production repository always provides edgeFunction.
+            return repository.rpc(
+                operation === 'reset-linked-claims' ? 'rp_reset_linked_claims' : 'fix_id_sequences',
+            );
+        };
+
         async function clearForRestore() {
             for (const table of RESTORE_TABLES) {
                 const { error } = await repository.writes.removeWhere(table, [
@@ -80,8 +94,8 @@
             try {
                 for (const entry of RESET_TABLES) {
                     try {
-                        const result = entry.resetRpc
-                            ? await repository.rpc(entry.resetRpc)
+                        const result = entry.resetOperation
+                            ? await maintenanceOperation(entry.resetOperation)
                             : await repository.writes.removeWhere(entry.table, [
                                   { column: entry.primaryKey, op: 'not.is', value: null },
                               ]);
@@ -112,7 +126,7 @@
                 }
 
                 try {
-                    await repository.rpc('fix_id_sequences');
+                    await maintenanceOperation('sync-sequences');
                 } catch (error) {
                     throw new Error(
                         `Gagal mengembalikan urutan ID Inventory: ${errorText(error)}`,
@@ -148,7 +162,7 @@
             insertBatch,
             upsertSettings: (rows) =>
                 repository.writes.upsert('pengaturan', rows, { onConflict: 'key' }),
-            syncSequences: () => repository.rpc('fix_id_sequences'),
+            syncSequences: () => maintenanceOperation('sync-sequences'),
         };
     }
 

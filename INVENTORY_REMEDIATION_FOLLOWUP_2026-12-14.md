@@ -74,3 +74,14 @@ Rollback tidak boleh dilakukan dengan reset database atau perubahan row bisnis.
 - **Deployed:** Ya — migration live, source pushed, dan Pages workflow sukses.
 - **Pilot/soft launch:** Masih sesuai; hardening maintenance bertambah, tetapi risiko Advisor dan E2E tetap terbuka.
 - **Fully production-ready:** Belum. Verdict ini sengaja ditahan sampai leaked-password protection ditangani, jalur server-only/admin-only untuk maintenance diuji, dan E2E Owner–Employee/Buyer selesai tanpa data bisnis permanen.
+
+
+## Phase 2 remediation
+
+Pada fase lanjutan, operasi maintenance `fix_id_sequences()` dan `rp_reset_linked_claims()` dipindahkan ke endpoint `maintenance` pada Edge Function `radja-access`. Endpoint memvalidasi JWT dan `app_metadata.role = owner`, lalu menjalankan RPC menggunakan `service_role`. Frontend Inventory memanggil Edge Function melalui `supabase.functions.invoke`, bukan RPC database langsung.
+
+Migration `20261214112000_isolate_maintenance_rpcs` berhasil diterapkan dan mencabut `EXECUTE` dari `authenticated`, `anon`, dan `public` untuk kedua RPC. Verifikasi live menunjukkan grant tersisa hanya untuk `postgres` dan `service_role`.
+
+Test lokal fase ini: 41/41 lulus, quality lulus, lint lulus, format check lulus, dan diff check lulus.
+
+Leaked-password protection belum dapat diubah melalui Dashboard karena akun Dashboard yang tersedia menampilkan `You do not have access to this project`, walaupun project dapat dikelola melalui koneksi Supabase resmi. Tidak ada perubahan Auth yang diklaim berhasil tanpa akses resmi tersebut.

@@ -334,7 +334,7 @@ begin
  return v_deleted;
 end $$;
 revoke all on function public.rp_reset_linked_claims() from public,anon,authenticated;
-grant execute on function public.rp_reset_linked_claims() to authenticated;
+-- Called by the Owner-authenticated radja-access Edge Function with service_role.
 
 -- Buyers may read/create orders only. Ownership is server-account validated; historical NULL ownership remains Owner-only.
 do $$ begin
@@ -493,7 +493,7 @@ begin
 end $$;
 
 revoke all on function public.cleanup_transaksi_kosong(bigint),public.fix_id_sequences(),public.rp_get_beban_total(text,text),public.rp_get_dashboard_totals(),public.rp_get_stock_by_variant() from public,anon,authenticated;
-grant execute on function public.cleanup_transaksi_kosong(bigint),public.fix_id_sequences(),public.rp_get_beban_total(text,text),public.rp_get_dashboard_totals(),public.rp_get_stock_by_variant() to authenticated;
+grant execute on function public.cleanup_transaksi_kosong(bigint),public.rp_get_beban_total(text,text),public.rp_get_dashboard_totals(),public.rp_get_stock_by_variant() to authenticated;
 
 
 -- BEGIN RADJA VERSION-ONLY REALTIME MARKER

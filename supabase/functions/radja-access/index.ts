@@ -220,6 +220,24 @@ Deno.serve(async (req) => {
       return response({ ok: true, project, account_id: registered[0].id, status, message: status === "pending" ? "Registration is awaiting approval." : "Registration already exists." }, status === "pending" ? 202 : 200);
     }
 
+    if (action === "maintenance") {
+      if (project !== "inventory") return fail("Maintenance is available from Inventory only", 404);
+      if (!await requireOwner(req, anon)) return fail("Owner authorization required", 401);
+      const operation = text(body.operation, 40);
+      const rpcName = operation === "sync-sequences"
+        ? "fix_id_sequences"
+        : operation === "reset-linked-claims"
+          ? "rp_reset_linked_claims"
+          : null;
+      if (!rpcName) return fail("Invalid maintenance operation", 400);
+      const { data, error } = await admin.rpc(rpcName);
+      if (error) {
+        console.error("maintenance operation failed", error.name ?? "DatabaseError");
+        return fail("Maintenance operation failed", 500);
+      }
+      return response({ ok: true, operation, deleted: operation === "reset-linked-claims" ? data : undefined });
+    }
+
     if (["list-employees", "edit-employee", "approve-employee", "reset-employee-pin"].includes(action)) {
       if (!await requireOwner(req, anon)) return fail("Owner authorization required", 401);
       if (action === "list-employees") {
