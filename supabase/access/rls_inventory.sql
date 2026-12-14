@@ -265,6 +265,32 @@ create policy rls_model_catalog_buyer_read on public.model for select to authent
 grant select on public.model to authenticated;
 grant insert,update,delete on public.model to authenticated;
 
+-- Public catalog projections use invoker security. Anonymous access is limited
+-- to the explicitly public catalog columns and does not expose harga_modal.
+revoke all on public.brand from anon;
+revoke all on public.model from anon;
+grant select (id,nama) on public.brand to anon;
+grant select (id,brand_id,brand_nama,nama,harga) on public.model to anon;
+drop policy if exists rls_public_brand_catalog_anon on public.brand;
+create policy rls_public_brand_catalog_anon on public.brand
+  for select to anon using (true);
+drop policy if exists rls_public_model_catalog_anon on public.model;
+create policy rls_public_model_catalog_anon on public.model
+  for select to anon using (true);
+do $$ begin
+  if to_regclass('public.brand') is not null then
+    execute $view$create or replace view public.radja_public_brand_catalog with (security_barrier=true, security_invoker=true) as select b.id,b.nama from public.brand b$view$;
+  end if;
+  if to_regclass('public.model') is not null then
+    execute $view$create or replace view public.radja_public_model_catalog with (security_barrier=true, security_invoker=true) as select m.id,m.brand_id,m.brand_nama,m.nama,m.harga from public.model m$view$;
+  end if;
+end $$;
+revoke all on public.radja_public_brand_catalog from public,authenticated;
+revoke all on public.radja_public_model_catalog from public,authenticated;
+grant select on public.radja_public_brand_catalog to anon;
+grant select on public.radja_public_model_catalog to anon;
+revoke all on public.radja_model_catalog from anon;
+
 -- Production batch is shared for cross-stage reads; writes are constrained both by policy and triggers.
 create policy rls_batch_employee_read on public.produksi_batch for select to authenticated using (public.rls_app_role()='employee');
 create policy rls_batch_cutting_insert on public.produksi_batch for insert to authenticated with check (public.rls_employee_stage('CUTTING') and created_by=public.rls_access_account_id());
