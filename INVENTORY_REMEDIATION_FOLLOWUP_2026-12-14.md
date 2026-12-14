@@ -85,3 +85,33 @@ Migration `20261214112000_isolate_maintenance_rpcs` berhasil diterapkan dan menc
 Test lokal fase ini: 41/41 lulus, quality lulus, lint lulus, format check lulus, dan diff check lulus.
 
 Leaked-password protection belum dapat diubah melalui Dashboard karena akun Dashboard yang tersedia menampilkan `You do not have access to this project`, walaupun project dapat dikelola melalui koneksi Supabase resmi. Tidak ada perubahan Auth yang diklaim berhasil tanpa akses resmi tersebut.
+
+
+## Phase 3 verification — authenticated E2E dan live security recheck
+
+Pada verifikasi live terakhir:
+
+- Owner berhasil login dan membuka `https://radjaproduction.web.id/inventory/`; dashboard stok termuat dengan data read-only yang konsisten.
+- Profile session Owner terverifikasi `role = owner`.
+- Console runtime Owner tidak menampilkan error.
+- Tidak ada order, stok, retur, transaksi, production batch, claim, atau data bisnis yang dibuat, diubah, dihapus, atau di-reset.
+- Sesi lokal Owner dibersihkan hanya melalui browser storage ketika UI logout tidak tersedia; database dan data server tidak disentuh.
+- Employee berhasil login dan diarahkan ke `/pegawai/` dengan profile session `role = employee`.
+- Ketika Employee mencoba membuka `/inventory/`, route guard menolak akses dan mengembalikan ke `/login.html`.
+- Console runtime saat penolakan route Employee tidak menampilkan error.
+- Uji actor spoofing, session expiry, realtime refresh aktif, dan pemanggilan endpoint maintenance tanpa eksekusi operasi belum dapat dianggap terverifikasi penuh pada sesi ini karena tidak dilakukan tindakan yang berpotensi mengubah state atau memerlukan sesi tambahan.
+
+Verifikasi live Supabase setelah deployment:
+
+- Project `lkguasmeqbucsserqujd` tetap `ACTIVE_HEALTHY`.
+- Grant `EXECUTE` untuk `fix_id_sequences()` dan `rp_reset_linked_claims()` hanya tersisa pada `postgres` dan `service_role`; tidak ada grant untuk `authenticated`, `anon`, atau `public`.
+- `radja_maintenance_audit_log` memiliki 0 row, konsisten dengan kebijakan tidak menjalankan operasi maintenance destruktif selama E2E.
+- Advisor masih melaporkan leaked-password protection disabled.
+- Advisor masih melaporkan 15 SECURITY DEFINER function yang executable oleh `authenticated`; temuan tersebut mencakup helper, RPC produksi, dan fungsi lain yang masih digunakan oleh aplikasi/policy sehingga belum boleh dicabut tanpa pemetaan dependensi dan regression E2E tambahan.
+- Advisor masih melaporkan 3 tabel RLS tanpa policy: `app_access_accounts`, `radja_access_rate_limits`, dan `radja_maintenance_audit_log`. Ketiganya tidak diubah pada fase ini karena desain akses service/server-only perlu dipastikan sebelum menambah policy yang dapat memperluas exposure.
+
+## Verdict terkini
+
+- **Deployed:** Ya — source pada commit `40d7bbe6bfdfbe8959a6cbd382206756191542a8`, migration isolasi live, dan deployment Pages sebelumnya sukses.
+- **Pilot/soft launch:** Layak dipertahankan dengan monitoring dan pembatasan perubahan berisiko; Owner dan Employee route guard telah diverifikasi tanpa data bisnis test.
+- **Fully production-ready:** **Belum**. Status ditahan terutama karena leaked-password protection masih disabled, 15 SECURITY DEFINER callable findings masih terbuka dan belum seluruhnya dipetakan, serta cakupan E2E realtime/actor-spoof/session-expiry belum lengkap. Tidak ada dasar aman untuk mengklaim fully production-ready.
