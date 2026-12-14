@@ -193,7 +193,8 @@ self.addEventListener('fetch', (event) => {
   // File lokal — cache-first agar first paint tidak menunggu jaringan.
   const cachedAsset = caches.match(request);
   const refreshAsset = fetch(request).then((response) => {
-    if (response.status === 200) caches.open(CACHE_NAME).then((cache) => cache.put(request, response.clone()));
+    if (response.status === 200)
+      caches.open(CACHE_NAME).then((cache) => cache.put(request, response.clone()));
     return response;
   });
   event.respondWith(cachedAsset.then((cached) => cached || refreshAsset).catch(() => refreshAsset));

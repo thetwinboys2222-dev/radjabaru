@@ -94,9 +94,7 @@ self.addEventListener('fetch', (event) => {
   }
 
   // CDN
-  if (
-    url.hostname.includes('cdnjs.cloudflare.com')
-  ) {
+  if (url.hostname.includes('cdnjs.cloudflare.com')) {
     event.respondWith(
       caches.match(event.request).then((cached) => {
         return (

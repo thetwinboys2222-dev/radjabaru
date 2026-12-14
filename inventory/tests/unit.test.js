@@ -118,11 +118,23 @@ test('supabase repository checks filtered row existence with a one-row limit', a
   let matchingRows = [{ id: 4 }];
   const client = {
     from: (table) => ({
-      select: (columns) => { calls.push(['select', table, columns]); return {
-        eq(column, value) { calls.push(['eq', column, value]); return this; },
-        ilike(column, value) { calls.push(['ilike', column, value]); return this; },
-        limit(count) { calls.push(['limit', count]); return Promise.resolve({ data: matchingRows, error: null }); },
-      }; },
+      select: (columns) => {
+        calls.push(['select', table, columns]);
+        return {
+          eq(column, value) {
+            calls.push(['eq', column, value]);
+            return this;
+          },
+          ilike(column, value) {
+            calls.push(['ilike', column, value]);
+            return this;
+          },
+          limit(count) {
+            calls.push(['limit', count]);
+            return Promise.resolve({ data: matchingRows, error: null });
+          },
+        };
+      },
     }),
   };
   const { RPDataRepository } = loadBrowserModule('js/data/supabase-repository.js');
@@ -133,7 +145,10 @@ test('supabase repository checks filtered row existence with a one-row limit', a
   matchingRows = [];
   assert.equal(await repository.exists('transaksi', filters), false);
   matchingRows = [{ id: 5 }];
-  assert.equal(await repository.exists('transaksi', [{ column: 'brand', op: 'ilike', value: 'Radja' }]), true);
+  assert.equal(
+    await repository.exists('transaksi', [{ column: 'brand', op: 'ilike', value: 'Radja' }]),
+    true,
+  );
   assert.deepEqual(JSON.parse(JSON.stringify(calls.slice(0, 3))), [
     ['select', 'transaksi', 'id'],
     ['eq', 'vendor', 'Lama'],
@@ -232,10 +247,7 @@ test('maintenance reset stops before direct table deletes when linked-claim RPC 
     },
   });
 
-  await assert.rejects(
-    maintenance.resetAllApplicationData({ from: () => ({}) }),
-    /OWNER_REQUIRED/,
-  );
+  await assert.rejects(maintenance.resetAllApplicationData({ from: () => ({}) }), /OWNER_REQUIRED/);
   assert.equal(directDeletes, 0);
 });
 
@@ -607,10 +619,19 @@ test('master repository facade delegates master queries consistently', async () 
   const calls = [];
   const repository = {
     writes: {
-      update: async (...args) => { calls.push(['update', ...args]); return { error: null }; },
-      updateWhere: async (...args) => { calls.push(['updateWhere', ...args]); return { error: null }; },
+      update: async (...args) => {
+        calls.push(['update', ...args]);
+        return { error: null };
+      },
+      updateWhere: async (...args) => {
+        calls.push(['updateWhere', ...args]);
+        return { error: null };
+      },
     },
-    exists: async (...args) => { calls.push(['exists', ...args]); return false; },
+    exists: async (...args) => {
+      calls.push(['exists', ...args]);
+      return false;
+    },
     master: {
       vendor: async () => {
         calls.push('vendor');

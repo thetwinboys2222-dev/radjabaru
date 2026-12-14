@@ -1368,13 +1368,6 @@ function _genId() {
     ? crypto.randomUUID().replace(/-/g, '')
     : 'id' + Date.now() + Math.random().toString(36).slice(2);
 }
-async function sbInsertRow(table, data) {
-  _validateRecordData(data);
-  const id = _genId();
-  const { error } = await sb.from(table).insert({ id, data });
-  if (error) throw error;
-  return { id };
-}
 // Insert idempoten untuk transaksi input pekerjaan. Jika request pertama
 // sebenarnya sudah diterima server tetapi response timeout, percobaan ulang
 // dengan ID yang sama tidak membuat baris kedua.
@@ -2214,7 +2207,8 @@ window.tutupRiwayatSheet = () => {
     dialog.close();
     if (_historyStats && _historyStatsHome && _historyStats.parentElement !== _historyStatsHome)
       _historyStatsHome.append(_historyStats);
-    if (_historyIncomeStat) _historyIncomeStat.setAttribute('data-inline-click', _historyIncomeHandler);
+    if (_historyIncomeStat)
+      _historyIncomeStat.setAttribute('data-inline-click', _historyIncomeHandler);
     $('tabPanel1').classList.add('active');
     document.querySelector('.app-header')?.classList.remove('history-visible');
     $('tabBtn2')?.focus({ preventScroll: true });
@@ -2465,6 +2459,7 @@ window.simpanData = async () => {
         if (_prodRole() === 'linked') {
           throw new Error(
             `Payroll tertunda dan batch belum dikurangi. ${payrollError.message || 'Coba sinkronkan data.'}`,
+            { cause: payrollError },
           );
         }
         showToast(

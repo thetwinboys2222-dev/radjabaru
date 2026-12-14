@@ -16,7 +16,11 @@
     ];
 
     const RESET_TABLES = [
-        { table: 'produksi_batch_linked_claim', primaryKey: 'request_id', resetRpc: 'rp_reset_linked_claims' },
+        {
+            table: 'produksi_batch_linked_claim',
+            primaryKey: 'request_id',
+            resetRpc: 'rp_reset_linked_claims',
+        },
         { table: 'produksi_jahit_log', primaryKey: 'id' },
         { table: 'produksi_batch_item', primaryKey: 'id' },
         { table: 'produksi_batch', primaryKey: 'id' },

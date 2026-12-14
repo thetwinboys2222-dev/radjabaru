@@ -62,7 +62,11 @@ function pinField(label) {
 function mount() {
   const profile = getRadjaProfile();
   const settingsBody = document.querySelector('#settingPage .page-body');
-  if (profile?.role !== 'owner' || !settingsBody || document.getElementById('radjaEmployeeApprovals'))
+  if (
+    profile?.role !== 'owner' ||
+    !settingsBody ||
+    document.getElementById('radjaEmployeeApprovals')
+  )
     return;
 
   const panel = el('section');
@@ -135,7 +139,8 @@ function mount() {
         section.open = group.key === 'pending';
         section.style.cssText = `padding:12px;border:1px solid ${group.border};border-radius:12px;background:${group.background}`;
         const groupHeading = el('summary');
-        groupHeading.style.cssText = 'display:flex;align-items:center;gap:10px;cursor:pointer;list-style:none;padding:2px 0;font-size:11px';
+        groupHeading.style.cssText =
+          'display:flex;align-items:center;gap:10px;cursor:pointer;list-style:none;padding:2px 0;font-size:11px';
         const groupTitle = el('strong', group.title);
         groupTitle.style.cssText = `font-size:11px;letter-spacing:.04em;color:${group.color}`;
         const groupCount = el('span', String(counts[group.key]));
@@ -155,7 +160,8 @@ function mount() {
         }
         if (group.description) {
           const groupDescription = el('p', group.description);
-          groupDescription.style.cssText = 'margin:8px 0 10px;color:#c0d2e2;font-size:10px;line-height:1.5';
+          groupDescription.style.cssText =
+            'margin:8px 0 10px;color:#c0d2e2;font-size:10px;line-height:1.5';
           section.append(groupHeading, groupDescription, cards);
         } else {
           section.append(groupHeading, cards);
@@ -165,8 +171,7 @@ function mount() {
       }
       for (const employee of employees) {
         const card = el('article');
-        card.style.cssText =
-          `padding:12px;border:1px solid ${employee.status === 'pending' ? '#8b6a30' : employee.status === 'active' ? '#2d694d' : '#743940'};border-radius:12px;background:${employee.status === 'pending' ? 'rgba(30,25,15,.48)' : employee.status === 'active' ? 'rgba(5,30,24,.42)' : 'rgba(35,15,19,.42)'}`;
+        card.style.cssText = `padding:12px;border:1px solid ${employee.status === 'pending' ? '#8b6a30' : employee.status === 'active' ? '#2d694d' : '#743940'};border-radius:12px;background:${employee.status === 'pending' ? 'rgba(30,25,15,.48)' : employee.status === 'active' ? 'rgba(5,30,24,.42)' : 'rgba(35,15,19,.42)'}`;
         const top = el('div');
         top.style.cssText =
           'display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px';
@@ -300,7 +305,10 @@ function mount() {
               'PIN baru tersimpan di Payroll dan Inventory. Sampaikan PIN tersebut langsung dan secara pribadi kepada pegawai; jangan bagikan di grup. Akun dan bagian pegawai tetap sama.';
           } catch (error) {
             const detail = error.message || 'Gagal mereset PIN.';
-            const duplicate = /PIN(?:_ALREADY_EXISTS|.*(?:digunakan|dipakai|used|already exists|already in use))|duplicate/i.test(detail);
+            const duplicate =
+              /PIN(?:_ALREADY_EXISTS|.*(?:digunakan|dipakai|used|already exists|already in use))|duplicate/i.test(
+                detail,
+              );
             setResetDuplicateState(duplicate);
             if (duplicate) {
               newPin.input.value = '';

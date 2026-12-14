@@ -5709,7 +5709,8 @@ const _syncPayrollCustomSelect = (select) => {
   [...select.options].forEach((option) => {
     const item = document.createElement('button');
     item.type = 'button';
-    item.className = 'rp-payroll-select-option' + (option.value === select.value ? ' is-selected' : '');
+    item.className =
+      'rp-payroll-select-option' + (option.value === select.value ? ' is-selected' : '');
     item.setAttribute('role', 'option');
     item.setAttribute('aria-selected', option.value === select.value ? 'true' : 'false');
     item.textContent = option.textContent;
@@ -5731,7 +5732,9 @@ const _initPayrollCustomSelect = (select) => {
   if (!select || _payrollCustomSelects.has(select)) return;
   const wrap = select.closest('.popup-select-wrap');
   if (!wrap) return;
-  const root = wrap.querySelector(`.rp-payroll-select[data-select-for="${select.id}"]`) || document.createElement('div');
+  const root =
+    wrap.querySelector(`.rp-payroll-select[data-select-for="${select.id}"]`) ||
+    document.createElement('div');
   if (!root.parentElement) {
     root.className = 'rp-payroll-select';
     root.dataset.selectFor = select.id;
@@ -5759,17 +5762,25 @@ const _initPayrollCustomSelect = (select) => {
     trigger.setAttribute('aria-expanded', String(opening));
   });
   select.addEventListener('change', () => _syncPayrollCustomSelect(select));
-  new MutationObserver(() => _syncPayrollCustomSelect(select)).observe(select, { childList: true, subtree: true });
+  new MutationObserver(() => _syncPayrollCustomSelect(select)).observe(select, {
+    childList: true,
+    subtree: true,
+  });
   _syncPayrollCustomSelect(select);
 };
 const initPayrollCustomSelects = () => {
   document.querySelectorAll('[data-rp-payroll-custom-select]').forEach(_initPayrollCustomSelect);
 };
-document.addEventListener('click', (event) => {
-  _payrollCustomSelects.forEach((state, select) => {
-    if (!state.root.contains(event.target)) _closePayrollCustomSelect(select);
-  });
-}, true);
+initPayrollCustomSelects();
+document.addEventListener(
+  'click',
+  (event) => {
+    _payrollCustomSelects.forEach((state, select) => {
+      if (!state.root.contains(event.target)) _closePayrollCustomSelect(select);
+    });
+  },
+  true,
+);
 const resetSelect = (id, items, ph, dis = false) => {
   const el = $(id);
   if (!el) return;
@@ -8799,7 +8810,9 @@ async function _loadInventoryPayrollModels(forceRefresh = false) {
     try {
       const headers = { apikey: INVENTORY_ANON_KEY, Authorization: `Bearer ${INVENTORY_ANON_KEY}` };
       const [brandRes, modelRes] = await Promise.all([
-        fetch(`${INVENTORY_URL}/rest/v1/radja_public_brand_catalog?select=id,nama&order=nama.asc`, { headers }),
+        fetch(`${INVENTORY_URL}/rest/v1/radja_public_brand_catalog?select=id,nama&order=nama.asc`, {
+          headers,
+        }),
         fetch(
           `${INVENTORY_URL}/rest/v1/radja_public_model_catalog?select=id,nama,brand_nama&order=nama.asc`,
           { headers },
@@ -12773,7 +12786,6 @@ document.getElementById('pwaSkipBtn')?.addEventListener('click', () => {
   localStorage.setItem(_PWA_SKIP_KEY, '1');
   _hideInstallModal();
 });
-
 
 // ===== INIT =====
 (function init() {

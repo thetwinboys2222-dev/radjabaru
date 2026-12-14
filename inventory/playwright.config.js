@@ -2,7 +2,8 @@ const fs = require('node:fs');
 const { defineConfig } = require('@playwright/test');
 
 const storageState = process.env.INVENTORY_E2E_STORAGE_STATE;
-const executablePath = process.env.PLAYWRIGHT_EXECUTABLE_PATH ||
+const executablePath =
+  process.env.PLAYWRIGHT_EXECUTABLE_PATH ||
   (process.platform === 'linux' ? '/usr/bin/chromium' : undefined);
 
 module.exports = defineConfig({
