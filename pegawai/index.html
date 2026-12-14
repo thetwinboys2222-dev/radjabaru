@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-<link rel="stylesheet" href="../shared/auth-transition.css?v=111">
+<link rel="stylesheet" href="../shared/auth-transition.css?v=112">
 <script src="../shared/auth-transition.js?v=109"></script>
 <script type="module">
   import { guardRadjaRoute } from '../shared/route-guard.js';
@@ -84,16 +84,16 @@
   .loading-overlay.active{display:flex}
   .loading-card{width:auto;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;display:flex;flex-direction:column;align-items:center;gap:22px}
   .rp-loader-mark{position:relative;width:92px;height:92px;display:flex;align-items:center;justify-content:center}
-  .rp-loader-ring{position:absolute;inset:0;border-radius:50%;border:3px solid rgba(255,140,0,.14);border-top-color:#ff8c00;border-right-color:#ffb347;animation:rpRingSpin .95s cubic-bezier(.55,.15,.45,.85) infinite}
-  .rp-loader-ring.rp-ring-outer{inset:-12px;border-width:2px;border-top-color:transparent;border-right-color:transparent;border-bottom-color:rgba(255,179,71,.55);border-left-color:rgba(255,140,0,.25);animation:rpRingSpinReverse 1.9s linear infinite}
+  .rp-loader-ring{position:absolute;inset:0;border-radius:50%;border:3px solid rgba(255,140,0,.14);border-top-color:#ff8c00;border-right-color:#ffb347;animation:none}
+  .rp-loader-ring.rp-ring-outer{inset:-12px;border-width:2px;border-top-color:transparent;border-right-color:transparent;border-bottom-color:rgba(255,179,71,.55);border-left-color:rgba(255,140,0,.25);animation:none}
   .rp-loader-logo{width:56px;height:56px;border-radius:16px;background:linear-gradient(150deg,#ffb347 0%,#ff8c00 65%,#f57300 100%);box-shadow:0 6px 20px rgba(255,140,0,.35),inset 0 1px 0 rgba(255,255,255,.35);display:flex;align-items:center;justify-content:center;overflow:hidden}
   .rp-loader-logo-img{width:68%;height:68%;object-fit:contain}
   .rp-loader-brand{text-align:center;display:flex;flex-direction:column;gap:4px}
   .rp-loader-brand-name{font-weight:900;font-size:15px;letter-spacing:.16em;color:#f4f7fb}
   .rp-loader-brand-sub{font-weight:700;font-size:9px;letter-spacing:.28em;color:#ff9d2e;text-transform:uppercase}
-  .loading-text{min-height:16px;color:rgba(226,235,248,.82);font-size:10px;font-weight:800;letter-spacing:.1em;text-align:center;text-transform:uppercase;max-width:260px;line-height:1.5}
+  .loading-text{width:min(100%,290px);height:30px;display:flex;align-items:center;justify-content:center;color:rgba(226,235,248,.82);font-size:10px;font-weight:800;letter-spacing:.1em;text-align:center;text-transform:uppercase;max-width:260px;line-height:1.5}
   .loading-progress{position:relative;width:min(200px,55vw);height:5px;border-radius:99px;overflow:hidden;background:rgba(255,255,255,.08);margin-top:2px}
-  .loading-progress::before{content:'';display:block;height:100%;width:38%;border-radius:inherit;background:linear-gradient(90deg,#ff8c00,#ffb347);box-shadow:0 0 10px rgba(255,140,0,.5);animation:rpProgress 1.4s ease-in-out infinite}
+  .loading-progress::before{content:'';display:block;height:100%;width:38%;border-radius:inherit;background:linear-gradient(90deg,#ff8c00,#ffb347);box-shadow:0 0 10px rgba(255,140,0,.5);animation:none}
   @keyframes rpRingSpin{to{transform:rotate(360deg)}}@keyframes rpRingSpinReverse{to{transform:rotate(-360deg)}}@keyframes rpProgress{0%{transform:translateX(-110%)}50%{transform:translateX(120%)}100%{transform:translateX(280%)}}
   .loading-retry{display:none;margin-top:3px;padding:10px 22px;border-radius:12px;border:none;background:#ff8c00;color:#111;font-weight:800;font-size:12px;font-family:inherit;cursor:pointer}
 

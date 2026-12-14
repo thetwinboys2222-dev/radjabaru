@@ -20,7 +20,7 @@ const SHELL = [
   './login.css?v=82',
   './login-mobile.css?v=68',
   './shared/radja-access.js',
-  './shared/auth-transition.css?v=111',
+  './shared/auth-transition.css?v=112',
   './shared/auth-transition.js?v=109',
   './assets/loading-background.png',
   './assets/loading-icon-spool.png',
