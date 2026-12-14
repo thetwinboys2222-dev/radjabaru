@@ -82,7 +82,7 @@
     html { min-height: 100%; background: var(--navy-deep); }
     body {
       min-width: 320px;
-      min-height: 100lvh;
+      min-height: 100dvh;
       margin: 0;
       overflow-x: hidden;
       position: relative;
@@ -99,7 +99,7 @@
     .shell {
       position: relative;
       width: min(100%, 1160px);
-      min-height: 100lvh;
+      min-height: 100dvh;
       margin: 0 auto;
       padding: 0 30px 24px;
       isolation: isolate;
@@ -412,9 +412,9 @@
     /* Desktop workspace: adapt cards and vertical spacing to the viewport. */
     @media (min-width: 761px) {
       html,
-      body { min-height: 100lvh; }
+      body { min-height: 100svh; }
       body { overflow-x: hidden; overflow-y: auto; }
-      .shell { min-height: 100lvh; }
+      .shell { min-height: 100svh; }
       .workspace-hero,
       .dashboard-content { height: auto; overflow: visible; }
       .hero-copy { padding-top: clamp(34px, 5.5vh, 54px); padding-bottom: clamp(32px, 5vh, 54px); }
@@ -435,11 +435,11 @@
       html,
       body {
         height: 100%;
-        min-height: 100lvh;
+        min-height: 100svh;
         overflow: hidden;
       }
       .shell {
-        height: 100lvh;
+        height: 100svh;
         min-height: 0;
         padding-bottom: max(10px, env(safe-area-inset-bottom));
         overflow: hidden;
