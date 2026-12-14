@@ -41,7 +41,7 @@ body {
     url('./app/workspace-team.webp');
   background-position: center, center;
   background-size: cover, cover;
-  background-attachment: fixed, fixed;
+  background-attachment: scroll, scroll;
   background-repeat: no-repeat;
 }
 
@@ -134,10 +134,9 @@ body::after {
   border-radius: 34px 160px 34px 160px;
   background-image:
     radial-gradient(ellipse at 16% 6%, rgba(51, 103, 177, .2), transparent 42%),
-    linear-gradient(137deg, rgba(14, 39, 75, .9), rgba(7, 24, 49, .94) 72%),
-    url('./app/workspace-team.webp');
-  background-position: center, center, center;
-  background-size: auto, auto, cover;
+    linear-gradient(137deg, rgba(14, 39, 75, .9), rgba(7, 24, 49, .94) 72%);
+  background-position: center, center;
+  background-size: auto, auto;
   background-repeat: no-repeat;
   box-shadow: 0 34px 90px rgba(0,0,0,.38), inset 0 1px 0 rgba(255,255,255,.07);
 }
@@ -810,11 +809,7 @@ button.signup-open-button {
   align-items: center;
   border-radius: 25px 25px 0 0;
   background-image:
-    linear-gradient(135deg, rgba(13, 40, 80, .88), rgba(6, 20, 43, .94)),
-    url('./app/workspace-team.webp');
-  background-position: center, center 52%;
-  background-size: cover, cover;
-  background-repeat: no-repeat;
+    linear-gradient(135deg, rgba(13, 40, 80, .96), rgba(6, 20, 43, .98));
   position: relative;
   z-index: 2;
   flex: 0 0 auto;
@@ -1032,10 +1027,9 @@ html.auth-ready .form-surface { opacity: 1; animation: none; }
     border-radius: 0;
     background-image:
       radial-gradient(ellipse at 5% 0%, rgba(51,103,177,.24), transparent 40%),
-      linear-gradient(145deg, rgba(12,35,69,.88), rgba(6,20,43,.94) 75%),
-      url('./app/workspace-team.webp');
-    background-position: center, center, center;
-    background-size: auto, auto, cover;
+      linear-gradient(145deg, rgba(12,35,69,.88), rgba(6,20,43,.94) 75%);
+    background-position: center, center;
+    background-size: auto, auto;
     background-repeat: no-repeat;
     box-shadow: none;
   }
