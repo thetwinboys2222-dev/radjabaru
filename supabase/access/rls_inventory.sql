@@ -306,18 +306,19 @@ end $$;
 revoke all on function public.rp_reset_linked_claims() from public,anon,authenticated;
 grant execute on function public.rp_reset_linked_claims() to authenticated;
 
--- Buyers may read/create orders only. The deployment has one active buyer account; no update/delete.
--- Order ownership is not assumed because its schema is not supplied; buyer role is server-account validated.
+-- Buyers may read/create orders only. Ownership is server-account validated; historical NULL ownership remains Owner-only.
 do $$ begin
  if to_regclass('public.produksi_orders') is not null then
+   execute 'alter table public.produksi_orders add column if not exists buyer_account_id uuid';
+   execute 'create index if not exists produksi_orders_buyer_account_id_idx on public.produksi_orders (buyer_account_id, created_at desc)';
    execute 'drop policy if exists "ord insert" on public.produksi_orders';
    execute 'drop policy if exists "ord read" on public.produksi_orders';
    execute 'drop policy if exists "ord update" on public.produksi_orders';
    execute 'drop policy if exists "ord delete" on public.produksi_orders';
    execute 'drop policy if exists rls_orders_buyer_select on public.produksi_orders';
    execute 'drop policy if exists rls_orders_buyer_insert on public.produksi_orders';
-   execute 'create policy rls_orders_buyer_select on public.produksi_orders for select to authenticated using (public.rls_app_role()=''buyer'')';
-   execute 'create policy rls_orders_buyer_insert on public.produksi_orders for insert to authenticated with check (public.rls_app_role()=''buyer'')';
+   execute 'create policy rls_orders_buyer_select on public.produksi_orders for select to authenticated using (public.rls_app_role()=''buyer'' and buyer_account_id=public.rls_access_account_id())';
+   execute 'create policy rls_orders_buyer_insert on public.produksi_orders for insert to authenticated with check (public.rls_app_role()=''buyer'' and buyer_account_id=public.rls_access_account_id())';
  end if;
 end $$;
 

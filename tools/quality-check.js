@@ -265,7 +265,7 @@ function checkPesananOrderRlsSafety() {
   const accessStart = accessSource.indexOf('-- Buyers may read/create orders only.');
   const accessEnd = accessSource.indexOf('-- Product photos', accessStart);
   const accessSql = accessSource.slice(accessStart, accessEnd);
-  const migrationPath = 'supabase/migrations/20261214083400_secure_produksi_orders_rls.sql';
+  const migrationPath = 'supabase/migrations/20261214022000_pesanan_buyer_order_ownership.sql';
   const migration = read(migrationPath);
   const blocks = [
     [
@@ -312,11 +312,11 @@ function checkPesananOrderRlsSafety() {
     });
     const roleGuards = [
       [
-        /create\s+policy\s+rls_orders_buyer_select[\s\S]{0,300}using\s*\(\s*public\.rls_app_role\(\)\s*=\s*'buyer'\s*\)/i,
+        /create\s+policy\s+rls_orders_buyer_select[\s\S]{0,400}using\s*\([\s\S]*?public\.rls_app_role\(\)\s*=\s*'buyer'[\s\S]*?buyer_account_id\s*=\s*public\.rls_access_account_id\(\)[\s\S]*?\)/i,
         'buyer SELECT',
       ],
       [
-        /create\s+policy\s+rls_orders_buyer_insert[\s\S]{0,300}with\s+check\s*\(\s*public\.rls_app_role\(\)\s*=\s*'buyer'\s*\)/i,
+        /create\s+policy\s+rls_orders_buyer_insert[\s\S]{0,400}with\s+check\s*\([\s\S]*?public\.rls_app_role\(\)\s*=\s*'buyer'[\s\S]*?buyer_account_id\s*=\s*public\.rls_access_account_id\(\)[\s\S]*?\)/i,
         'buyer INSERT',
       ],
     ];
