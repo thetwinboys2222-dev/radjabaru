@@ -3701,9 +3701,15 @@ END $$;</textarea>
                     if (typeof switchTab === 'function') switchTab('stok');
                     return;
                 }
-                // Tombol ini adalah BACK untuk konteks Inventory. Pada tab
-                // Stok Produk tidak ada tab Inventory sebelumnya yang perlu
-                // dituju, jadi jangan redirect ke Menu Utama 4 kolom.
+                try {
+                    sessionStorage.setItem('radja_login_complete', '1');
+                    sessionStorage.setItem('radja_return_to_dashboard', '1');
+                } catch (error) {}
+                const dashboardPath = window.location.pathname.replace(/\/inventory(?:\/index\.html)?\/?$/, '/') + 'index.html';
+                const dashboardUrl = new URL(dashboardPath, window.location.origin);
+                dashboardUrl.searchParams.set('return', 'inventory');
+                dashboardUrl.searchParams.set('v', String(Date.now()));
+                window.location.href = dashboardUrl.href;
             });
         </script>
 
