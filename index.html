@@ -262,9 +262,7 @@
       padding: 19px 18px;
       border: 1px solid color-mix(in srgb, var(--accent) 94%, white 6%);
       border-radius: 24px;
-      background:
-        linear-gradient(112deg, rgba(3, 22, 49, .94), rgba(5, 29, 57, .86) 58%, rgba(3, 22, 49, .78)),
-        url('./app/workspace-team.webp') center 58% / cover no-repeat;
+      background: linear-gradient(112deg, rgba(13, 48, 91, .98), rgba(8, 36, 74, .96) 58%, rgba(6, 31, 66, .98));
       box-shadow: 0 10px 26px rgba(0, 8, 24, .28), inset 0 1px rgba(255,255,255,.08);
       isolation: isolate;
       -webkit-tap-highlight-color: transparent;
@@ -314,8 +312,8 @@
     .app-icon svg { width: 43px; height: 43px; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 2.2; }
     .card-divider { width: 1px; height: 76px; background: rgba(220, 231, 245, .5); }
     .card-copy { min-width: 0; }
-    .app-card h3 { margin: 0; color: #fff; font-size: clamp(18px, 2.1vw, 24px); font-weight: 800; letter-spacing: -.035em; text-shadow: 0 2px 4px rgba(0, 0, 0, .6); }
-    .app-card p { max-width: 34ch; margin: 5px 0 0; color: #e3edf8; font-size: 13px; line-height: 1.43; text-wrap: pretty; text-shadow: 0 1px 3px rgba(0, 0, 0, .55); }
+    .app-card h3 { margin: 0; color: #fff; font-size: clamp(18px, 2.1vw, 24px); font-weight: 800; letter-spacing: -.035em; }
+    .app-card p { max-width: 34ch; margin: 5px 0 0; color: #d2deed; font-size: 13px; line-height: 1.43; text-wrap: pretty; }
     .card-arrow {
       display: grid;
       width: 40px;
@@ -396,13 +394,15 @@
       background: #06142B;
     }
     body {
-      background-image: none;
+      background:
+        linear-gradient(180deg, rgba(3, 20, 46, .7) 0%, rgba(3, 20, 46, .84) 48%, rgba(3, 20, 46, .94) 100%),
+        url('./app/workspace-team.webp') center top / cover no-repeat;
     }
     .workspace-hero {
       background: #06142B;
     }
     .hero-photo {
-      background: url('./app/workspace-industrial.webp') 59% 46% / cover no-repeat;
+      background: transparent;
       -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 32%, rgba(0, 0, 0, .72) 48%, rgba(0, 0, 0, .28) 65%, transparent 80%, transparent 100%);
       mask-image: linear-gradient(to bottom, #000 0%, #000 32%, rgba(0, 0, 0, .72) 48%, rgba(0, 0, 0, .28) 65%, transparent 80%, transparent 100%);
     }
