@@ -980,7 +980,7 @@ html:not(.auth-ready) .signup-open-button {
 }
 html.auth-ready .auth-shell { animation: login-shell-in 700ms cubic-bezier(.22,.61,.36,1) both; }
 html.auth-ready .form-surface {
-  animation: login-card-in 700ms 760ms cubic-bezier(.22,.61,.36,1) both;
+  animation: login-shell-in 700ms cubic-bezier(.22,.61,.36,1) both;
 }
 html.auth-ready .signup-open-button {
   animation: login-screen-in 520ms 1540ms cubic-bezier(.22,.61,.36,1) both;
