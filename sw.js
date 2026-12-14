@@ -1,4 +1,4 @@
-const CACHE_NAME = 'radjabaru-shell-v123';
+const CACHE_NAME = 'radjabaru-shell-v124';
 const FONT_ASSETS = [
   './assets/fonts/fonts.css',
   './assets/fonts/barlow-700.woff2',
