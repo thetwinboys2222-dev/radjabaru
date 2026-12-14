@@ -3911,10 +3911,11 @@ END $$;</textarea>
         const detailOpen = !RPDom.byId('stok-detail-view')?.classList.contains('hidden');
         const isRiwayat = stokActive && !detailOpen;
         const navOpen = document.getElementById('rp-nav-toggle')?.getAttribute('aria-expanded') === 'true';
+        const hideBackForTab = ['master', 'laba'].includes(document.body.getAttribute('data-active-tab'));
         backBtn.classList.toggle('rp-back-is-riwayat', isRiwayat);
         // Di luar Menu Utama, tombol Home lama disembunyikan karena hamburger
         // sudah mengambil alih fungsi kembali ke Menu Utama.
-        backBtn.classList.toggle('rp-back-hidden', !isRiwayat || !navOpen);
+        backBtn.classList.toggle('rp-back-hidden', hideBackForTab || !isRiwayat || !navOpen);
         // Ganti ikon sesuai mode
         const icon = backBtn.querySelector('i');
         if (icon) {
