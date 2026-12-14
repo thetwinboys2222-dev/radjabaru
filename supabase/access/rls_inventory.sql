@@ -322,11 +322,15 @@ revoke all on public.produksi_batch_linked_claim from public,anon,authenticated;
 create or replace function public.rp_reset_linked_claims()
 returns bigint language plpgsql volatile security definer
 set search_path=pg_catalog,public,pg_temp as $$
-declare v_deleted bigint;
+declare v_deleted bigint; v_role text := public.rls_app_role();
 begin
- if public.rls_app_role() is distinct from 'owner' then raise exception 'OWNER_REQUIRED'; end if;
+ if v_role is distinct from 'owner' then
+   raise exception 'OWNER_REQUIRED';
+ end if;
  delete from public.produksi_batch_linked_claim where request_id is not null;
  get diagnostics v_deleted = row_count;
+ insert into public.radja_maintenance_audit_log (operation, actor_id, actor_role, outcome, detail)
+ values ('rp_reset_linked_claims', public.rls_access_account_id(), v_role, 'allowed', 'deleted_rows='||v_deleted);
  return v_deleted;
 end $$;
 revoke all on function public.rp_reset_linked_claims() from public,anon,authenticated;
@@ -413,6 +417,23 @@ revoke all on public.v_stok_ringkas from public,anon,authenticated;
 
 -- Keep existing Owner UI RPC contracts while moving each old SECURITY DEFINER body
 -- behind a new Owner-validated wrapper. Internal functions are never callable by clients.
+-- Maintenance attempts are recorded in a service-role-only audit table; no business
+-- rows are created by this audit layer.
+create table if not exists public.radja_maintenance_audit_log (
+  id bigint generated always as identity primary key,
+  operation text not null check (operation in ('fix_id_sequences', 'rp_reset_linked_claims')),
+  actor_id uuid,
+  actor_role text,
+  outcome text not null check (outcome = 'allowed'),
+  detail text,
+  created_at timestamptz not null default clock_timestamp()
+);
+alter table public.radja_maintenance_audit_log enable row level security;
+revoke all on public.radja_maintenance_audit_log from public,anon,authenticated;
+grant select, insert on public.radja_maintenance_audit_log to service_role;
+create index if not exists radja_maintenance_audit_log_created_at_idx
+  on public.radja_maintenance_audit_log (created_at desc);
+
 do $$ declare pair text[]; begin
  foreach pair slice 1 in array array[
    array['cleanup_transaksi_kosong(bigint)','radja_internal_cleanup_transaksi_kosong(bigint)'],
@@ -441,9 +462,14 @@ begin
 end $$;
 create or replace function public.fix_id_sequences()
 returns void language plpgsql volatile security definer set search_path=pg_catalog,public,pg_temp as $$
+declare v_role text := public.rls_app_role();
 begin
- if public.rls_app_role()<>'owner' then raise exception 'OWNER_REQUIRED'; end if;
+ if v_role is distinct from 'owner' then
+   raise exception 'OWNER_REQUIRED';
+ end if;
  perform public.radja_internal_fix_id_sequences();
+ insert into public.radja_maintenance_audit_log (operation, actor_id, actor_role, outcome)
+ values ('fix_id_sequences', public.rls_access_account_id(), v_role, 'allowed');
 end $$;
 create or replace function public.rp_get_beban_total(p_dari text default null,p_sampai text default null)
 returns numeric language plpgsql stable security definer set search_path=pg_catalog,public,pg_temp as $$
