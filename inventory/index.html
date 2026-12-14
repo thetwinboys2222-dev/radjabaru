@@ -1451,12 +1451,11 @@ html, body { background: #ffffff !important; }}</style>
                                 .from(pesananTable)
                                 .update({ status_bayar: status })
                                 .eq('order_code', orderCode),
-                        confirm: (orderCode) =>
-                            client
-                                .from(pesananTable)
-                                .update({ stage: 1 })
-                                .eq('order_code', orderCode)
-                                .select('id'),
+                        confirmInventoryAtomically: (orderCode, items) =>
+                            client.rpc('rp_confirm_pesanan_inventory', {
+                                p_order_code: orderCode,
+                                p_items: items || [],
+                            }),
                         markPrepared: (orderCode) =>
                             client
                                 .from(pesananTable)
@@ -5371,99 +5370,6 @@ async function fetchBayarSebagianData() {
         }
     }
 
-    // produksi_orders.items dan transaksi_item adalah dua data yang berbeda.
-    // Mengubah JSON pesanan saja tidak otomatis mengubah qty yang tampil di Riwayat,
-    // karena Riwayat membaca transaksi_item. Sinkronkan keduanya sebelum konfirmasi.
-    async function _syncPesananItemsToTransaksi(orderCode, items) {
-        if (!sbClient) throw new Error('Tidak ada koneksi ke server');
-        const hasMissingColor = (items || []).some(it =>
-            !_isValidStockColor(it?.warna ?? it?.color)
-        );
-        if (hasMissingColor) {
-            throw new Error('Pesanan tidak dapat disinkronkan: setiap item wajib memiliki warna.');
-        }
-        const groups = new Map();
-        (items || []).forEach(it => {
-            let brand = it.brand || it.brand_name || it.brandName || '';
-            let model = it.name || it.nama || it.productName || it.model || '';
-            if ((!brand || !model) && it.pid && Array.isArray(masterData?.model)) {
-                const mid = parseInt(String(it.pid).replace(/^m/i, ''), 10);
-                const found = masterData.model.find(m => Number(m.id) === mid);
-                if (found) { brand = brand || found.brandNama || ''; model = model || found.nama || ''; }
-            }
-            const key = String(brand) + '||' + String(model);
-            if (!groups.has(key)) groups.set(key, { brand, model, items: [] });
-            const color = String(it.warna ?? it.color).trim();
-            const size = it.ukuran ?? it.size ?? '';
-            const itemKey = String(color) + '||' + String(size);
-            const group = groups.get(key);
-            const existing = group.items.find(x => x.key === itemKey);
-            if (existing) existing.qty += Math.max(0, Number(it.qty || 0));
-            else group.items.push({ key: itemKey, warna: color, ukuran: size, qty: Math.max(0, Number(it.qty || 0)) });
-        });
-
-        let { data: headers, error: headerError } = await transactionRepository.listHeadersByOrder(orderCode);
-        if (headerError) throw headerError;
-
-        for (const group of groups.values()) {
-            let header = (headers || []).find(h => String(h.brand || '') === String(group.brand || '') && String(h.model || '') === String(group.model || ''));
-            if (!header) {
-                const model = (masterData.model || []).find(m =>
-                    String(m.brandNama || '').trim().toUpperCase() === String(group.brand || '').trim().toUpperCase() &&
-                    String(m.nama || '').trim().toUpperCase() === String(group.model || '').trim().toUpperCase()
-                );
-                const now = new Date();
-                const tanggal = now.toLocaleDateString('id-ID', { day:'2-digit', month:'short', year:'numeric' });
-                const jam = now.toLocaleTimeString('id-ID', { hour:'2-digit', minute:'2-digit' });
-                const { data: insertedHeader, error: insertHeaderError } = await transactionRepository.insertOrderHeader({
-                    vendor: 'BANG FARID', brand: group.brand, model: group.model,
-                    harga: Number(model?.harga || 0), harga_modal: Number(model?.hargaModal || 0),
-                    status: 'credit', order_code: orderCode, tanggal, jam
-                }).select('id,brand,model').single();
-                if (insertHeaderError) throw insertHeaderError;
-                header = insertedHeader;
-                headers = [...(headers || []), header];
-            }
-            const { data: current, error: itemError } = await transactionRepository.listItems(header.id);
-            if (itemError) throw itemError;
-            const currentByKey = new Map((current || []).map(row => [String(row.warna ?? '') + '||' + String(row.ukuran ?? ''), row]));
-            const expected = new Set();
-            for (const item of group.items) {
-                expected.add(item.key);
-                const found = currentByKey.get(item.key);
-                if (found) {
-                    const { error } = await transactionRepository.updateItem(found.id, { qty: item.qty });
-                    if (error) throw error;
-                } else {
-                    const { error } = await transactionRepository.insertItem({ transaksi_id: header.id, warna: item.warna, ukuran: item.ukuran, qty: item.qty, ssk: '-' });
-                    if (error) throw error;
-                }
-            }
-            for (const stale of (current || [])) {
-                const staleKey = String(stale.warna ?? '') + '||' + String(stale.ukuran ?? '');
-                if (!expected.has(staleKey)) {
-                    const { error } = await transactionRepository.removeItem(stale.id);
-                    if (error) throw error;
-                }
-            }
-        }
-
-        // Hapus item/header transaksi yang sudah tidak ada lagi setelah qty menjadi 0
-        // atau admin menekan tombol Hapus di popup editor.
-        const expectedHeaderIds = new Set();
-        for (const group of groups.values()) {
-            const header = headers.find(h => String(h.brand || '') === String(group.brand || '') && String(h.model || '') === String(group.model || ''));
-            if (header) expectedHeaderIds.add(header.id);
-        }
-        for (const header of (headers || [])) {
-            if (expectedHeaderIds.has(header.id)) continue;
-            const { error: deleteItemsError } = await transactionRepository.removeItems(header.id);
-            if (deleteItemsError) throw deleteItemsError;
-            const { error: deleteHeaderError } = await transactionRepository.removeHeader(header.id);
-            if (deleteHeaderError) throw deleteHeaderError;
-        }
-    }
-
     async function simpanEditPesanan(lanjutKonfirmasi = false) {
         const modal = document.getElementById('popup-edit-pesanan');
         const orderCode = modal?.dataset.orderCode;
@@ -5517,18 +5423,16 @@ async function fetchBayarSebagianData() {
                 const currentOrder = _pesananOrdersCache.find(o => String(o.order_code) === String(orderCode));
                 if (!currentOrder) throw new Error('Data pesanan tidak ditemukan. Muat ulang daftar pesanan.');
                 await _validatePesananStock(currentOrder.items || [], orderCode);
-                await _syncPesananItemsToTransaksi(orderCode, currentOrder.items || []);
-                const { data: updRows, error } = await externalRepository.pesanan.confirm(orderCode);
+                // Satu RPC mengunci order, menyimpan items sebagai sumber resmi,
+                // menyelaraskan transaksi/transaksi_item, lalu mengubah stage.
+                // Tidak ada write yang boleh dilakukan sebagian dari browser.
+                const { data: confirmation, error } = await externalRepository.pesanan.confirmInventoryAtomically(
+                    orderCode,
+                    currentOrder.items || [],
+                );
                 if (error) throw error;
-                // PERBAIKAN: Supabase TIDAK mengembalikan error kalau update-nya tidak match baris
-                // manapun (misal order_code sudah berubah/dihapus device lain lebih dulu) — dia cuma
-                // balikin array kosong. Sebelumnya kode ini langsung menganggap sukses (toast ✅ +
-                // counter/alarm dimatikan) walau DB-nya sama sekali tidak berubah, sehingga order itu
-                // tetap 'stage=0' di server dan alarm bunyi lagi begitu resync/polling berikutnya jalan
-                // — padahal tampilannya sempat bilang "sudah dikonfirmasi". Sekarang wajib ada baris
-                // yang benar-benar ter-update baru dianggap sukses.
-                if (!updRows || !updRows.length) {
-                    throw new Error('Tidak ada baris yang ter-update di database (order_code sudah berubah/dihapus?). Coba muat ulang daftar pesanan.');
+                if (!confirmation || !confirmation.length) {
+                    throw new Error('Konfirmasi tidak menghasilkan baris. Tidak ada perubahan yang dianggap berhasil.');
                 }
                 showToast('✅ Pesanan ' + orderCode + ' dikonfirmasi');
                 // JANGAN cuma pasrah nunggu event Realtime UPDATE buat mematikan alarm — kadang
@@ -5536,7 +5440,7 @@ async function fetchBayarSebagianData() {
                 // pesananMenungguCount & badge LANGSUNG di sini juga begitu DB sukses diubah.
                 // Order id-nya didaftarkan ke _pesananProcessedIds supaya event Realtime yang
                 // (mungkin) tetap nyusul nanti, atau polling fallback, tidak menghitungnya dobel.
-                updRows.forEach(r => { if (r.id != null) _pesananProcessedIds.add(r.id); });
+                confirmation.forEach(r => { if (r.order_id != null) _pesananProcessedIds.add(r.order_id); });
                 if (!_pesananAlarmAcknowledgedCodes.has(orderCode)) {
                     pesananMenungguCount = Math.max(0, pesananMenungguCount - 1);
                 }

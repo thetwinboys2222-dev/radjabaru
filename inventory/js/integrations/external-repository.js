@@ -13,12 +13,11 @@
                         .from(pesananTable)
                         .update({ status_bayar: status })
                         .eq('order_code', orderCode),
-                confirm: (orderCode) =>
-                    client
-                        .from(pesananTable)
-                        .update({ stage: 1 })
-                        .eq('order_code', orderCode)
-                        .select('id'),
+                confirmInventoryAtomically: (orderCode, items) =>
+                    client.rpc('rp_confirm_pesanan_inventory', {
+                        p_order_code: orderCode,
+                        p_items: items || [],
+                    }),
                 markPrepared: (orderCode) =>
                     client
                         .from(pesananTable)
