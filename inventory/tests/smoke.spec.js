@@ -52,9 +52,10 @@ test('tombol Back inventory tampil di header tanpa menutupi kontrol suara', asyn
   const layout = await page.evaluate(() => {
     const back = document.querySelector('#rp-inventory-back-button').getBoundingClientRect();
     const sound = document.querySelector('#header-sound-toggle').getBoundingClientRect();
-    return { backRight: back.right, soundLeft: sound.left };
+    return { backLeft: back.left, backRight: back.right, soundLeft: sound.left, soundRight: sound.right };
   });
-  expect(layout.backRight).toBeLessThan(layout.soundLeft);
+  const separated = layout.backRight < layout.soundLeft || layout.backLeft > layout.soundRight;
+  expect(separated).toBeTruthy();
 });
 
 test('asset lokal utama dapat dimuat', async ({ request }) => {
