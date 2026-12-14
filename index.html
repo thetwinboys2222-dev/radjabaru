@@ -85,6 +85,8 @@
       min-height: 100dvh;
       margin: 0;
       overflow-x: hidden;
+      position: relative;
+      isolation: isolate;
       color: var(--text);
       background:
         radial-gradient(ellipse at 78% 52%, rgba(25, 109, 202, .18), transparent 46%),
@@ -394,9 +396,17 @@
       background: #06142B;
     }
     body {
+      background: #06142B;
+    }
+    body::before {
+      position: fixed;
+      z-index: -1;
+      inset: 0;
       background:
-        linear-gradient(180deg, rgba(3, 20, 46, .7) 0%, rgba(3, 20, 46, .84) 48%, rgba(3, 20, 46, .94) 100%),
+        linear-gradient(180deg, rgba(3, 20, 46, .66) 0%, rgba(3, 20, 46, .82) 48%, rgba(3, 20, 46, .94) 100%),
         url('./app/workspace-team.webp') center top / cover no-repeat;
+      content: '';
+      pointer-events: none;
     }
     .workspace-hero {
       background: #06142B;
