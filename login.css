@@ -960,6 +960,10 @@ button.signup-open-button {
   from { opacity: 0; translate: 0 9px; }
   to { opacity: 1; translate: 0 0; }
 }
+@keyframes login-shell-in {
+  from { opacity: 0; translate: 0 14px; scale: .985; }
+  to { opacity: 1; translate: 0 0; scale: 1; }
+}
 @keyframes login-team-in {
   from { opacity: 0; visibility: hidden; transform: translateX(-50%) translateY(100%); }
   to { opacity: 1; visibility: visible; transform: translateX(-50%) translateY(0); }
@@ -974,7 +978,7 @@ html:not(.auth-ready) .signup-open-button {
   opacity: 0;
   animation: none;
 }
-html.auth-ready .auth-shell { animation: login-screen-in 420ms cubic-bezier(.16,1,.3,1) both; }
+html.auth-ready .auth-shell { animation: login-shell-in 700ms cubic-bezier(.22,.61,.36,1) both; }
 html.auth-ready .signup-open-button { animation: login-screen-in 420ms cubic-bezier(.16,1,.3,1) both; }
 html.auth-ready .form-surface { opacity: 1; animation: none; }
 html.auth-ready .login-team-decor {
