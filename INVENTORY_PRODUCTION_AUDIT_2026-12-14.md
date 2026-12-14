@@ -3,7 +3,7 @@
 Tanggal audit: 14 Desember 2026 10:46 WIB
 Repository: `thetwinboys2222-dev/radjabaru`  
 Branch: `main`  
-Commit: menunggu commit remediation RPC
+Commit: `4603f54` (`security: harden production rpc search paths`)
 Supabase: `radjabaru` (`lkguasmeqbucsserqujd`)  
 Domain: `https://radjaproduction.web.id/inventory/`
 
@@ -32,7 +32,7 @@ Yang dilakukan:
 - Tiga RPC produksi diubah ke `search_path = pg_catalog, public, pg_temp` tanpa mengubah grant.
 - Migration resmi diterapkan ke Supabase live dengan nama `harden_production_rpc_search_paths`.
 - Tidak ada row bisnis yang dibuat, diubah, dihapus, atau di-reset.
-- Commit dan deployment source remediation RPC menunggu hasil push.
+- Commit source remediation RPC sudah dipush dan deployment Pages berhasil.
 
 Tidak ada row bisnis yang dibuat, diubah, dihapus, atau di-reset.
 
@@ -175,9 +175,10 @@ Hash asset berikut identik antara repository dan live:
 
 ## 9. Commit SHA dan workflow deployment
 
-- Commit source hardening yang sudah dipush ke `main`: menunggu commit remediation RPC.
-- Workflow deployment source hardening: [run 49206890004](https://github.com/thetwinboys2222-dev/radjabaru/actions/runs/49206890004).
-- Status workflow source hardening: `success`; workflow remediation RPC menunggu push.
+- Commit source hardening yang sudah dipush ke `main`: `4603f54`.
+- Workflow deployment source hardening: [run 49204819936](https://github.com/thetwinboys2222-dev/radjabaru/actions/runs/49204819936).
+- Workflow deployment remediation RPC: [run 49207736533](https://github.com/thetwinboys2222-dev/radjabaru/actions/runs/49207736533).
+- Status workflow remediation RPC: `success`.
 - Migration live: `20261214033635_harden_public_catalog_views`.
 - Migration live RPC: `20261214034532_harden_production_rpc_search_paths`.
 - Migration diterapkan tanpa perubahan row bisnis.
