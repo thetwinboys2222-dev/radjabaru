@@ -35,6 +35,10 @@ module.exports = [
     ...sourceTypeAndGlobals('commonjs', { ...globals.node, ...globals.browser }),
   },
   {
+    files: ['tests/**/*.js'],
+    ...sourceTypeAndGlobals('commonjs', { ...globals.node }),
+  },
+  {
     files: ['inventory/js/**/*.js'],
     ...sourceTypeAndGlobals('script', { ...globals.browser }),
   },

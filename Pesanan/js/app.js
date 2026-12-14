@@ -1051,6 +1051,12 @@ function scheduleTrxReload() {
     else _trackDataDirty = true;
   }, 400);
 }
+function scheduleMarkerRefresh() {
+  // Payload realtime hanya berisi versi marker; data dibaca ulang melalui query yang dilindungi RLS.
+  scheduleReload();
+  scheduleOrdersReload();
+  scheduleTrxReload();
+}
 function setupRealtimeStok() {
   if (!sb) return;
   if (rtChannel) {
@@ -1059,34 +1065,11 @@ function setupRealtimeStok() {
     } catch (e) {}
     rtChannel = null;
   }
-  rtChannel = sb.channel('pesanan-stok-sync');
-  [
-    'brand',
-    'model',
-    'warna',
-    'ukuran',
-    'riwayat_input',
-    'riwayat_input_item',
-    'pesanan_produk_meta',
-    'pesanan_brand_meta',
-  ].forEach((t) => {
-    rtChannel = rtChannel.on(
-      'postgres_changes',
-      { event: '*', schema: 'public', table: t },
-      scheduleReload,
-    );
-  });
-  ['transaksi', 'transaksi_item'].forEach((t) => {
-    rtChannel = rtChannel.on(
-      'postgres_changes',
-      { event: '*', schema: 'public', table: t },
-      scheduleTrxReload,
-    );
-  });
+  rtChannel = sb.channel('pesanan-version-sync');
   rtChannel = rtChannel.on(
     'postgres_changes',
-    { event: '*', schema: 'public', table: 'produksi_orders' },
-    scheduleOrdersReload,
+    { event: '*', schema: 'public', table: 'radja_realtime_marker' },
+    scheduleMarkerRefresh,
   );
   rtChannel.subscribe((status) => {
     if (status === 'SUBSCRIBED') {
@@ -5526,8 +5509,82 @@ async function toggleProdukAktif(modelId) {
   toast(!cur ? 'Produk ditampilkan' : 'Produk disembunyikan dari katalog');
 }
 function adminSettings() {
+  const REALTIME_MARKER_SQL = `
+-- BEGIN RADJA VERSION-ONLY REALTIME MARKER
+create table if not exists public.radja_realtime_marker (
+  marker_id smallint primary key default 1 check (marker_id = 1),
+  version bigint not null default 1 check (version > 0),
+  updated_at timestamptz not null default clock_timestamp()
+);
+
+insert into public.radja_realtime_marker (marker_id, version)
+values (1, 1)
+on conflict (marker_id) do nothing;
+
+alter table public.radja_realtime_marker enable row level security;
+revoke all on public.radja_realtime_marker from public, anon, authenticated;
+grant select on public.radja_realtime_marker to authenticated;
+drop policy if exists rls_realtime_marker_signal_read on public.radja_realtime_marker;
+create policy rls_realtime_marker_signal_read on public.radja_realtime_marker
+  for select to authenticated
+  using (
+    marker_id = 1
+    and public.rls_app_role() in ('owner', 'buyer', 'employee')
+  );
+
+create or replace function public.bump_radja_realtime_marker()
+returns trigger
+language plpgsql
+security definer
+set search_path = pg_catalog, public
+as $$
+begin
+  update public.radja_realtime_marker
+     set version = version + 1,
+         updated_at = clock_timestamp()
+   where marker_id = 1;
+  return null;
+end;
+$$;
+revoke all on function public.bump_radja_realtime_marker() from public, anon, authenticated;
+
+do $$
+declare
+  t text;
+begin
+  foreach t in array array[
+    'brand', 'model', 'warna', 'ukuran',
+    'riwayat_input', 'riwayat_input_item',
+    'pesanan_produk_meta', 'pesanan_brand_meta',
+    'transaksi', 'transaksi_item', 'produksi_orders'
+  ] loop
+    if to_regclass('public.' || t) is not null then
+      execute format('drop trigger if exists rp_version_marker_%I on public.%I', t, t);
+      execute format(
+        'create trigger rp_version_marker_%I after insert or update or delete on public.%I for each statement execute function public.bump_radja_realtime_marker()',
+        t, t
+      );
+    end if;
+  end loop;
+end;
+$$;
+
+do $$
+begin
+  begin
+    alter publication supabase_realtime add table public.radja_realtime_marker;
+  exception when duplicate_object then
+    null;
+  end;
+end;
+$$;
+-- END RADJA VERSION-ONLY REALTIME MARKER
+`;
+
   const SQL =
-    "-- RADJA Konveksi — Pesanan + Sinkron Stok Inventory (jalankan sekali)\ncreate table if not exists public.produksi_orders (\n  id bigint generated always as identity primary key,\n  order_code text unique not null,\n  items jsonb not null default '[]',\n  stage int not null default 0,\n  status_bayar text not null default 'belum_lunas',\n  created_at timestamptz not null default now()\n);\nalter table public.produksi_orders enable row level security;\n-- Jaga-jaga kalau tabel produksi_orders sudah ada sebelumnya (dibuat sebelum fitur status pembayaran ini):\nalter table public.produksi_orders add column if not exists status_bayar text not null default 'belum_lunas';\n-- Fitur catat nama/WA/alamat pelanggan sengaja TIDAK dipakai (kurang efisien untuk alur kerja saat ini) —\n-- hapus kolomnya kalau masih ada dari versi sebelumnya:\nalter table public.produksi_orders drop column if exists customer_name;\nalter table public.produksi_orders drop column if exists whatsapp;\nalter table public.produksi_orders drop column if exists address;\n-- Kolom catatan vendor (request/permintaan khusus saat checkout), muncul sebagai notifikasi di Admin:\nalter table public.produksi_orders add column if not exists note text;\n-- Kolom prioritas item: array key item yang ditandai URGENT oleh customer (dibaca app Inventory untuk badge notifikasi):\nalter table public.produksi_orders add column if not exists priority_items jsonb default '[]'::jsonb;\n-- Kolom penghubung di sisi app Inventory (transaksi.order_code) supaya pelunasan di Inventory\n-- otomatis meng-update status_bayar pesanan ini. Ditambahkan di sini juga (dengan IF EXISTS)\n-- supaya SQL ini aman dijalankan di urutan manapun terhadap SQL app Inventory.\ndo $$\nbegin\n  if exists (select 1 from information_schema.tables where table_name = 'transaksi') then\n    alter table transaksi add column if not exists order_code text;\n  end if;\nend $$;\n-- Remove legacy permissive policies before applying role-scoped access.\ndrop policy if exists \"ord insert\" on public.produksi_orders;\ndrop policy if exists \"ord read\" on public.produksi_orders;\ndrop policy if exists \"ord update\" on public.produksi_orders;\ndrop policy if exists \"ord delete\" on public.produksi_orders;\nrevoke all on public.produksi_orders from public, anon, authenticated;\ngrant select, insert, update, delete on public.produksi_orders to authenticated;\ndrop policy if exists rls_owner_all on public.produksi_orders;\ndrop policy if exists rls_orders_buyer_select on public.produksi_orders;\ndrop policy if exists rls_orders_buyer_insert on public.produksi_orders;\ncreate policy rls_owner_all on public.produksi_orders for all to authenticated using (public.rls_app_role() = 'owner') with check (public.rls_app_role() = 'owner');\ncreate policy rls_orders_buyer_select on public.produksi_orders for select to authenticated using (public.rls_app_role() = 'buyer');\ncreate policy rls_orders_buyer_insert on public.produksi_orders for insert to authenticated with check (public.rls_app_role() = 'buyer');\n\n-- Tabel metadata tampilan produk milik PESANAN saja (gambar, deskripsi, dst).\n-- TIDAK menyentuh tabel Inventory (brand/model/warna/ukuran/riwayat_input*/transaksi*).\ncreate table if not exists public.pesanan_produk_meta (\n  model_id bigint primary key,\n  gambar_url text,\n  gambar_warna jsonb default '{}'::jsonb,\n  gambar_varian jsonb not null default '{}'::jsonb,\n  auto_tint boolean default false,\n  overlay_url text,\n  overlay_mode text default 'over',\n  overlay_size numeric default 40,\n  overlay_x numeric default 50,\n  overlay_y numeric default 50,\n  overlay_invert boolean default true,\n  overlay_invert_warna jsonb,\n  kategori text,\n  deskripsi text,\n  min_order int default 1,\n  estimasi_hari text,\n  badge text,\n  aktif boolean default true,\n  updated_at timestamptz default now()\n);\nalter table public.pesanan_produk_meta enable row level security;\nrevoke all on public.pesanan_produk_meta from public,anon,authenticated;\ngrant select,insert,update,delete on public.pesanan_produk_meta to authenticated;\ndrop policy if exists rls_owner_all on public.pesanan_produk_meta;\ncreate policy rls_owner_all on public.pesanan_produk_meta for all to authenticated using (public.rls_app_role()='owner') with check (public.rls_app_role()='owner');\ndrop policy if exists rls_pesanan_meta_buyer_read on public.pesanan_produk_meta;\ncreate policy rls_pesanan_meta_buyer_read on public.pesanan_produk_meta for select to authenticated using (public.rls_app_role()='buyer');\n-- Jaga-jaga kalau tabel pesanan_produk_meta sudah ada sebelumnya (dibuat sebelum fitur gambar per-warna & auto-warna ini):\nalter table public.pesanan_produk_meta add column if not exists gambar_warna jsonb default '{}'::jsonb;\nalter table public.pesanan_produk_meta add column if not exists gambar_varian jsonb not null default '{}'::jsonb;\nalter table public.pesanan_produk_meta add column if not exists auto_tint boolean default false;\n-- Gambar Tambahan (overlay/print) di atas Gambar Utama — posisi layer, ukuran & letak diatur admin:\nalter table public.pesanan_produk_meta add column if not exists overlay_url text;\nalter table public.pesanan_produk_meta add column if not exists overlay_mode text default 'over';\nalter table public.pesanan_produk_meta add column if not exists overlay_size numeric default 40;\nalter table public.pesanan_produk_meta add column if not exists overlay_x numeric default 50;\nalter table public.pesanan_produk_meta add column if not exists overlay_y numeric default 50;\nalter table public.pesanan_produk_meta add column if not exists overlay_invert boolean default true;\n-- Daftar nama warna (array JSON) yang gambar tambahannya di-invert — dipilih manual oleh admin lewat checklist,\n-- menggantikan deteksi otomatis gelap/terang. NULL (belum pernah disimpan/produk lama) = invert SEMUA warna\n-- (kompatibel dengan perilaku lama) sampai admin menyimpan pilihannya sendiri lewat panel admin.\nalter table public.pesanan_produk_meta add column if not exists overlay_invert_warna jsonb;\n\n-- Filter brand khusus Pesanan: brand lama yang saat ini tampil dipertahankan, brand baru default OFF.\ncreate table if not exists public.pesanan_brand_meta (\n  brand_id bigint primary key references public.brand(id) on delete cascade,\n  aktif boolean not null default false,\n  updated_at timestamptz not null default now()\n);\ninsert into public.pesanan_brand_meta (brand_id,aktif)\nselect b.id,true from public.brand b\nwhere upper(trim(coalesce(b.nama,''))) not in ('BM','DAP KIDS','DUPLEK','DUPLEX','PESANAN','POLOSAN ANAK','ZOLAQU')\non conflict (brand_id) do nothing;\nalter table public.pesanan_brand_meta enable row level security;\nrevoke all on public.pesanan_brand_meta from public,anon,authenticated;\ngrant select,insert,update on public.pesanan_brand_meta to authenticated;\ndrop policy if exists rls_owner_all on public.pesanan_brand_meta;\ncreate policy rls_owner_all on public.pesanan_brand_meta for all to authenticated using (public.rls_app_role()='owner') with check (public.rls_app_role()='owner');\ndrop policy if exists rls_pesanan_brand_meta_read on public.pesanan_brand_meta;\ncreate policy rls_pesanan_brand_meta_read on public.pesanan_brand_meta for select to authenticated using (public.rls_app_role() in ('buyer','employee'));\ndrop policy if exists rls_buyer_catalog_read on public.brand;\ncreate policy rls_buyer_catalog_read on public.brand for select to authenticated using (public.rls_app_role()='buyer' and exists (select 1 from public.pesanan_brand_meta pbm where pbm.brand_id=brand.id and pbm.aktif is true));\ncreate or replace view public.radja_model_catalog with (security_barrier=true) as\n  select m.id,m.brand_id,m.brand_nama,m.nama,m.harga from public.model m where public.rls_app_role() in ('owner','employee') or (public.rls_app_role()='buyer' and exists (select 1 from public.pesanan_brand_meta pbm where pbm.brand_id=m.brand_id and pbm.aktif is true));\nrevoke all on public.radja_model_catalog from public,anon,authenticated;\ngrant select on public.radja_model_catalog to authenticated;\n-- View read-only yang menghitung stok bersih per brand+model+warna+ukuran,\n-- meniru logika hitungStokItem() di aplikasi Inventory (masuk - retur - keluar).\ncreate or replace view public.v_stok_ringkas as\nwith masuk as (\n  select upper(trim(ri.brand)) brand, upper(trim(ri.model)) model,\n         upper(trim(rii.warna)) warna, upper(trim(rii.ukuran)) ukuran,\n         case when ri.mode = 'retur' then -rii.qty else rii.qty end as qty_signed,\n         0 as qty_keluar\n  from riwayat_input ri join riwayat_input_item rii on rii.riwayat_input_id = ri.id\n),\nkeluar as (\n  select upper(trim(t.brand)) brand, upper(trim(t.model)) model,\n         upper(trim(ti.warna)) warna, upper(trim(ti.ukuran)) ukuran,\n         -ti.qty as qty_signed, ti.qty as qty_keluar\n  from transaksi t join transaksi_item ti on ti.transaksi_id = t.id\n),\ngab as (select * from masuk union all select * from keluar)\nselect brand, model, warna, ukuran,\n       sum(qty_signed)::int as stok,\n       sum(qty_keluar)::int as terjual\nfrom gab group by brand, model, warna, ukuran;\n\ngrant select on public.v_stok_ringkas to anon, authenticated;\n\n-- Realtime (agar Pesanan otomatis update saat stok Inventory berubah)\n-- PENTING: semua tabel Inventory yang dipantau di setupRealtimeStok() harus\n-- didaftarkan ke publication ini juga, kalau tidak event realtime tidak akan pernah terkirim\n-- (transaksi baru dari app Inventory tidak akan muncul otomatis di Pesanan sampai di-refresh manual).\ndo $$\nbegin\n  begin alter publication supabase_realtime add table pesanan_produk_meta; exception when duplicate_object then null; end;\n  begin alter publication supabase_realtime add table pesanan_brand_meta; exception when duplicate_object then null; end;\n  begin alter publication supabase_realtime add table brand; exception when duplicate_object then null; end;\n  begin alter publication supabase_realtime add table model; exception when duplicate_object then null; end;\n  begin alter publication supabase_realtime add table warna; exception when duplicate_object then null; end;\n  begin alter publication supabase_realtime add table ukuran; exception when duplicate_object then null; end;\n  begin alter publication supabase_realtime add table riwayat_input; exception when duplicate_object then null; end;\n  begin alter publication supabase_realtime add table riwayat_input_item; exception when duplicate_object then null; end;\n  begin alter publication supabase_realtime add table transaksi; exception when duplicate_object then null; end;\n  begin alter publication supabase_realtime add table transaksi_item; exception when duplicate_object then null; end;\n  -- WAJIB: tanpa baris ini, app Inventory (index.html) yang dengar tabel produksi_orders\\n  -- untuk bel/toast/alarm/notifikasi pesanan baru TIDAK AKAN PERNAH menerima event realtime-nya.\\n  begin alter publication supabase_realtime add table produksi_orders; exception when duplicate_object then null; end;\nend $$;";
+    "-- RADJA Konveksi — Pesanan + Sinkron Stok Inventory (jalankan sekali)\ncreate table if not exists public.produksi_orders (\n  id bigint generated always as identity primary key,\n  order_code text unique not null,\n  items jsonb not null default '[]',\n  stage int not null default 0,\n  status_bayar text not null default 'belum_lunas',\n  created_at timestamptz not null default now()\n);\nalter table public.produksi_orders enable row level security;\n-- Jaga-jaga kalau tabel produksi_orders sudah ada sebelumnya (dibuat sebelum fitur status pembayaran ini):\nalter table public.produksi_orders add column if not exists status_bayar text not null default 'belum_lunas';\n-- Fitur catat nama/WA/alamat pelanggan sengaja TIDAK dipakai (kurang efisien untuk alur kerja saat ini) —\n-- hapus kolomnya kalau masih ada dari versi sebelumnya:\nalter table public.produksi_orders drop column if exists customer_name;\nalter table public.produksi_orders drop column if exists whatsapp;\nalter table public.produksi_orders drop column if exists address;\n-- Kolom catatan vendor (request/permintaan khusus saat checkout), muncul sebagai notifikasi di Admin:\nalter table public.produksi_orders add column if not exists note text;\n-- Kolom prioritas item: array key item yang ditandai URGENT oleh customer (dibaca app Inventory untuk badge notifikasi):\nalter table public.produksi_orders add column if not exists priority_items jsonb default '[]'::jsonb;\n-- Kolom penghubung di sisi app Inventory (transaksi.order_code) supaya pelunasan di Inventory\n-- otomatis meng-update status_bayar pesanan ini. Ditambahkan di sini juga (dengan IF EXISTS)\n-- supaya SQL ini aman dijalankan di urutan manapun terhadap SQL app Inventory.\ndo $$\nbegin\n  if exists (select 1 from information_schema.tables where table_name = 'transaksi') then\n    alter table transaksi add column if not exists order_code text;\n  end if;\nend $$;\n-- Remove legacy permissive policies before applying role-scoped access.\ndrop policy if exists \"ord insert\" on public.produksi_orders;\ndrop policy if exists \"ord read\" on public.produksi_orders;\ndrop policy if exists \"ord update\" on public.produksi_orders;\ndrop policy if exists \"ord delete\" on public.produksi_orders;\nrevoke all on public.produksi_orders from public, anon, authenticated;\ngrant select, insert, update, delete on public.produksi_orders to authenticated;\ndrop policy if exists rls_owner_all on public.produksi_orders;\ndrop policy if exists rls_orders_buyer_select on public.produksi_orders;\ndrop policy if exists rls_orders_buyer_insert on public.produksi_orders;\ncreate policy rls_owner_all on public.produksi_orders for all to authenticated using (public.rls_app_role() = 'owner') with check (public.rls_app_role() = 'owner');\ncreate policy rls_orders_buyer_select on public.produksi_orders for select to authenticated using (public.rls_app_role() = 'buyer');\ncreate policy rls_orders_buyer_insert on public.produksi_orders for insert to authenticated with check (public.rls_app_role() = 'buyer');\n\n-- Tabel metadata tampilan produk milik PESANAN saja (gambar, deskripsi, dst).\n-- TIDAK menyentuh tabel Inventory (brand/model/warna/ukuran/riwayat_input*/transaksi*).\ncreate table if not exists public.pesanan_produk_meta (\n  model_id bigint primary key,\n  gambar_url text,\n  gambar_warna jsonb default '{}'::jsonb,\n  gambar_varian jsonb not null default '{}'::jsonb,\n  auto_tint boolean default false,\n  overlay_url text,\n  overlay_mode text default 'over',\n  overlay_size numeric default 40,\n  overlay_x numeric default 50,\n  overlay_y numeric default 50,\n  overlay_invert boolean default true,\n  overlay_invert_warna jsonb,\n  kategori text,\n  deskripsi text,\n  min_order int default 1,\n  estimasi_hari text,\n  badge text,\n  aktif boolean default true,\n  updated_at timestamptz default now()\n);\nalter table public.pesanan_produk_meta enable row level security;\nrevoke all on public.pesanan_produk_meta from public,anon,authenticated;\ngrant select,insert,update,delete on public.pesanan_produk_meta to authenticated;\ndrop policy if exists rls_owner_all on public.pesanan_produk_meta;\ncreate policy rls_owner_all on public.pesanan_produk_meta for all to authenticated using (public.rls_app_role()='owner') with check (public.rls_app_role()='owner');\ndrop policy if exists rls_pesanan_meta_buyer_read on public.pesanan_produk_meta;\ncreate policy rls_pesanan_meta_buyer_read on public.pesanan_produk_meta for select to authenticated using (public.rls_app_role()='buyer');\n-- Jaga-jaga kalau tabel pesanan_produk_meta sudah ada sebelumnya (dibuat sebelum fitur gambar per-warna & auto-warna ini):\nalter table public.pesanan_produk_meta add column if not exists gambar_warna jsonb default '{}'::jsonb;\nalter table public.pesanan_produk_meta add column if not exists gambar_varian jsonb not null default '{}'::jsonb;\nalter table public.pesanan_produk_meta add column if not exists auto_tint boolean default false;\n-- Gambar Tambahan (overlay/print) di atas Gambar Utama — posisi layer, ukuran & letak diatur admin:\nalter table public.pesanan_produk_meta add column if not exists overlay_url text;\nalter table public.pesanan_produk_meta add column if not exists overlay_mode text default 'over';\nalter table public.pesanan_produk_meta add column if not exists overlay_size numeric default 40;\nalter table public.pesanan_produk_meta add column if not exists overlay_x numeric default 50;\nalter table public.pesanan_produk_meta add column if not exists overlay_y numeric default 50;\nalter table public.pesanan_produk_meta add column if not exists overlay_invert boolean default true;\n-- Daftar nama warna (array JSON) yang gambar tambahannya di-invert — dipilih manual oleh admin lewat checklist,\n-- menggantikan deteksi otomatis gelap/terang. NULL (belum pernah disimpan/produk lama) = invert SEMUA warna\n-- (kompatibel dengan perilaku lama) sampai admin menyimpan pilihannya sendiri lewat panel admin.\nalter table public.pesanan_produk_meta add column if not exists overlay_invert_warna jsonb;\n\n-- Filter brand khusus Pesanan: brand lama yang saat ini tampil dipertahankan, brand baru default OFF.\ncreate table if not exists public.pesanan_brand_meta (\n  brand_id bigint primary key references public.brand(id) on delete cascade,\n  aktif boolean not null default false,\n  updated_at timestamptz not null default now()\n);\ninsert into public.pesanan_brand_meta (brand_id,aktif)\nselect b.id,true from public.brand b\nwhere upper(trim(coalesce(b.nama,''))) not in ('BM','DAP KIDS','DUPLEK','DUPLEX','PESANAN','POLOSAN ANAK','ZOLAQU')\non conflict (brand_id) do nothing;\nalter table public.pesanan_brand_meta enable row level security;\nrevoke all on public.pesanan_brand_meta from public,anon,authenticated;\ngrant select,insert,update on public.pesanan_brand_meta to authenticated;\ndrop policy if exists rls_owner_all on public.pesanan_brand_meta;\ncreate policy rls_owner_all on public.pesanan_brand_meta for all to authenticated using (public.rls_app_role()='owner') with check (public.rls_app_role()='owner');\ndrop policy if exists rls_pesanan_brand_meta_read on public.pesanan_brand_meta;\ncreate policy rls_pesanan_brand_meta_read on public.pesanan_brand_meta for select to authenticated using (public.rls_app_role() in ('buyer','employee'));\ndrop policy if exists rls_buyer_catalog_read on public.brand;\ncreate policy rls_buyer_catalog_read on public.brand for select to authenticated using (public.rls_app_role()='buyer' and exists (select 1 from public.pesanan_brand_meta pbm where pbm.brand_id=brand.id and pbm.aktif is true));\ncreate or replace view public.radja_model_catalog with (security_barrier=true) as\n  select m.id,m.brand_id,m.brand_nama,m.nama,m.harga from public.model m where public.rls_app_role() in ('owner','employee') or (public.rls_app_role()='buyer' and exists (select 1 from public.pesanan_brand_meta pbm where pbm.brand_id=m.brand_id and pbm.aktif is true));\nrevoke all on public.radja_model_catalog from public,anon,authenticated;\ngrant select on public.radja_model_catalog to authenticated;\n-- View read-only yang menghitung stok bersih per brand+model+warna+ukuran,\n-- meniru logika hitungStokItem() di aplikasi Inventory (masuk - retur - keluar).\ncreate or replace view public.v_stok_ringkas as\nwith masuk as (\n  select upper(trim(ri.brand)) brand, upper(trim(ri.model)) model,\n         upper(trim(rii.warna)) warna, upper(trim(rii.ukuran)) ukuran,\n         case when ri.mode = 'retur' then -rii.qty else rii.qty end as qty_signed,\n         0 as qty_keluar\n  from riwayat_input ri join riwayat_input_item rii on rii.riwayat_input_id = ri.id\n),\nkeluar as (\n  select upper(trim(t.brand)) brand, upper(trim(t.model)) model,\n         upper(trim(ti.warna)) warna, upper(trim(ti.ukuran)) ukuran,\n         -ti.qty as qty_signed, ti.qty as qty_keluar\n  from transaksi t join transaksi_item ti on ti.transaksi_id = t.id\n),\ngab as (select * from masuk union all select * from keluar)\nselect brand, model, warna, ukuran,\n       sum(qty_signed)::int as stok,\n       sum(qty_keluar)::int as terjual\nfrom gab group by brand, model, warna, ukuran;\n\ngrant select on public.v_stok_ringkas to anon, authenticated;\n\n-- Realtime (agar Pesanan otomatis update saat stok Inventory berubah)\n-- PENTING: semua tabel Inventory yang dipantau di setupRealtimeStok() harus\n-- didaftarkan ke publication ini juga, kalau tidak event realtime tidak akan pernah terkirim\n-- (transaksi baru dari app Inventory tidak akan muncul otomatis di Pesanan sampai di-refresh manual).\ndo $$\nbegin\n  begin alter publication supabase_realtime add table pesanan_produk_meta; exception when duplicate_object then null; end;\n  begin alter publication supabase_realtime add table pesanan_brand_meta; exception when duplicate_object then null; end;\n  begin alter publication supabase_realtime add table brand; exception when duplicate_object then null; end;\n  begin alter publication supabase_realtime add table model; exception when duplicate_object then null; end;\n  begin alter publication supabase_realtime add table warna; exception when duplicate_object then null; end;\n  begin alter publication supabase_realtime add table ukuran; exception when duplicate_object then null; end;\n  begin alter publication supabase_realtime add table riwayat_input; exception when duplicate_object then null; end;\n  begin alter publication supabase_realtime add table riwayat_input_item; exception when duplicate_object then null; end;\n  begin alter publication supabase_realtime add table transaksi; exception when duplicate_object then null; end;\n  begin alter publication supabase_realtime add table transaksi_item; exception when duplicate_object then null; end;\n  -- WAJIB: tanpa baris ini, app Inventory (index.html) yang dengar tabel produksi_orders\\n  -- untuk bel/toast/alarm/notifikasi pesanan baru TIDAK AKAN PERNAH menerima event realtime-nya.\\n  begin alter publication supabase_realtime add table produksi_orders; exception when duplicate_object then null; end;\nend $$;" +
+    '\n\n' +
+    REALTIME_MARKER_SQL;
   return (
     '<div class="panel" style="margin-bottom:14px"><h2>🔗 Koneksi Supabase</h2>' +
     '<p style="font-size:12px;color:var(--muted);margin-bottom:6px">' +

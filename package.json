@@ -13,8 +13,9 @@
     "sync:pegawai": "node tools/sync-inline.js pegawai",
     "sync:payroll": "node tools/sync-inline.js payroll",
     "sync:pesanan": "node tools/sync-inline.js Pesanan",
+    "test": "node --test inventory/tests/unit.test.js tests/*.test.js",
     "quality": "node tools/quality-check.js",
-    "check": "npm run quality && npm run lint && npm run format:check"
+    "check": "npm test && npm run quality && npm run lint && npm run format:check"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.0",
