@@ -3692,24 +3692,8 @@ END $$;</textarea>
         </button>
         <script>
             document.getElementById('rp-main-menu-button')?.addEventListener('click', () => {
-                const stockTab = document.getElementById('tab-stok');
-                const onStockTab = stockTab
-                    ? !stockTab.classList.contains('hidden')
-                    : document.body.getAttribute('data-active-tab') === 'stok';
-                if (!onStockTab) {
-                    if (typeof _closeAnyBlockingOverlay === 'function' && _closeAnyBlockingOverlay()) return;
-                    if (typeof switchTab === 'function') switchTab('stok');
-                    return;
-                }
-                try {
-                    sessionStorage.setItem('radja_login_complete', '1');
-                    sessionStorage.setItem('radja_return_to_dashboard', '1');
-                } catch (error) {}
-                const dashboardPath = window.location.pathname.replace(/\/inventory(?:\/index\.html)?\/?$/, '/') + 'index.html';
-                const dashboardUrl = new URL(dashboardPath, window.location.origin);
-                dashboardUrl.searchParams.set('return', 'inventory');
-                dashboardUrl.searchParams.set('v', String(Date.now()));
-                window.location.href = dashboardUrl.href;
+                if (typeof _closeAnyBlockingOverlay === 'function' && _closeAnyBlockingOverlay()) return;
+                if (typeof switchTab === 'function') switchTab('stok');
             });
         </script>
 
