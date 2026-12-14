@@ -2325,6 +2325,22 @@ color:#64b5f6!important;}@media (max-width:360px){
 </style>
 </head>
 <body class="w-full min-h-screen overflow-x-hidden bg-light">
+    <style id="inventory-back-button-style">
+      /* Tombol Back ditempatkan di header agar tidak bertabrakan dengan FAB/menu bawah. */
+      .rp-inventory-back-button{
+        width:42px;height:42px;flex:0 0 42px;border:1px solid rgba(255,255,255,.22);
+        border-radius:12px;background:rgba(11,29,58,.97);color:#fff;display:flex;
+        align-items:center;justify-content:center;gap:5px;font-size:15px;cursor:pointer;
+        box-shadow:0 6px 16px rgba(0,0,0,.22);transition:transform .18s ease,background .18s ease;
+        -webkit-tap-highlight-color:transparent;
+      }
+      .rp-inventory-back-button span{display:none;font-size:9px;font-weight:900;letter-spacing:.03em}
+      .rp-inventory-back-button:active{transform:scale(.93);background:#173963}
+      @media (min-width:520px){
+        .rp-inventory-back-button{width:auto;min-width:82px;padding:0 11px}
+        .rp-inventory-back-button span{display:inline}
+      }
+    </style>
     <style id="comfortable-contrast-theme">
       /* Inventory mengikuti navy medium aplikasi operasional agar input tidak tenggelam. */
       :root{--ops-bg:#10263c;--ops-surface:#193953;--ops-input:#265274;--ops-text:#f8fbff;--ops-muted:#c0d2e2;--ops-border:rgba(151,190,219,.48)}
@@ -2547,6 +2563,9 @@ grid-template-columns: repeat(4, 1fr);}
                 <div class="rp-stock-hero">
                     <div class="rp-stock-header-col">
                     <div class="rp-stock-hero-top">
+                        <button type="button" id="rp-inventory-back-button" class="rp-inventory-back-button" aria-label="Kembali ke Menu Utama" title="Kembali ke Menu Utama">
+                            <i class="fa-solid fa-arrow-left" aria-hidden="true"></i><span>KEMBALI</span>
+                        </button>
                         <div class="rp-stock-brand-lockup">
                             <img id="header-logo-img" src="" alt="Logo" class="rp-stock-logo hidden">
                             <svg id="header-logo-svg" class="rp-stock-logo-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 4.24536 0.97729">
@@ -3691,7 +3710,7 @@ END $$;</textarea>
             <i class="fa-solid fa-house"></i><span>MENU</span>
         </button>
         <script>
-            document.getElementById('rp-main-menu-button')?.addEventListener('click', () => {
+            const goToRadjaDashboard = () => {
                 try {
                     sessionStorage.setItem('radja_login_complete', '1');
                     sessionStorage.setItem('radja_return_to_dashboard', '1');
@@ -3701,7 +3720,9 @@ END $$;</textarea>
                 dashboardUrl.searchParams.set('return', 'inventory');
                 dashboardUrl.searchParams.set('v', String(Date.now()));
                 window.location.href = dashboardUrl.href;
-            });
+            };
+            document.getElementById('rp-inventory-back-button')?.addEventListener('click', goToRadjaDashboard);
+            document.getElementById('rp-main-menu-button')?.addEventListener('click', goToRadjaDashboard);
         </script>
 
         <!-- TOMBOL BACK: di sebelah kiri tombol menu hamburger. Otomatis hilang
