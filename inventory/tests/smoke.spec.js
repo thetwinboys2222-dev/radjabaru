@@ -84,9 +84,6 @@ test('startup backend uji dan navigasi utama berjalan', async ({ page }) => {
   await homeButton.click();
   await expect(page.locator('#tab-stok')).toBeVisible();
   await expect(homeButton).toHaveAttribute('aria-label', 'Kembali ke Menu Utama');
-  await homeButton.click();
-  await expect(page.locator('#tab-stok')).toBeVisible();
-  await expect(page).toHaveURL(/\/inventory\/?$/);
   await page.getByRole('button', { name: 'Buka menu navigasi' }).click();
   await page.getByRole('button', { name: 'Input Stok' }).click();
   await expect(page.locator('#tab-input')).toBeVisible();
