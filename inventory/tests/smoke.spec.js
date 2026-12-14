@@ -38,35 +38,6 @@ test('aplikasi terbuka tanpa page error dan elemen utama tampil', async ({ page 
   expect(pageErrors, pageErrors.join('\n')).toEqual([]);
 });
 
-test('tombol Back inventory hanya tampil di luar halaman Stok Produk dan tidak menutupi kontrol suara', async ({ page }) => {
-  await prepareInventoryPage(page);
-  await page.goto('/inventory/', { waitUntil: 'domcontentloaded' });
-  await expect(page.locator('#config-screen')).toBeHidden({ timeout: 20_000 });
-  await expect(page.locator('#loading-overlay')).toHaveCSS('display', 'none', { timeout: 20_000 });
-
-  const backButton = page.locator('#rp-inventory-back-button');
-  await expect(backButton).toBeHidden();
-  await expect(page.locator('#header-sound-toggle')).toBeVisible();
-
-  const layout = await page.evaluate(() => {
-    const back = document.querySelector('#rp-inventory-back-button').getBoundingClientRect();
-    const sound = document.querySelector('#header-sound-toggle').getBoundingClientRect();
-    return { backLeft: back.left, backRight: back.right, soundLeft: sound.left, soundRight: sound.right };
-  });
-  const separated = layout.backRight < layout.soundLeft || layout.backLeft > layout.soundRight;
-  expect(separated).toBeTruthy();
-
-  await page.getByRole('button', { name: 'Buka menu navigasi' }).click();
-  await page.getByRole('button', { name: 'Input Stok' }).click();
-  await expect(page.locator('#tab-input')).toBeVisible();
-  await expect(backButton).toBeVisible();
-  await expect(backButton).toHaveAttribute('aria-label', 'Kembali ke Stok Produk');
-
-  await backButton.click();
-  await expect(page.locator('#tab-stok')).toBeVisible();
-  await expect(backButton).toBeHidden();
-});
-
 test('asset lokal utama dapat dimuat', async ({ request }) => {
   for (const path of [
     '/inventory/index.html',

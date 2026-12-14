@@ -2325,20 +2325,6 @@ color:#64b5f6!important;}@media (max-width:360px){
 </style>
 </head>
 <body class="w-full min-h-screen overflow-x-hidden bg-light">
-    <style id="inventory-back-button-style">
-      /* Tombol Back global: berada di kanan atas, di kiri tombol notifikasi. */
-      .rp-inventory-back-button{
-        position:fixed;top:calc(10px + env(safe-area-inset-top));right:82px;z-index:170;
-        min-width:92px;height:42px;padding:0 12px;border:1px solid rgba(255,255,255,.35);
-        border-radius:12px;background:rgba(11,29,58,.97);color:#fff;display:flex;
-        align-items:center;justify-content:center;gap:5px;font-size:15px;cursor:pointer;
-        box-shadow:0 6px 18px rgba(0,0,0,.35);transition:transform .18s ease,background .18s ease;
-        -webkit-tap-highlight-color:transparent;
-      }
-      .rp-inventory-back-button span{display:inline;font-size:9px;font-weight:900;letter-spacing:.03em}
-      .rp-inventory-back-button:active{transform:scale(.93);background:#173963}
-      .rp-inventory-back-button.rp-inventory-back-hidden{display:none!important}
-    </style>
     <style id="comfortable-contrast-theme">
       /* Inventory mengikuti navy medium aplikasi operasional agar input tidak tenggelam. */
       :root{--ops-bg:#10263c;--ops-surface:#193953;--ops-input:#265274;--ops-text:#f8fbff;--ops-muted:#c0d2e2;--ops-border:rgba(151,190,219,.48)}
@@ -3701,18 +3687,10 @@ END $$;</textarea>
         <button type="button" id="rp-fab-master" class="rp-menu-shortcut rp-back-hidden" data-rp-tab="master" aria-label="Buka Master">
             <i class="fa-solid fa-database"></i><span>Master</span>
         </button>
-        <button type="button" id="rp-inventory-back-button" class="rp-inventory-back-button rp-inventory-back-hidden" aria-label="Kembali ke Stok Produk" title="Kembali ke Stok Produk">
-            <i class="fa-solid fa-arrow-left" aria-hidden="true"></i><span>KEMBALI</span>
-        </button>
         <button type="button" id="rp-main-menu-button" aria-label="Kembali ke Menu Utama" title="Kembali ke Menu Utama">
             <i class="fa-solid fa-house"></i><span>MENU</span>
         </button>
         <script>
-            const goToStockProduct = () => {
-                if (typeof _closeAnyBlockingOverlay === 'function' && _closeAnyBlockingOverlay()) return;
-                if (typeof switchTab === 'function') switchTab('stok');
-            };
-            document.getElementById('rp-inventory-back-button')?.addEventListener('click', goToStockProduct);
             document.getElementById('rp-main-menu-button')?.addEventListener('click', () => {
                 try {
                     sessionStorage.setItem('radja_login_complete', '1');
@@ -3899,11 +3877,6 @@ END $$;</textarea>
         // Di luar Menu Utama, tombol Home lama disembunyikan karena hamburger
         // sudah mengambil alih fungsi kembali ke Menu Utama.
         backBtn.classList.toggle('rp-back-hidden', !isRiwayat || !navOpen);
-        const inventoryBackBtn = document.getElementById('rp-inventory-back-button');
-        if (inventoryBackBtn) {
-            const showInventoryBack = !stokActive || detailOpen;
-            inventoryBackBtn.classList.toggle('rp-inventory-back-hidden', !showInventoryBack);
-        }
         // Ganti ikon sesuai mode
         const icon = backBtn.querySelector('i');
         if (icon) {
