@@ -108,10 +108,11 @@ body::after {
   object-fit: contain;
   object-position: center bottom;
   opacity: 0;
+  visibility: hidden;
   pointer-events: none;
   transform: translateX(-50%) translateY(100%);
   animation: none;
-  will-change: transform, opacity;
+  will-change: transform, opacity, visibility;
   user-select: none;
 }
 
@@ -960,8 +961,8 @@ button.signup-open-button {
   to { opacity: 1; translate: 0 0; }
 }
 @keyframes login-team-in {
-  from { opacity: 0; transform: translateX(-50%) translateY(100%); }
-  to { opacity: 1; transform: translateX(-50%) translateY(0); }
+  from { opacity: 0; visibility: hidden; transform: translateX(-50%) translateY(100%); }
+  to { opacity: 1; visibility: visible; transform: translateX(-50%) translateY(0); }
 }
 @keyframes login-card-in {
   from { opacity: 0; translate: 0 18px; scale: .985; }
