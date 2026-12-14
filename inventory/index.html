@@ -2418,41 +2418,33 @@ color:#64b5f6!important;}@media (max-width:360px){
     </div>
 
     <style>.rp-laba-panel-redesign {
-background: var(--rp-card-bg);border: 1px solid var(--rp-card-border);border-radius: var(--rp-card-radius);overflow: hidden;display: flex;flex-direction: column;gap: 0;}
+	background: var(--rp-card-bg);border: 1px solid var(--rp-card-border);border-radius: var(--rp-card-radius);overflow: hidden;display: flex;flex-direction: column;gap: 0;}
 .rp-laba-panel-head-redesign {
-padding: 14px 16px;display: flex;align-items: center;gap: 12px;border-bottom: 1px solid rgba(118,153,201,.14);}
+	padding: 13px 15px;display: flex;align-items: center;gap: 10px;border-bottom: 1px solid rgba(118,153,201,.14);}
 .rp-laba-panel-head-icon-redesign {
-width: 32px;height: 32px;border-radius: 10px;background: linear-gradient(145deg, #ff8c00, #ff7800);display: flex;align-items: center;justify-content: center;color: #fff;font-size: 14px;flex-shrink: 0;}
+	width: 30px;height: 30px;border-radius: 9px;background: linear-gradient(145deg, #ff8c00, #ff7800);display: flex;align-items: center;justify-content: center;color: #fff;font-size: 13px;flex-shrink: 0;}
 .rp-laba-panel-head-title-redesign {
-font-size: 12px;font-weight: 900;color: #f4f7fb;letter-spacing: 0.5px;margin: 0;}
+	font-size: 11px;font-weight: 900;color: #f4f7fb;letter-spacing: .06em;margin: 0;}
+.rp-laba-panel-head-note { margin-top: 2px;font-size: 8px;font-weight: 600;color: #71849e; }
 .rp-laba-items-grid {
-display: grid;grid-template-columns: repeat(2, 1fr);gap: 10px;padding: 12px;}
+	display: flex;flex-direction: column;padding: 4px 14px 12px;}
 .rp-laba-item-card {
-background: rgba(33, 150, 243, 0.07);border: 1px solid rgba(33, 150, 243, 0.2);border-radius: 12px;padding: 12px 14px;display: flex;flex-direction: column;gap: 4px;min-height: 70px;}
-.rp-laba-item-label {
-font-size: 9px;font-weight: 700;text-transform: uppercase;letter-spacing: 0.5px;color: #7386a1;}
-.rp-laba-item-value {
-font-size: 15px;font-weight: 900;color: #f4f7fb;line-height: 1.2;}
-.rp-laba-item-sub {
-font-size: 8px;color: #5c6f89;margin-top: 2px;}
-.rp-laba-item-positive {
-background: rgba(34, 197, 94, 0.08);border-color: rgba(34, 197, 94, 0.25);}
-.rp-laba-item-positive .rp-laba-item-value {
-color: #4ade80;}
-.rp-laba-item-negative {
-background: rgba(239, 68, 68, 0.08);border-color: rgba(239, 68, 68, 0.25);}
-.rp-laba-item-negative .rp-laba-item-value {
-color: #f87171;}
-.rp-laba-item-accent {
-background: rgba(255, 140, 0, 0.08);border-color: rgba(255, 140, 0, 0.25);}
-.rp-laba-item-accent .rp-laba-item-value {
-color: #ffb21a;}
-.rp-laba-item-full {
-grid-column: 1 / -1;background: linear-gradient(135deg, rgba(34, 197, 94, 0.12), rgba(34, 197, 94, 0.05));border: 1px solid rgba(34, 197, 94, 0.22);padding: 12px 14px;min-height: auto;}
-.rp-laba-item-full .rp-laba-item-value {
-font-size: 18px;color: #4ade80;}
-.rp-laba-breakdown-redesign {
-display: flex;flex-direction: column;gap: 16px;padding: 20px;}
+	position: relative;background: transparent;border: 0;border-bottom: 1px solid rgba(118,153,201,.14);border-radius: 0;padding: 11px 0;display: flex;flex-direction: row;align-items: center;justify-content: space-between;gap: 12px;min-height: 0;}
+.rp-laba-item-card::before { content: '';width: 5px;height: 5px;border-radius: 50%;background: #7590b4;flex-shrink: 0;order: 0; }
+.rp-laba-item-label { font-size: 10px;font-weight: 800;color: #a9b9ce;flex: 1;order: 1; }
+.rp-laba-item-value { font-size: 13px;font-weight: 900;color: #f4f7fb;line-height: 1.2;white-space: nowrap;order: 2; }
+.rp-laba-item-sub { font-size: 8px;color: #71849e;margin: 2px 0 0 auto;order: 3; }
+.rp-laba-item-positive::before { background: #4ade80; }
+.rp-laba-item-positive .rp-laba-item-value { color: #4ade80; }
+.rp-laba-item-negative::before { background: #f87171; }
+.rp-laba-item-negative .rp-laba-item-value { color: #f87171; }
+.rp-laba-item-accent::before { background: #ffb21a; }
+.rp-laba-item-accent .rp-laba-item-value { color: #ffb21a; }
+.rp-laba-item-full { border: 0;background: linear-gradient(90deg, rgba(34, 197, 94, .13), rgba(34, 197, 94, .04));border-radius: 10px;padding: 13px 12px;margin-top: 10px; }
+.rp-laba-item-full::before { background: #4ade80; }
+.rp-laba-item-full .rp-laba-item-label { color: #d5f7de;font-size: 11px; }
+.rp-laba-item-full .rp-laba-item-value { font-size: 17px;color: #4ade80; }
+.rp-laba-breakdown-redesign { display: flex;flex-direction: column;gap: 8px;padding: 12px; }
 .rp-laba-breakdown-item {
 background: var(--rp-card-bg);border: 1px solid rgba(118,153,201,.2);border-radius: 12px;padding: 16px;display: flex;align-items: center;justify-content: space-between;gap: 14px;transition: all .15s ease;cursor: pointer;}
 .rp-laba-breakdown-item:active {
@@ -3234,7 +3226,10 @@ END $$;</textarea>
                 <div class="rp-laba-panel-head-icon-redesign">
                   <i class="fa-solid fa-scale-balanced"></i>
                 </div>
-                <div class="rp-laba-panel-head-title-redesign">RINCIAN LABA RUGI</div>
+                <div>
+                  <div class="rp-laba-panel-head-title-redesign">RINCIAN LABA RUGI</div>
+                  <div class="rp-laba-panel-head-note">Omzet dikurangi modal, beban, dan payroll</div>
+                </div>
               </div>
 
               <div class="rp-laba-items-grid">
