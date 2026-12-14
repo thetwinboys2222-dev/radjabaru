@@ -3506,6 +3506,11 @@ window.clearFormPegawai = () => {
 };
 
 window.hapusPegawai = async () => {
+  showToast('Penghapusan pegawai dinonaktifkan sementara sampai flow akun dan rollback aman selesai dirancang.');
+  return;
+  /* Legacy destructive deletion intentionally disabled. It deletes payroll rows
+     by name and is not atomic with app_access_accounts. Keep the old code below
+     for audit/reference until a reviewed account-id based workflow replaces it. */
   const nama = $('set_peg_dropdown').value;
   if (!nama) {
     showToast('⚠ Pilih pegawai dulu!');
