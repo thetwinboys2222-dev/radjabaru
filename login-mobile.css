@@ -9,9 +9,9 @@
   body {
     display: grid;
     height: 100vh;
-    height: 100svh;
+    height: 100lvh;
     min-height: 100vh;
-    min-height: 100svh;
+    min-height: 100lvh;
     place-items: center;
     overflow-x: hidden;
     overflow-y: hidden;

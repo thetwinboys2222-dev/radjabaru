@@ -26,7 +26,7 @@ html, body {
 
 body {
   min-height: 100vh;
-  min-height: 100dvh;
+  min-height: 100lvh;
   display: grid;
   grid-template-rows: minmax(0, 1fr) auto;
   place-items: center;
@@ -1003,14 +1003,14 @@ html.auth-ready .login-team-decor {
 @media (max-width: 760px) {
   body {
     display: grid;
-    min-height: 100dvh;
+    min-height: 100lvh;
     place-items: center;
     padding: max(18px, env(safe-area-inset-top)) max(18px, env(safe-area-inset-right)) max(18px, env(safe-area-inset-bottom)) max(18px, env(safe-area-inset-left));
   }
   .auth-shell {
     display: flex;
     width: min(100%, 560px);
-    min-height: calc(100dvh - max(36px, env(safe-area-inset-top) + env(safe-area-inset-bottom)));
+    min-height: calc(100lvh - max(36px, env(safe-area-inset-top) + env(safe-area-inset-bottom)));
     overflow: visible;
     flex-direction: column;
     align-items: stretch;
@@ -1040,7 +1040,7 @@ html.auth-ready .login-team-decor {
   }
   .auth-shell {
     width: 100%;
-    min-height: 100dvh;
+    min-height: 100lvh;
     justify-content: center;
     gap: 24px;
     padding: calc(30px + env(safe-area-inset-top)) 18px max(22px, env(safe-area-inset-bottom));
@@ -1134,8 +1134,8 @@ html.auth-ready .login-team-decor {
   }
 
   @media (max-width: 760px) {
-    body { display: grid; min-height: 100dvh; place-items: center; padding: 18px; }
-    .auth-shell { width: 100%; max-width: 560px; min-height: calc(100dvh - 36px); justify-content: center; gap: 28px; padding: 38px 34px 32px; }
+    body { display: grid; min-height: 100lvh; place-items: center; padding: 18px; }
+    .auth-shell { width: 100%; max-width: 560px; min-height: calc(100lvh - 36px); justify-content: center; gap: 28px; padding: 38px 34px 32px; }
     .brand { width: 205px; max-width: 70%; margin-bottom: 38px; }
     h1 { font-size: 3rem; }
     .intro-copy { font-size: .91rem; }
