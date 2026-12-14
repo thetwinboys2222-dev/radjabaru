@@ -310,6 +310,12 @@ grant execute on function public.rp_reset_linked_claims() to authenticated;
 -- Order ownership is not assumed because its schema is not supplied; buyer role is server-account validated.
 do $$ begin
  if to_regclass('public.produksi_orders') is not null then
+   execute 'drop policy if exists "ord insert" on public.produksi_orders';
+   execute 'drop policy if exists "ord read" on public.produksi_orders';
+   execute 'drop policy if exists "ord update" on public.produksi_orders';
+   execute 'drop policy if exists "ord delete" on public.produksi_orders';
+   execute 'drop policy if exists rls_orders_buyer_select on public.produksi_orders';
+   execute 'drop policy if exists rls_orders_buyer_insert on public.produksi_orders';
    execute 'create policy rls_orders_buyer_select on public.produksi_orders for select to authenticated using (public.rls_app_role()=''buyer'')';
    execute 'create policy rls_orders_buyer_insert on public.produksi_orders for insert to authenticated with check (public.rls_app_role()=''buyer'')';
  end if;

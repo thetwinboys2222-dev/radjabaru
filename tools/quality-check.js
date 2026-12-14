@@ -252,6 +252,86 @@ function checkAppExternalModule(app, relativePath) {
   }
 }
 
+function checkPesananOrderRlsSafety() {
+  const appSource = read('Pesanan/js/app.js');
+  const appStart = appSource.indexOf('-- Remove legacy permissive policies');
+  const appEnd = appSource.indexOf('-- Tabel metadata tampilan produk', appStart);
+  if (appStart === -1 || appEnd === -1) {
+    fail('Pesanan: blok RLS produksi_orders pada Copy SQL Schema tidak ditemukan');
+    return;
+  }
+  const appSql = appSource.slice(appStart, appEnd);
+  const accessSource = read('supabase/access/rls_inventory.sql');
+  const accessStart = accessSource.indexOf('-- Buyers may read/create orders only.');
+  const accessEnd = accessSource.indexOf('-- Product photos', accessStart);
+  const accessSql = accessSource.slice(accessStart, accessEnd);
+  const migrationPath = 'supabase/migrations/20261214083400_secure_produksi_orders_rls.sql';
+  const migration = read(migrationPath);
+  const blocks = [
+    [
+      'Copy SQL Schema',
+      appSql,
+      ['rls_owner_all', 'rls_orders_buyer_select', 'rls_orders_buyer_insert'],
+    ],
+    [
+      'supabase/access/rls_inventory.sql',
+      accessSql,
+      ['rls_orders_buyer_select', 'rls_orders_buyer_insert'],
+    ],
+    [
+      migrationPath,
+      migration,
+      ['rls_owner_all', 'rls_orders_buyer_select', 'rls_orders_buyer_insert'],
+    ],
+  ];
+  const legacyPolicies = ['ord insert', 'ord read', 'ord update', 'ord delete'];
+  blocks.forEach(([label, sql, requiredPolicies]) => {
+    if (!sql) {
+      fail(`${label}: blok RLS kosong atau tidak ditemukan`);
+      return;
+    }
+    const normalizedSql = sql.replace(/\\(["'])/g, '$1').replace(/''/g, "'");
+    if (/\b(?:using|with\s+check)\s*\(\s*true\s*\)/i.test(normalizedSql)) {
+      fail(`${label}: policy produksi_orders kembali mengizinkan akses tanpa pemeriksaan role`);
+    }
+    if (/create\s+policy\s+rls_orders_buyer_(?:update|delete)/i.test(normalizedSql)) {
+      fail(`${label}: buyer tidak boleh mengubah atau menghapus pesanan`);
+    }
+    legacyPolicies.forEach((policy) => {
+      const escaped = policy.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      if (
+        !new RegExp(`drop\\s+policy\\s+if\\s+exists\\s+["']?${escaped}["']?`, 'i').test(
+          normalizedSql,
+        )
+      ) {
+        fail(`${label}: policy legacy "${policy}" tidak dibersihkan`);
+      }
+    });
+    requiredPolicies.forEach((policy) => {
+      if (!normalizedSql.includes(policy)) fail(`${label}: policy aman ${policy} tidak ditemukan`);
+    });
+    const roleGuards = [
+      [
+        /create\s+policy\s+rls_orders_buyer_select[\s\S]{0,300}using\s*\(\s*public\.rls_app_role\(\)\s*=\s*'buyer'\s*\)/i,
+        'buyer SELECT',
+      ],
+      [
+        /create\s+policy\s+rls_orders_buyer_insert[\s\S]{0,300}with\s+check\s*\(\s*public\.rls_app_role\(\)\s*=\s*'buyer'\s*\)/i,
+        'buyer INSERT',
+      ],
+    ];
+    if (requiredPolicies.includes('rls_owner_all')) {
+      roleGuards.push([
+        /create\s+policy\s+rls_owner_all[\s\S]{0,300}using\s*\(\s*public\.rls_app_role\(\)\s*=\s*'owner'\s*\)/i,
+        'owner ALL',
+      ]);
+    }
+    roleGuards.forEach(([pattern, policy]) => {
+      if (!pattern.test(normalizedSql)) fail(`${label}: pembatas role ${policy} tidak ditemukan`);
+    });
+  });
+}
+
 const report = [];
 for (const app of APPS) {
   const htmlPath = path.join(root, app.html);
@@ -301,6 +381,7 @@ checkInlineModulesInSync();
 checkAppInlineModules('pegawai');
 checkAppInlineModules('payroll');
 checkAppExternalModule('Pesanan', 'js/app.js');
+checkPesananOrderRlsSafety();
 
 console.log('RadjaBaru quality report');
 console.log('='.repeat(72));
