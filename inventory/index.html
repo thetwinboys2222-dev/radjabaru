@@ -1804,9 +1804,9 @@ opacity: 0;visibility: hidden;pointer-events: none;}
 .rp-loader-mark {
 position: relative;width: 92px;height: 92px;display: flex;align-items: center;justify-content: center;}
 .rp-loader-ring {
-position: absolute;inset: 0;border-radius: 50%;border: 3px solid rgba(255,140,0,.14);border-top-color: #ff8c00;border-right-color: #ffb347;animation:none;}
+position: absolute;inset: 0;border-radius: 50%;border: 3px solid rgba(255,140,0,.14);border-top-color: #ff8c00;border-right-color: #ffb347;animation:rpRingSpin .95s cubic-bezier(.55,.15,.45,.85) infinite;}
 .rp-loader-ring.rp-ring-outer {
-inset: -12px;border-width: 2px;border-top-color: transparent;border-right-color: transparent;border-bottom-color: rgba(255,179,71,.55);border-left-color: rgba(255,140,0,.25);animation:none;}
+inset: -12px;border-width: 2px;border-top-color: transparent;border-right-color: transparent;border-bottom-color: rgba(255,179,71,.55);border-left-color: rgba(255,140,0,.25);animation:rpRingSpinReverse 1.9s linear infinite;}
 .rp-loader-logo {
 width: 56px;height: 56px;border-radius: 16px;background: linear-gradient(150deg,#ffb347 0%,#ff8c00 65%,#f57300 100%);box-shadow: 0 6px 20px rgba(255,140,0,.35), inset 0 1px 0 rgba(255,255,255,.35);display: flex;align-items: center;justify-content: center;font-family: Montserrat, sans-serif;font-weight: 900;font-size: 24px;color: #0a1c38;letter-spacing: -.02em;overflow: hidden;}
 .rp-loader-logo-img {
@@ -1816,7 +1816,7 @@ display: none;width: 100%;height: 100%;align-items: center;justify-content: cent
 @keyframes rpRingSpin { to { transform: rotate(360deg); } }@keyframes rpRingSpinReverse { to { transform: rotate(-360deg); } }.rp-mini-loader { position: relative; width: 26px; height: 26px; flex-shrink: 0; }.rp-mini-loader-ring {
 position: absolute; inset: 0; border-radius: 50%;border: 3px solid rgba(255,140,0,.14);border-top-color: #ff8c00;border-right-color: #ffb347;animation:none;}
 .rp-mini-loader-ring.rp-mini-ring-outer {
-inset: -5px; border-width: 2px;border-top-color: transparent;border-right-color: transparent;border-bottom-color: rgba(255,179,71,.55);border-left-color: rgba(255,140,0,.25);animation:none;}
+inset: -5px; border-width: 2px;border-top-color: transparent;border-right-color: transparent;border-bottom-color: rgba(255,179,71,.55);border-left-color: rgba(255,140,0,.25);animation:rpRingSpinReverse 1.9s linear infinite;}
 .rp-loader-brand {
 text-align: center;display: flex;flex-direction: column;gap: 4px;}
 .rp-loader-brand-name {
