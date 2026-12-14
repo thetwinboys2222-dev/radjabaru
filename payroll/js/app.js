@@ -1,6 +1,6 @@
 // ===== SUPABASE INIT =====
 const { createClient } = await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');
-const { createEmployeeByOwner } = await import(new URL('/shared/radja-access.js', location.origin));
+const { createEmployeeByOwner, archiveEmployee, listEmployees } = await import(new URL('/shared/radja-access.js', location.origin));
 
 const SUPABASE_URL = 'https://zekapkummftbpgyfcemr.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_uhI2424t32ar_rVLkAfZ5w_FnsTU_YL';
@@ -3506,123 +3506,39 @@ window.clearFormPegawai = () => {
 };
 
 window.hapusPegawai = async () => {
-  showToast('Penghapusan pegawai dinonaktifkan sementara sampai flow akun dan rollback aman selesai dirancang.');
-  return;
-  /* Legacy destructive deletion intentionally disabled. It deletes payroll rows
-     by name and is not atomic with app_access_accounts. Keep the old code below
-     for audit/reference until a reviewed account-id based workflow replaces it. */
   const nama = $('set_peg_dropdown').value;
   if (!nama) {
     showToast('⚠ Pilih pegawai dulu!');
     return;
   }
-  const docId = _masterDocIds['pegawai|' + nama];
-  if (!docId) {
-    showToast('❌ Data tidak ditemukan!');
+  let account;
+  try {
+    const employees = await listEmployees();
+    account = employees.find((item) => item.role === 'employee' && item.name === nama);
+  } catch (error) {
+    showToast('❌ Gagal membaca akun pegawai: ' + error.message);
+    return;
+  }
+  if (!account?.id) {
+    showToast('❌ Akun terpadu pegawai tidak ditemukan. Penghapusan dibatalkan.');
     return;
   }
   window.bukaConfirm({
-    icon: '<i class="fa-solid fa-user-xmark"></i>',
-    iconBg: '#FEE2E2',
-    iconColor: '#EF4444',
-    title: 'Hapus ' + nama + '?',
-    msg:
-      'Semua data ' +
-      nama +
-      ' akan dihapus: transaksi, pinjaman, bayar, dan tambahan. Grafik historis tetap aman.',
-    okLabel: 'Ya, Hapus Sekarang',
-    okBg: 'linear-gradient(135deg,#DC2626,#EF4444)',
+    icon: '<i class="fa-solid fa-user-slash"></i>',
+    iconBg: '#FEF3C7',
+    iconColor: '#D97706',
+    title: 'Nonaktifkan ' + nama + '?',
+    msg: 'Akun Payroll dan Inventory akan dinonaktifkan. Master pegawai diarsipkan. Semua transaksi historis tetap dipertahankan dan tidak dihapus.',
+    okLabel: 'Ya, Nonaktifkan',
+    okBg: 'linear-gradient(135deg,#D97706,#F59E0B)',
     callback: async () => {
-      showLoading('Menghapus data ' + nama + '...');
+      showLoading('Menonaktifkan akun ' + nama + '...');
       try {
-        // Setiap penghapusan disertai metadata (bukan cuma Promise polos),
-        // supaya kalau ada yang gagal kita tahu persis record mana yang
-        // sudah kebenaran terhapus di server dan mana yang belum — cache
-        // lokal hanya dibersihkan untuk yang benar-benar sukses.
-        const allDels = [];
-        allDels.push({ jenis: 'master', p: sbDelete(sbDoc(db, COL.master, docId)) });
-        const inputSnap = await sbGetAll(sbTable(db, COL.input));
-        inputSnap.forEach((d) => {
-          if (d.data().nama === nama)
-            allDels.push({ jenis: 'input', id: d.id, p: sbDelete(sbDoc(db, COL.input, d.id)) });
-        });
-        const pinSnap = await sbGetAll(sbTable(db, COL.pinjaman));
-        pinSnap.forEach((d) => {
-          if (d.data().nama === nama)
-            allDels.push({
-              jenis: 'pinjaman',
-              id: d.id,
-              p: sbDelete(sbDoc(db, COL.pinjaman, d.id)),
-            });
-        });
-        const bayarSnap = await sbGetAll(sbTable(db, COL.bayar));
-        bayarSnap.forEach((d) => {
-          if (d.data().nama === nama)
-            allDels.push({ jenis: 'bayar', id: d.id, p: sbDelete(sbDoc(db, COL.bayar, d.id)) });
-        });
-        const tamSnap = await sbGetAll(sbTable(db, 'tambahan'));
-        tamSnap.forEach((d) => {
-          if (d.data().nama === nama)
-            allDels.push({ jenis: 'tambahan', id: d.id, p: sbDelete(sbDoc(db, 'tambahan', d.id)) });
-        });
-
-        const hasil = await Promise.allSettled(allDels.map((d) => d.p));
-        const gagal = [];
-        allDels.forEach((d, i) => {
-          const sukses = hasil[i].status === 'fulfilled';
-          if (!sukses) {
-            gagal.push(d);
-            return;
-          }
-          if (d.jenis === 'input') _CACHE.input = _CACHE.input.filter((r) => r.id !== d.id);
-          if (d.jenis === 'pinjaman')
-            _CACHE.pinjaman = _CACHE.pinjaman.filter((r) => r.id !== d.id);
-          if (d.jenis === 'bayar') _CACHE.bayar = _CACHE.bayar.filter((r) => r.id !== d.id);
-        });
-
-        if (gagal.length) {
-          // Sebagian sudah terhapus di server, sebagian belum. sbDelete
-          // pada record yang sudah terhapus sebelumnya adalah no-op aman
-          // (0 baris terpengaruh, bukan error), jadi menekan "Hapus" lagi
-          // nanti akan otomatis melanjutkan sisanya tanpa duplikasi apa pun.
-          showToast(
-            '⚠ ' +
-              (allDels.length - gagal.length) +
-              ' dari ' +
-              allDels.length +
-              ' data terhapus. ' +
-              gagal.length +
-              ' gagal — coba "Hapus" lagi untuk melanjutkan.',
-          );
-          return;
-        }
-
-        const masterGagal = hasil[0].status !== 'fulfilled';
-        if (!masterGagal) {
-          delete _rcTambahan[nama];
-          _saveTambahanToSession();
-          MASTER.pegawai = MASTER.pegawai.filter((p) => p !== nama);
-          delete MASTER.pegawaiData[nama];
-          delete _masterDocIds['pegawai|' + nama];
-          const dd = $('set_peg_dropdown');
-          const opt = dd.querySelector(`option[value="${nama}"]`);
-          if (opt) opt.remove();
-          dd.value = '';
-          _renderPegawaiDropdown();
-          $('set_peg_bagian_ro').textContent = '—';
-          $('set_peg_kelompok_ro').textContent = '—';
-          $('pegRowHapusSave').style.display = 'none';
-          _pegMode = 'select';
-          _applyPegMode();
-        }
-        showToast('✅ Semua data ' + nama + ' berhasil dihapus!');
-        setTimeout(() => {
-          muatRekapPegawai();
-          muatRekapPinjaman();
-          window.loadDashboardDana();
-        }, 400);
-      } catch (e) {
-        showToast('❌ Gagal: ' + e.message);
+        await archiveEmployee(account.id);
+        showToast('✅ Akun dinonaktifkan dan master diarsipkan. Transaksi tetap aman.');
+        window.clearFormPegawai();
+      } catch (error) {
+        showToast('❌ ' + error.message);
       } finally {
         hideLoading();
       }

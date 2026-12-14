@@ -166,6 +166,37 @@ async function createOrActivateEmployee(admin: SupabaseClient, accountId: string
   return activated as Account;
 }
 
+async function archivePayrollEmployee(admin: SupabaseClient, account: Account) {
+  const { data: identityRows, error: identityError } = await admin
+    .from("payroll_master")
+    .select("id,data")
+    .eq("data->>type", "pegawai")
+    .eq("data->>employee_id", account.id)
+    .limit(100);
+  if (identityError) throw new Error("Tidak dapat membaca master Payroll pegawai.");
+  let rows = identityRows ?? [];
+  if (!rows.length) {
+    const { data: legacyRows, error: legacyError } = await admin
+      .from("payroll_master")
+      .select("id,data")
+      .eq("data->>type", "pegawai")
+      .ilike("data->>nama", account.name)
+      .limit(2);
+    if (legacyError) throw new Error("Tidak dapat membaca master Payroll legacy.");
+    if ((legacyRows ?? []).length > 1) throw new Error("Master Payroll dengan nama sama lebih dari satu; arsip dibatalkan.");
+    rows = legacyRows ?? [];
+  }
+  const archivedAt = new Date().toISOString();
+  for (const row of rows) {
+    const previous = row.data && typeof row.data === "object" && !Array.isArray(row.data) ? row.data : {};
+    const { error } = await admin.from("payroll_master").update({
+      data: { ...previous, employee_id: account.id, archived: true, archived_at: archivedAt },
+    }).eq("id", row.id);
+    if (error) throw new Error("Master Payroll gagal diarsipkan.");
+  }
+  return { master_count: rows.length, archived_at: archivedAt };
+}
+
 async function readPayrollSections(admin: SupabaseClient): Promise<string[]> {
   const { data, error } = await admin
     .from("payroll_master")
@@ -214,6 +245,36 @@ Deno.serve(async (req) => {
       } catch {
         return fail("Could not load section master", 500);
       }
+    }
+
+    if (action === "archive-employee") {
+      if (!await requireOwner(req, anon)) return fail("Owner authorization required", 401);
+      const id = text(body.id, 36);
+      if (!id || !UUID_RE.test(id)) return fail("Invalid account ID");
+      const { data: account, error: accountError } = await readAccount(admin, id);
+      if (accountError || !account) return fail("Akun pegawai tidak ditemukan.", 404);
+      if (account.role !== "employee") return fail("Hanya akun pegawai yang dapat dinonaktifkan.", 400);
+      let masterCount = 0;
+      let archivedAt: string | null = null;
+      if (project === "payroll" && account.status !== "rejected") {
+        const archived = await archivePayrollEmployee(admin, account as Account);
+        masterCount = archived.master_count;
+        archivedAt = archived.archived_at;
+      }
+      const { data: updated, error: updateError } = await admin
+        .from(TABLE)
+        .update({ status: "rejected", updated_at: new Date().toISOString() })
+        .eq("id", id)
+        .eq("role", "employee")
+        .select("id,status")
+        .maybeSingle();
+      if (updateError || !updated) return fail("Akun gagal dinonaktifkan; transaksi tidak dihapus.", 500);
+      const { data: users, error: usersError } = await admin.auth.admin.listUsers({ page: 1, perPage: 1000 });
+      const authUser = users?.users?.find((user) => user.email === account.auth_email);
+      if (usersError || !authUser) return fail("Akun registry sudah dinonaktifkan, tetapi Auth user tidak ditemukan untuk dicabut.", 500);
+      const { error: banError } = await admin.auth.admin.updateUserById(authUser.id, { ban_duration: "876000h" });
+      if (banError) return fail("Akun registry sudah dinonaktifkan, tetapi pencabutan Auth gagal. Hubungi Owner.", 500);
+      return response({ status: "archived", id, master_count: masterCount, archived_at: archivedAt, transactions_deleted: 0 });
     }
 
     if (action === "create-employee") {

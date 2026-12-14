@@ -296,6 +296,18 @@ export async function createEmployeeByOwner({ name, bagian, kelompok_form, pin }
     throw new Error(`Payroll berhasil, tetapi Inventory gagal untuk account_id ${accountId}. Jangan buat akun baru dengan nama berbeda; ulangi recovery setelah memeriksa status Inventory. Detail: ${error.message || 'pembuatan akun gagal.'}`, { cause: error });
   }
 }
+export async function archiveEmployee(id) {
+  if (!id) throw new Error('ID akun pegawai tidak valid.');
+  const projects = ['payroll', 'inventory'];
+  const results = await Promise.allSettled(
+    projects.map((project) => ownerRequest({ action: 'archive-employee', id }, project)),
+  );
+  const failed = results
+    .map((result, index) => result.status === 'rejected' ? `${projects[index] === 'payroll' ? 'Payroll' : 'Inventory'}: ${result.reason?.message || 'gagal'}` : null)
+    .filter(Boolean);
+  if (failed.length) throw new Error(`Akun mungkin sudah dinonaktifkan sebagian. Transaksi tidak dihapus. ${failed.join(' ')}`);
+  return { status: 'archived', id, payroll: results[0].value, inventory: results[1].value };
+}
 export async function listEmployees() {
   const r = await ownerRequest({ action: 'list-employees' });
   return r.employees || [];
