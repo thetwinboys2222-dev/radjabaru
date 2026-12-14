@@ -154,13 +154,7 @@
   <script>
     (() => {
       const markReady = () => window.requestAnimationFrame(() => document.documentElement.classList.add('auth-ready'));
-      const timeout = window.setTimeout(markReady, 450);
-      if (document.fonts?.ready) {
-        document.fonts.ready.then(() => { window.clearTimeout(timeout); markReady(); }, markReady);
-      } else {
-        window.clearTimeout(timeout);
-        markReady();
-      }
+      markReady();
     })();
   </script>
   <script>
