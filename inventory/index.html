@@ -2188,8 +2188,8 @@ color:#64b5f6!important;}@media (max-width:360px){
   body[data-active-tab="input"] #input-tab-nav-backdrop,
   body[data-active-tab="laba"] #laba-tab-nav-backdrop{display:none!important;background:none!important}
   body[data-active-tab="transaksi"] #trx-tab-nav-backdrop{display:none!important;background:none!important}
-  body[data-active-tab="master"] #rp-back-toggle,
-  body[data-active-tab="laba"] #rp-back-toggle{display:none!important}
+  body[data-active-tab="master"] #rp-main-menu-button,
+  body[data-active-tab="laba"] #rp-main-menu-button{display:none!important}
   :where(button,input,select,textarea,[tabindex]):focus-visible{outline:3px solid #68e6a3!important;outline-offset:3px}
   @media (max-width:640px){button.w-5.h-5,button.w-7.h-7,button.w-8.h-8{min-width:44px!important;min-height:44px!important}}
   /* Sisakan area aman agar kartu dan catatan stok tidak tertutup FAB/navbar. */
@@ -3911,11 +3911,10 @@ END $$;</textarea>
         const detailOpen = !RPDom.byId('stok-detail-view')?.classList.contains('hidden');
         const isRiwayat = stokActive && !detailOpen;
         const navOpen = document.getElementById('rp-nav-toggle')?.getAttribute('aria-expanded') === 'true';
-        const hideBackForTab = ['master', 'laba'].includes(document.body.getAttribute('data-active-tab'));
         backBtn.classList.toggle('rp-back-is-riwayat', isRiwayat);
         // Di luar Menu Utama, tombol Home lama disembunyikan karena hamburger
         // sudah mengambil alih fungsi kembali ke Menu Utama.
-        backBtn.classList.toggle('rp-back-hidden', hideBackForTab || !isRiwayat || !navOpen);
+        backBtn.classList.toggle('rp-back-hidden', !isRiwayat || !navOpen);
         // Ganti ikon sesuai mode
         const icon = backBtn.querySelector('i');
         if (icon) {
