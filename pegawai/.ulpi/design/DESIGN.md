@@ -20,7 +20,7 @@ Blue-tinted glass panels with a fine, bright upper edge and a faint inset reflec
 ## Inspiration
 
 - `../../../payroll/index.html` — took the blue photographic atmosphere, translucent summary panes, and light pane edges; rejected its opaque white menu cards, mixed accent colors, and any extra blur work.
-- `../factory-background.jpg` — existing garment-workshop image remains the contextual texture behind every tab; keep the left-side blue fade so text surfaces stay calm.
+- `../factory-background.webp` — the garment-workshop image remains the contextual texture behind every tab; keep the left-side blue fade so text surfaces stay calm.
 - Synthesis: the shared Radja blue and workshop setting anchor the family resemblance; a single blue-glass material and quieter semantic tints distinguish the input tool from Payroll.
 
 ## Color (locked)
