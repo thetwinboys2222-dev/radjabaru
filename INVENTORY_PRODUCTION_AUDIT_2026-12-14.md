@@ -163,8 +163,8 @@ Hash asset berikut identik antara repository dan live:
 
 ## 9. Commit SHA dan workflow deployment
 
-- Commit lokal dan remote `main`: `b40178fd49edba45311a11aeef29734ddfcc2782`.
-- Workflow deployment terakhir: [run 49206694634](https://github.com/thetwinboys2222-dev/radjabaru/actions/runs/49206694634).
+- Commit source hardening yang sudah dipush ke `main`: `2682e4b040ea977b7c7421fcf0d1997cdc6d79c8`.
+- Workflow deployment source hardening: [run 49206890004](https://github.com/thetwinboys2222-dev/radjabaru/actions/runs/49206890004).
 - Status workflow: `success`.
 - Migration live: `20261214033635_harden_public_catalog_views`.
 - Migration diterapkan tanpa perubahan row bisnis.
