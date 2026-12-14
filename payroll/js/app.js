@@ -1,6 +1,8 @@
 // ===== SUPABASE INIT =====
 const { createClient } = await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');
-const { createEmployeeByOwner, archiveEmployee, listEmployees } = await import(new URL('/shared/radja-access.js', location.origin));
+const { createEmployeeByOwner, archiveEmployee, listEmployees } = await import(
+  new URL('/shared/radja-access.js', location.origin)
+);
 
 const SUPABASE_URL = 'https://zekapkummftbpgyfcemr.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_uhI2424t32ar_rVLkAfZ5w_FnsTU_YL';
@@ -144,37 +146,6 @@ async function sbUpdate(docRef, partialData) {
 async function sbDelete(docRef) {
   const { error } = await sb.from(docRef.__table).delete().eq('id', docRef.__id);
   if (error) throw _mkError(error, 'supabase/delete-failed');
-}
-
-async function sbGetAll(collRef) {
-  // Pagination: Supabase/PostgREST default hanya balikin maksimal 1000
-  // baris per request. Tanpa ini, tabel besar akan terpotong diam-diam
-  // (mis. saat hapus pegawai, data lama pegawai bisa tidak ikut terhapus).
-  // FIX: .order('id') WAJIB ada kalau pakai .range() — tanpa ORDER BY,
-  // PostgreSQL tidak menjamin urutan baris yang sama antar query, jadi
-  // pagination bisa melompati atau menduplikasi baris secara diam-diam.
-  const PAGE_SIZE = 1000;
-  let rows = [];
-  let from = 0;
-  while (true) {
-    const { data: page, error } = await sb
-      .from(collRef.__table)
-      .select('id, data')
-      .order('id', { ascending: true })
-      .range(from, from + PAGE_SIZE - 1);
-    if (error) throw _mkError(error, 'supabase/get-failed');
-    rows = rows.concat(page || []);
-    if (!page || page.length < PAGE_SIZE) break;
-    from += PAGE_SIZE;
-  }
-  const docs = (rows || []).map((r) => ({
-    id: r.id,
-    data: () => r.data || {},
-  }));
-  return {
-    docs,
-    forEach: (cb) => docs.forEach(cb),
-  };
 }
 
 function sbWatch(collRef, onNext, onError, queryModifier) {
@@ -3434,7 +3405,11 @@ window.onSetPegBagian = () => {
 };
 window.cekSimpanPegawai = () => {
   if (_pegMode === 'tambah') {
-    const ok = $('set_peg_nama').value.trim() && $('set_peg_bagian').value && $('set_peg_kelompok').value && /^\d{6}$/.test($('set_peg_pin').value);
+    const ok =
+      $('set_peg_nama').value.trim() &&
+      $('set_peg_bagian').value &&
+      $('set_peg_kelompok').value &&
+      /^\d{6}$/.test($('set_peg_pin').value);
     setDis('btnSimpanPegawaiBaru', !ok);
   } else if (_pegMode === 'edit') {
     setDis('btnSimpanPegawai', !$('set_peg_bagian').value);

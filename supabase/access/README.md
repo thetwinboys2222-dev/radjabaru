@@ -19,6 +19,10 @@ Untuk database yang sudah memakai skema ini, jalankan `migrations/20261211000000
 
 Setelah bootstrap akun dan migrasi yang diperlukan, deploy `supabase/functions/radja-access/index.ts` dengan nama `radja-access` di kedua project. Gunakan `verify_jwt=false` karena endpoint login belum memiliki JWT; semua aksi Owner tetap memverifikasi Bearer token dan `app_metadata.role` di dalam fungsi. Deploy dari file lokal yang sama, tetapi biarkan environment secrets tetap berasal dari project tujuan.
 
+Terapkan `migrations/20261214150000_cross_project_archive_saga.sql` di **kedua** project. Set secret Edge Function `RADJA_ARCHIVE_INTERNAL_SECRET` dengan nilai acak yang sama dan `RADJA_PEER_ACCESS_URL` ke endpoint `radja-access` project lawan. Frontend hanya memanggil coordinator Payroll dengan satu `operation_id`; coordinator menyimpan snapshot, mengarsipkan Payroll, memanggil Inventory melalui header internal, lalu melakukan commit atau kompensasi. Histori transaksi tidak disentuh. Status ledger `needs_recovery` wajib ditindaklanjuti sebelum operasi ditutup.
+
+Deployment production wajib dijalankan melalui `.github/workflows/deploy-radja-access.yml` dengan SHA commit penuh dan konfirmasi `DEPLOY_RADJA_ACCESS`. Workflow membuat manifest SHA source/artifact dan mendeploy source commit yang sama ke kedua project. Jangan deploy ulang dari branch `main` yang berubah atau hanya ke salah satu project.
+
 Terapkan `rls_payroll.sql` hanya ke Payroll setelah skema akun dan Edge Function tersedia. Terapkan `rls_inventory.sql` hanya ke Inventory. Kebijakan menghapus policy lama yang permisif, mengunci seluruh tabel, menambahkan actor/creator tepercaya, dan membatasi RPC yang dapat melewati RLS. Payroll input, pinjaman, pembayaran, dan tambahan dibatasi ke `auth.uid()` pemilik baris; baris lama tanpa pemilik hanya terlihat Owner. Owner tetap memakai RPC dashboard melalui wrapper yang memeriksa role.
 
 ## Bootstrap Owner dan Buyer
@@ -46,3 +50,5 @@ RPC rate-limit membatasi login per jendela lima menit dan pendaftaran per jam be
 ## Pemeriksaan setelah penerapan
 
 Pastikan RLS aktif pada seluruh tabel Inventory dan Payroll. Verifikasi tidak ada policy permisif lama atau grant `anon` pada tabel sensitif. Uji login Owner pada kedua project, Buyer hanya pada Inventory, pendaftaran pegawai yang tetap pending sampai disetujui, serta akses Payroll yang hanya menampilkan baris pegawai sendiri. Uji juga bahwa Buyer dan Pegawai tidak dapat membaca tabel transaksi atau `harga_modal` melalui REST API.
+
+E2E access flow tersedia sebagai `npm run test:e2e:access`, tetapi hanya menerima `RADJA_E2E_ENV=test` dan menolak project ID production. Sediakan project Supabase test terpisah, anon keys test, Owner test, dan PIN test melalui environment variables. Flow ini mencakup registrasi pending, approval, login kedua project, arsip terkoordinasi, dan penolakan login setelah arsip; jangan jalankan terhadap data pegawai produksi.

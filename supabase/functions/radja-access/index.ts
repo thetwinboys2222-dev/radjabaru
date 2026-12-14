@@ -9,6 +9,7 @@ const corsHeaders = {
 const TABLE = "app_access_accounts";
 const MAX_PIN_LENGTH = 72;
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+const ARCHIVE_OPERATION_RE = UUID_RE;
 
 type Json = Record<string, unknown>;
 type Account = {
@@ -197,6 +198,107 @@ async function archivePayrollEmployee(admin: SupabaseClient, account: Account) {
   return { master_count: rows.length, archived_at: archivedAt };
 }
 
+async function findAuthUser(admin: SupabaseClient, email: string) {
+  const { data, error } = await admin.auth.admin.listUsers({ page: 1, perPage: 1000 });
+  if (error) throw new Error("Could not inspect Auth user");
+  return data?.users?.find((user) => user.email === email) ?? null;
+}
+
+function archivePeerConfig() {
+  const url = Deno.env.get("RADJA_PEER_ACCESS_URL");
+  const secret = Deno.env.get("RADJA_ARCHIVE_INTERNAL_SECRET");
+  if (!url || !secret) throw new Error("Cross-project archive is not configured");
+  return { url, secret };
+}
+
+async function archivePeer(operation: string, id: string, compensate = false) {
+  const { url, secret } = archivePeerConfig();
+  const result = await fetch(url, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "X-Radja-Internal-Secret": secret },
+    body: JSON.stringify({ action: compensate ? "compensate-archive-employee" : "archive-employee-peer", project: "inventory", id, operation_id: operation }),
+  });
+  const body = await result.json().catch(() => ({}));
+  if (!result.ok) throw new Error(typeof body?.error === "string" ? body.error : `Peer archive failed (${result.status})`);
+  return body;
+}
+
+async function startArchiveOperation(admin: SupabaseClient, operation: string, account: Account, actorId: string | null = null) {
+  const { data, error } = await admin.from("radja_archive_operations").upsert({
+    operation_id: operation,
+    account_id: account.id,
+    initiated_by: actorId,
+    status: "pending",
+    updated_at: new Date().toISOString(),
+  }, { onConflict: "operation_id" }).select("operation_id,status").single();
+  if (error || !data) throw new Error("Archive operation ledger is unavailable");
+  if (data.status === "committed") return false;
+  return true;
+}
+
+async function snapshotArchiveState(admin: SupabaseClient, operation: string, project: "payroll" | "inventory", account: Account) {
+  const authUser = await findAuthUser(admin, account.auth_email);
+  const { data: existingSnapshot, error: existingError } = await admin.from("radja_archive_snapshots").select("operation_id").eq("operation_id", operation).eq("project", project).maybeSingle();
+  if (existingError) throw new Error("Could not inspect archive snapshot");
+  if (existingSnapshot) return authUser;
+  let masters: unknown[] = [];
+  if (project === "payroll") {
+    const { data, error } = await admin.from("payroll_master").select("id,data").eq("data->>employee_id", account.id).limit(100);
+    if (error) throw new Error("Could not snapshot Payroll master");
+    masters = data ?? [];
+    if (!masters.length) {
+      const { data: legacy, error: legacyError } = await admin.from("payroll_master").select("id,data").eq("data->>type", "pegawai").ilike("data->>nama", account.name).limit(2);
+      if (legacyError) throw new Error("Could not snapshot legacy Payroll master");
+      if ((legacy ?? []).length > 1) throw new Error("More than one legacy Payroll master matches this employee");
+      masters = legacy ?? [];
+    }
+  }
+  const { error } = await admin.from("radja_archive_snapshots").upsert({
+    operation_id: operation,
+    project,
+    account_row: account,
+    payroll_master_rows: masters,
+    auth_user_id: authUser?.id ?? null,
+    auth_banned_until: authUser?.banned_until ?? null,
+  }, { onConflict: "operation_id,project" });
+  if (error) throw new Error("Could not persist archive snapshot");
+  return authUser;
+}
+
+async function archiveLocalEmployee(admin: SupabaseClient, operation: string, project: "payroll" | "inventory", account: Account) {
+  const authUser = await snapshotArchiveState(admin, operation, project, account);
+  if (project === "payroll" && account.status !== "rejected") await archivePayrollEmployee(admin, account);
+  const { error: accountError } = await admin.from(TABLE).update({ status: "rejected", updated_at: new Date().toISOString() }).eq("id", account.id).eq("role", "employee");
+  if (accountError) throw new Error("Account registry archive failed");
+  if (authUser) {
+    const { error } = await admin.auth.admin.updateUserById(authUser.id, { ban_duration: "876000h" });
+    if (error) throw new Error("Auth revoke failed");
+  }
+  return { status: "archived", id: account.id, master_count: project === "payroll" ? 1 : 0 };
+}
+
+async function compensateLocalArchive(admin: SupabaseClient, operation: string, project: "payroll" | "inventory") {
+  const { data: snapshot, error } = await admin.from("radja_archive_snapshots").select("account_row,payroll_master_rows,auth_user_id,auth_banned_until").eq("operation_id", operation).eq("project", project).maybeSingle();
+  if (error || !snapshot) throw new Error("Archive snapshot not found");
+  const account = snapshot.account_row as Account;
+  const { error: accountError } = await admin.from(TABLE).upsert(account, { onConflict: "id" });
+  if (accountError) throw new Error("Account compensation failed");
+  if (project === "payroll") {
+    for (const row of (snapshot.payroll_master_rows as Array<{ id: number; data: Json }>)) {
+      const { error: masterError } = await admin.from("payroll_master").upsert(row, { onConflict: "id" });
+      if (masterError) throw new Error("Payroll master compensation failed");
+    }
+  }
+  if (snapshot.auth_user_id) {
+    const { error: authError } = await admin.auth.admin.updateUserById(snapshot.auth_user_id, { ban_duration: snapshot.auth_banned_until ?? "none" });
+    if (authError) throw new Error("Auth compensation failed");
+  }
+}
+
+async function markArchive(admin: SupabaseClient, operation: string, status: string, lastError: string | null = null) {
+  await admin.from("radja_archive_operations").update({ status, last_error: lastError, updated_at: new Date().toISOString(), committed_at: status === "committed" ? new Date().toISOString() : null }).eq("operation_id", operation);
+}
+
 async function readPayrollSections(admin: SupabaseClient): Promise<string[]> {
   const { data, error } = await admin
     .from("payroll_master")
@@ -247,34 +349,52 @@ Deno.serve(async (req) => {
       }
     }
 
+    if (action === "archive-employee-peer" || action === "compensate-archive-employee") {
+      const internalSecret = Deno.env.get("RADJA_ARCHIVE_INTERNAL_SECRET");
+      if (!internalSecret || req.headers.get("X-Radja-Internal-Secret") !== internalSecret) return fail("Internal authorization required", 401);
+      if (project !== "inventory") return fail("Peer archive is available on Inventory only", 404);
+      const id = text(body.id, 36);
+      const operation = text(body.operation_id, 36);
+      if (!id || !UUID_RE.test(id) || !operation || !ARCHIVE_OPERATION_RE.test(operation)) return fail("Invalid archive operation", 400);
+      const { data: account, error: accountError } = await readAccount(admin, id);
+      if (accountError || !account || account.role !== "employee") return fail("Akun pegawai tidak ditemukan.", 404);
+      if (action === "compensate-archive-employee") {
+        await compensateLocalArchive(admin, operation, "inventory");
+        return response({ status: "compensated", id, operation_id: operation });
+      }
+      await startArchiveOperation(admin, operation, account as Account);
+      await archiveLocalEmployee(admin, operation, "inventory", account as Account);
+      return response({ status: "archived", id, operation_id: operation });
+    }
+
     if (action === "archive-employee") {
       if (!await requireOwner(req, anon)) return fail("Owner authorization required", 401);
       const id = text(body.id, 36);
       if (!id || !UUID_RE.test(id)) return fail("Invalid account ID");
+      const operation = text(body.operation_id, 36) ?? crypto.randomUUID();
+      if (!ARCHIVE_OPERATION_RE.test(operation)) return fail("Invalid archive operation", 400);
+      if (project !== "payroll") return fail("Arsip harus dimulai dari Payroll agar satu operation_id dipakai kedua project.", 409);
       const { data: account, error: accountError } = await readAccount(admin, id);
       if (accountError || !account) return fail("Akun pegawai tidak ditemukan.", 404);
       if (account.role !== "employee") return fail("Hanya akun pegawai yang dapat dinonaktifkan.", 400);
-      let masterCount = 0;
-      let archivedAt: string | null = null;
-      if (project === "payroll" && account.status !== "rejected") {
-        const archived = await archivePayrollEmployee(admin, account as Account);
-        masterCount = archived.master_count;
-        archivedAt = archived.archived_at;
+      try {
+        const shouldRun = await startArchiveOperation(admin, operation, account as Account, (await requireOwner(req, anon))?.id ?? null);
+        if (!shouldRun) return response({ status: "archived", id, operation_id: operation, idempotent: true, transactions_deleted: 0 });
+        await archiveLocalEmployee(admin, operation, "payroll", account as Account);
+        await archivePeer(operation, id);
+        await markArchive(admin, operation, "committed");
+        return response({ status: "archived", id, operation_id: operation, transactions_deleted: 0 });
+      } catch (error) {
+        try {
+          await markArchive(admin, operation, "compensating", error instanceof Error ? error.message : "archive failed");
+          await compensateLocalArchive(admin, operation, "payroll");
+          try { await archivePeer(operation, id, true); } catch { /* recovery ledger remains actionable */ }
+          await markArchive(admin, operation, "failed", error instanceof Error ? error.message : "archive failed");
+        } catch {
+          await markArchive(admin, operation, "needs_recovery", "Automatic compensation failed");
+        }
+        return fail("Arsip gagal dan dikompensasi bila memungkinkan. Periksa ledger recovery sebelum mencoba ulang.", 503);
       }
-      const { data: updated, error: updateError } = await admin
-        .from(TABLE)
-        .update({ status: "rejected", updated_at: new Date().toISOString() })
-        .eq("id", id)
-        .eq("role", "employee")
-        .select("id,status")
-        .maybeSingle();
-      if (updateError || !updated) return fail("Akun gagal dinonaktifkan; transaksi tidak dihapus.", 500);
-      const { data: users, error: usersError } = await admin.auth.admin.listUsers({ page: 1, perPage: 1000 });
-      const authUser = users?.users?.find((user) => user.email === account.auth_email);
-      if (usersError || !authUser) return fail("Akun registry sudah dinonaktifkan, tetapi Auth user tidak ditemukan untuk dicabut.", 500);
-      const { error: banError } = await admin.auth.admin.updateUserById(authUser.id, { ban_duration: "876000h" });
-      if (banError) return fail("Akun registry sudah dinonaktifkan, tetapi pencabutan Auth gagal. Hubungi Owner.", 500);
-      return response({ status: "archived", id, master_count: masterCount, archived_at: archivedAt, transactions_deleted: 0 });
     }
 
     if (action === "create-employee") {

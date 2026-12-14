@@ -27,8 +27,9 @@ module.exports = [
       'inventory/tailwind.config.js',
       'tools/**/*.js',
       'inventory/tools/**/*.js',
+      'scripts/**/*.mjs',
     ],
-    ...sourceTypeAndGlobals('commonjs', { ...globals.node }),
+    ...sourceTypeAndGlobals('module', { ...globals.node }),
   },
   {
     files: ['inventory/tests/**/*.js'],

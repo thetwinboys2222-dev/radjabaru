@@ -269,44 +269,67 @@ async function ownerRequest(payload, project = 'payroll') {
 }
 export async function createEmployeeByOwner({ name, bagian, kelompok_form, pin }) {
   const fields = {
-    name: String(name || '').trim().toLocaleUpperCase('id'),
+    name: String(name || '')
+      .trim()
+      .toLocaleUpperCase('id'),
     bagian: String(bagian || '').trim(),
     kelompok_form: String(kelompok_form || '').trim(),
   };
-  if (!fields.name || !fields.bagian || !fields.kelompok_form || typeof pin !== 'string' || !/^\d{6}$/.test(pin)) {
+  if (
+    !fields.name ||
+    !fields.bagian ||
+    !fields.kelompok_form ||
+    typeof pin !== 'string' ||
+    !/^\d{6}$/.test(pin)
+  ) {
     throw new Error('Nama, Bagian, Kelompok Form, dan PIN tepat 6 digit wajib diisi.');
   }
   let payroll;
   try {
-    payroll = await ownerRequest({ action: 'create-employee', ...fields, password: pin }, 'payroll');
+    payroll = await ownerRequest(
+      { action: 'create-employee', ...fields, password: pin },
+      'payroll',
+    );
   } catch (error) {
     throw new Error(`Payroll: ${error.message || 'pembuatan akun gagal.'}`, { cause: error });
   }
   const accountId = payroll.account_id;
   if (!accountId || payroll.employee_id !== accountId || payroll.status !== 'active') {
-    throw new Error('Payroll mengembalikan identitas akun tidak lengkap; Inventory tidak dibuat. Periksa akun Payroll sebelum mencoba ulang.');
+    throw new Error(
+      'Payroll mengembalikan identitas akun tidak lengkap; Inventory tidak dibuat. Periksa akun Payroll sebelum mencoba ulang.',
+    );
   }
   try {
-    const inventory = await ownerRequest({ action: 'create-employee', account_id: accountId, ...fields, password: pin }, 'inventory');
-    if (inventory.account_id !== accountId || inventory.employee_id !== accountId || inventory.status !== 'active') {
+    const inventory = await ownerRequest(
+      { action: 'create-employee', account_id: accountId, ...fields, password: pin },
+      'inventory',
+    );
+    if (
+      inventory.account_id !== accountId ||
+      inventory.employee_id !== accountId ||
+      inventory.status !== 'active'
+    ) {
       throw new Error('Inventory mengembalikan identitas akun tidak konsisten.');
     }
     return { account_id: accountId, payroll, inventory };
   } catch (error) {
-    throw new Error(`Payroll berhasil, tetapi Inventory gagal untuk account_id ${accountId}. Jangan buat akun baru dengan nama berbeda; ulangi recovery setelah memeriksa status Inventory. Detail: ${error.message || 'pembuatan akun gagal.'}`, { cause: error });
+    throw new Error(
+      `Payroll berhasil, tetapi Inventory gagal untuk account_id ${accountId}. Jangan buat akun baru dengan nama berbeda; ulangi recovery setelah memeriksa status Inventory. Detail: ${error.message || 'pembuatan akun gagal.'}`,
+      { cause: error },
+    );
   }
 }
 export async function archiveEmployee(id) {
   if (!id) throw new Error('ID akun pegawai tidak valid.');
-  const projects = ['payroll', 'inventory'];
-  const results = await Promise.allSettled(
-    projects.map((project) => ownerRequest({ action: 'archive-employee', id }, project)),
-  );
-  const failed = results
-    .map((result, index) => result.status === 'rejected' ? `${projects[index] === 'payroll' ? 'Payroll' : 'Inventory'}: ${result.reason?.message || 'gagal'}` : null)
-    .filter(Boolean);
-  if (failed.length) throw new Error(`Akun mungkin sudah dinonaktifkan sebagian. Transaksi tidak dihapus. ${failed.join(' ')}`);
-  return { status: 'archived', id, payroll: results[0].value, inventory: results[1].value };
+  const operation_id = crypto.randomUUID();
+  try {
+    return await ownerRequest({ action: 'archive-employee', id, operation_id }, 'payroll');
+  } catch (error) {
+    throw new Error(
+      `Arsip payroll/inventory gagal atau masuk recovery. Operation ID ${operation_id}. ${error.message || 'gagal'}`,
+      { cause: error },
+    );
+  }
 }
 export async function listEmployees() {
   const r = await ownerRequest({ action: 'list-employees' });
