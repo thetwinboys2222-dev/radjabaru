@@ -3692,6 +3692,11 @@ END $$;</textarea>
         </button>
         <script>
             document.getElementById('rp-main-menu-button')?.addEventListener('click', () => {
+                if (document.body.getAttribute('data-active-tab') !== 'stok') {
+                    if (typeof _closeAnyBlockingOverlay === 'function' && _closeAnyBlockingOverlay()) return;
+                    if (typeof switchTab === 'function') switchTab('stok');
+                    return;
+                }
                 try {
                     sessionStorage.setItem('radja_login_complete', '1');
                     sessionStorage.setItem('radja_return_to_dashboard', '1');
@@ -3774,7 +3779,14 @@ END $$;</textarea>
             const showHome = open || !onMainMenu;
             toggle.setAttribute('aria-label', showHome ? 'Kembali ke Menu Utama' : 'Buka menu navigasi');
             toggle.innerHTML = showHome ? '<i class="fa-solid fa-house"></i>' : '<i class="fa-solid fa-bars"></i>';
-            if (mainMenuButton) mainMenuButton.classList.toggle('rp-main-menu-button-hidden', open || !onMainMenu);
+            if (mainMenuButton) {
+                mainMenuButton.classList.toggle('rp-main-menu-button-hidden', open);
+                mainMenuButton.setAttribute('aria-label', onMainMenu ? 'Kembali ke Menu Utama' : 'Kembali ke Stok Produk');
+                mainMenuButton.setAttribute('title', onMainMenu ? 'Kembali ke Menu Utama' : 'Kembali ke Stok Produk');
+                mainMenuButton.innerHTML = onMainMenu
+                    ? '<i class="fa-solid fa-house"></i><span>MENU</span>'
+                    : '<i class="fa-solid fa-arrow-left"></i><span>BACK</span>';
+            }
         };
         window._updateFloatingNavToggle = updateToggleVisual;
         const setOpen = (value) => {

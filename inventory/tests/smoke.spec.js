@@ -78,6 +78,15 @@ test('startup backend uji dan navigasi utama berjalan', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'Input Stok' })).toBeVisible();
   await page.getByRole('button', { name: 'Input Stok' }).click();
   await expect(page.locator('#tab-input')).toBeVisible();
+  const homeButton = page.locator('#rp-main-menu-button');
+  await expect(homeButton).toBeVisible();
+  await expect(homeButton).toHaveAttribute('aria-label', 'Kembali ke Stok Produk');
+  await homeButton.click();
+  await expect(page.locator('#tab-stok')).toBeVisible();
+  await expect(homeButton).toHaveAttribute('aria-label', 'Kembali ke Menu Utama');
+  await page.getByRole('button', { name: 'Buka menu navigasi' }).click();
+  await page.getByRole('button', { name: 'Input Stok' }).click();
+  await expect(page.locator('#tab-input')).toBeVisible();
   await page.evaluate(() => history.back());
   await expect(page.locator('#tab-stok')).toBeVisible();
 
