@@ -43,6 +43,14 @@ jobs:
           sha256sum build/radja-access/index.ts | tee build/radja-access/source.sha256
           tar -C build -czf radja-access-${{ inputs.commit_sha }}.tar.gz radja-access
 
+      - name: Stage exactly the artifact source for deployment
+        run: |
+          set -euo pipefail
+          test "$(cut -d' ' -f1 build/radja-access/source.sha256)" = "$(sha256sum supabase/functions/radja-access/index.ts | cut -d' ' -f1)"
+          mkdir -p deploy-source/supabase/functions/radja-access
+          cp build/radja-access/index.ts deploy-source/supabase/functions/radja-access/index.ts
+          test "$(sha256sum deploy-source/supabase/functions/radja-access/index.ts | cut -d' ' -f1)" = "$(cut -d' ' -f1 build/radja-access/source.sha256)"
+
       - name: Upload deploy artifact
         uses: actions/upload-artifact@v4
         with:
@@ -58,12 +66,12 @@ jobs:
       - name: Deploy exact source to Payroll
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
-        run: supabase functions deploy "$FUNCTION_NAME" --project-ref "$PAYROLL_PROJECT_REF" --no-verify-jwt --workdir .
+        run: supabase functions deploy "$FUNCTION_NAME" --project-ref "$PAYROLL_PROJECT_REF" --no-verify-jwt --workdir deploy-source
 
       - name: Deploy exact source to Inventory
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
-        run: supabase functions deploy "$FUNCTION_NAME" --project-ref "$INVENTORY_PROJECT_REF" --no-verify-jwt --workdir .
+        run: supabase functions deploy "$FUNCTION_NAME" --project-ref "$INVENTORY_PROJECT_REF" --no-verify-jwt --workdir deploy-source
 
       - name: Publish deployment manifest
         run: |
