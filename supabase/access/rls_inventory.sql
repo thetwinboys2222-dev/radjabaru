@@ -244,24 +244,24 @@ do $$ declare t text; begin
     end if;
   end loop;
 end $$;
--- SECURITY DEFINER is deliberate: public.model contains harga_modal and remains owner-only
--- under base-table RLS. This safe projection exposes only buyer fields and enforces role and
--- active-brand checks; SECURITY INVOKER would block buyer reads or require unsafe grants.
+-- The catalog is a restricted projection and now honors base-table RLS through
+-- security_invoker. Buyer and employee read policies below preserve the intended access.
 do $$ begin
   if to_regclass('public.pesanan_brand_meta') is not null then
-    execute $view$create or replace view public.radja_model_catalog with (security_barrier=true) as
+    execute $view$create or replace view public.radja_model_catalog with (security_barrier=true, security_invoker=true) as
       select m.id,m.brand_id,m.brand_nama,m.nama,m.harga from public.model m where public.rls_app_role() in ('owner','employee') or (public.rls_app_role()='buyer' and exists(select 1 from public.pesanan_brand_meta pbm where pbm.brand_id=m.brand_id and pbm.aktif is true))$view$;
   else
-    execute $view$create or replace view public.radja_model_catalog with (security_barrier=true) as
+    execute $view$create or replace view public.radja_model_catalog with (security_barrier=true, security_invoker=true) as
       select id,brand_id,brand_nama,nama,harga from public.model where public.rls_app_role() in ('owner','buyer','employee')$view$;
   end if;
 end $$;
 revoke all on public.radja_model_catalog from public,anon,authenticated;
 grant select on public.radja_model_catalog to authenticated;
--- Block base-model reads from non-owners, even though Owner retains full access.
-create policy rls_model_owner_all on public.model for all to authenticated using (public.rls_app_role()='owner') with check (public.rls_app_role()='owner');
--- Base-table SELECT is granted, but the Owner-only RLS policy blocks Buyer/employee;
--- Buyer and employee use the safe view below, which omits harga_modal.
+-- Keep the Owner policy as the single owner policy; add least-privilege catalog reads
+-- for Employee and Buyer so the invoker view can enforce the same role boundaries.
+drop policy if exists rls_model_owner_all on public.model;
+create policy rls_model_catalog_employee_read on public.model for select to authenticated using (public.rls_app_role()='employee');
+create policy rls_model_catalog_buyer_read on public.model for select to authenticated using (public.rls_app_role()='buyer' and exists (select 1 from public.pesanan_brand_meta pbm where pbm.brand_id=model.brand_id and pbm.aktif is true));
 grant select on public.model to authenticated;
 grant insert,update,delete on public.model to authenticated;
 
