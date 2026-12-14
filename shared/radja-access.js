@@ -267,6 +267,35 @@ async function ownerRequest(payload, project = 'payroll') {
     throw new Error('Sesi Owner tidak tersedia untuk project ' + project + '. Masuk kembali.');
   return request(project, payload, data.session.access_token);
 }
+export async function createEmployeeByOwner({ name, bagian, kelompok_form, pin }) {
+  const fields = {
+    name: String(name || '').trim().toLocaleUpperCase('id'),
+    bagian: String(bagian || '').trim(),
+    kelompok_form: String(kelompok_form || '').trim(),
+  };
+  if (!fields.name || !fields.bagian || !fields.kelompok_form || typeof pin !== 'string' || !/^\d{6}$/.test(pin)) {
+    throw new Error('Nama, Bagian, Kelompok Form, dan PIN tepat 6 digit wajib diisi.');
+  }
+  let payroll;
+  try {
+    payroll = await ownerRequest({ action: 'create-employee', ...fields, password: pin }, 'payroll');
+  } catch (error) {
+    throw new Error(`Payroll: ${error.message || 'pembuatan akun gagal.'}`, { cause: error });
+  }
+  const accountId = payroll.account_id;
+  if (!accountId || payroll.employee_id !== accountId || payroll.status !== 'active') {
+    throw new Error('Payroll mengembalikan identitas akun tidak lengkap; Inventory tidak dibuat. Periksa akun Payroll sebelum mencoba ulang.');
+  }
+  try {
+    const inventory = await ownerRequest({ action: 'create-employee', account_id: accountId, ...fields, password: pin }, 'inventory');
+    if (inventory.account_id !== accountId || inventory.employee_id !== accountId || inventory.status !== 'active') {
+      throw new Error('Inventory mengembalikan identitas akun tidak konsisten.');
+    }
+    return { account_id: accountId, payroll, inventory };
+  } catch (error) {
+    throw new Error(`Payroll berhasil, tetapi Inventory gagal untuk account_id ${accountId}. Jangan buat akun baru dengan nama berbeda; ulangi recovery setelah memeriksa status Inventory. Detail: ${error.message || 'pembuatan akun gagal.'}`, { cause: error });
+  }
+}
 export async function listEmployees() {
   const r = await ownerRequest({ action: 'list-employees' });
   return r.employees || [];

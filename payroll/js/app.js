@@ -1,5 +1,6 @@
 // ===== SUPABASE INIT =====
 const { createClient } = await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');
+const { createEmployeeByOwner } = await import(new URL('/shared/radja-access.js', location.origin));
 
 const SUPABASE_URL = 'https://zekapkummftbpgyfcemr.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_uhI2424t32ar_rVLkAfZ5w_FnsTU_YL';
@@ -3366,6 +3367,7 @@ function _applyPegMode() {
   $('set_peg_bagian').style.display = isSelect ? 'none' : '';
   $('set_peg_kelompok_ro').style.display = isSelect ? 'flex' : 'none';
   $('set_peg_kelompok').style.display = isSelect ? 'none' : '';
+  $('set_peg_pin_group').style.display = isTambah ? '' : 'none';
   $('btnEditPeg').style.display = isSelect ? 'flex' : 'none';
   $('spacerEditPeg').style.display = isEdit || isTambah ? 'block' : 'none';
   $('pegRowHapusSave').style.display = isSelect ? 'none' : isEdit ? 'grid' : 'none';
@@ -3400,6 +3402,7 @@ window.modeTambahPeg = () => {
   $('set_peg_nama').value = '';
   resetSelect('set_peg_bagian', MASTER.bagian, '-- Pilih Bagian --', false);
   $('set_peg_kelompok').value = '';
+  $('set_peg_pin').value = '';
   setDis('btnSimpanPegawaiBaru', true);
   _applyPegMode();
   setTimeout(() => $('set_peg_nama').focus(), 80);
@@ -3431,7 +3434,7 @@ window.onSetPegBagian = () => {
 };
 window.cekSimpanPegawai = () => {
   if (_pegMode === 'tambah') {
-    const ok = $('set_peg_nama').value.trim() && $('set_peg_bagian').value;
+    const ok = $('set_peg_nama').value.trim() && $('set_peg_bagian').value && $('set_peg_kelompok').value && /^\d{6}$/.test($('set_peg_pin').value);
     setDis('btnSimpanPegawaiBaru', !ok);
   } else if (_pegMode === 'edit') {
     setDis('btnSimpanPegawai', !$('set_peg_bagian').value);
@@ -3443,37 +3446,17 @@ window.simpanPegawai = async () => {
     const nama = $('set_peg_nama').value.trim().toUpperCase();
     const bagian = $('set_peg_bagian').value;
     const kelompok_form = $('set_peg_kelompok').value;
-    if (!nama || !bagian || !kelompok_form) {
-      showToast('⚠ Nama, Bagian, dan Kelompok Form wajib diisi!');
-      return;
-    }
-    if (MASTER.pegawai.includes(nama)) {
-      showToast('⚠ Pegawai sudah ada!');
+    const pin = $('set_peg_pin').value;
+    if (!nama || !bagian || !kelompok_form || !/^\d{6}$/.test(pin)) {
+      showToast('⚠ Nama, Bagian, Kelompok Form, dan PIN 6 digit wajib diisi!');
       return;
     }
     showLoading('Menyimpan...');
     try {
-      await sbInsert(sbTable(db, COL.master), {
-        type: 'pegawai',
-        nama,
-        bagian,
-        kelompok_form,
-        subbagian: '',
-        waktu: sbTimestamp(),
-      });
-      MASTER.pegawai.push(nama);
-      MASTER.pegawai.sort((a, b) => String(a).localeCompare(String(b), 'id'));
-      MASTER.pegawaiData[nama] = { bagian, subbagian: '', kelompok_form };
-      showToast('✅ Pegawai ditambahkan!');
-      const dd = $('set_peg_dropdown');
-      const opt = document.createElement('option');
-      opt.value = nama;
-      opt.textContent = nama;
-      const setelah = [...dd.options].find((o) => o.value && o.value > nama);
-      setelah ? dd.insertBefore(opt, setelah) : dd.appendChild(opt);
-      dd.value = '';
-      _renderPegawaiDropdown();
+      await createEmployeeByOwner({ name: nama, bagian, kelompok_form, pin });
+      showToast('✅ Akun Payroll dan Inventory aktif. PIN sampaikan secara pribadi.');
       $('set_peg_nama').value = '';
+      $('set_peg_pin').value = '';
       window.modeSelectPeg();
     } catch (e) {
       showToast('❌ Gagal: ' + e.message);
@@ -3516,6 +3499,7 @@ window.clearFormPegawai = () => {
   $('set_peg_dropdown').value = '';
   _renderPegawaiDropdown();
   $('set_peg_nama').value = '';
+  $('set_peg_pin').value = '';
   $('set_peg_bagian_ro').textContent = '—';
   $('set_peg_kelompok_ro').textContent = '—';
   _applyPegMode();

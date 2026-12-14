@@ -34,6 +34,7 @@ const optionalText = (value: unknown, max = 160): string | null | undefined => v
 const validPin = (pin: unknown): pin is string => typeof pin === "string" && pin.length >= 6 && pin.length <= MAX_PIN_LENGTH && new TextEncoder().encode(pin).length <= MAX_PIN_LENGTH && !/[\r\n\0]/.test(pin);
 const DUPLICATE_PIN_MESSAGE = "PIN ini sudah digunakan oleh pengguna lain. Silakan pilih PIN lain.";
 const validRegistrationPin = (pin: unknown): pin is string => typeof pin === "string" && /^\d{6}$/.test(pin);
+const normalizeName = (value: string): string => value.trim().toLocaleUpperCase("id");
 
 async function sha256(value: string): Promise<string> {
   const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value));
@@ -91,8 +92,33 @@ async function readAccount(admin: SupabaseClient, id: string) {
 }
 
 async function syncPayrollEmployeeMaster(admin: SupabaseClient, account: Account) {
-  const id = `radja-employee-${account.id}`;
+  const { data: identityRows, error: identityError } = await admin
+    .from("payroll_master")
+    .select("id,data")
+    .eq("data->>type", "pegawai")
+    .eq("data->>employee_id", account.id)
+    .limit(2);
+  if (identityError) throw new Error("Could not inspect employee payroll identity");
+  if ((identityRows ?? []).length > 1) {
+    throw new Error("More than one legacy payroll employee has this name; manual reconciliation is required");
+  }
+  let existing = identityRows?.[0] ?? null;
+  if (!existing) {
+    const { data: legacyRows, error: legacyError } = await admin
+      .from("payroll_master")
+      .select("id,data")
+      .eq("data->>type", "pegawai")
+      .ilike("data->>nama", account.name)
+      .limit(2);
+    if (legacyError) throw new Error("Could not inspect legacy employee payroll profile");
+    if ((legacyRows ?? []).length > 1) {
+      throw new Error("More than one legacy payroll employee has this name; manual reconciliation is required");
+    }
+    existing = legacyRows?.[0] ?? null;
+  }
+  const id = existing?.id ?? `radja-employee-${account.id}`;
   const data = {
+    ...(existing?.data && typeof existing.data === "object" && !Array.isArray(existing.data) ? existing.data : {}),
     type: "pegawai",
     nama: account.name,
     bagian: account.bagian,
@@ -103,6 +129,41 @@ async function syncPayrollEmployeeMaster(admin: SupabaseClient, account: Account
   };
   const { error } = await admin.from("payroll_master").upsert({ id, data }, { onConflict: "id" });
   if (error) throw new Error("Could not synchronize employee payroll profile");
+}
+
+async function createOrActivateEmployee(admin: SupabaseClient, accountId: string, name: string, bagian: string, kelompok: string, pin: string) {
+  const { data: registered, error: registerError } = await admin.rpc("radja_access_register_employee", {
+    p_id: accountId,
+    p_name: name,
+    p_bagian: bagian,
+    p_kelompok_form: kelompok,
+    p_auth_email: `${accountId}@access.radja.invalid`,
+    p_pin: pin,
+  });
+  if (registerError || !Array.isArray(registered) || !registered[0]) {
+    const dbMessage = `${registerError?.message ?? ""} ${registerError?.details ?? ""}`;
+    if (dbMessage.includes("PIN_ALREADY_EXISTS")) throw new Error(DUPLICATE_PIN_MESSAGE);
+    if (dbMessage.includes("REGISTRATION_ID_ALREADY_EXISTS")) throw new Error("Account ID sudah terdaftar di project ini.");
+    throw new Error("Could not create employee access account");
+  }
+  const { data: row, error: readError } = await readAccount(admin, accountId);
+  if (readError || !row) throw new Error("Employee account was created but could not be read back");
+  if (row.status === "active") {
+    await ensureAuthUser(admin, row as Account, pin);
+    return row as Account;
+  }
+  const user = await ensureAuthUser(admin, row as Account, pin);
+  const { data: activated, error: activateError } = await admin
+    .from(TABLE)
+    .update({ status: "active", updated_at: new Date().toISOString() })
+    .eq("id", accountId)
+    .eq("status", "pending")
+    .select("id,name,bagian,kelompok_form,role,status,employee_id,auth_email,created_at,updated_at")
+    .maybeSingle();
+  if (activateError || !activated || activated.status !== "active") {
+    throw new Error(`Auth user ${user.id} dibuat, tetapi aktivasi akun gagal; jangan anggap pembuatan berhasil penuh`);
+  }
+  return activated as Account;
 }
 
 async function readPayrollSections(admin: SupabaseClient): Promise<string[]> {
@@ -155,6 +216,59 @@ Deno.serve(async (req) => {
       }
     }
 
+    if (action === "create-employee") {
+      const owner = await requireOwner(req, anon);
+      if (!owner) return fail("Owner authorization required", 401);
+      const accountId = text(body.account_id, 36) ?? crypto.randomUUID();
+      const nameValue = text(body.name, 120);
+      const bagian = text(body.bagian, 120);
+      const kelompok = text(body.kelompok_form, 120);
+      const pin = body.password;
+      const name = nameValue ? normalizeName(nameValue) : null;
+      if (!UUID_RE.test(accountId) || !name || !bagian || !kelompok || !validRegistrationPin(pin)) {
+        return fail("Nama, bagian, kelompok form, dan PIN tepat 6 digit wajib diisi.");
+      }
+      if (!await rateLimit(admin, "register", req.headers.get("x-forwarded-for") ?? "owner")) {
+        return fail("Too many account creation attempts. Try again later.", 429);
+      }
+      const { data: sameName, error: nameError } = await admin
+        .from(TABLE)
+        .select("id,name,status")
+        .ilike("name", name)
+        .limit(2);
+      if (nameError) return fail("Could not check existing employee name", 500);
+      const sameAccountRetry = (sameName ?? []).length === 1 && sameName[0].id === accountId;
+      if ((sameName ?? []).length && !sameAccountRetry) return fail("Nama pegawai sudah memiliki akun. Gunakan akun yang sudah ada.", 409);
+
+      if (project === "payroll") {
+        const { data: legacyRows, error: legacyError } = await admin
+          .from("payroll_master")
+          .select("id,data")
+          .eq("data->>type", "pegawai")
+          .ilike("data->>nama", name)
+          .limit(2);
+        if (legacyError) return fail("Could not inspect legacy payroll employee", 500);
+        if ((legacyRows ?? []).length > 1) {
+          return fail("Ditemukan lebih dari satu master Payroll dengan nama ini. Rekonsiliasi manual diperlukan; tidak ada akun yang dibuat.", 409);
+        }
+        let account: Account;
+        try {
+          account = await createOrActivateEmployee(admin, accountId, name, bagian, kelompok, pin);
+          await syncPayrollEmployeeMaster(admin, account);
+        } catch (error) {
+          return fail(error instanceof Error ? error.message : "Pembuatan akun Payroll gagal; periksa status sebelum mencoba ulang.", 500);
+        }
+        return response({ ok: true, project, account_id: account.id, employee_id: account.employee_id, status: account.status });
+      }
+
+      try {
+        const account = await createOrActivateEmployee(admin, accountId, name, bagian, kelompok, pin);
+        return response({ ok: true, project, account_id: account.id, employee_id: account.employee_id, status: account.status });
+      } catch (error) {
+        return fail(error instanceof Error ? error.message : "Pembuatan akun Inventory gagal; akun Payroll mungkin sudah dibuat dan perlu recovery.", 500);
+      }
+    }
+
     if (action === "login") {
       const pin = body.password;
       if (!validPin(pin)) return fail("Invalid PIN", 401);
@@ -173,7 +287,8 @@ Deno.serve(async (req) => {
 
     if (action === "register") {
       const id = text(body.account_id, 36) ?? crypto.randomUUID();
-      const name = text(body.name, 120);
+      const rawName = text(body.name, 120);
+      const name = rawName ? normalizeName(rawName) : null;
       let bagian = text(body.bagian, 120);
       const kelompok = text(body.kelompok_form, 120);
       const pin = body.password;
@@ -281,7 +396,7 @@ Deno.serve(async (req) => {
         return response({ status: data?.status ?? "active", id, message: "Account approved." });
       }
       const updates: Record<string, unknown> = {};
-      if (body.name !== undefined) { const v = text(body.name, 120); if (!v) return fail("Invalid name"); updates.name = v; }
+      if (body.name !== undefined) { const v = text(body.name, 120); if (!v) return fail("Invalid name"); updates.name = normalizeName(v); }
       if (body.bagian !== undefined) { const v = optionalText(body.bagian, 120); if (v === undefined) return fail("Invalid bagian"); updates.bagian = v; }
       if (body.kelompok_form !== undefined) { const v = optionalText(body.kelompok_form, 120); if (v === undefined) return fail("Invalid kelompok_form"); updates.kelompok_form = v; }
       if (body.role !== undefined || body.status !== undefined || body.employee_id !== undefined) return fail("Role, status, and employee identity cannot be edited through this action", 400);
