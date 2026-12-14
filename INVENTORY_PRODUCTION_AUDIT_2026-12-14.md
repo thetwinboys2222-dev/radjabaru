@@ -1,9 +1,9 @@
 # Audit produksi modul Inventory
 
-Tanggal audit: 14 Desember 2026 10:37 WIB  
+Tanggal audit: 14 Desember 2026 10:46 WIB
 Repository: `thetwinboys2222-dev/radjabaru`  
 Branch: `main`  
-Commit: `86dce315536c2506f83d0b4ec6f4506530b41145` (`86dce31 fix: enforce catalog view row security`)  
+Commit: menunggu commit remediation RPC
 Supabase: `radjabaru` (`lkguasmeqbucsserqujd`)  
 Domain: `https://radjaproduction.web.id/inventory/`
 
@@ -26,8 +26,13 @@ Yang dilakukan:
 - Anon hanya mendapat grant kolom katalog publik pada `brand` dan `model`; `harga_modal` tetap ditolak.
 - Grant anon pada `radja_model_catalog` dicabut.
 - Ditambahkan regression test untuk view, policy, dan grant katalog.
+- Dilakukan audit read-only atas 17 function `SECURITY DEFINER` yang dapat dipanggil `authenticated`.
+- Tidak ada function yang dicabut karena seluruhnya masih dipakai frontend, policy/helper SQL, atau maintenance flow yang belum diganti.
+- Dibuat migration `supabase/migrations/20261214114500_harden_production_rpc_search_paths.sql`.
+- Tiga RPC produksi diubah ke `search_path = pg_catalog, public, pg_temp` tanpa mengubah grant.
+- Migration resmi diterapkan ke Supabase live dengan nama `harden_production_rpc_search_paths`.
 - Tidak ada row bisnis yang dibuat, diubah, dihapus, atau di-reset.
-- Tidak ada commit atau push baru.
+- Commit dan deployment source remediation RPC menunggu hasil push.
 
 Tidak ada row bisnis yang dibuat, diubah, dihapus, atau di-reset.
 
@@ -39,7 +44,7 @@ Tidak ada row bisnis yang dibuat, diubah, dihapus, atau di-reset.
 |---|---|---|
 | Critical | `public.radja_public_brand_catalog` masih berupa security-definer view | Diperbaiki; live sekarang `security_invoker=true` |
 | Critical | `public.radja_public_model_catalog` masih berupa security-definer view | Diperbaiki; live sekarang `security_invoker=true` |
-| Warning | 17 function security-definer dapat dieksekusi oleh `authenticated` | Terbuka; seluruh function yang dipakai frontend belum boleh dicabut sebelum pengganti dan regression test tersedia |
+| Warning | 17 function security-definer dapat dieksekusi oleh `authenticated` | Terbuka; audit call-site mengklasifikasikan semuanya sebagai masih dibutuhkan frontend, policy/helper SQL, atau maintenance flow. Belum ada revoke yang aman tanpa pengganti dan E2E |
 | Warning | Leaked-password protection Supabase nonaktif | Terbuka |
 | Warning | Multiple permissive policies | Terbuka; belum digabung karena sebagian memisahkan Owner, Employee, dan Buyer |
 | Info | RLS aktif tanpa policy pada `app_access_accounts` dan `radja_access_rate_limits` | Terbuka; tabel tersebut memang tidak memberi akses table API ke `authenticated` |
@@ -68,13 +73,13 @@ Migration mempertahankan endpoint katalog publik. Smoke test REST menghasilkan H
 
 | Pemeriksaan | Hasil |
 |---|---|
-| `npm test` | Lulus, 37/37 |
+| `npm test` | Lulus, 38/38 |
 | `npm run quality` | Lulus |
 | `npm run lint` | Lulus |
 | `npm run format:check` | Lulus |
 | `git diff --check` | Lulus |
 | `git ls-remote origin refs/heads/main` sama dengan commit lokal | Lulus |
-| Migration history live | Lulus; `harden_public_catalog_views` tercatat sebagai migration ke-38 |
+| Migration history live | Lulus; `harden_public_catalog_views` dan `harden_production_rpc_search_paths` tercatat |
 | Public brand catalog REST endpoint | Lulus, HTTP 200 |
 | Public model catalog REST endpoint | Lulus, HTTP 200 |
 | Anonymous access ke `model.harga_modal` | Ditolak, HTTP 401 |
@@ -84,7 +89,7 @@ Migration mempertahankan endpoint katalog publik. Smoke test REST menghasilkan H
 | Realtime refresh dengan akun test | Belum dilakukan |
 | Console runtime tanpa error | Belum diverifikasi melalui browser authenticated |
 
-Jumlah unit test yang berjalan adalah 37, bukan 31 seperti baseline yang diberikan. Semua test yang tersedia pada commit audit lulus.
+Jumlah unit test yang berjalan adalah 38, bukan 31 seperti baseline yang diberikan. Semua test yang tersedia pada commit audit lulus.
 
 ## 5. Verifikasi Supabase live
 
@@ -100,7 +105,7 @@ Katalog publik sekarang memakai `security_invoker=true`. Policy anon hanya ada p
 - Buyer dibatasi pada order miliknya dan katalog yang diizinkan.
 - `produksi_batch_linked_claim` tidak dibuka melalui table API dan diakses melalui RPC.
 
-Function terkait Inventory dan production memakai `SET search_path`. Function RPC produksi juga memiliki guard role atau stage dan validasi payload. Namun `EXECUTE` masih diberikan kepada `authenticated` untuk function yang benar-benar dipanggil oleh frontend, antara lain:
+Function terkait Inventory dan production memakai `SET search_path`. Tiga RPC produksi yang sebelumnya memakai `search_path = public` sekarang live memakai `pg_catalog, public, pg_temp`. Function RPC produksi juga memiliki guard role atau stage dan validasi payload. Namun `EXECUTE` masih diberikan kepada `authenticated` untuk function yang benar-benar dipanggil oleh frontend, antara lain:
 
 - `rp_create_cutting_production`
 - `rp_record_jahit_production`
@@ -113,6 +118,15 @@ Function terkait Inventory dan production memakai `SET search_path`. Function RP
 - helper `rls_*` yang dipakai oleh aplikasi
 
 Grant tersebut belum boleh dicabut secara massal. Frontend saat ini masih memanggil function-function tersebut dari `Pesanan`, `Inventory`, dan `Pegawai`.
+
+Audit privilege read-only mengklasifikasikan 17 function sebagai berikut:
+
+- **Dipanggil frontend Owner/Employee atau modul lain:** RPC produksi, ringkasan stok Pesanan, dashboard Inventory, dan cleanup yang dipanggil dari alur aplikasi.
+- **Dipakai policy atau helper SQL:** `rls_*` serta helper yang menjadi bagian dari evaluasi policy dan RPC.
+- **Maintenance/admin tetapi masih terhubung ke frontend:** `fix_id_sequences` dan `rp_reset_linked_claims`. Keduanya belum dicabut karena konfigurasi maintenance masih mengekspos flow tersebut dan belum ada pengganti server-only yang diuji.
+- **Kandidat revoke aman saat ini:** tidak ada.
+
+Verifikasi live setelah migration RPC menunjukkan ketiga function tersebut memiliki `proconfig = {"search_path=pg_catalog, public, pg_temp"}`. Tidak ada grant yang diubah dan tidak ada data bisnis yang disentuh.
 
 Realtime publication `supabase_realtime` mencakup tabel marker, history input, transaksi, batch, jahit log, dan order. Trigger marker terpasang pada `riwayat_input`, `riwayat_input_item`, `transaksi`, `transaksi_item`, dan `produksi_orders`. Trigger validasi serta actor stamping juga ditemukan pada tabel production dan history.
 
@@ -145,13 +159,11 @@ Hash asset berikut identik antara repository dan live:
 
 ## 7. Risiko yang masih tersisa
 
-1. **Public catalog view dapat melewati RLS base table.** Dua view security-definer masih menerima akses anon. Proyeksi kolomnya terbatas, tetapi mekanisme ini tetap menjadi temuan critical dari Advisor.
-2. **Privileged RPC masih exposed ke role authenticated.** Guard internal cukup membatasi berdasarkan account dan stage pada function yang diperiksa, tetapi permukaan API tetap lebih luas dari yang disarankan Advisor.
-3. **Anon grant pada `radja_model_catalog` sebelumnya tidak selaras dengan access SQL repository.** Drift ini sudah diperbaiki melalui migration resmi dan diverifikasi dengan `anon_select=false`.
-4. **Leaked-password protection belum aktif.** Ini meningkatkan risiko penggunaan password yang sudah bocor.
-5. **Multiple permissive policies belum dirapikan.** Penggabungan yang salah dapat mengubah akses Owner, Employee, atau Buyer.
-6. **E2E akun nyata belum dilakukan.** Alur Owner–Employee, penolakan akses lintas role, actor spoofing, session expiry, dan realtime belum terbukti di browser.
-7. **Tidak ada bukti console runtime authenticated yang bebas error.** Pemeriksaan source dan static quality tidak menggantikan browser E2E.
+1. **Privileged RPC masih exposed ke role authenticated.** Guard internal cukup membatasi berdasarkan account dan stage pada function yang diperiksa, tetapi permukaan API tetap lebih luas dari yang disarankan Advisor.
+2. **Leaked-password protection belum aktif.** Ini meningkatkan risiko penggunaan password yang sudah bocor.
+3. **Multiple permissive policies belum dirapikan.** Penggabungan yang salah dapat mengubah akses Owner, Employee, atau Buyer.
+4. **E2E akun nyata belum dilakukan.** Alur Owner–Employee, penolakan akses lintas role, actor spoofing, session expiry, dan realtime belum terbukti di browser.
+5. **Tidak ada bukti console runtime authenticated yang bebas error.** Pemeriksaan source dan static quality tidak menggantikan browser E2E.
 
 ## 8. Langkah berikutnya
 
@@ -163,10 +175,11 @@ Hash asset berikut identik antara repository dan live:
 
 ## 9. Commit SHA dan workflow deployment
 
-- Commit source hardening yang sudah dipush ke `main`: `2682e4b040ea977b7c7421fcf0d1997cdc6d79c8`.
+- Commit source hardening yang sudah dipush ke `main`: menunggu commit remediation RPC.
 - Workflow deployment source hardening: [run 49206890004](https://github.com/thetwinboys2222-dev/radjabaru/actions/runs/49206890004).
-- Status workflow: `success`.
+- Status workflow source hardening: `success`; workflow remediation RPC menunggu push.
 - Migration live: `20261214033635_harden_public_catalog_views`.
+- Migration live RPC: `20261214034532_harden_production_rpc_search_paths`.
 - Migration diterapkan tanpa perubahan row bisnis.
 
 ## 10. Konfirmasi perubahan data bisnis
