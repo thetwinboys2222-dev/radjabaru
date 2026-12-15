@@ -3297,9 +3297,6 @@ function markPegawaiErrorFromMessage(message) {
     return markPegawaiFieldError('pin');
   if (lower.includes('bagian')) return markPegawaiFieldError('bagian');
   if (lower.includes('kelompok')) return markPegawaiFieldError('kelompok');
-  // Endpoint akses memakai 409 untuk konflik PIN. Beberapa deployment lama
-  // mengembalikan pesan generik, jadi status ini menjadi fallback ke field PIN.
-  if (/(^|\s)409(\s|$)/.test(lower)) return markPegawaiFieldError('pin');
 }
 
 function getPegawaiFriendlyErrorMessage(message) {
@@ -3571,15 +3568,6 @@ window.simpanPegawai = async () => {
     } catch (e) {
       const errorText = [e.code, e.status, e.message].filter(Boolean).join(' ');
       markPegawaiErrorFromMessage(errorText);
-      // Beberapa versi Edge Function mengembalikan pesan generik untuk PIN
-      // yang bentrok. Tandai PIN secara eksplisit agar tidak bergantung pada
-      // format pesan atau status error yang diterima browser.
-      if (
-        e.status === 409 ||
-        errorText.toLocaleLowerCase('id').includes('could not create employee access account')
-      ) {
-        markPegawaiFieldError('pin');
-      }
       hideLoading(true);
       showToast('❌ Gagal: ' + getPegawaiFriendlyErrorMessage(e.message));
     } finally {
