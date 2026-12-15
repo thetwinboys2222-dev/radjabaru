@@ -8360,16 +8360,25 @@ const PEGAWAI_ERROR_FIELDS = {
 };
 
 function clearPegawaiFieldErrors() {
-  Object.values(PEGAWAI_ERROR_FIELDS).forEach(({ group }) => {
+  Object.values(PEGAWAI_ERROR_FIELDS).forEach(({ group, input }) => {
     $(group)?.classList.remove('pegawai-field-error');
+    const control = $(input);
+    control?.style.removeProperty('border-color');
+    control?.style.removeProperty('box-shadow');
   });
 }
 
 function markPegawaiFieldError(field) {
   const config = PEGAWAI_ERROR_FIELDS[field];
   if (!config) return;
-  $(config.group)?.classList.add('pegawai-field-error');
-  $(config.input)?.focus();
+  const wrapper = $(config.group);
+  const control = $(config.input);
+  wrapper?.classList.add('pegawai-field-error');
+  if (control) {
+    control.style.setProperty('border-color', '#ff5c6c', 'important');
+    control.style.setProperty('box-shadow', '0 0 0 3px rgba(255,92,108,.18)', 'important');
+    control.focus();
+  }
 }
 
 function bindPegawaiFieldErrorClear() {
@@ -8667,7 +8676,7 @@ window.simpanPegawai = async () => {
       $('set_peg_pin').value = '';
       window.modeSelectPeg();
     } catch (e) {
-      markPegawaiErrorFromMessage(e.message);
+      markPegawaiErrorFromMessage([e.code, e.message].filter(Boolean).join(' '));
       showToast('❌ Gagal: ' + getPegawaiFriendlyErrorMessage(e.message));
     } finally {
       hideLoading();
