@@ -254,6 +254,7 @@ let MASTER = {
   appStatus: { status: 'on', note: '', updatedAt: '' },
   pegawaiInputStatus: { status: 'on', note: '', updatedAt: '' },
 };
+const _removedPegawaiNames = new Set();
 let _inventoryPayrollBrands = [],
   _inventoryPayrollModels = [],
   _inventoryPayrollModelsLoaded = false,
@@ -800,6 +801,8 @@ function initMasterListener() {
       _masterDocIds = {};
       snap.forEach((d) => {
         const data = d.data();
+        const removedFromLocalState =
+          data.type === 'pegawai' && _removedPegawaiNames.has(data.nama);
         if (data.type === 'app_status') {
           MASTER.appStatus = {
             status: data.status || 'on',
@@ -812,10 +815,13 @@ function initMasterListener() {
             note: data.note || '',
             updatedAt: data.updatedAt || '',
           };
-        } else if (data.type !== 'device_lock' && !(data.type === 'pegawai' && data.archived === true)) {
+        } else if (
+          data.type !== 'device_lock' &&
+          !(data.type === 'pegawai' && (data.archived === true || removedFromLocalState))
+        ) {
           _masterDocIds[data.type + '|' + data.nama] = d.id;
         }
-        if (data.type === 'pegawai' && data.archived !== true) {
+        if (data.type === 'pegawai' && data.archived !== true && !removedFromLocalState) {
           m.pegawai.push(data.nama);
           m.pegawaiData[data.nama] = {
             bagian: data.bagian || '',
@@ -3429,6 +3435,7 @@ window.simpanPegawai = async () => {
     showLoading('Menyimpan...');
     try {
       await createEmployeeByOwner({ name: nama, bagian, kelompok_form, pin });
+      _removedPegawaiNames.delete(nama);
       showToast('✅ Akun Payroll dan Inventory aktif. PIN sampaikan secara pribadi.');
       $('set_peg_nama').value = '';
       $('set_peg_pin').value = '';
@@ -3484,6 +3491,7 @@ window.clearFormPegawai = () => {
 };
 
 function resetPegawaiAfterRemoval(nama) {
+  _removedPegawaiNames.add(nama);
   MASTER.pegawai = (MASTER.pegawai || []).filter((item) => item !== nama);
   delete MASTER.pegawaiData[nama];
   delete _masterDocIds['pegawai|' + nama];

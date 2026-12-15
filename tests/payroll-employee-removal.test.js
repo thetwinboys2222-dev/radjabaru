@@ -15,7 +15,9 @@ const edge = fs.readFileSync(path.join(root, 'supabase/functions/radja-access/in
 
 test('archived Payroll masters are excluded from active employee settings', () => {
   assert.match(client, /data\.type === 'pegawai' && data\.archived !== true/);
-  assert.match(client, /data\.type === 'pegawai' && data\.archived === true/);
+  assert.match(client, /data\.archived === true/);
+  assert.match(client, /const _removedPegawaiNames = new Set\(\)/);
+  assert.match(client, /_removedPegawaiNames\.add\(nama\)/);
 });
 
 test('employee removal clears every Payroll Setting field and only targets active accounts', () => {
