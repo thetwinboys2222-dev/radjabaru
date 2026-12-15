@@ -1567,7 +1567,7 @@ html, body { background: #ffffff !important; }}</style>
 
         if ('serviceWorker' in navigator) {
             window.addEventListener('load', () => {
-                navigator.serviceWorker.register('./service-worker.js?v=12.5', { updateViaCache: 'none' })
+                navigator.serviceWorker.register('./service-worker.js?v=12.6', { updateViaCache: 'none' })
                     .then(reg => {
                         window.__radjaDebugLog('✅ SW registered:', reg.scope);
                         _swRegistrationGlobal = reg;
