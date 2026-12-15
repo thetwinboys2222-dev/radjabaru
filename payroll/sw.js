@@ -1,4 +1,4 @@
-const CACHE_NAME = 'payroll-radja-v3.2.15';
+const CACHE_NAME = 'payroll-radja-v3.2.16';
 
 const FONT_ASSETS = [
   '../assets/fonts/fonts.css',
@@ -18,6 +18,7 @@ const STATIC_ASSETS = [
   './',
   './index.html',
   './payroll-background.webp',
+  '../inventory/radja_transaksi_background.webp?v=12.7',
   '../shared/rupiah-input.js',
   ...FONT_ASSETS,
 ];

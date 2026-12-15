@@ -6,9 +6,9 @@
   transition:opacity .3s ease,visibility .3s ease
 }
 html.radja-payroll-return-transition #radja-auth-transition{
-  background-color:#06142b;
-  background-image:linear-gradient(rgba(4,16,35,.5),rgba(4,16,35,.5)),url('../inventory/radja_transaksi_background.webp?v=12.7');
-  background-position:center;background-size:cover;background-repeat:no-repeat
+  background-color:#344047!important;
+  background-image:linear-gradient(rgba(4,16,35,.5),rgba(4,16,35,.5)),url('../inventory/radja_transaksi_background.webp?v=12.7')!important;
+  background-position:center!important;background-size:cover!important;background-repeat:no-repeat!important
 }
 #radja-auth-transition::before{display:none}
 #radja-auth-transition::after{display:none}
