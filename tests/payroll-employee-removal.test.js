@@ -73,3 +73,11 @@ test('form pegawai menandai field yang gagal dan mengarahkan duplicate name ke n
   assert.match(client, /classList\.toggle\('toast-error', isError\)/);
   assert.match(payrollHtml, /\.toast\.toast-error \{ width:min\(92vw,520px\)/);
 });
+
+test('panel Pengaturan memakai accordion dan ikon judul yang konsisten', () => {
+  assert.match(payrollHtml, /<details id="employeeMasterAccordion" class="setting-account-card setting-accordion-card" open>/);
+  assert.match(payrollHtml, /fa-users.*AKUN &amp; MASTER PEGAWAI/);
+  assert.match(payrollHtml, /fa-database.*Master Data/);
+  assert.match(payrollHtml, /fa-print.*Pengaturan Cetak/);
+  assert.match(payrollHtml, /\.setting-section-heading\{display:flex;align-items:center;gap:7px\}/);
+});
