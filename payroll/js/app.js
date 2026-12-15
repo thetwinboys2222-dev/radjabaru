@@ -483,9 +483,14 @@ const showLoading = (t) => {
   $('loadingOverlay').classList.add('active');
 };
 let _payrollInitialLoading = true;
-const hideLoading = () => {
+const hideLoading = (force = false) => {
   const overlay = $('loadingOverlay');
   if (!overlay) return;
+  if (force) {
+    _payrollInitialLoading = false;
+    overlay.classList.remove('active');
+    return;
+  }
   if (!_payrollInitialLoading) {
     overlay.classList.remove('active');
     return;
@@ -3551,6 +3556,7 @@ window.simpanPegawai = async () => {
       ) {
         markPegawaiFieldError('pin');
       }
+      hideLoading(true);
       showToast('❌ Gagal: ' + getPegawaiFriendlyErrorMessage(e.message));
     } finally {
       hideLoading();
