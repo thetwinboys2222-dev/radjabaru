@@ -8364,7 +8364,8 @@ const PEGAWAI_ERROR_FIELDS = {
   pin: { group: 'set_peg_pin_group', input: 'set_peg_pin' },
 };
 const PEGAWAI_PIN_HINT = 'PIN hanya dipakai untuk membuat kredensial dan tidak disimpan sebagai teks biasa.';
-const PEGAWAI_PIN_ERROR_HINT = 'PIN ini sudah digunakan oleh pengguna lain. Silakan pilih PIN lain.';
+const PEGAWAI_PIN_ERROR_HINT =
+  'PIN ini sudah digunakan oleh akun Owner, Buyer, atau pegawai. Silakan pilih PIN lain.';
 
 function clearPegawaiFieldErrors() {
   Object.values(PEGAWAI_ERROR_FIELDS).forEach(({ group, input }) => {
