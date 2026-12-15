@@ -3243,8 +3243,13 @@ function bindPegawaiFieldErrorClear() {
     const control = $(input);
     if (!wrapper || !control || wrapper.dataset.errorEventsReady) return;
     wrapper.dataset.errorEventsReady = 'true';
-    control.addEventListener('input', () => wrapper.classList.remove('pegawai-field-error'));
-    control.addEventListener('change', () => wrapper.classList.remove('pegawai-field-error'));
+    const clearError = () => {
+      wrapper.classList.remove('pegawai-field-error');
+      control.style.removeProperty('border-color');
+      control.style.removeProperty('box-shadow');
+    };
+    control.addEventListener('input', clearError);
+    control.addEventListener('change', clearError);
   });
 }
 
@@ -3265,7 +3270,9 @@ function markPegawaiErrorFromMessage(message) {
     return markPegawaiFieldError('pin');
   if (lower.includes('bagian')) return markPegawaiFieldError('bagian');
   if (lower.includes('kelompok')) return markPegawaiFieldError('kelompok');
-  if (lower.includes(' 409 ') || lower.endsWith(' 409')) return markPegawaiFieldError('pin');
+  // Endpoint akses memakai 409 untuk konflik PIN. Beberapa deployment lama
+  // mengembalikan pesan generik, jadi status ini menjadi fallback ke field PIN.
+  if (/(^|\s)409(\s|$)/.test(lower)) return markPegawaiFieldError('pin');
 }
 
 function getPegawaiFriendlyErrorMessage(message) {
