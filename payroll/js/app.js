@@ -3528,6 +3528,7 @@ async function nonaktifkanPegawai(account, nama) {
     await archiveEmployee(account.id);
     showToast('✅ Akun dinonaktifkan dan master diarsipkan. Transaksi tetap aman.');
     resetPegawaiAfterRemoval(nama);
+    await window.reloadEmployeeApprovals?.();
   } catch (error) {
     showToast('❌ ' + error.message);
   } finally {
@@ -3541,6 +3542,7 @@ async function hapusPegawaiPermanen(account, nama) {
     await permanentlyDeleteEmployee(account.id);
     showToast('✅ Akun dan master pegawai dihapus permanen.');
     resetPegawaiAfterRemoval(nama);
+    await window.reloadEmployeeApprovals?.();
   } catch (error) {
     showToast('❌ ' + error.message);
   } finally {

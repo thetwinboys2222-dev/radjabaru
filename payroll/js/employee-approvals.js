@@ -365,6 +365,7 @@ function mount() {
     }
   };
   reload.addEventListener('click', load);
+  window.reloadEmployeeApprovals = load;
   load();
 }
 
