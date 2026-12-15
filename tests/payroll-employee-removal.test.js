@@ -1,0 +1,30 @@
+'use strict';
+
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const { test } = require('node:test');
+
+const root = path.resolve(__dirname, '..');
+const client = fs.readFileSync(path.join(root, 'payroll/js/app.js'), 'utf8');
+const edge = fs.readFileSync(path.join(root, 'supabase/functions/radja-access/index.ts'), 'utf8');
+
+test('archived Payroll masters are excluded from active employee settings', () => {
+  assert.match(client, /data\.type === 'pegawai' && data\.archived !== true/);
+  assert.match(client, /data\.type === 'pegawai' && data\.archived === true/);
+});
+
+test('employee removal clears every Payroll Setting field and only targets active accounts', () => {
+  assert.match(client, /\$\('set_peg_bagian'\)\.value = ''/);
+  assert.match(client, /\$\('set_peg_kelompok'\)\.value = ''/);
+  assert.match(client, /item\.status === 'active' && item\.name === nama/);
+});
+
+test('permanent removal deletes the account instead of archiving it as rejected', () => {
+  const permanent = edge.slice(
+    edge.indexOf('async function permanentlyDeleteLocalEmployee'),
+    edge.indexOf('async function compensateLocalArchive'),
+  );
+  assert.match(permanent, /\.from\(TABLE\)\.delete\(\)/);
+  assert.doesNotMatch(permanent, /status:\s*["']rejected["']/);
+});

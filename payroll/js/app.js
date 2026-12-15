@@ -812,10 +812,10 @@ function initMasterListener() {
             note: data.note || '',
             updatedAt: data.updatedAt || '',
           };
-        } else if (data.type !== 'device_lock') {
+        } else if (data.type !== 'device_lock' && !(data.type === 'pegawai' && data.archived === true)) {
           _masterDocIds[data.type + '|' + data.nama] = d.id;
         }
-        if (data.type === 'pegawai') {
+        if (data.type === 'pegawai' && data.archived !== true) {
           m.pegawai.push(data.nama);
           m.pegawaiData[data.nama] = {
             bagian: data.bagian || '',
@@ -3475,6 +3475,8 @@ window.clearFormPegawai = () => {
   _renderPegawaiDropdown();
   $('set_peg_nama').value = '';
   $('set_peg_pin').value = '';
+  $('set_peg_bagian').value = '';
+  $('set_peg_kelompok').value = '';
   $('set_peg_bagian_ro').textContent = '—';
   $('set_peg_kelompok_ro').textContent = '—';
   _applyPegMode();
@@ -3555,7 +3557,9 @@ window.hapusPegawai = async () => {
   let account;
   try {
     const employees = await listEmployees();
-    account = employees.find((item) => item.role === 'employee' && item.name === nama);
+    account = employees.find(
+      (item) => item.role === 'employee' && item.status === 'active' && item.name === nama,
+    );
   } catch (error) {
     showToast('❌ Gagal membaca akun pegawai: ' + error.message);
     return;
