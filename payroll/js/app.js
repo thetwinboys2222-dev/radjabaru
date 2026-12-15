@@ -1926,7 +1926,8 @@ window.onInpNama = () => {
       MASTER.hargaList
         .filter(
           (h) =>
-            _inventoryPayrollBrands.includes(h.brand) &&
+            (_inventoryPayrollBrands.includes(h.brand) ||
+              (String(peg.kelompok_form || '').toLowerCase() === 'admin' && h.brand === 'ADMINISTRASI')) &&
             (!pegawaiBagian || !h.bagian || h.bagian === pegawaiBagian),
         )
         .map((h) => h.brand),
@@ -3680,6 +3681,19 @@ window.tutupHarga = () => {
   }
 };
 
+function _isAdminHargaSelection(brand = $('hrg_brand')?.value, bagian = $('hrg_bagian')?.value) {
+  return _normHargaPart(brand) === 'ADMINISTRASI' && _normHargaPart(bagian) === 'ADMIN';
+}
+function _getAdminHargaModels() {
+  const names = (MASTER.pegawai || [])
+    .filter((nama) => String(MASTER.pegawaiData[nama]?.kelompok_form || '').toLowerCase() === 'admin')
+    .map((nama) => String(nama || '').trim().toUpperCase())
+    .filter(Boolean);
+  return [...new Set(names)].sort((a, b) => a.localeCompare(b, 'id'));
+}
+function _hasAdminHargaModels() {
+  return _getAdminHargaModels().length > 0;
+}
 function _populateHrgBrandSelect() {
   const sel = $('hrg_brand');
   if (!sel) return;
@@ -3687,7 +3701,10 @@ function _populateHrgBrandSelect() {
     .trim()
     .toUpperCase();
   sel.innerHTML = '<option value="">--- PILIH ---</option>';
-  const brands = [...new Set(_inventoryPayrollBrands)].sort((a, b) => a.localeCompare(b, 'id'));
+  const brands = [...new Set([
+    ..._inventoryPayrollBrands,
+    ...(_hasAdminHargaModels() ? ['ADMINISTRASI'] : []),
+  ])].sort((a, b) => a.localeCompare(b, 'id'));
   brands.forEach((b) => (sel.innerHTML += `<option value="${b}">${b}</option>`));
   // Jangan menghapus pilihan user ketika listener master/inventory
   // selesai memuat dan dropdown dirender ulang.
@@ -3776,8 +3793,12 @@ function _applyInventoryPayrollBrands() {
 
 function _refreshHrgModelSelects() {
   const brand = ($('hrg_brand')?.value || '').toUpperCase();
+  const adminSelection = _isAdminHargaSelection(brand);
+  const sourceModels = adminSelection
+    ? _getAdminHargaModels().map((nama) => ({ nama, brand: 'ADMINISTRASI' }))
+    : _inventoryPayrollModels;
   const seen = new Set();
-  const models = _inventoryPayrollModels
+  const models = sourceModels
     .filter((m) => !brand || m.brand === brand)
     .filter((m) => {
       const key = m.nama.trim().toUpperCase();
@@ -3788,7 +3809,7 @@ function _refreshHrgModelSelects() {
   document.querySelectorAll('#hrg_rows_container .hrg-model-select').forEach((sel) => {
     const current = sel.value;
     sel.innerHTML =
-      '<option value="">Pilih model inventory...</option>' +
+      `<option value="">${adminSelection ? 'Pilih nama admin...' : 'Pilih model inventory...'}</option>` +
       models
         .map(
           (m) =>
@@ -3845,6 +3866,8 @@ window.onHrgBrand = () => {
 };
 
 window.onHrgBagian = () => {
+  // Bagian ADMIN menentukan bahwa sumber "model" adalah nama pegawai ADMIN.
+  _refreshHrgModelSelects();
   window.cekSimpanHargaBaru();
   renderDaftarHarga();
 };
@@ -3881,7 +3904,8 @@ window.simpanSemuaHarga = async () => {
     showToast('⚠ Pilih Brand terlebih dahulu!');
     return;
   }
-  if (!_inventoryPayrollBrands.includes(_normHargaPart(brand))) {
+  const adminSelection = _isAdminHargaSelection(brand, bagian);
+  if (!adminSelection && !_inventoryPayrollBrands.includes(_normHargaPart(brand))) {
     showToast('⚠ Brand tidak tersedia di Inventory. Pilih Brand dari daftar Inventory.');
     return;
   }
@@ -3899,16 +3923,19 @@ window.simpanSemuaHarga = async () => {
     showToast('⚠ Isi minimal satu pekerjaan & harga!');
     return;
   }
-  if (
-    rows.some(
-      (row) =>
-        !_inventoryPayrollModels.some(
-          (model) =>
-            model.brand === _normHargaPart(brand) && model.nama === _normHargaPart(row.pekerjaan),
-        ),
-    )
-  ) {
-    showToast('⚠ Model harus terdaftar pada Brand yang dipilih di Inventory.');
+  const allowedModels = adminSelection
+    ? new Set(_getAdminHargaModels())
+    : new Set(
+        _inventoryPayrollModels
+          .filter((model) => model.brand === _normHargaPart(brand))
+          .map((model) => model.nama),
+      );
+  if (rows.some((row) => !allowedModels.has(_normHargaPart(row.pekerjaan)))) {
+    showToast(
+      adminSelection
+        ? '⚠ Model harus dipilih dari nama pegawai ADMIN yang terdaftar.'
+        : '⚠ Model harus terdaftar pada Brand yang dipilih di Inventory.',
+    );
     return;
   }
   showLoading('Menyimpan harga...');
