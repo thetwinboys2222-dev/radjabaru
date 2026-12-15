@@ -1,12 +1,12 @@
 #radja-auth-transition{
   position:fixed;inset:0;z-index:2147483647;display:flex;align-items:flex-start;justify-content:center;
   padding:clamp(86px,14vh,150px) 20px 24px;overflow:hidden;
-  background-color:#06142b;background-repeat:no-repeat;
+  background-color:#06142b;background-image:linear-gradient(rgba(6,20,43,.5),rgba(6,20,43,.5)),url('../inventory/radja_transaksi_background.webp?v=12.7');background-repeat:no-repeat;
   background-position:center center;background-size:cover;color:#06142b;text-align:center;
   font-family:'Plus Jakarta Sans',system-ui,sans-serif;opacity:1;visibility:visible;
   transition:opacity .3s ease,visibility .3s ease
 }
-#radja-auth-transition::before{position:absolute;inset:0;background-image:linear-gradient(rgba(6,20,43,.5),rgba(6,20,43,.5)),url('../inventory/radja_transaksi_background.webp?v=12.7');background-repeat:no-repeat;background-position:center center;background-size:cover;content:'';animation:none;transform:none;transform-origin:center center;will-change:auto;pointer-events:none}
+#radja-auth-transition::before{display:none}
 #radja-auth-transition::after{display:none}
 #radja-auth-transition.is-hiding{opacity:0;visibility:hidden;pointer-events:none}
 #radja-auth-transition .auth-transition-content{
