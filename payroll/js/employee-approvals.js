@@ -101,6 +101,11 @@ function mount() {
         status.textContent = 'Belum ada pendaftaran pegawai.';
         return;
       }
+      // Akun yang sudah aktif bisa berasal dari approval lama sebelum master
+      // pegawai otomatis dibuat. Panggil approval secara idempoten agar
+      // backend memastikan profil aktif selalu tersinkron ke payroll_master.
+      const activeEmployees = employees.filter((employee) => employee.status === 'active');
+      await Promise.allSettled(activeEmployees.map((employee) => approveEmployee(employee.id)));
       const statusGroups = [
         {
           key: 'pending',
