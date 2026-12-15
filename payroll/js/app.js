@@ -494,9 +494,14 @@ const hideLoading = () => {
 };
 const showToast = (msg, dur = 3000) => {
   const t = $('toast');
+  const isError = /^(?:❌\s*)?gagal\s*:/i.test(String(msg || '').trim());
   t.textContent = msg;
+  t.classList.toggle('toast-error', isError);
   t.classList.add('show');
-  setTimeout(() => t.classList.remove('show'), dur);
+  setTimeout(() => {
+    t.classList.remove('show');
+    t.classList.remove('toast-error');
+  }, dur);
 };
 window.bukaPopup = (id) => {
   const el = $(id);

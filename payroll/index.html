@@ -185,6 +185,7 @@
       box-shadow:var(--shadow2);
     }
     .toast.show { transform:translateX(-50%) translateY(0); opacity:1 }
+    .toast.toast-error { width:min(92vw,520px); white-space:normal; text-align:center; line-height:1.45; padding:16px 20px; border:2px solid #ff9aa4; background:#b4232f; color:#fff; font-size:16px; font-weight:800; box-shadow:0 10px 30px rgba(180,35,47,.42) }
 
     /* ===== HOME PAGE ===== */
     .home-page {
@@ -5623,9 +5624,14 @@ const hideLoading = () => {
 };
 const showToast = (msg, dur = 3000) => {
   const t = $('toast');
+  const isError = /^(?:❌\s*)?gagal\s*:/i.test(String(msg || '').trim());
   t.textContent = msg;
+  t.classList.toggle('toast-error', isError);
   t.classList.add('show');
-  setTimeout(() => t.classList.remove('show'), dur);
+  setTimeout(() => {
+    t.classList.remove('show');
+    t.classList.remove('toast-error');
+  }, dur);
 };
 window.bukaPopup = (id) => {
   const el = $(id);

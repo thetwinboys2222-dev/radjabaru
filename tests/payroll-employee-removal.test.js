@@ -70,4 +70,6 @@ test('form pegawai menandai field yang gagal dan mengarahkan duplicate name ke n
   assert.ok(client.includes("if (!/^\\d{6}$/.test(pin)) markPegawaiFieldError('pin');"));
   assert.match(payrollHtml, /id="setting-nama-group"/);
   assert.match(payrollHtml, /\.pegawai-field-error input/);
+  assert.match(client, /classList\.toggle\('toast-error', isError\)/);
+  assert.match(payrollHtml, /\.toast\.toast-error \{ width:min\(92vw,520px\)/);
 });
