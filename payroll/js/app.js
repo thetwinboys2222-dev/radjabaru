@@ -3471,14 +3471,15 @@ window.simpanPegawai = async () => {
 
 window.clearFormPegawai = () => {
   _pegMode = 'select';
-  $('set_peg_dropdown').value = '';
-  _renderPegawaiDropdown();
+  _syncPegawaiDropdown('');
   $('set_peg_nama').value = '';
   $('set_peg_pin').value = '';
   $('set_peg_bagian').value = '';
   $('set_peg_kelompok').value = '';
   $('set_peg_bagian_ro').textContent = '—';
   $('set_peg_kelompok_ro').textContent = '—';
+  $('set_peg_dropdown').value = '';
+  _renderPegawaiDropdown();
   _applyPegMode();
 };
 
@@ -3487,7 +3488,6 @@ function resetPegawaiAfterRemoval(nama) {
   delete MASTER.pegawaiData[nama];
   delete _masterDocIds['pegawai|' + nama];
   window.clearFormPegawai();
-  _syncPegawaiDropdown('');
 }
 
 function bukaPilihanHapusPegawai({ nama, adaKewajiban, onNonaktifkan, onPermanen }) {
