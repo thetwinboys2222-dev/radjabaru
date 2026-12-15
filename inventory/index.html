@@ -2287,17 +2287,20 @@ color:#64b5f6!important;}@media (max-width:360px){
   #tab-stok .rp-stock-fab:not(.rp-back-hidden):active,
   .rp-menu-shortcut:not(.rp-back-hidden):active,
   #tab-stok .rp-stock-fab.rp-is-pressed,
-  .rp-menu-shortcut.rp-is-pressed{
+  .rp-menu-shortcut.rp-is-pressed,
+  #rp-fab-laba.rp-is-pressed,
+  #rp-fab-master.rp-is-pressed{
     transform:scale(.90)!important;
-    filter:brightness(1.18) saturate(1.18)!important;
-    box-shadow:0 3px 10px rgba(0,0,0,.42),inset 0 0 0 3px rgba(255,255,255,.42)!important;
+    filter:brightness(1.28) saturate(1.28)!important;
+    border:3px solid rgba(255,255,255,.92)!important;
+    box-shadow:0 3px 10px rgba(0,0,0,.48),0 0 0 5px rgba(255,177,26,.42),inset 0 0 0 3px rgba(255,255,255,.52)!important;
   }
   #tab-stok .rp-stock-fab:not(.rp-back-hidden):active i,
   .rp-menu-shortcut:not(.rp-back-hidden):active i,
   #tab-stok .rp-stock-fab.rp-is-pressed i,
   .rp-menu-shortcut.rp-is-pressed i{transform:scale(.88)!important}
   #tab-stok .rp-stock-fab,
-  .rp-menu-shortcut{will-change:transform,filter,box-shadow}
+  .rp-menu-shortcut{will-change:transform,filter,box-shadow;border:1px solid transparent!important;transition:transform .18s ease,filter .18s ease,box-shadow .18s ease,border-color .18s ease!important}
   #nav-btn-laba{
     right:181px!important;bottom:14px!important;background:linear-gradient(145deg,#45d58b,#179c60)!important;
     color:#052e12!important;box-shadow:0 12px 28px rgba(22,163,74,.35)!important;
@@ -2522,6 +2525,12 @@ color:#64b5f6!important;}@media (max-width:360px){
       #tab-stok.rp-stock-screen .rp-brand-card {
         width: 100% !important;
         max-width: none !important;
+      }
+      /* Final override: pastikan feedback tap mengalahkan shadow warna tombol. */
+      #tab-stok .rp-stock-fab.rp-is-pressed,
+      #rp-fab-laba.rp-is-pressed,
+      #rp-fab-master.rp-is-pressed {
+        box-shadow: 0 0 0 6px rgba(255, 255, 255, .88), 0 4px 12px rgba(0, 0, 0, .48) !important;
       }
     </style>
 </head>
@@ -4067,28 +4076,38 @@ END $$;</textarea>
             }
         });
         nav.querySelectorAll('.nav-btn').forEach(btn => {
-            btn.addEventListener('click', () => setTimeout(() => setOpen(false), 120));
+            btn.addEventListener('click', () => setTimeout(() => setOpen(false), 220));
         });
         document.querySelectorAll('.rp-menu-shortcut').forEach(btn => {
-            btn.addEventListener('click', () => setTimeout(() => setOpen(false), 120));
+            btn.addEventListener('click', () => setTimeout(() => setOpen(false), 220));
         });
         document.querySelectorAll('.rp-stock-fab, .rp-menu-shortcut').forEach(btn => {
             let pressedTimer;
             const clearPressed = () => {
                 window.clearTimeout(pressedTimer);
                 btn.classList.remove('rp-is-pressed');
+                btn.style.removeProperty('transform');
+                btn.style.removeProperty('filter');
+                btn.style.removeProperty('border');
+                btn.style.removeProperty('box-shadow');
+                btn.style.removeProperty('transition');
             };
             btn.addEventListener('pointerdown', () => {
                 window.clearTimeout(pressedTimer);
                 btn.classList.add('rp-is-pressed');
-                pressedTimer = window.setTimeout(clearPressed, 360);
+                btn.style.setProperty('transform', 'scale(.90)', 'important');
+                btn.style.setProperty('filter', 'brightness(1.28) saturate(1.28)', 'important');
+                btn.style.setProperty('border', '3px solid rgba(255,255,255,.92)', 'important');
+                btn.style.setProperty('box-shadow', '0 0 0 6px rgba(255,255,255,.88), 0 4px 12px rgba(0,0,0,.48)', 'important');
+                btn.style.setProperty('transition', 'none', 'important');
+                pressedTimer = window.setTimeout(clearPressed, 700);
             }, { passive: true });
-            ['pointerup', 'pointercancel', 'pointerleave', 'blur'].forEach(type => {
+            ['pointercancel', 'pointerleave', 'blur'].forEach(type => {
                 btn.addEventListener(type, clearPressed, { passive: true });
             });
             btn.addEventListener('click', () => {
                 window.clearTimeout(pressedTimer);
-                pressedTimer = window.setTimeout(clearPressed, 150);
+                pressedTimer = window.setTimeout(clearPressed, 500);
             });
         });
         // Expose penutup ke luar IIFE supaya _doSwitchTab bisa menutup menu
