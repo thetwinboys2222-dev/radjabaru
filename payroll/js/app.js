@@ -3561,6 +3561,9 @@ window.simpanPegawai = async () => {
     try {
       await createEmployeeByOwner({ name: nama, bagian, kelompok_form, pin });
       _removedPegawaiNames.delete(nama);
+      if (!MASTER.pegawai.includes(nama)) MASTER.pegawai.push(nama);
+      MASTER.pegawaiData[nama] = { bagian, subbagian: '', kelompok_form };
+      _syncPegawaiDropdown('');
       showToast('✅ Akun Payroll dan Inventory aktif. PIN sampaikan secara pribadi.');
       $('set_peg_nama').value = '';
       $('set_peg_pin').value = '';
