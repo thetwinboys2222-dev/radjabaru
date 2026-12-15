@@ -3480,6 +3480,14 @@ window.clearFormPegawai = () => {
   _applyPegMode();
 };
 
+function resetPegawaiAfterRemoval(nama) {
+  MASTER.pegawai = (MASTER.pegawai || []).filter((item) => item !== nama);
+  delete MASTER.pegawaiData[nama];
+  delete _masterDocIds['pegawai|' + nama];
+  window.clearFormPegawai();
+  _syncPegawaiDropdown('');
+}
+
 function bukaPilihanHapusPegawai({ nama, adaKewajiban, onNonaktifkan, onPermanen }) {
   window.bukaConfirm({
     icon: '<i class="fa-solid fa-user-slash"></i>',
@@ -3517,7 +3525,7 @@ async function nonaktifkanPegawai(account, nama) {
   try {
     await archiveEmployee(account.id);
     showToast('✅ Akun dinonaktifkan dan master diarsipkan. Transaksi tetap aman.');
-    window.clearFormPegawai();
+    resetPegawaiAfterRemoval(nama);
   } catch (error) {
     showToast('❌ ' + error.message);
   } finally {
@@ -3530,7 +3538,7 @@ async function hapusPegawaiPermanen(account, nama) {
   try {
     await permanentlyDeleteEmployee(account.id);
     showToast('✅ Akun dan master pegawai dihapus permanen.');
-    window.clearFormPegawai();
+    resetPegawaiAfterRemoval(nama);
   } catch (error) {
     showToast('❌ ' + error.message);
   } finally {
