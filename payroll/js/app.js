@@ -3197,6 +3197,58 @@ window.tutupNumpadBayar = () => {
   _numpadBayarIndex = null;
 };
 // ===== SETTING =====
+const PEGAWAI_ERROR_FIELDS = {
+  name: { group: 'setting-nama-group', input: 'set_peg_nama' },
+  bagian: { group: 'setting-bagian-group', input: 'set_peg_bagian' },
+  kelompok: { group: 'setting-kelompok-group', input: 'set_peg_kelompok' },
+  pin: { group: 'set_peg_pin_group', input: 'set_peg_pin' },
+};
+
+function clearPegawaiFieldErrors() {
+  Object.values(PEGAWAI_ERROR_FIELDS).forEach(({ group }) => {
+    $(group)?.classList.remove('pegawai-field-error');
+  });
+}
+
+function markPegawaiFieldError(field) {
+  const config = PEGAWAI_ERROR_FIELDS[field];
+  if (!config) return;
+  $(config.group)?.classList.add('pegawai-field-error');
+  $(config.input)?.focus();
+}
+
+function bindPegawaiFieldErrorClear() {
+  Object.values(PEGAWAI_ERROR_FIELDS).forEach(({ group, input }) => {
+    const wrapper = $(group);
+    const control = $(input);
+    if (!wrapper || !control || wrapper.dataset.errorEventsReady) return;
+    wrapper.dataset.errorEventsReady = 'true';
+    control.addEventListener('input', () => wrapper.classList.remove('pegawai-field-error'));
+    control.addEventListener('change', () => wrapper.classList.remove('pegawai-field-error'));
+  });
+}
+
+function markPegawaiErrorFromMessage(message) {
+  const lower = String(message || '').toLocaleLowerCase('id');
+  if (lower.includes('nama') || lower.includes('sudah memiliki akun')) return markPegawaiFieldError('name');
+  if (lower.includes('pin')) return markPegawaiFieldError('pin');
+  if (lower.includes('bagian')) return markPegawaiFieldError('bagian');
+  if (lower.includes('kelompok')) return markPegawaiFieldError('kelompok');
+  ['name', 'bagian', 'kelompok', 'pin'].forEach(markPegawaiFieldError);
+}
+
+function getPegawaiFriendlyErrorMessage(message) {
+  const raw = String(message || 'Terjadi kesalahan saat menyimpan data pegawai.');
+  const lower = raw.toLocaleLowerCase('id');
+  if (lower.includes('nama') && lower.includes('sudah memiliki akun')) {
+    return 'Nama ini sudah terdaftar. Gunakan nama lain atau pilih akun yang sudah ada.';
+  }
+  if (lower.includes('pin')) return 'PIN harus terdiri dari 6 digit angka.';
+  if (lower.includes('bagian')) return 'Bagian pegawai belum dipilih atau tidak dapat disimpan.';
+  if (lower.includes('kelompok')) return 'Kelompok form pegawai belum dipilih atau tidak dapat disimpan.';
+  return raw;
+}
+
 window.openSetting = () => {
   initSettingPegawai();
   $('settingPage').classList.add('active');
@@ -3214,6 +3266,7 @@ window.tutupSetting = () => {
 
 function initSettingPegawai() {
   _pegMode = 'select';
+  bindPegawaiFieldErrorClear();
   _syncPegawaiDropdown('');
   _initPegawaiDropdownEvents();
   $('set_peg_bagian_ro').textContent = '—';
@@ -3376,6 +3429,7 @@ window.onPilihPegawai = () => {
 
 window.modeTambahPeg = () => {
   _pegMode = 'tambah';
+  clearPegawaiFieldErrors();
   $('set_peg_nama').value = '';
   resetSelect('set_peg_bagian', MASTER.bagian, '-- Pilih Bagian --', false);
   $('set_peg_kelompok').value = '';
@@ -3429,6 +3483,11 @@ window.simpanPegawai = async () => {
     const kelompok_form = $('set_peg_kelompok').value;
     const pin = $('set_peg_pin').value;
     if (!nama || !bagian || !kelompok_form || !/^\d{6}$/.test(pin)) {
+      clearPegawaiFieldErrors();
+      if (!nama) markPegawaiFieldError('name');
+      if (!bagian) markPegawaiFieldError('bagian');
+      if (!kelompok_form) markPegawaiFieldError('kelompok');
+      if (!/^\d{6}$/.test(pin)) markPegawaiFieldError('pin');
       showToast('⚠ Nama, Bagian, Kelompok Form, dan PIN 6 digit wajib diisi!');
       return;
     }
@@ -3441,7 +3500,8 @@ window.simpanPegawai = async () => {
       $('set_peg_pin').value = '';
       window.modeSelectPeg();
     } catch (e) {
-      showToast('❌ Gagal: ' + e.message);
+      markPegawaiErrorFromMessage(e.message);
+      showToast('❌ Gagal: ' + getPegawaiFriendlyErrorMessage(e.message));
     } finally {
       hideLoading();
     }
@@ -3478,6 +3538,7 @@ window.simpanPegawai = async () => {
 
 window.clearFormPegawai = () => {
   _pegMode = 'select';
+  clearPegawaiFieldErrors();
   _syncPegawaiDropdown('');
   $('set_peg_nama').value = '';
   $('set_peg_pin').value = '';

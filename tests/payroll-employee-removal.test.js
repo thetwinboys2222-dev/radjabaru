@@ -7,6 +7,7 @@ const { test } = require('node:test');
 
 const root = path.resolve(__dirname, '..');
 const client = fs.readFileSync(path.join(root, 'payroll/js/app.js'), 'utf8');
+const payrollHtml = fs.readFileSync(path.join(root, 'payroll/index.html'), 'utf8');
 const access = fs.readFileSync(path.join(root, 'shared/radja-access.js'), 'utf8');
 const approvals = fs.readFileSync(
   path.join(root, 'payroll/js/employee-approvals.js'),
@@ -57,4 +58,16 @@ test('approved employees are removed from the registration panel', () => {
   assert.match(approvals, /item\.status !== 'active'/);
   assert.doesNotMatch(approvals, /key: 'active'/);
   assert.doesNotMatch(approvals, /SUDAH DISETUJUI/);
+});
+
+test('form pegawai menandai field yang gagal dan mengarahkan duplicate name ke nama', () => {
+  assert.match(client, /function clearPegawaiFieldErrors\(\)/);
+  assert.match(client, /function markPegawaiErrorFromMessage\(message\)/);
+  assert.match(client, /function getPegawaiFriendlyErrorMessage\(message\)/);
+  assert.match(client, /Nama ini sudah terdaftar\. Gunakan nama lain atau pilih akun yang sudah ada\./);
+  assert.match(client, /lower\.includes\('sudah memiliki akun'\).*markPegawaiFieldError\('name'\)/s);
+  assert.match(client, /if \(!nama\) markPegawaiFieldError\('name'\)/);
+  assert.ok(client.includes("if (!/^\\d{6}$/.test(pin)) markPegawaiFieldError('pin');"));
+  assert.match(payrollHtml, /id="setting-nama-group"/);
+  assert.match(payrollHtml, /\.pegawai-field-error input/);
 });
