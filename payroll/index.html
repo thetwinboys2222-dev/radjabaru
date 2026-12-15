@@ -1333,7 +1333,7 @@
       border:none;
       background:linear-gradient(135deg, var(--primary3), var(--primary));
       color:#fff;
-      border-radius:13px;
+      border-radius:50px;
       padding:14px;
       font-size:14px; font-weight:800;
       font-family:inherit;
@@ -3447,94 +3447,6 @@
     .status-badge-card div:not(.status-icon) > div:last-child { color: #c0d2e2 !important; }
   </style>
 
-  <style id="payroll-mobile-layout-redesign">
-    @media (max-width: 760px) {
-      .home-body { padding-bottom: calc(82px + env(safe-area-inset-bottom)); }
-      .summary-row {
-        grid-template-columns: minmax(0, 1fr) !important;
-        gap: 0 !important;
-        overflow: hidden;
-        border: 1px solid rgba(223,234,248,.18);
-        border-radius: 12px;
-        background: rgba(8,36,74,.72);
-      }
-      .summary-card {
-        display: grid;
-        grid-template-columns: 30px minmax(0, 1fr);
-        grid-template-rows: auto auto;
-        align-items: center;
-        column-gap: 10px;
-        min-height: 52px;
-        padding: 8px 12px !important;
-        border: 0 !important;
-        border-radius: 0 !important;
-        background: transparent !important;
-        box-shadow: none !important;
-      }
-      .summary-card + .summary-card { border-top: 1px solid rgba(223,234,248,.14) !important; }
-      .summary-card .sc-icon { grid-column: 1; grid-row: 1 / span 2; width: 28px; height: 28px; border-radius: 8px; }
-      .summary-card .sc-val { grid-column: 2; grid-row: 1; font-size: 14px; }
-      .summary-card .sc-label { grid-column: 2; grid-row: 2; font-size: 9px; }
-      .home-quick-stats {
-        grid-template-columns: minmax(0, 1fr) !important;
-        gap: 0 !important;
-        overflow: hidden;
-        border: 1px solid rgba(223,234,248,.18);
-        border-radius: 12px;
-        background: rgba(8,36,74,.72);
-      }
-      .home-quick-stats > div {
-        display: grid !important;
-        grid-template-columns: minmax(0, 1fr) auto;
-        align-items: center;
-        min-height: 52px;
-        padding: 8px 12px !important;
-        text-align: left !important;
-        border: 0 !important;
-        border-radius: 0 !important;
-        background: transparent !important;
-        box-shadow: none !important;
-      }
-      .home-quick-stats > div + div { border-top: 1px solid rgba(223,234,248,.14) !important; }
-      .home-quick-stats > div > :first-child { display: none !important; }
-      .home-quick-stats > div > :nth-child(2) { grid-column: 1; grid-row: 1; margin: 0 !important; color: #d4e0ed !important; font-size: 11px !important; }
-      .home-quick-stats > div > :nth-child(3) { grid-column: 2; grid-row: 1; text-align: right; white-space: nowrap; font-size: 15px !important; }
-      .home-quick-stats > div > :nth-child(4) { display: none !important; }
-      .home-status-grid { grid-template-columns: minmax(0, 1fr) !important; gap: 0 !important; }
-      .home-status-grid .status-badge-card {
-        min-height: 44px;
-        padding: 7px 10px !important;
-        border: 0 !important;
-        border-bottom: 1px solid rgba(223,234,248,.16) !important;
-        border-radius: 0 !important;
-        background: transparent !important;
-        box-shadow: none !important;
-      }
-      .home-status-grid .status-icon { width: 26px; height: 26px; }
-      .menu-grid-bottom { grid-template-columns: minmax(0, 1fr) !important; gap: 6px !important; }
-      .menu-card, .menu-card-sm {
-        min-height: 54px;
-        padding: 9px 12px;
-        border: 1px solid rgba(223,234,248,.18) !important;
-        border-radius: 12px !important;
-        box-shadow: none !important;
-      }
-      .menu-card .m-watermark, .menu-card-sm .m-watermark { display: none; }
-      .menu-card .m-icon { width: 36px; height: 36px; border-radius: 10px; font-size: 17px; }
-      .menu-card .m-label { font-size: 13px; }
-      .menu-card .m-sub { font-size: 10px; }
-      .menu-card-sm { flex-direction: row; align-items: center; gap: 10px; }
-      .menu-card-sm .m-icon { width: 34px; height: 34px; flex: 0 0 34px; border-radius: 10px; }
-      .menu-card-sm .m-sub { display: none; }
-      .menu-card-sm .m-arrow-sm { top: 50%; right: 12px; transform: translateY(-50%); }
-      .back-bar { padding-right: 14px; padding-left: 14px; }
-      .back-bar-btn { min-height: 46px; border-radius: 10px; background: #177a4b; box-shadow: none; }
-    }
-    @media (min-width: 761px) {
-      #homePage .home-body { padding-bottom: calc(76px + var(--safe-bottom)); }
-    }
-  </style>
-
   <style id="payroll-setting-redesign">
     /* Redesain halaman Setting: fokus pada scan cepat, grouping jelas, dan aksi yang konsisten. */
     #settingPage .page-header{padding:calc(14px + var(--safe-top)) 16px 15px;align-items:center;gap:12px}
@@ -3753,101 +3665,10 @@
       #rekapPage .rekap-summary-row{padding-left:11px!important;padding-right:11px!important}
     }
   </style>
-  <style id="payroll-unified-ui">
-    :root{--ui-bg:#f4f6f5;--ui-surface:#fff;--ui-border:#e1e8e3;--ui-text:#17251d;--ui-muted:#718078;--ui-accent:#16834f;--ui-accent-soft:#e8f4ed;--ui-danger:#c94b51;--ui-radius:14px;--ui-safe-bottom:env(safe-area-inset-bottom,0px)}
-    html,body{background:var(--ui-bg)!important;color:var(--ui-text)!important;background-image:none!important}
-    body{font-family:inherit}
-    .home-page,.page{background:var(--ui-bg)!important;background-image:none!important;color:var(--ui-text)!important}
-    .home-header,.page-header{background:var(--ui-surface)!important;color:var(--ui-text)!important;border:0!important;border-bottom:1px solid var(--ui-border)!important;box-shadow:none!important}
-    .brand-icon{background:var(--ui-accent-soft)!important;color:var(--ui-accent)!important;box-shadow:none!important}
-    .brand-name,.page-title{color:var(--ui-text)!important}
-    .brand-sub,.page-subtitle{color:var(--ui-muted)!important}
-    .home-body,.page-body{background:transparent!important;color:var(--ui-text)!important}
-    .summary-card,.status-badge-card,.menu-card{background:var(--ui-surface)!important;color:var(--ui-text)!important;border:1px solid var(--ui-border)!important;border-radius:var(--ui-radius)!important;box-shadow:none!important}
-    .summary-card{border-left:1px solid var(--ui-border)!important}
-    .summary-card .sc-val,.status-badge-card [id^="homeStat"]{color:var(--ui-text)!important}
-    .summary-card .sc-label,.status-badge-card div:not(.status-icon)>div:last-child{color:var(--ui-muted)!important}
-    .summary-card .sc-icon,.status-icon,.menu-card .m-icon,.menu-card .m-arrow{background:var(--ui-accent-soft)!important;color:var(--ui-accent)!important;box-shadow:none!important}
-    .menu-card .m-label,.menu-card .m-watermark{color:var(--ui-text)!important}
-    #homePage button,#inputPage button,#settingPage button,#hargaPage button,#rekapPage button{box-shadow:none!important}
-    .page-header{min-height:64px!important}
-    .page-back{background:var(--ui-accent-soft)!important;color:var(--ui-accent)!important;border-radius:10px!important;box-shadow:none!important}
-    .page-body{padding:16px!important}
-    #inputPage,#settingPage,#hargaPage,#rekapPage{background:var(--ui-bg)!important;background-image:none!important}
-    #inputPage [style*="linear-gradient"],#inputPage [style*="radial-gradient"],#settingPage [style*="linear-gradient"],#hargaPage [style*="linear-gradient"],#rekapPage [style*="linear-gradient"]{background-image:none!important}
-    #inputPage [style*="background:#06142B"],#settingPage [style*="background:#06142B"],#hargaPage [style*="background:#06142B"],#rekapPage [style*="background:#06142B"]{background:var(--ui-bg)!important}
-    #inputPage #inputFormCard,#inputPage #stagingSection,#inputPage #qsCard,#settingPage .setting-card,#settingPage .setting-group,#hargaPage .harga-panel,#rekapPage .rekap-toolbar,#rekapPage .rekap-filters{background:var(--ui-surface)!important;color:var(--ui-text)!important;border:1px solid var(--ui-border)!important;border-radius:var(--ui-radius)!important;box-shadow:none!important}
-    #inputPage #qsCard{padding:14px!important}
-    #inputPage #qsCard>div,#inputPage #qsRecentBox{background:#f7f9f8!important;color:var(--ui-text)!important;border:1px solid var(--ui-border)!important;border-radius:11px!important}
-    #inputPage #qsCard [style*="color:#fff"],#inputPage #qsCard [style*="color:rgba(255,255,255"]{color:var(--ui-text)!important}
-    #inputPage #qsCard [style*="rgba(255,255,255"]{color:var(--ui-muted)!important}
-    #inputPage label,#inputPage [style*="text-transform:uppercase"],#settingPage label,#hargaPage label,#rekapPage label{color:var(--ui-muted)!important}
-    #inputPage input:not([type=checkbox]),#inputPage select,#settingPage input:not([type=checkbox]),#settingPage select,#hargaPage input:not([type=checkbox]),#hargaPage select,#rekapPage input:not([type=checkbox]),#rekapPage select{background:var(--ui-surface)!important;color:var(--ui-text)!important;-webkit-text-fill-color:var(--ui-text)!important;border:1px solid #d7e1da!important;border-radius:10px!important;box-shadow:none!important;min-height:46px}
-    #hargaPage .harga-panel-header{background:#f7f9f8!important;border-bottom:1px solid var(--ui-border)!important}
-    #hargaPage .harga-panel-header span,#hargaPage #daftarHrgBody{color:var(--ui-text)!important}
-    #hargaPage .hrg-row{background:#f8faf9!important;border:1px solid var(--ui-border)!important;border-radius:11px!important}
-    #hargaPage .harga-add-model{background:var(--ui-surface)!important;color:var(--ui-accent)!important;border-color:#b8d7c4!important}
-    #hargaPage #btnSimpanSemuaHarga{background:var(--ui-accent)!important;color:#fff!important;border:0!important;border-radius:11px!important}
-    #rekapPage .rekap-tabs,#rekapPage .search-bar{background:transparent!important}
-    #rekapPage .rekap-tab{border-radius:9px!important}
-    #rekapPage .rekap-tab.active{background:var(--ui-accent)!important;color:#fff!important}
-    #rekapPage .rekap-card{background:var(--ui-surface)!important;color:var(--ui-text)!important;border:1px solid var(--ui-border)!important;border-radius:13px!important;box-shadow:none!important}
-    #rekapPage .rekap-card-header{background:#f8faf9!important;color:var(--ui-text)!important;border-bottom:1px solid var(--ui-border)!important}
-    #rekapPage .rekap-card-header *,#rekapPage .rekap-summary-row *,#rekapPage .rekap-amount-row *,#rekapPage .rekap-detail-item *{color:var(--ui-text)!important}
-    #rekapPage .rekap-summary-row,#rekapPage .rekap-detail-item{background:var(--ui-surface)!important;border-color:var(--ui-border)!important}
-    #rekapPage .rekap-amount-main{display:flex!important;flex-direction:column!important;gap:0!important}
-    #rekapPage .rekap-amount-row{display:flex!important;justify-content:space-between!important;align-items:center!important;gap:12px!important;padding:9px 12px!important;border:0!important;border-bottom:1px solid var(--ui-border)!important;text-align:left!important}
-    #rekapPage .rekap-amount-row:last-child{border-bottom:0!important}
-    #rekapPage .rekap-actions{gap:8px!important}
-    #rekapPage .rekap-action-btn{border-radius:9px!important;min-height:42px!important}
-    #rekapPage .rekap-action-btn.primary{background:var(--ui-accent)!important;color:#fff!important}
-    #rekapPage .rekap-action-btn.danger{background:#fff1f1!important;color:var(--ui-danger)!important;border:1px solid #f0d1d2!important}
-    #rekapPage .rekap-empty{background:var(--ui-surface)!important;color:var(--ui-muted)!important;border:1px dashed #cbd7cf!important;border-radius:12px!important}
-    #rekapPage #tablePinjaman{background:transparent!important;border:0!important;box-shadow:none!important;overflow:visible!important}
-    #rekapPage #tablePinjaman table{min-width:0!important;width:100%!important;background:transparent!important;color:var(--ui-text)!important}
-    #rekapPage #tablePinjaman th{background:#f7f9f8!important;color:var(--ui-muted)!important;border-color:var(--ui-border)!important}
-    #rekapPage #tablePinjaman td{background:var(--ui-surface)!important;color:var(--ui-text)!important;border-color:var(--ui-border)!important}
-    .back-bar,#rekapPage .back-bar{position:sticky!important;bottom:0!important;z-index:15!important;padding:10px 16px calc(10px + var(--ui-safe-bottom))!important;background:rgba(255,255,255,.97)!important;border-top:1px solid var(--ui-border)!important;box-shadow:none!important;backdrop-filter:blur(8px)}
-    .back-bar-btn,#rekapPage .back-bar-btn{display:flex!important;width:100%!important;min-height:50px!important;align-items:center!important;justify-content:center!important;gap:9px!important;border:0!important;border-radius:11px!important;background:var(--ui-accent)!important;color:#fff!important;font-size:14px!important;font-weight:700!important;box-shadow:none!important}
-    .popup-sheet,.popup-header,.popup-body,.popup-footer{background:var(--ui-surface)!important;color:var(--ui-text)!important;box-shadow:none!important}
-    .popup-sheet{border:1px solid var(--ui-border)!important;border-radius:18px 18px 0 0!important}
-    .popup-header{border-bottom:1px solid var(--ui-border)!important}
-    .popup-header-title,.popup-body label{color:var(--ui-text)!important}
-    .popup-header-subtitle{color:var(--ui-muted)!important}
-    .popup-header-bg{background:#f7f9f8!important}
-    .popup input:not([type=checkbox]),.popup select{background:var(--ui-surface)!important;color:var(--ui-text)!important;border:1px solid #d7e1da!important;border-radius:10px!important;min-height:46px}
-    @media(max-width:640px){
-      #stagingSection>div[style*="overflow-x:auto"]{overflow:visible!important;padding:8px 10px 10px!important}
-      #stagingSection table{display:block!important;width:100%!important;border-collapse:separate!important;border-spacing:0!important}
-      #stagingSection thead{display:none!important}
-      #stagingSection tbody{display:flex!important;flex-direction:column!important;gap:9px!important}
-      #stagingSection tbody tr:not(:has(td[colspan])){display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto!important;gap:6px 10px!important;padding:10px!important;border:1px solid var(--ui-border)!important;border-radius:11px!important;background:#fff!important}
-      #stagingSection tbody tr:not(:has(td[colspan])) td{display:flex!important;min-width:0!important;align-items:baseline!important;gap:5px!important;padding:4px 0!important;border:0!important;text-align:left!important;white-space:normal!important;max-width:none!important;overflow:visible!important;font-size:12px!important}
-      #stagingSection tbody tr:not(:has(td[colspan])) td:before{flex:none;color:var(--ui-muted);font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.03em}
-      #stagingSection tbody tr:not(:has(td[colspan])) td:nth-child(1):before{content:"Brand"}
-      #stagingSection tbody tr:not(:has(td[colspan])) td:nth-child(2):before{content:"Pekerjaan"}
-      #stagingSection tbody tr:not(:has(td[colspan])) td:nth-child(3):before{content:"Qty"}
-      #stagingSection tbody tr:not(:has(td[colspan])) td:nth-child(4):before{content:"Harga"}
-      #stagingSection tbody tr:not(:has(td[colspan])) td:nth-child(5):before{content:"Jumlah"}
-      #stagingSection tbody tr:not(:has(td[colspan])) td:nth-child(6){justify-content:flex-end;align-items:center}
-      #stagingSection tbody tr:not(:has(td[colspan])) td:nth-child(6):before{content:""}
-      #rekapPage #tablePinjaman table{display:block!important;border-spacing:0!important}
-      #rekapPage #tablePinjaman thead{display:none!important}
-      #rekapPage #tablePinjaman tbody{display:flex!important;flex-direction:column!important;gap:9px!important}
-      #rekapPage #tablePinjaman tbody tr:not(:has(td[colspan])){display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:6px 10px!important;padding:11px!important;border:1px solid var(--ui-border)!important;border-radius:12px!important;background:var(--ui-surface)!important}
-      #rekapPage #tablePinjaman tbody td{display:flex!important;min-width:0!important;align-items:baseline!important;gap:5px!important;padding:4px 0!important;border:0!important;white-space:normal!important;overflow-wrap:anywhere!important;font-size:12px!important}
-      #rekapPage #tablePinjaman tbody td:before{flex:none;color:var(--ui-muted);font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.03em}
-      #rekapPage #tablePinjaman tbody td:nth-child(1){grid-column:1/-1;font-size:14px!important;font-weight:700!important}
-      #rekapPage #tablePinjaman tbody td:nth-child(1):before{content:"Nama"}
-      #rekapPage #tablePinjaman tbody td:nth-child(2){grid-column:1/-1;color:var(--ui-muted)!important}
-      #rekapPage #tablePinjaman tbody td:nth-child(2):before{content:"Jenis"}
-      #rekapPage #tablePinjaman tbody td:nth-child(3):before{content:"Pinjaman"}
-      #rekapPage #tablePinjaman tbody td:nth-child(4):before{content:"Dibayar"}
-      #rekapPage #tablePinjaman tbody td:nth-child(5):before{content:"Sisa"}
-      #rekapPage #tablePinjaman tbody td:nth-child(6){grid-column:1/-1;justify-content:flex-end}
-      #rekapPage #tablePinjaman tbody td:nth-child(6):before{content:""}
-    }
-    @media(max-width:380px){#rekapPage #tablePinjaman tbody tr:not(:has(td[colspan])){grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+  <style id="payroll-bottom-navigation-only">
+    .back-bar{position:fixed!important;left:0!important;right:0!important;bottom:0!important;z-index:100!important;width:100%!important;box-sizing:border-box!important}
+    .back-bar-btn{display:flex!important;width:100%!important;min-height:50px!important;align-items:center!important;justify-content:center!important;border-radius:12px!important}
+    .page-body{padding-bottom:calc(78px + var(--safe-bottom))!important}
   </style>
 </head>
 <body>
@@ -3872,11 +3693,11 @@
   </div>
 
     <style>
-      #return-to-main-menu{position:fixed;bottom:calc(10px + env(safe-area-inset-bottom));left:50%;z-index:9998;width:min(calc(100% - 28px),520px);min-height:46px;padding:0 16px;border:0;border-radius:10px;background:#177a4b;color:#fff;display:flex;align-items:center;justify-content:center;gap:9px;font:700 14px/1 'Plus Jakarta Sans',sans-serif;cursor:pointer;box-shadow:none;transform:translateX(-50%)}
-      #return-to-main-menu:hover{background:#168653}#return-to-main-menu:active{filter:brightness(.94)}
+      #return-to-main-menu{position:fixed;bottom:calc(18px + env(safe-area-inset-bottom));left:16px;z-index:9998;width:42px;height:42px;border:1px solid rgba(255,255,255,.42);border-radius:50%;background:rgba(116,24,52,.96);color:#fff;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:800;line-height:1;cursor:pointer;box-shadow:0 5px 18px rgba(0,0,0,.5),0 0 0 3px rgba(255,255,255,.08)}
+      #return-to-main-menu:hover{background:#d43d68}#return-to-main-menu:active{transform:scale(.92)}
       @media print{#return-to-main-menu{display:none!important}}
     </style>
-    <button id="return-to-main-menu" type="button" aria-label="Kembali ke menu utama" title="Kembali ke menu utama"><i class="fa-solid fa-house" aria-hidden="true"></i><span>Kembali ke Menu Utama</span></button>
+    <button id="return-to-main-menu" type="button" aria-label="Kembali ke menu utama" title="Kembali ke menu utama"><i class="fa-solid fa-house" aria-hidden="true"></i></button>
     <script>
       function kembaliKeMenuUtama(){
         try{
@@ -3959,7 +3780,7 @@
     <!-- Scrollable Body -->
     <div class="home-body">
       <!-- QUICK STATS ROW -->
-      <div class="home-quick-stats" style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:4px;">
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:4px;">
         <div style="background:linear-gradient(135deg, rgba(185,28,28,.78), rgba(239,68,68,.72));border:1px solid rgba(255,255,255,.4);border-radius:16px;padding:14px 10px;text-align:center;box-shadow:0 4px 16px rgba(239,68,68,.2);position:relative;overflow:hidden;">
           <div style="position:absolute;top:-8px;right:-8px;width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.08);"></div>
           <div style="font-size:9px;font-weight:800;color:rgba(255,255,255,.75);text-transform:uppercase;letter-spacing:.08em;margin-bottom:6px;">Total Pinjaman</div>
@@ -3981,7 +3802,7 @@
       </div>
 
       <!-- STATUS BADGES ROW -->
-      <div class="home-status-grid" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:4px;">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:4px;">
         <div class="status-badge-card status-loan" style="background:rgba(255,255,255,.82);border-radius:16px;padding:12px 14px;box-shadow:0 4px 14px rgba(13,43,110,.12);border:1px solid rgba(255,255,255,.72);display:flex;align-items:center;gap:10px;">
           <div class="status-icon" aria-hidden="true"><svg viewBox="0 0 24 24" role="img"><path d="M5 10.5h10.5a3.5 3.5 0 0 1 0 7H11"/><path d="M11 14H7a3 3 0 0 1 0-6h8.5M8 5v3M5 5v3M14 12.5h.01"/></svg></div>
           <div>
