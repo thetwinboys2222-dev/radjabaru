@@ -3449,35 +3449,86 @@
 
   <style id="payroll-mobile-layout-redesign">
     @media (max-width: 760px) {
-      /* Dashboard dibuat berbentuk daftar ringkas, bukan kumpulan kolom sempit. */
       .home-body { padding-bottom: calc(82px + env(safe-area-inset-bottom)); }
-      .home-quick-stats { grid-template-columns: minmax(0, 1fr) !important; gap: 7px !important; }
+      .summary-row {
+        grid-template-columns: minmax(0, 1fr) !important;
+        gap: 0 !important;
+        overflow: hidden;
+        border: 1px solid rgba(223,234,248,.18);
+        border-radius: 12px;
+        background: rgba(8,36,74,.72);
+      }
+      .summary-card {
+        display: grid;
+        grid-template-columns: 30px minmax(0, 1fr);
+        grid-template-rows: auto auto;
+        align-items: center;
+        column-gap: 10px;
+        min-height: 52px;
+        padding: 8px 12px !important;
+        border: 0 !important;
+        border-radius: 0 !important;
+        background: transparent !important;
+        box-shadow: none !important;
+      }
+      .summary-card + .summary-card { border-top: 1px solid rgba(223,234,248,.14) !important; }
+      .summary-card .sc-icon { grid-column: 1; grid-row: 1 / span 2; width: 28px; height: 28px; border-radius: 8px; }
+      .summary-card .sc-val { grid-column: 2; grid-row: 1; font-size: 14px; }
+      .summary-card .sc-label { grid-column: 2; grid-row: 2; font-size: 9px; }
+      .home-quick-stats {
+        grid-template-columns: minmax(0, 1fr) !important;
+        gap: 0 !important;
+        overflow: hidden;
+        border: 1px solid rgba(223,234,248,.18);
+        border-radius: 12px;
+        background: rgba(8,36,74,.72);
+      }
       .home-quick-stats > div {
         display: grid !important;
         grid-template-columns: minmax(0, 1fr) auto;
         align-items: center;
-        min-height: 58px;
-        padding: 10px 14px !important;
+        min-height: 52px;
+        padding: 8px 12px !important;
         text-align: left !important;
+        border: 0 !important;
+        border-radius: 0 !important;
+        background: transparent !important;
+        box-shadow: none !important;
       }
+      .home-quick-stats > div + div { border-top: 1px solid rgba(223,234,248,.14) !important; }
       .home-quick-stats > div > :first-child { display: none !important; }
-      .home-quick-stats > div > :nth-child(2) { grid-column: 1; grid-row: 1; margin: 0 0 3px !important; }
-      .home-quick-stats > div > :nth-child(3) { grid-column: 2; grid-row: 1 / span 2; text-align: right; white-space: nowrap; }
-      .home-quick-stats > div > :nth-child(4) { grid-column: 1; grid-row: 2; margin-top: 0 !important; }
-      .home-status-grid { grid-template-columns: minmax(0, 1fr) !important; gap: 7px !important; }
-      .menu-grid-bottom { grid-template-columns: minmax(0, 1fr) !important; gap: 7px !important; }
-      .menu-card-sm {
-        min-height: 58px;
-        flex-direction: row;
-        align-items: center;
-        gap: 12px;
-        padding: 10px 14px;
+      .home-quick-stats > div > :nth-child(2) { grid-column: 1; grid-row: 1; margin: 0 !important; color: #d4e0ed !important; font-size: 11px !important; }
+      .home-quick-stats > div > :nth-child(3) { grid-column: 2; grid-row: 1; text-align: right; white-space: nowrap; font-size: 15px !important; }
+      .home-quick-stats > div > :nth-child(4) { display: none !important; }
+      .home-status-grid { grid-template-columns: minmax(0, 1fr) !important; gap: 0 !important; }
+      .home-status-grid .status-badge-card {
+        min-height: 44px;
+        padding: 7px 10px !important;
+        border: 0 !important;
+        border-bottom: 1px solid rgba(223,234,248,.16) !important;
+        border-radius: 0 !important;
+        background: transparent !important;
+        box-shadow: none !important;
       }
-      .menu-card-sm .m-icon { width: 38px; height: 38px; flex: 0 0 38px; }
+      .home-status-grid .status-icon { width: 26px; height: 26px; }
+      .menu-grid-bottom { grid-template-columns: minmax(0, 1fr) !important; gap: 6px !important; }
+      .menu-card, .menu-card-sm {
+        min-height: 54px;
+        padding: 9px 12px;
+        border: 1px solid rgba(223,234,248,.18) !important;
+        border-radius: 12px !important;
+        box-shadow: none !important;
+      }
+      .menu-card .m-watermark, .menu-card-sm .m-watermark { display: none; }
+      .menu-card .m-icon { width: 36px; height: 36px; border-radius: 10px; font-size: 17px; }
+      .menu-card .m-label { font-size: 13px; }
+      .menu-card .m-sub { font-size: 10px; }
+      .menu-card-sm { flex-direction: row; align-items: center; gap: 10px; }
+      .menu-card-sm .m-icon { width: 34px; height: 34px; flex: 0 0 34px; border-radius: 10px; }
       .menu-card-sm .m-sub { display: none; }
-      .menu-card-sm .m-arrow-sm { top: 50%; right: 14px; transform: translateY(-50%); }
+      .menu-card-sm .m-arrow-sm { top: 50%; right: 12px; transform: translateY(-50%); }
       .back-bar { padding-right: 14px; padding-left: 14px; }
-      .back-bar-btn { min-height: 48px; border-radius: 13px; }
+      .back-bar-btn { min-height: 46px; border-radius: 10px; background: #177a4b; box-shadow: none; }
     }
     @media (min-width: 761px) {
       #homePage .home-body { padding-bottom: calc(76px + var(--safe-bottom)); }
@@ -3725,8 +3776,8 @@
   </div>
 
     <style>
-      #return-to-main-menu{position:fixed;bottom:calc(10px + env(safe-area-inset-bottom));left:50%;z-index:9998;width:min(calc(100% - 28px),520px);min-height:48px;padding:0 18px;border:1px solid rgba(255,255,255,.3);border-radius:13px;background:linear-gradient(135deg,#147b50,#20a568);color:#fff;display:flex;align-items:center;justify-content:center;gap:10px;font:800 14px/1 'Plus Jakarta Sans',sans-serif;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.32);transform:translateX(-50%)}
-      #return-to-main-menu:hover{background:linear-gradient(135deg,#168a59,#26b876)}#return-to-main-menu:active{filter:brightness(.92)}
+      #return-to-main-menu{position:fixed;bottom:calc(10px + env(safe-area-inset-bottom));left:50%;z-index:9998;width:min(calc(100% - 28px),520px);min-height:46px;padding:0 16px;border:0;border-radius:10px;background:#177a4b;color:#fff;display:flex;align-items:center;justify-content:center;gap:9px;font:700 14px/1 'Plus Jakarta Sans',sans-serif;cursor:pointer;box-shadow:none;transform:translateX(-50%)}
+      #return-to-main-menu:hover{background:#168653}#return-to-main-menu:active{filter:brightness(.94)}
       @media print{#return-to-main-menu{display:none!important}}
     </style>
     <button id="return-to-main-menu" type="button" aria-label="Kembali ke menu utama" title="Kembali ke menu utama"><i class="fa-solid fa-house" aria-hidden="true"></i><span>Kembali ke Menu Utama</span></button>
