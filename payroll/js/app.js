@@ -3722,6 +3722,14 @@ async function _loadInventoryPayrollModels(forceRefresh = false) {
       if (!brandRes.ok) throw new Error('Brand HTTP ' + brandRes.status);
       if (!modelRes.ok) throw new Error('Model HTTP ' + modelRes.status);
       const [brandRows, modelRows] = await Promise.all([brandRes.json(), modelRes.json()]);
+      // Sebagian model lama memiliki brand_id yang benar tetapi brand_nama
+      // kosong. Gunakan katalog brand sebagai sumber nama cadangan agar model
+      // lama tetap muncul di Payroll -> Harga.
+      const brandNameById = new Map(
+        (brandRows || [])
+          .filter((x) => x.id != null && x.nama)
+          .map((x) => [String(x.id), String(x.nama).trim().toUpperCase()]),
+      );
       _inventoryPayrollBrands = [
         ...new Set(
           (brandRows || []).filter((x) => x.nama).map((x) => String(x.nama).trim().toUpperCase()),
@@ -3732,7 +3740,7 @@ async function _loadInventoryPayrollModels(forceRefresh = false) {
         .map((x) => ({
           id: x.id,
           nama: String(x.nama).toUpperCase(),
-          brand: String(x.brand?.nama || x.brand_nama || '')
+          brand: String(x.brand?.nama || x.brand_nama || brandNameById.get(String(x.brand_id)) || '')
             .trim()
             .toUpperCase(),
         }));
