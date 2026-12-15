@@ -24,16 +24,11 @@ html, body {
   background: var(--navy);
 }
 
-/* Tahan seluruh isi sampai font, latar, dan layout awal siap.
-   Ini mencegah dekorasi atas tampil satu-dua frame sebelum kartu login. */
-html:not(.auth-ready) body > * {
-  visibility: hidden;
-}
+/* Form login ditampilkan segera; aset dekoratif boleh menyusul di latar. */
+html:not(.auth-ready) body > * { visibility: visible; }
 
 html:not(.auth-ready) body::before,
-html:not(.auth-ready) body::after {
-  visibility: hidden;
-}
+html:not(.auth-ready) body::after { visibility: visible; }
 
 body {
   min-height: 100vh;
@@ -986,7 +981,7 @@ button.signup-open-button {
 html:not(.auth-ready) .auth-shell,
 html:not(.auth-ready) .form-surface,
 html:not(.auth-ready) .signup-open-button {
-  opacity: 0;
+  opacity: 1;
   animation: none;
 }
 html.auth-ready .auth-shell { animation: login-shell-in 700ms cubic-bezier(.22,.61,.36,1) both; }
