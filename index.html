@@ -320,6 +320,14 @@
     .app-card:hover .app-icon { transform: rotate(0) scale(1.03); }
     .app-card:hover .card-arrow { background: color-mix(in srgb, var(--accent) 38%, #061b3a); transform: translateX(2px); }
     .app-card:active { transform: scale(.99); }
+    .app-card.is-pressed {
+      transform: scale(.965) !important;
+      filter: brightness(1.32) saturate(1.18);
+      border-color: #fff !important;
+      box-shadow: 0 0 0 5px rgba(255,255,255,.9), 0 8px 20px rgba(0,0,0,.52) !important;
+    }
+    .app-card.is-pressed .app-icon { transform: rotate(0) scale(.93) !important; filter: brightness(1.08); }
+    .app-card.is-pressed .card-arrow { background: #fff; color: #061b3a; transform: scale(.92); }
     .app-card:focus-visible, #installBtn:focus-visible, .logout-btn:focus-visible { outline: 3px solid #fff; outline-offset: 4px; }
     .footer { display: flex; justify-content: space-between; gap: 16px; margin-top: 28px; padding: 0 2px 4px; color: #8297b5; font-size: 11px; }
     .footer span:last-child { text-align: right; }
@@ -684,17 +692,30 @@
     });
     let moduleNavigationStarted = false;
     document.querySelectorAll('.app-card').forEach((card) => {
+      let pressedTimer = null;
+      const clearPressed = () => {
+        window.clearTimeout(pressedTimer);
+        card.classList.remove('is-pressed');
+      };
+      card.addEventListener('pointerdown', () => {
+        window.clearTimeout(pressedTimer);
+        card.classList.add('is-pressed');
+        pressedTimer = window.setTimeout(clearPressed, 800);
+      }, { passive: true });
+      ['pointercancel', 'blur'].forEach((type) => card.addEventListener(type, clearPressed, { passive: true }));
       card.addEventListener('click', (event) => {
         if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        event.stopImmediatePropagation();
         if (moduleNavigationStarted) {
-          event.preventDefault();
           return;
         }
-        // Biarkan navigasi native langsung berjalan. Loader halaman tujuan
-        // menjadi satu-satunya loader agar animasinya tidak restart/tersendat.
         moduleNavigationStarted = true;
         card.setAttribute('aria-busy', 'true');
-      });
+        card.classList.add('is-pressed');
+        // Beri waktu feedback pressed terlihat sebelum browser berpindah halaman.
+        window.setTimeout(() => { window.location.href = card.href; }, 220);
+      }, true);
     });
   </script>
 </body>
