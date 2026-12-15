@@ -67,8 +67,10 @@ test('form pegawai menandai field yang gagal dan mengarahkan duplicate name ke n
   assert.match(client, /Nama ini sudah terdaftar\. Gunakan nama lain atau pilih akun yang sudah ada\./);
   assert.match(client, /lower\.includes\('sudah memiliki akun'\).*markPegawaiFieldError\('name'\)/s);
   assert.match(client, /if \(!nama\) markPegawaiFieldError\('name'\)/);
-  assert.ok(client.includes("if (!/^\\d{6}$/.test(pin)) markPegawaiFieldError('pin');"));
+  assert.match(client, /markPegawaiFieldError\('pin', 'PIN wajib diisi dengan tepat 6 digit angka\.'\)/);
+  assert.match(client, /PEGAWAI_PIN_ERROR_HINT/);
   assert.match(payrollHtml, /id="setting-nama-group"/);
+  assert.match(payrollHtml, /id="set_peg_pin_hint"/);
   assert.match(payrollHtml, /\.pegawai-field-error input/);
   assert.match(client, /classList\.toggle\('toast-error', isError\)/);
   assert.match(payrollHtml, /\.toast\.toast-error \{ width:min\(92vw,520px\)/);

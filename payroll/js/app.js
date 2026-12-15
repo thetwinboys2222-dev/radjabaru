@@ -3219,6 +3219,8 @@ const PEGAWAI_ERROR_FIELDS = {
   kelompok: { group: 'setting-kelompok-group', input: 'set_peg_kelompok' },
   pin: { group: 'set_peg_pin_group', input: 'set_peg_pin' },
 };
+const PEGAWAI_PIN_HINT = 'PIN hanya dipakai untuk membuat kredensial dan tidak disimpan sebagai teks biasa.';
+const PEGAWAI_PIN_ERROR_HINT = 'PIN ini sudah digunakan oleh pengguna lain. Silakan pilih PIN lain.';
 
 function clearPegawaiFieldErrors() {
   Object.values(PEGAWAI_ERROR_FIELDS).forEach(({ group, input }) => {
@@ -3227,9 +3229,14 @@ function clearPegawaiFieldErrors() {
     control?.style.removeProperty('border-color');
     control?.style.removeProperty('box-shadow');
   });
+  const pinHint = $('set_peg_pin_hint');
+  if (pinHint) {
+    pinHint.textContent = PEGAWAI_PIN_HINT;
+    pinHint.style.removeProperty('color');
+  }
 }
 
-function markPegawaiFieldError(field) {
+function markPegawaiFieldError(field, hint) {
   const config = PEGAWAI_ERROR_FIELDS[field];
   if (!config) return;
   const wrapper = $(config.group);
@@ -3239,6 +3246,13 @@ function markPegawaiFieldError(field) {
     control.style.setProperty('border-color', '#ff5c6c', 'important');
     control.style.setProperty('box-shadow', '0 0 0 3px rgba(255,92,108,.18)', 'important');
     control.focus();
+  }
+  if (field === 'pin') {
+    const pinHint = $('set_peg_pin_hint');
+    if (pinHint) {
+      pinHint.textContent = hint || PEGAWAI_PIN_ERROR_HINT;
+      pinHint.style.setProperty('color', '#ffb4b4', 'important');
+    }
   }
 }
 
@@ -3252,6 +3266,13 @@ function bindPegawaiFieldErrorClear() {
       wrapper.classList.remove('pegawai-field-error');
       control.style.removeProperty('border-color');
       control.style.removeProperty('box-shadow');
+      if (input === 'set_peg_pin') {
+        const pinHint = $('set_peg_pin_hint');
+        if (pinHint) {
+          pinHint.textContent = PEGAWAI_PIN_HINT;
+          pinHint.style.removeProperty('color');
+        }
+      }
     };
     control.addEventListener('input', clearError);
     control.addEventListener('change', clearError);
@@ -3531,7 +3552,9 @@ window.simpanPegawai = async () => {
       if (!nama) markPegawaiFieldError('name');
       if (!bagian) markPegawaiFieldError('bagian');
       if (!kelompok_form) markPegawaiFieldError('kelompok');
-      if (!/^\d{6}$/.test(pin)) markPegawaiFieldError('pin');
+      if (!/^\d{6}$/.test(pin)) {
+        markPegawaiFieldError('pin', 'PIN wajib diisi dengan tepat 6 digit angka.');
+      }
       showToast('⚠ Nama, Bagian, Kelompok Form, dan PIN 6 digit wajib diisi!');
       return;
     }
