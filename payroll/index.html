@@ -1333,7 +1333,7 @@
       border:none;
       background:linear-gradient(135deg, var(--primary3), var(--primary));
       color:#fff;
-      border-radius:50px;
+      border-radius:13px;
       padding:14px;
       font-size:14px; font-weight:800;
       font-family:inherit;
@@ -3447,6 +3447,43 @@
     .status-badge-card div:not(.status-icon) > div:last-child { color: #c0d2e2 !important; }
   </style>
 
+  <style id="payroll-mobile-layout-redesign">
+    @media (max-width: 760px) {
+      /* Dashboard dibuat berbentuk daftar ringkas, bukan kumpulan kolom sempit. */
+      .home-body { padding-bottom: calc(82px + env(safe-area-inset-bottom)); }
+      .home-quick-stats { grid-template-columns: minmax(0, 1fr) !important; gap: 7px !important; }
+      .home-quick-stats > div {
+        display: grid !important;
+        grid-template-columns: minmax(0, 1fr) auto;
+        align-items: center;
+        min-height: 58px;
+        padding: 10px 14px !important;
+        text-align: left !important;
+      }
+      .home-quick-stats > div > :first-child { display: none !important; }
+      .home-quick-stats > div > :nth-child(2) { grid-column: 1; grid-row: 1; margin: 0 0 3px !important; }
+      .home-quick-stats > div > :nth-child(3) { grid-column: 2; grid-row: 1 / span 2; text-align: right; white-space: nowrap; }
+      .home-quick-stats > div > :nth-child(4) { grid-column: 1; grid-row: 2; margin-top: 0 !important; }
+      .home-status-grid { grid-template-columns: minmax(0, 1fr) !important; gap: 7px !important; }
+      .menu-grid-bottom { grid-template-columns: minmax(0, 1fr) !important; gap: 7px !important; }
+      .menu-card-sm {
+        min-height: 58px;
+        flex-direction: row;
+        align-items: center;
+        gap: 12px;
+        padding: 10px 14px;
+      }
+      .menu-card-sm .m-icon { width: 38px; height: 38px; flex: 0 0 38px; }
+      .menu-card-sm .m-sub { display: none; }
+      .menu-card-sm .m-arrow-sm { top: 50%; right: 14px; transform: translateY(-50%); }
+      .back-bar { padding-right: 14px; padding-left: 14px; }
+      .back-bar-btn { min-height: 48px; border-radius: 13px; }
+    }
+    @media (min-width: 761px) {
+      #homePage .home-body { padding-bottom: calc(76px + var(--safe-bottom)); }
+    }
+  </style>
+
   <style id="payroll-setting-redesign">
     /* Redesain halaman Setting: fokus pada scan cepat, grouping jelas, dan aksi yang konsisten. */
     #settingPage .page-header{padding:calc(14px + var(--safe-top)) 16px 15px;align-items:center;gap:12px}
@@ -3688,11 +3725,11 @@
   </div>
 
     <style>
-      #return-to-main-menu{position:fixed;bottom:calc(18px + env(safe-area-inset-bottom));left:16px;z-index:9998;width:42px;height:42px;border:1px solid rgba(255,255,255,.42);border-radius:50%;background:rgba(116,24,52,.96);color:#fff;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:800;line-height:1;cursor:pointer;box-shadow:0 5px 18px rgba(0,0,0,.5),0 0 0 3px rgba(255,255,255,.08)}
-      #return-to-main-menu:hover{background:#d43d68}#return-to-main-menu:active{transform:scale(.92)}
+      #return-to-main-menu{position:fixed;bottom:calc(10px + env(safe-area-inset-bottom));left:50%;z-index:9998;width:min(calc(100% - 28px),520px);min-height:48px;padding:0 18px;border:1px solid rgba(255,255,255,.3);border-radius:13px;background:linear-gradient(135deg,#147b50,#20a568);color:#fff;display:flex;align-items:center;justify-content:center;gap:10px;font:800 14px/1 'Plus Jakarta Sans',sans-serif;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.32);transform:translateX(-50%)}
+      #return-to-main-menu:hover{background:linear-gradient(135deg,#168a59,#26b876)}#return-to-main-menu:active{filter:brightness(.92)}
       @media print{#return-to-main-menu{display:none!important}}
     </style>
-    <button id="return-to-main-menu" type="button" aria-label="Kembali ke menu utama" title="Kembali ke menu utama"><i class="fa-solid fa-house" aria-hidden="true"></i></button>
+    <button id="return-to-main-menu" type="button" aria-label="Kembali ke menu utama" title="Kembali ke menu utama"><i class="fa-solid fa-house" aria-hidden="true"></i><span>Kembali ke Menu Utama</span></button>
     <script>
       function kembaliKeMenuUtama(){
         try{
@@ -3775,7 +3812,7 @@
     <!-- Scrollable Body -->
     <div class="home-body">
       <!-- QUICK STATS ROW -->
-      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:4px;">
+      <div class="home-quick-stats" style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:4px;">
         <div style="background:linear-gradient(135deg, rgba(185,28,28,.78), rgba(239,68,68,.72));border:1px solid rgba(255,255,255,.4);border-radius:16px;padding:14px 10px;text-align:center;box-shadow:0 4px 16px rgba(239,68,68,.2);position:relative;overflow:hidden;">
           <div style="position:absolute;top:-8px;right:-8px;width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.08);"></div>
           <div style="font-size:9px;font-weight:800;color:rgba(255,255,255,.75);text-transform:uppercase;letter-spacing:.08em;margin-bottom:6px;">Total Pinjaman</div>
@@ -3797,7 +3834,7 @@
       </div>
 
       <!-- STATUS BADGES ROW -->
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:4px;">
+      <div class="home-status-grid" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:4px;">
         <div class="status-badge-card status-loan" style="background:rgba(255,255,255,.82);border-radius:16px;padding:12px 14px;box-shadow:0 4px 14px rgba(13,43,110,.12);border:1px solid rgba(255,255,255,.72);display:flex;align-items:center;gap:10px;">
           <div class="status-icon" aria-hidden="true"><svg viewBox="0 0 24 24" role="img"><path d="M5 10.5h10.5a3.5 3.5 0 0 1 0 7H11"/><path d="M11 14H7a3 3 0 0 1 0-6h8.5M8 5v3M5 5v3M14 12.5h.01"/></svg></div>
           <div>
