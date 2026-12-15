@@ -97,16 +97,13 @@ function mount() {
     status.textContent = 'Memuat pendaftaran…';
     list.replaceChildren();
     try {
-      const employees = (await listEmployees()).filter((item) => item.role === 'employee');
+      const employees = (await listEmployees()).filter(
+        (item) => item.role === 'employee' && item.status !== 'active',
+      );
       if (!employees.length) {
-        status.textContent = 'Belum ada pendaftaran pegawai.';
+        status.textContent = 'Tidak ada pendaftaran yang perlu ditindaklanjuti.';
         return;
       }
-      // Akun yang sudah aktif bisa berasal dari approval lama sebelum master
-      // pegawai otomatis dibuat. Panggil approval secara idempoten agar
-      // backend memastikan profil aktif selalu tersinkron ke payroll_master.
-      const activeEmployees = employees.filter((employee) => employee.status === 'active');
-      await Promise.allSettled(activeEmployees.map((employee) => approveEmployee(employee.id)));
       const statusGroups = [
         {
           key: 'pending',
@@ -114,14 +111,6 @@ function mount() {
           color: '#ffe2a3',
           border: '#9b742e',
           background: 'rgba(77,55,20,.25)',
-        },
-        {
-          key: 'active',
-          title: 'SUDAH DISETUJUI',
-          description: 'Akun pegawai sudah aktif.',
-          color: '#baf5d5',
-          border: '#347859',
-          background: 'rgba(23,77,57,.2)',
         },
         {
           key: 'rejected',
@@ -138,7 +127,7 @@ function mount() {
           employees.filter((employee) => employee.status === group.key).length,
         ]),
       );
-      status.textContent = `Belum disetujui: ${counts.pending} · Sudah disetujui: ${counts.active} · Ditolak: ${counts.rejected} · Total: ${employees.length}`;
+      status.textContent = `Belum disetujui: ${counts.pending} · Ditolak: ${counts.rejected} · Total: ${employees.length}`;
       const groupLists = new Map();
       for (const group of statusGroups) {
         const section = el('details');
@@ -177,21 +166,14 @@ function mount() {
       }
       for (const employee of employees) {
         const card = el('article');
-        card.style.cssText = `padding:12px;border:1px solid ${employee.status === 'pending' ? '#8b6a30' : employee.status === 'active' ? '#2d694d' : '#743940'};border-radius:12px;background:${employee.status === 'pending' ? 'rgba(30,25,15,.48)' : employee.status === 'active' ? 'rgba(5,30,24,.42)' : 'rgba(35,15,19,.42)'}`;
+        card.style.cssText = `padding:12px;border:1px solid ${employee.status === 'pending' ? '#8b6a30' : '#743940'};border-radius:12px;background:${employee.status === 'pending' ? 'rgba(30,25,15,.48)' : 'rgba(35,15,19,.42)'}`;
         const top = el('div');
         top.style.cssText =
           'display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px';
         const name = el('strong', employee.name || 'Tanpa nama');
         name.style.cssText = 'font-size:12px';
-        const badge = el(
-          'span',
-          employee.status === 'pending'
-            ? 'BELUM DISETUJUI'
-            : employee.status === 'active'
-              ? 'SUDAH DISETUJUI'
-              : 'DITOLAK',
-        );
-        badge.style.cssText = `font-size:9px;font-weight:900;letter-spacing:.07em;padding:5px 8px;border-radius:999px;color:${employee.status === 'pending' ? '#ffe2a3' : employee.status === 'active' ? '#baf5d5' : '#ffd0d0'};background:${employee.status === 'pending' ? '#664a1a' : employee.status === 'active' ? '#174d39' : '#632d32'}`;
+        const badge = el('span', employee.status === 'pending' ? 'BELUM DISETUJUI' : 'DITOLAK');
+        badge.style.cssText = `font-size:9px;font-weight:900;letter-spacing:.07em;padding:5px 8px;border-radius:999px;color:${employee.status === 'pending' ? '#ffe2a3' : '#ffd0d0'};background:${employee.status === 'pending' ? '#664a1a' : '#632d32'}`;
         top.append(name, badge);
         const fields = el('div');
         fields.style.cssText =

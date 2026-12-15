@@ -52,3 +52,9 @@ test('rejected employees cannot be approved back into the active master list', (
   assert.match(approvals, /Hapus Permanen/);
   assert.match(approvals, /permanentlyDeleteEmployee\(employee\.id\)/);
 });
+
+test('approved employees are removed from the registration panel', () => {
+  assert.match(approvals, /item\.status !== 'active'/);
+  assert.doesNotMatch(approvals, /key: 'active'/);
+  assert.doesNotMatch(approvals, /SUDAH DISETUJUI/);
+});
