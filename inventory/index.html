@@ -11473,7 +11473,18 @@ function updateSSK(tab, rowId) {
                 }
             }
         } catch(fetchErr) {
-            console.warn('Gagal verifikasi stok DB, lanjutkan dengan data lokal:', fetchErr.message);
+            // Jangan pernah memakai data lokal bila verifikasi database gagal.
+            // Data lokal bisa sudah kedaluwarsa atau perangkat lain bisa sedang
+            // menyimpan transaksi untuk varian yang sama.
+            console.error('Gagal verifikasi stok DB, transaksi dibatalkan:', fetchErr);
+            showAlert(
+                `Verifikasi stok ke database gagal. Transaksi dibatalkan.\n\n${fetchErr?.message || 'Periksa koneksi lalu coba lagi.'}`,
+                { type: 'danger', title: '⚠️ VERIFIKASI STOK GAGAL' }
+            );
+            setButtonLoading(_btnSimpanTrx, false);
+            _trxIsSaving = false;
+            _updateSimpanTrxBtnState();
+            return;
         }
 
         const now = new Date();
