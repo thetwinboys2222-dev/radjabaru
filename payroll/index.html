@@ -8684,7 +8684,17 @@ window.simpanPegawai = async () => {
       $('set_peg_pin').value = '';
       window.modeSelectPeg();
     } catch (e) {
-      markPegawaiErrorFromMessage([e.code, e.status, e.message].filter(Boolean).join(' '));
+      const errorText = [e.code, e.status, e.message].filter(Boolean).join(' ');
+      markPegawaiErrorFromMessage(errorText);
+      // Beberapa versi Edge Function mengembalikan pesan generik untuk PIN
+      // yang bentrok. Tandai PIN secara eksplisit agar tidak bergantung pada
+      // format pesan atau status error yang diterima browser.
+      if (
+        e.status === 409 ||
+        errorText.toLocaleLowerCase('id').includes('could not create employee access account')
+      ) {
+        markPegawaiFieldError('pin');
+      }
       showToast('❌ Gagal: ' + getPegawaiFriendlyErrorMessage(e.message));
     } finally {
       hideLoading();
