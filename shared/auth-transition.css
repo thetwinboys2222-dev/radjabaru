@@ -5,6 +5,11 @@
   font-family:'Plus Jakarta Sans',system-ui,sans-serif;opacity:1;visibility:visible;
   transition:opacity .3s ease,visibility .3s ease
 }
+html.radja-payroll-return-transition #radja-auth-transition{
+  background-color:#06142b;
+  background-image:linear-gradient(rgba(4,16,35,.5),rgba(4,16,35,.5)),url('../inventory/radja_transaksi_background.webp?v=12.7');
+  background-position:center;background-size:cover;background-repeat:no-repeat
+}
 #radja-auth-transition::before{display:none}
 #radja-auth-transition::after{display:none}
 #radja-auth-transition.is-hiding{opacity:0;visibility:hidden;pointer-events:none}
