@@ -473,7 +473,7 @@ let _weekToggleOn = true;
 let _qsNeedsRefresh = false;
 let _qsLastHash = '';
 let _confirmCallback = null;
-const PAYROLL_LOADING_MIN_MS = 2000;
+const PAYROLL_LOADING_MIN_MS = 0;
 const PAYROLL_LOADING_STARTED_AT = performance.now();
 
 // ===== HELPERS =====

@@ -36,7 +36,7 @@ const INPUT_DB_NAME = `radja_input_offline_db_${RADJA_IDENTITY.id}`;
 
 const $ = (id) => document.getElementById(id);
 const fmt = (n) => Number(n || 0).toLocaleString('id-ID');
-const PEGAWAI_LOADING_MIN_MS = 2000;
+const PEGAWAI_LOADING_MIN_MS = 0;
 const PEGAWAI_LOADING_STARTED_AT = performance.now();
 const showLoading = (t) => {
   $('loadingText').textContent = t || 'MEMUAT DATA...';
