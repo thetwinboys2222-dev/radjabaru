@@ -3669,6 +3669,14 @@
     .back-bar{position:fixed!important;left:0!important;right:0!important;bottom:0!important;z-index:100!important;width:100%!important;box-sizing:border-box!important}
     .back-bar-btn{display:flex!important;width:100%!important;min-height:50px!important;align-items:center!important;justify-content:center!important;border-radius:12px!important}
     .page-body{padding-bottom:calc(78px + var(--safe-bottom))!important}
+    .home-page .menu-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px!important;align-items:stretch}
+    .home-page .menu-grid>.menu-card{box-sizing:border-box!important;display:grid!important;grid-template-columns:minmax(0,1fr) 30px!important;grid-template-rows:44px 1fr!important;gap:10px 8px!important;align-content:stretch;width:100%!important;min-width:0!important;min-height:152px!important;padding:14px!important}
+    .home-page .menu-grid>.menu-card .m-icon{grid-column:1;grid-row:1;width:44px!important;height:44px!important;border-radius:14px!important;font-size:20px!important}
+    .home-page .menu-grid>.menu-card .m-text{grid-column:1/-1;grid-row:2;align-self:start;min-width:0;overflow-wrap:anywhere}
+    .home-page .menu-grid>.menu-card .m-label{font-size:13px;line-height:1.2}
+    .home-page .menu-grid>.menu-card .m-sub{font-size:10px;line-height:1.35}
+    .home-page .menu-grid>.menu-card .m-arrow{grid-column:2;grid-row:1;width:30px!important;height:30px!important;justify-self:end;align-self:center}
+    @media(max-width:420px){.home-page .menu-grid{gap:9px!important}.home-page .menu-grid>.menu-card{min-height:144px!important;padding:12px!important}}
   </style>
 </head>
 <body>
