@@ -4112,7 +4112,6 @@ window.hapusHargaItem = async (id, pekerjaan) => {
 };
 
 // ===== TAMBAHAN =====
-const TAM_DEFAULT = ['LEMBUR', 'UANG MAKAN', 'BONUS'];
 
 function _populateTamBagianSelect() {
   const sel = $('tam_bagian_sel');
@@ -4144,8 +4143,6 @@ function _renderTamDaftarBagian(bagian) {
     return;
   }
   const items = (MASTER.tambahanItemList || []).filter((t) => t.bagian === bagian);
-  const existingJenis = items.map((t) => t.jenis);
-  const defaultMissing = TAM_DEFAULT.filter((j) => !existingJenis.includes(j));
   const _satOpts = (sel) =>
     ['HARI', 'PCS', 'JAM']
       .map((s) => `<option value="${s}" ${s === sel ? 'selected' : ''}>${s}</option>`)
@@ -4161,17 +4158,9 @@ function _renderTamDaftarBagian(bagian) {
           <button data-inline-click="hapusTambahan('${bagian}','${t.jenis}')" style="width:38px;height:42px;border-radius:12px;border:1.5px solid var(--red);background:transparent;color:var(--red);font-size:13px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;"><i class="fa-solid fa-trash"></i></button>
         </div>`;
     });
-  defaultMissing.forEach((jenis) => {
-    html += `<div style="display:grid;grid-template-columns:1fr 90px 64px auto;gap:6px;align-items:center;margin-bottom:8px;">
-          <div style="padding:11px 12px;border:1.5px solid var(--muted);border-radius:12px;background:var(--bg2);font-size:13px;font-family:inherit;font-weight:700;color:var(--muted);overflow:hidden;text-overflow:ellipsis;">${jenis}</div>
-          <input type="text" class="tam-edit-harga" placeholder="Rp" inputmode="numeric" data-rupiah-input data-inline-change="simpanEditTambahan(this, '${bagian}', '${jenis}')" style="width:90px;padding:11px 8px;border:1.5px dashed var(--muted);border-radius:12px;background:var(--card2);font-size:13px;font-family:inherit;color:var(--text);outline:none;text-align:right;">
-          <select class="tam-edit-satuan" disabled style="width:64px;padding:11px 4px;border:1.5px dashed var(--muted);border-radius:12px;background:var(--card2);font-size:11px;font-family:inherit;font-weight:700;color:var(--muted);outline:none;appearance:none;-webkit-appearance:none;text-align:center;">${_satOpts('HARI')}</select>
-          <div style="width:38px;height:42px;"></div>
-        </div>`;
-  });
   cont.innerHTML =
     html ||
-    `<div style="text-align:center;color:var(--muted);font-size:12px;padding:12px;background:var(--card2);border-radius:12px;margin-bottom:8px;">Belum ada item tambahan untuk <b>${bagian}</b></div>`;
+    `<div style="text-align:center;color:var(--muted);font-size:12px;padding:12px;background:var(--card2);border-radius:12px;margin-bottom:8px;">Belum ada item tambahan untuk <b>${bagian}</b>. Tekan <b>+ Tambah Item</b> untuk membuat satu.</div>`;
   if (btnTambah) btnTambah.style.display = 'block';
 }
 
@@ -4189,7 +4178,7 @@ window.toggleTamFormBaru = () => {
   const open = fb.style.display !== 'none';
   fb.style.display = open ? 'none' : 'block';
   const btn = $('btnTamTambahItem');
-  if (btn) btn.textContent = open ? '+ Tambah Item Lain' : '✕ Batal';
+  if (btn) btn.textContent = open ? '+ Tambah Item' : '✕ Batal';
   if (!open) {
     const ni = $('tam_new_nama');
     const hi = $('tam_new_harga');
@@ -4336,7 +4325,7 @@ window.simpanTambahanBaru = async () => {
     const fb = $('tam_form_baru');
     if (fb) fb.style.display = 'none';
     const btn = $('btnTamTambahItem');
-    if (btn) btn.textContent = '+ Tambah Item Lain';
+    if (btn) btn.textContent = '+ Tambah Item';
     setDis('btnTamSimpanBaru', true);
     _renderTamDaftarBagian(bagian);
     renderDaftarTambahan();
