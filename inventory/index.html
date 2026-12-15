@@ -2283,6 +2283,21 @@ color:#64b5f6!important;}@media (max-width:360px){
   #rp-fab-laba{right:181px!important;background:linear-gradient(145deg,#45d58b,#179c60)!important;color:#052e12!important;box-shadow:0 12px 28px rgba(22,163,74,.35)!important}
   #rp-fab-master{right:101px!important;background:linear-gradient(145deg,#ffb11a,#ff7300)!important;color:#111!important;box-shadow:0 12px 28px rgba(255,115,0,.35)!important}
   .rp-menu-shortcut.rp-back-hidden{display:none!important;opacity:0!important;pointer-events:none!important}
+  /* Feedback tekan yang konsisten di Android: :active sering terlalu singkat pada tap. */
+  #tab-stok .rp-stock-fab:not(.rp-back-hidden):active,
+  .rp-menu-shortcut:not(.rp-back-hidden):active,
+  #tab-stok .rp-stock-fab.rp-is-pressed,
+  .rp-menu-shortcut.rp-is-pressed{
+    transform:scale(.90)!important;
+    filter:brightness(1.18) saturate(1.18)!important;
+    box-shadow:0 3px 10px rgba(0,0,0,.42),inset 0 0 0 3px rgba(255,255,255,.42)!important;
+  }
+  #tab-stok .rp-stock-fab:not(.rp-back-hidden):active i,
+  .rp-menu-shortcut:not(.rp-back-hidden):active i,
+  #tab-stok .rp-stock-fab.rp-is-pressed i,
+  .rp-menu-shortcut.rp-is-pressed i{transform:scale(.88)!important}
+  #tab-stok .rp-stock-fab,
+  .rp-menu-shortcut{will-change:transform,filter,box-shadow}
   #nav-btn-laba{
     right:181px!important;bottom:14px!important;background:linear-gradient(145deg,#45d58b,#179c60)!important;
     color:#052e12!important;box-shadow:0 12px 28px rgba(22,163,74,.35)!important;
@@ -4056,6 +4071,25 @@ END $$;</textarea>
         });
         document.querySelectorAll('.rp-menu-shortcut').forEach(btn => {
             btn.addEventListener('click', () => setTimeout(() => setOpen(false), 120));
+        });
+        document.querySelectorAll('.rp-stock-fab, .rp-menu-shortcut').forEach(btn => {
+            let pressedTimer;
+            const clearPressed = () => {
+                window.clearTimeout(pressedTimer);
+                btn.classList.remove('rp-is-pressed');
+            };
+            btn.addEventListener('pointerdown', () => {
+                window.clearTimeout(pressedTimer);
+                btn.classList.add('rp-is-pressed');
+                pressedTimer = window.setTimeout(clearPressed, 360);
+            }, { passive: true });
+            ['pointerup', 'pointercancel', 'pointerleave', 'blur'].forEach(type => {
+                btn.addEventListener(type, clearPressed, { passive: true });
+            });
+            btn.addEventListener('click', () => {
+                window.clearTimeout(pressedTimer);
+                pressedTimer = window.setTimeout(clearPressed, 150);
+            });
         });
         // Expose penutup ke luar IIFE supaya _doSwitchTab bisa menutup menu
         // dari mana saja (FAB, shortcut kartu, tombol Riwayat, dll.)
