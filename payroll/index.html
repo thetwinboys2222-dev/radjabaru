@@ -5126,8 +5126,8 @@
 // Inline module: js/app.js
 // ===== SUPABASE INIT =====
 const { createClient } = await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');
-const { createEmployeeByOwner, archiveEmployee, listEmployees } = await import(
-  new URL('/shared/radja-access.js', location.origin)
+const { createEmployeeByOwner, archiveEmployee, permanentlyDeleteEmployee, listEmployees } = await import(
+  new URL('/shared/radja-access.js?v=2', location.origin)
 );
 
 const SUPABASE_URL = 'https://zekapkummftbpgyfcemr.supabase.co';
@@ -8606,6 +8606,64 @@ window.clearFormPegawai = () => {
   _applyPegMode();
 };
 
+function bukaPilihanHapusPegawai({ nama, adaKewajiban, onNonaktifkan, onPermanen }) {
+  window.bukaConfirm({
+    icon: '<i class="fa-solid fa-user-slash"></i>',
+    iconBg: '#FEF3C7',
+    iconColor: '#D97706',
+    title: 'Hapus ' + nama + '?',
+    msg: adaKewajiban
+      ? 'Pegawai masih memiliki kewajiban pembayaran pinjaman.<br><br><b>Nonaktifkan</b> akan menutup akses akun dan mengarsipkan master. <b>Permanen</b> dinonaktifkan sampai pinjaman lunas.'
+      : 'Pegawai tidak memiliki kewajiban pembayaran pinjaman.<br><br><b>Permanen</b> akan menghapus akun dan master pegawai. <b>Nonaktifkan</b> dinonaktifkan karena tidak diperlukan.',
+    hideOk: true,
+  });
+  const buttons = document.querySelector('.confirm-btns');
+  const cancel = document.getElementById('confirmBtnCancel');
+  cancel.textContent = 'Batal';
+  const addChoice = (label, disabled, background, callback) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'confirm-extra';
+    button.textContent = label;
+    button.disabled = disabled;
+    button.style.cssText = `border:0;border-radius:12px;padding:12px 14px;background:${background};color:#fff;font-family:inherit;font-size:12px;font-weight:900;cursor:${disabled ? 'not-allowed' : 'pointer'};opacity:${disabled ? '.42' : '1'}`;
+    button.title = disabled ? 'Pilihan tidak tersedia' : label;
+    button.onclick = () => {
+      window.tutupConfirm();
+      if (!disabled) setTimeout(callback, 200);
+    };
+    buttons.append(button);
+  };
+  addChoice('Nonaktifkan', !adaKewajiban, 'linear-gradient(135deg,#D97706,#F59E0B)', onNonaktifkan);
+  addChoice('Permanen', adaKewajiban, 'linear-gradient(135deg,#B91C1C,#EF4444)', onPermanen);
+}
+
+async function nonaktifkanPegawai(account, nama) {
+  showLoading('Menonaktifkan akun ' + nama + '...');
+  try {
+    await archiveEmployee(account.id);
+    showToast('✅ Akun dinonaktifkan dan master diarsipkan. Transaksi tetap aman.');
+    window.clearFormPegawai();
+  } catch (error) {
+    showToast('❌ ' + error.message);
+  } finally {
+    hideLoading();
+  }
+}
+
+async function hapusPegawaiPermanen(account, nama) {
+  showLoading('Menghapus akun ' + nama + ' secara permanen...');
+  try {
+    await permanentlyDeleteEmployee(account.id);
+    showToast('✅ Akun dan master pegawai dihapus permanen.');
+    window.clearFormPegawai();
+  } catch (error) {
+    showToast('❌ ' + error.message);
+  } finally {
+    hideLoading();
+  }
+}
+
 window.hapusPegawai = async () => {
   const nama = $('set_peg_dropdown').value;
   if (!nama) {
@@ -8624,26 +8682,13 @@ window.hapusPegawai = async () => {
     showToast('❌ Akun terpadu pegawai tidak ditemukan. Penghapusan dibatalkan.');
     return;
   }
-  window.bukaConfirm({
-    icon: '<i class="fa-solid fa-user-slash"></i>',
-    iconBg: '#FEF3C7',
-    iconColor: '#D97706',
-    title: 'Nonaktifkan ' + nama + '?',
-    msg: 'Akun Payroll dan Inventory akan dinonaktifkan. Master pegawai diarsipkan. Semua transaksi historis tetap dipertahankan dan tidak dihapus.',
-    okLabel: 'Ya, Nonaktifkan',
-    okBg: 'linear-gradient(135deg,#D97706,#F59E0B)',
-    callback: async () => {
-      showLoading('Menonaktifkan akun ' + nama + '...');
-      try {
-        await archiveEmployee(account.id);
-        showToast('✅ Akun dinonaktifkan dan master diarsipkan. Transaksi tetap aman.');
-        window.clearFormPegawai();
-      } catch (error) {
-        showToast('❌ ' + error.message);
-      } finally {
-        hideLoading();
-      }
-    },
+  const sisaPinjaman = getRekapPinjamanPerJenisLocal(nama).reduce((sum, item) => sum + Math.max(0, Number(item.sisa) || 0), 0);
+  const adaKewajiban = sisaPinjaman > 0;
+  bukaPilihanHapusPegawai({
+    nama,
+    adaKewajiban,
+    onNonaktifkan: () => nonaktifkanPegawai(account, nama),
+    onPermanen: () => hapusPegawaiPermanen(account, nama),
   });
 };
 
@@ -12568,6 +12613,9 @@ window.bukaConfirm = ({ icon, iconBg, iconColor, title, msg, okLabel, okBg, call
 };
 window.tutupConfirm = () => {
   document.getElementById('confirmOverlay').classList.remove('active');
+  document.querySelectorAll('.confirm-extra').forEach((button) => button.remove());
+  const cancel = document.getElementById('confirmBtnCancel');
+  if (cancel) cancel.textContent = 'Batal';
   _confirmCallback = null;
 };
 

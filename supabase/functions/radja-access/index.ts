@@ -277,6 +277,40 @@ async function archiveLocalEmployee(admin: SupabaseClient, operation: string, pr
   return { status: "archived", id: account.id, master_count: project === "payroll" ? 1 : 0 };
 }
 
+async function permanentlyDeleteLocalEmployee(admin: SupabaseClient, project: "payroll" | "inventory", account: Account) {
+  if (project === "payroll") {
+    const [{ data: loans, error: loansError }, { data: payments, error: paymentsError }] = await Promise.all([
+      admin.from("payroll_pinjaman").select("data").eq("data->>nama", account.name).limit(5000),
+      admin.from("payroll_bayar").select("data").eq("data->>nama", account.name).limit(5000),
+    ]);
+    if (loansError || paymentsError) throw new Error("Tidak dapat memeriksa kewajiban pinjaman pegawai.");
+    const totalLoans = (loans ?? []).reduce((sum, row) => sum + Number((row.data as Json)?.nominal || 0), 0);
+    const totalPayments = (payments ?? []).reduce((sum, row) => sum + Number((row.data as Json)?.bayar || 0), 0);
+    if (Math.max(0, totalLoans - totalPayments) > 0) {
+      throw new Error("Pegawai masih memiliki kewajiban pembayaran pinjaman; gunakan Nonaktifkan.");
+    }
+    const { data: identityRows, error: identityError } = await admin
+      .from("payroll_master")
+      .select("id")
+      .eq("data->>type", "pegawai")
+      .or(`data->>employee_id.eq.${account.id},data->>nama.ilike.${account.name}`)
+      .limit(100);
+    if (identityError) throw new Error("Master pegawai tidak dapat dibaca.");
+    for (const row of identityRows ?? []) {
+      const { error } = await admin.from("payroll_master").delete().eq("id", row.id);
+      if (error) throw new Error("Master pegawai gagal dihapus.");
+    }
+  }
+  const authUser = await findAuthUser(admin, account.auth_email);
+  const { error: accountError } = await admin.from(TABLE).delete().eq("id", account.id).eq("role", "employee");
+  if (accountError) throw new Error("Akun pegawai gagal dihapus.");
+  if (authUser) {
+    const { error } = await admin.auth.admin.deleteUser(authUser.id);
+    if (error) throw new Error("Kredensial Auth pegawai gagal dihapus.");
+  }
+  return { status: "deleted", id: account.id };
+}
+
 async function compensateLocalArchive(admin: SupabaseClient, operation: string, project: "payroll" | "inventory") {
   const { data: snapshot, error } = await admin.from("radja_archive_snapshots").select("account_row,payroll_master_rows,auth_user_id,auth_banned_until").eq("operation_id", operation).eq("project", project).maybeSingle();
   if (error || !snapshot) throw new Error("Archive snapshot not found");
@@ -349,7 +383,7 @@ Deno.serve(async (req) => {
       }
     }
 
-    if (action === "archive-employee-peer" || action === "compensate-archive-employee") {
+    if (action === "archive-employee-peer" || action === "compensate-archive-employee" || action === "permanent-delete-employee-peer") {
       const internalSecret = Deno.env.get("RADJA_ARCHIVE_INTERNAL_SECRET");
       if (!internalSecret || req.headers.get("X-Radja-Internal-Secret") !== internalSecret) return fail("Internal authorization required", 401);
       if (project !== "inventory") return fail("Peer archive is available on Inventory only", 404);
@@ -358,6 +392,10 @@ Deno.serve(async (req) => {
       if (!id || !UUID_RE.test(id) || !operation || !ARCHIVE_OPERATION_RE.test(operation)) return fail("Invalid archive operation", 400);
       const { data: account, error: accountError } = await readAccount(admin, id);
       if (accountError || !account || account.role !== "employee") return fail("Akun pegawai tidak ditemukan.", 404);
+      if (action === "permanent-delete-employee-peer") {
+        await permanentlyDeleteLocalEmployee(admin, "inventory", account as Account);
+        return response({ status: "deleted", id });
+      }
       if (action === "compensate-archive-employee") {
         await compensateLocalArchive(admin, operation, "inventory");
         return response({ status: "compensated", id, operation_id: operation });
@@ -394,6 +432,39 @@ Deno.serve(async (req) => {
           await markArchive(admin, operation, "needs_recovery", "Automatic compensation failed");
         }
         return fail("Arsip gagal dan dikompensasi bila memungkinkan. Periksa ledger recovery sebelum mencoba ulang.", 503);
+      }
+    }
+
+    if (action === "permanent-delete-employee") {
+      if (!await requireOwner(req, anon)) return fail("Owner authorization required", 401);
+      const id = text(body.id, 36);
+      if (!id || !UUID_RE.test(id)) return fail("Invalid account ID");
+      if (project !== "payroll") return fail("Penghapusan permanen harus dimulai dari Payroll.", 409);
+      const { data: account, error: accountError } = await readAccount(admin, id);
+      if (accountError || !account) return fail("Akun pegawai tidak ditemukan.", 404);
+      if (account.role !== "employee") return fail("Hanya akun pegawai yang dapat dihapus.", 400);
+      try {
+        const [{ data: loans, error: loansError }, { data: payments, error: paymentsError }] = await Promise.all([
+          admin.from("payroll_pinjaman").select("data").eq("data->>nama", account.name).limit(5000),
+          admin.from("payroll_bayar").select("data").eq("data->>nama", account.name).limit(5000),
+        ]);
+        if (loansError || paymentsError) throw new Error("Tidak dapat memeriksa kewajiban pinjaman pegawai.");
+        const totalLoans = (loans ?? []).reduce((sum, row) => sum + Number((row.data as Json)?.nominal || 0), 0);
+        const totalPayments = (payments ?? []).reduce((sum, row) => sum + Number((row.data as Json)?.bayar || 0), 0);
+        if (Math.max(0, totalLoans - totalPayments) > 0) {
+          throw new Error("Pegawai masih memiliki kewajiban pembayaran pinjaman; gunakan Nonaktifkan.");
+        }
+        const { url, secret } = archivePeerConfig();
+        const peerResponse = await fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "X-Radja-Internal-Secret": secret },
+          body: JSON.stringify({ action: "permanent-delete-employee-peer", project: "inventory", id }),
+        });
+        const peerBody = await peerResponse.json().catch(() => ({}));
+        if (!peerResponse.ok) throw new Error(typeof peerBody?.error === "string" ? peerBody.error : "Penghapusan akun Inventory gagal.");
+        return response(await permanentlyDeleteLocalEmployee(admin, "payroll", account as Account));
+      } catch (error) {
+        return fail(error instanceof Error ? error.message : "Penghapusan permanen gagal.", 409);
       }
     }
 
