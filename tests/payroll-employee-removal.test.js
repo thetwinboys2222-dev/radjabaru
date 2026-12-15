@@ -44,3 +44,9 @@ test('permanent removal deletes the account instead of archiving it as rejected'
   assert.match(clientRemoval, /ownerRequest\(payload, 'inventory'\)/);
   assert.doesNotMatch(clientRemoval, /archivePeerConfig/);
 });
+
+test('rejected employees cannot be approved back into the active master list', () => {
+  assert.match(edge, /row\.status === "rejected"/);
+  assert.match(approvals, /const canApprove = employee\.status !== 'rejected'/);
+  assert.match(approvals, /approve\.disabled = !canApprove/);
+});

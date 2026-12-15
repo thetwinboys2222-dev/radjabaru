@@ -634,6 +634,7 @@ Deno.serve(async (req) => {
         const { data: row, error: getError } = await readAccount(admin, id);
         if (getError || !row) return fail("Account not found", 404);
         if (row.role !== "employee") return fail("Only employee accounts can be approved", 400);
+        if (row.status === "rejected") return fail("Akun yang sudah dinonaktifkan tidak dapat disetujui kembali.", 409);
         if (project === "payroll") await syncPayrollEmployeeMaster(admin, row as Account);
         if (row.status === "active") return response({ status: "active", id, message: "Account is already approved." });
         const { data, error } = await admin.from(TABLE).update({ status: "active", updated_at: new Date().toISOString() }).eq("id", id).eq("status", "pending").select("id,status").maybeSingle();
