@@ -3715,7 +3715,7 @@ async function _loadInventoryPayrollModels(forceRefresh = false) {
           headers,
         }),
         fetch(
-          `${INVENTORY_URL}/rest/v1/radja_public_model_catalog?select=id,nama,brand_nama&order=nama.asc`,
+          `${INVENTORY_URL}/rest/v1/radja_public_model_catalog?select=id,nama,brand_id,brand_nama&order=nama.asc`,
           { headers },
         ),
       ]);
