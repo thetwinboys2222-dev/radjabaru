@@ -2,8 +2,6 @@
   const KEY = 'radja_auth_transition_active';
   const LABEL_KEY = 'radja_auth_transition_label';
   const root = document.documentElement;
-  const isPayrollReturn = new URLSearchParams(window.location.search).get('return') === 'payroll';
-  if (isPayrollReturn) root.classList.add('radja-payroll-return-transition');
   const scriptUrl =
     document.currentScript?.src ||
     document.querySelector('script[src*="auth-transition.js"]')?.src ||
@@ -63,7 +61,6 @@
     removeTimer = window.setTimeout(() => {
       overlay?.remove();
       overlay = null;
-      root.classList.remove('radja-payroll-return-transition');
     }, 320);
   }
 

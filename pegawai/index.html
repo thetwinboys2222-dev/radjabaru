@@ -1,8 +1,9 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-<link rel="stylesheet" href="../shared/auth-transition.css?v=119">
-<script src="../shared/auth-transition.js?v=109"></script>
+<link rel="stylesheet" href="../shared/auth-transition.css?v=122">
+<script src="../shared/auth-transition.js?v=111"></script>
+<link rel="preload" as="image" href="../inventory/radja_transaksi_background.webp?v=12.7" type="image/webp" fetchpriority="high">
 <script type="module">
   import { guardRadjaRoute } from '../shared/route-guard.js';
   guardRadjaRoute();
@@ -80,7 +81,7 @@
   *{scrollbar-width:none;-ms-overflow-style:none}
 
   /* LOADING — disamakan dengan Inventory dan Payroll */
-  .loading-overlay{position:fixed;inset:0;background-color:#06142B;background-image:linear-gradient(rgba(4,16,35,.5),rgba(4,16,35,.5)),url('../inventory/radja_transaksi_background.webp?v=12.7');background-position:center;background-size:cover;background-repeat:no-repeat;display:none;justify-content:center;align-items:center;z-index:999999;flex-direction:column;text-align:center;padding:24px;gap:22px;opacity:1;visibility:visible;transition:opacity .45s ease,visibility .45s ease}
+  .loading-overlay{position:fixed;inset:0;background-color:#344047;background-image:linear-gradient(rgba(4,16,35,.5),rgba(4,16,35,.5)),url('../inventory/radja_transaksi_background.webp?v=12.7')!important;background-position:center!important;background-size:cover!important;background-repeat:no-repeat!important;display:none;justify-content:center;align-items:center;z-index:999999;flex-direction:column;text-align:center;padding:24px;gap:22px;opacity:1;visibility:visible;transition:opacity .45s ease,visibility .45s ease}
   .loading-overlay.active{display:flex}
   .loading-card{width:auto;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;display:flex;flex-direction:column;align-items:center;gap:22px}
   .rp-loader-mark{position:relative;width:92px;height:92px;display:flex;align-items:center;justify-content:center}

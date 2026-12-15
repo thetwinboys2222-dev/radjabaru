@@ -1,8 +1,9 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-<link rel="stylesheet" href="../shared/auth-transition.css?v=119">
-<script src="../shared/auth-transition.js?v=109"></script>
+<link rel="stylesheet" href="../shared/auth-transition.css?v=122">
+<script src="../shared/auth-transition.js?v=111"></script>
+<link rel="preload" as="image" href="../inventory/radja_transaksi_background.webp?v=12.7" type="image/webp" fetchpriority="high">
 <script type="module">
   import { guardRadjaRoute } from '../shared/route-guard.js';
   import { getRadjaProfile, logoutRadja, radjaUrls } from '../shared/radja-access.js';
@@ -728,7 +729,7 @@ body.boot-lock{overflow:hidden}
 		 .hero-cta .btn-accent.hero-order-btn{animation:none}
 		}
 	/* Loader disamakan dengan Inventory dan Payroll. */
-	#boot-overlay{background:#06142B}
+		#boot-overlay{background-color:#344047!important;background-image:linear-gradient(rgba(4,16,35,.5),rgba(4,16,35,.5)),url('../inventory/radja_transaksi_background.webp?v=12.7')!important;background-position:center!important;background-size:cover!important;background-repeat:no-repeat!important}
 	#boot-overlay .boot-weave,#boot-overlay .boot-glow,#boot-overlay .boot-stage{display:none}
 	#boot-overlay .pesanan-loader{display:flex;flex-direction:column;align-items:center;gap:22px}
 	#boot-overlay .rp-loader-mark{position:relative;width:92px;height:92px;display:flex;align-items:center;justify-content:center}

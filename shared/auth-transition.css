@@ -1,14 +1,12 @@
 #radja-auth-transition{
   position:fixed;inset:0;z-index:2147483647;display:flex;align-items:flex-start;justify-content:center;
   padding:clamp(86px,14vh,150px) 20px 24px;overflow:hidden;
-  background-color:#06142b;color:#06142b;text-align:center;
-  font-family:'Plus Jakarta Sans',system-ui,sans-serif;opacity:1;visibility:visible;
-  transition:opacity .3s ease,visibility .3s ease
-}
-html.radja-payroll-return-transition #radja-auth-transition{
   background-color:#344047!important;
   background-image:linear-gradient(rgba(4,16,35,.5),rgba(4,16,35,.5)),url('../inventory/radja_transaksi_background.webp?v=12.7')!important;
-  background-position:center!important;background-size:cover!important;background-repeat:no-repeat!important
+  background-position:center!important;background-size:cover!important;background-repeat:no-repeat!important;
+  color:#06142b;text-align:center;
+  font-family:'Plus Jakarta Sans',system-ui,sans-serif;opacity:1;visibility:visible;
+  transition:opacity .3s ease,visibility .3s ease
 }
 #radja-auth-transition::before{display:none}
 #radja-auth-transition::after{display:none}

@@ -3,13 +3,16 @@
 // walau sinyal jelek. Data (Supabase) TETAP butuh koneksi internet karena
 // selalu diambil realtime, sengaja TIDAK dicache di sini.
 
-const CACHE_NAME = 'input-radja-shell-v27';
+const CACHE_NAME = 'input-radja-shell-v28';
 const SHELL_FILES = [
   './index.html',
   './manifest.json',
   './icon-192.png',
   './icon-512.png',
   './factory-background.webp',
+  '../inventory/radja_transaksi_background.webp?v=12.7',
+  '../shared/auth-transition.css?v=122',
+  '../shared/auth-transition.js?v=111',
   '../assets/fonts/fonts.css',
   '../assets/fonts/plus-jakarta-sans-400.woff2',
   '../assets/fonts/plus-jakarta-sans-500.woff2',

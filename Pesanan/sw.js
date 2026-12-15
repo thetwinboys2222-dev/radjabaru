@@ -1,6 +1,6 @@
 /* RADJA Production — Service Worker (Robust Multi-Tab Update Handler) */
-const CACHE_VERSION = 'radja-pwa-v14.7';
-const RUNTIME_CACHE = 'radja-runtime-v14.7'; // Cache untuk dynamic content
+const CACHE_VERSION = 'radja-pwa-v14.8';
+const RUNTIME_CACHE = 'radja-runtime-v14.8'; // Cache untuk dynamic content
 const APP_FONT_ASSETS = [
   '../assets/fonts/fonts.css',
   '../assets/fonts/plus-jakarta-sans-400.woff2',
@@ -14,6 +14,9 @@ const APP_SHELL = [
   './index.html',
   './js/app.js',
   './manifest.json',
+  '../shared/auth-transition.css?v=122',
+  '../shared/auth-transition.js?v=111',
+  '../inventory/radja_transaksi_background.webp?v=12.7',
   './radja-kids-bg.webp',
   './bg-pattern.webp',
   './icon-72.png',
