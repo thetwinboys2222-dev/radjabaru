@@ -352,6 +352,65 @@ export async function editEmployee(id, updates) {
   ]);
   return payroll.account || inventory.account;
 }
+export async function renamePayrollSection(oldName, newName) {
+  const oldSection = String(oldName || '')
+    .trim()
+    .toLocaleUpperCase('id');
+  const newSection = String(newName || '')
+    .trim()
+    .toLocaleUpperCase('id');
+  if (!oldSection || !newSection || oldSection === newSection)
+    throw new Error('Nama bagian lama dan baru harus berbeda dan tidak boleh kosong.');
+
+  const inventoryClient = await getClient('inventory');
+  const { data: inventoryUpdated, error: inventoryError } = await inventoryClient.rpc(
+    'rename_inventory_section_accounts',
+    { p_old_name: oldSection, p_new_name: newSection },
+  );
+  if (inventoryError) {
+    if (String(inventoryError.message || '').includes('SECTION_NAME_ALREADY_EXISTS'))
+      throw new Error('Nama bagian tersebut sudah digunakan pada akun Inventory.', {
+        cause: inventoryError,
+      });
+    throw new Error(
+      `Gagal menyinkronkan akun Inventory: ${inventoryError.message || 'kesalahan database'}.`,
+      { cause: inventoryError },
+    );
+  }
+
+  try {
+    const { data, error } = await (
+      await getClient('payroll')
+    ).rpc('rename_payroll_section', {
+      p_old_name: oldSection,
+      p_new_name: newSection,
+    });
+    if (error) throw error;
+    return { payroll: data, inventoryUpdated: Number(inventoryUpdated || 0) };
+  } catch (error) {
+    try {
+      const { error: rollbackError } = await inventoryClient.rpc(
+        'rename_inventory_section_accounts',
+        { p_old_name: newSection, p_new_name: oldSection },
+      );
+      if (rollbackError) throw rollbackError;
+    } catch (rollbackError) {
+      throw new Error(
+        `Gagal memperbarui Payroll (${error.message || 'kesalahan database'}). Sinkronisasi akun Inventory juga gagal dipulihkan: ${rollbackError.message || 'kesalahan layanan'}. Hubungi Owner sebelum mencoba lagi.`,
+        { cause: rollbackError },
+      );
+    }
+    if (String(error.message || '').includes('SECTION_NAME_ALREADY_EXISTS'))
+      throw new Error('Nama bagian tersebut sudah digunakan.', { cause: error });
+    if (String(error.message || '').includes('SECTION_NOT_FOUND'))
+      throw new Error('Bagian lama tidak ditemukan. Muat ulang aplikasi lalu coba lagi.', {
+        cause: error,
+      });
+    throw new Error(`Gagal mengganti nama bagian: ${error.message || 'kesalahan database'}.`, {
+      cause: error,
+    });
+  }
+}
 export async function approveEmployee(id) {
   if (!id) throw new Error('ID akun tidak valid.');
   const payload = { action: 'approve-employee', id };

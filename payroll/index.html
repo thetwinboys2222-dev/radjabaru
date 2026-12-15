@@ -5142,8 +5142,13 @@
 // Inline module: js/app.js
 // ===== SUPABASE INIT =====
 const { createClient } = await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');
-const { createEmployeeByOwner, archiveEmployee, permanentlyDeleteEmployee, listEmployees } =
-  await import(new URL('/shared/radja-access.js?v=2', location.origin));
+const {
+  createEmployeeByOwner,
+  archiveEmployee,
+  permanentlyDeleteEmployee,
+  listEmployees,
+  renamePayrollSection,
+} = await import(new URL('/shared/radja-access.js?v=3', location.origin));
 
 const SUPABASE_URL = 'https://zekapkummftbpgyfcemr.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_uhI2424t32ar_rVLkAfZ5w_FnsTU_YL';
@@ -9639,12 +9644,72 @@ function renderListBody() {
   bodyEl.innerHTML =
     brandSourceNote +
     items
-      .map(
-        (item, i) =>
-          `<div class="list-item"><span class="list-item-name">${item}</span>${listType === 'brand' ? '' : `<button class="list-item-del" data-inline-click="hapusListItem(${i})">Hapus</button>`}</div>`,
-      )
+      .map((item, i) => {
+        const actions =
+          listType === 'brand'
+            ? ''
+            : listType === 'bagian'
+              ? `<button type="button" class="list-item-edit" data-inline-click="ubahNamaBagian(${i})" style="flex:0 0 auto;min-height:34px;padding:0 10px;border:1px solid rgba(104,230,163,.65);border-radius:10px;background:rgba(24,112,76,.28);color:#a7f3d0;font-size:10px;font-weight:900;">Ganti Nama</button><button type="button" class="list-item-del" data-inline-click="hapusListItem(${i})">Hapus</button>`
+              : `<button type="button" class="list-item-del" data-inline-click="hapusListItem(${i})">Hapus</button>`;
+        return `<div class="list-item"><span class="list-item-name">${item}</span>${actions}</div>`;
+      })
       .join('');
 }
+
+window.ubahNamaBagian = (idx) => {
+  if (listType !== 'bagian') return;
+  const oldName = getListData()[idx];
+  if (!oldName) return;
+  const escapedName = String(oldName).replace(/[&<>"']/g, (character) => {
+    const entities = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+    return entities[character];
+  });
+  window.bukaConfirm({
+    icon: '<i class="fa-solid fa-pen-to-square"></i>',
+    iconBg: '#DCFCE7',
+    iconColor: '#16a34a',
+    title: 'Ganti Nama Bagian',
+    msg: `<div style="text-align:left"><div style="margin-bottom:8px;font-size:11px;color:var(--muted);font-weight:700;">Nama saat ini: <b style="color:var(--text);">${escapedName}</b></div><label for="renameBagianInput" style="display:block;margin-bottom:6px;font-size:12px;font-weight:800;color:var(--text);">Nama bagian baru</label><input id="renameBagianInput" type="text" maxlength="120" value="${escapedName}" autocomplete="off" style="width:100%;padding:12px;border:1.5px solid var(--border);border-radius:11px;background:var(--card);color:var(--text);font-family:inherit;font-size:14px;font-weight:700;outline:none;"><div style="margin-top:10px;font-size:11px;line-height:1.5;">Nama baru akan diterapkan ke master pegawai, harga, akun, dan <b>riwayat Payroll</b> yang terkait.</div></div>`,
+    okLabel: 'Simpan Nama Baru',
+    okBg: 'linear-gradient(135deg,#16a34a,#22c55e)',
+    callback: () =>
+      window.simpanGantiNamaBagian(oldName, document.getElementById('renameBagianInput')?.value),
+  });
+  setTimeout(() => document.getElementById('renameBagianInput')?.focus(), 80);
+};
+
+window.simpanGantiNamaBagian = async (oldName, rawNewName) => {
+  const newName = String(rawNewName || '')
+    .trim()
+    .toLocaleUpperCase('id');
+  if (!newName) {
+    showToast('⚠ Nama bagian baru wajib diisi.');
+    return;
+  }
+  if (newName.length > 120 || /[<>&`\\]/.test(newName)) {
+    showToast('⚠ Nama terlalu panjang atau mengandung karakter yang tidak diizinkan.');
+    return;
+  }
+  if (newName === String(oldName).trim().toLocaleUpperCase('id')) {
+    showToast('ℹ Nama bagian tidak berubah.');
+    return;
+  }
+  if (MASTER.bagian.some((bagian) => String(bagian).trim().toLocaleUpperCase('id') === newName)) {
+    showToast('⚠ Nama bagian tersebut sudah digunakan.');
+    return;
+  }
+
+  showLoading('Memperbarui bagian dan riwayat...');
+  try {
+    await renamePayrollSection(oldName, newName);
+    showToast('✅ Nama bagian dan riwayat Payroll berhasil diperbarui.');
+    setTimeout(() => window.location.reload(), 700);
+  } catch (error) {
+    showToast('❌ ' + (error.message || 'Gagal mengganti nama bagian.'));
+  } finally {
+    hideLoading();
+  }
+};
 
 window.hapusListItem = async (idx) => {
   if (listType === 'brand') {
