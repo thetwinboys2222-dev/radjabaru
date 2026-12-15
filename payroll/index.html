@@ -13059,13 +13059,11 @@ document.getElementById('pwaSkipBtn')?.addEventListener('click', () => {
       if (!('serviceWorker' in navigator)) return;
 
       let swReg = null;
-      let refreshing = false; // cegah reload berkali-kali
       // Saat pertama kali membuka Payroll, service worker root dapat lebih dulu
       // mengontrol halaman sebelum service worker Payroll mengambil alih scope
       // /payroll/. Pergantian controller awal ini bukan update aplikasi dan
       // tidak perlu memaksa reload, karena reload itulah yang membuat loading
       // muncul setelah halaman sempat terlihat.
-      let controllerScriptBeforeRegister = navigator.serviceWorker.controller?.scriptURL || '';
       const banner = document.getElementById('appUpdateBanner');
       const updateBtn = document.getElementById('appUpdateBtn');
 
@@ -13094,16 +13092,10 @@ document.getElementById('pwaSkipBtn')?.addEventListener('click', () => {
 
       // Begitu SW baru selesai ambil alih kontrol -> reload sekali otomatis
       navigator.serviceWorker.addEventListener('controllerchange', () => {
-        const nextControllerScript = navigator.serviceWorker.controller?.scriptURL || '';
-        const isPayrollScopeHandoff =
-          nextControllerScript.endsWith('/payroll/sw.js') &&
-          controllerScriptBeforeRegister !== nextControllerScript;
-        const isFirstControllerClaim = !controllerScriptBeforeRegister;
-        controllerScriptBeforeRegister = nextControllerScript;
-        if (isPayrollScopeHandoff || isFirstControllerClaim) return;
-        if (refreshing) return;
-        refreshing = true;
-        window.location.reload();
+        // Jangan reload halaman aktif saat service worker mengambil alih.
+        // Reload di sini membuat Payroll sempat terlihat lalu loader muncul
+        // lagi. Service worker baru tetap mengontrol request berikutnya dan
+        // akan digunakan penuh saat Payroll dibuka ulang secara alami.
       });
 
       function watchForUpdate(reg) {
@@ -13133,7 +13125,7 @@ document.getElementById('pwaSkipBtn')?.addEventListener('click', () => {
         // menganggap sw.js "tidak berubah" padahal di server sudah beda,
         // sehingga updatefound tidak pernah terpicu.
         if (!('serviceWorker' in navigator)) return;
-        navigator.serviceWorker.register('./sw.js?v=3.2.6', { updateViaCache: 'none' })
+        navigator.serviceWorker.register('./sw.js?v=3.2.10', { updateViaCache: 'none' })
           .then(reg => {
             swReg = reg;
             window.__radjaDebugLog('SW registered:', reg.scope);
