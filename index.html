@@ -681,16 +681,18 @@
       deferredInstall = null;
       installBtn.style.display = 'none';
     });
+    let moduleNavigationStarted = false;
     document.querySelectorAll('.app-card').forEach((card) => {
       card.addEventListener('click', (event) => {
         if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-        const target = card.href;
-        if (!target) return;
-        event.preventDefault();
-        const overlay = document.getElementById('menu-loading-overlay');
-        overlay?.classList.add('is-active');
-        overlay?.setAttribute('aria-hidden', 'false');
-        window.setTimeout(() => { window.location.href = target; }, 180);
+        if (moduleNavigationStarted) {
+          event.preventDefault();
+          return;
+        }
+        // Biarkan navigasi native langsung berjalan. Loader halaman tujuan
+        // menjadi satu-satunya loader agar animasinya tidak restart/tersendat.
+        moduleNavigationStarted = true;
+        card.setAttribute('aria-busy', 'true');
       });
     });
   </script>
