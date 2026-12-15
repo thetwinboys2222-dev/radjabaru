@@ -984,7 +984,9 @@ html:not(.auth-ready) .signup-open-button {
   opacity: 1;
   animation: none;
 }
-html.auth-ready .auth-shell { animation: login-shell-in 700ms cubic-bezier(.22,.61,.36,1) both; }
+/* Shell sudah terlihat sejak paint pertama; jangan animasikan ulang setelah aset siap,
+   karena perpindahan itu tampak seperti panel PIN/keypad muncul dua kali di Android. */
+html.auth-ready .auth-shell { opacity: 1; animation: none; }
 html.auth-ready .form-surface { opacity: 1; animation: none; }
 html.auth-ready .signup-open-button {
   animation: login-screen-in 520ms 1540ms cubic-bezier(.22,.61,.36,1) both;
