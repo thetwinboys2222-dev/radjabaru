@@ -9,7 +9,6 @@ const root = path.resolve(__dirname, '..');
 const payroll = fs.readFileSync(path.join(root, 'payroll/js/app.js'), 'utf8');
 const payrollHtml = fs.readFileSync(path.join(root, 'payroll/index.html'), 'utf8');
 const pegawai = fs.readFileSync(path.join(root, 'pegawai/js/app.js'), 'utf8');
-const pegawaiHtml = fs.readFileSync(path.join(root, 'pegawai/index.html'), 'utf8');
 const schema = fs.readFileSync(path.join(root, 'supabase/access/schema.sql'), 'utf8');
 const migration = fs.readFileSync(
   path.join(root, 'supabase/access/migrations/20261215194500_add_admin_form_group.sql'),

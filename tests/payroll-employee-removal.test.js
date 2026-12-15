@@ -80,7 +80,7 @@ test('form pegawai tidak menandai semua field untuk error backend yang tidak dik
   assert.match(client, /lower\.includes\('pin_already_exists'\)/);
   assert.match(client, /lower\.includes\('duplicate_pin'\)/);
   assert.doesNotMatch(client, /\['name', 'bagian', 'kelompok', 'pin'\]\.forEach\(markPegawaiFieldError\)/);
-  assert.match(client, /clearPegawaiFieldErrors\(\);\n    showLoading\('Menyimpan\.\.\.'\);/);
+  assert.match(client, /clearPegawaiFieldErrors\(\);\n {4}showLoading\('Menyimpan\.\.\.'\);/);
 });
 
 test('panel Pengaturan memakai accordion dan ikon judul yang konsisten', () => {
