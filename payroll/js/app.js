@@ -1,8 +1,7 @@
 // ===== SUPABASE INIT =====
 const { createClient } = await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');
-const { createEmployeeByOwner, archiveEmployee, permanentlyDeleteEmployee, listEmployees } = await import(
-  new URL('/shared/radja-access.js?v=2', location.origin)
-);
+const { createEmployeeByOwner, archiveEmployee, permanentlyDeleteEmployee, listEmployees } =
+  await import(new URL('/shared/radja-access.js?v=2', location.origin));
 
 const SUPABASE_URL = 'https://zekapkummftbpgyfcemr.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_uhI2424t32ar_rVLkAfZ5w_FnsTU_YL';
@@ -3235,7 +3234,8 @@ function bindPegawaiFieldErrorClear() {
 
 function markPegawaiErrorFromMessage(message) {
   const lower = String(message || '').toLocaleLowerCase('id');
-  if (lower.includes('nama') || lower.includes('sudah memiliki akun')) return markPegawaiFieldError('name');
+  if (lower.includes('nama') || lower.includes('sudah memiliki akun'))
+    return markPegawaiFieldError('name');
   if (lower.includes('pin')) return markPegawaiFieldError('pin');
   if (lower.includes('bagian')) return markPegawaiFieldError('bagian');
   if (lower.includes('kelompok')) return markPegawaiFieldError('kelompok');
@@ -3250,7 +3250,8 @@ function getPegawaiFriendlyErrorMessage(message) {
   }
   if (lower.includes('pin')) return 'PIN harus terdiri dari 6 digit angka.';
   if (lower.includes('bagian')) return 'Bagian pegawai belum dipilih atau tidak dapat disimpan.';
-  if (lower.includes('kelompok')) return 'Kelompok form pegawai belum dipilih atau tidak dapat disimpan.';
+  if (lower.includes('kelompok'))
+    return 'Kelompok form pegawai belum dipilih atau tidak dapat disimpan.';
   return raw;
 }
 
@@ -3644,7 +3645,10 @@ window.hapusPegawai = async () => {
     showToast('❌ Akun terpadu pegawai tidak ditemukan. Penghapusan dibatalkan.');
     return;
   }
-  const sisaPinjaman = getRekapPinjamanPerJenisLocal(nama).reduce((sum, item) => sum + Math.max(0, Number(item.sisa) || 0), 0);
+  const sisaPinjaman = getRekapPinjamanPerJenisLocal(nama).reduce(
+    (sum, item) => sum + Math.max(0, Number(item.sisa) || 0),
+    0,
+  );
   const adaKewajiban = sisaPinjaman > 0;
   bukaPilihanHapusPegawai({
     nama,
@@ -3784,7 +3788,7 @@ function _refreshHrgModelSelects() {
 function _newHrgRowHtml() {
   return `<div class="hrg-row">
         <select class="hrg-model-select" aria-label="Model Inventory" data-inline-change="cekSimpanHargaBaru()"><option value="">Pilih model inventory...</option></select>
-        <input type="number" class="hrg-harga-inp" aria-label="Tarif upah dalam rupiah" placeholder="Tarif upah (Rp)" inputmode="numeric" data-inline-input="cekSimpanHargaBaru()">
+        <input type="text" class="hrg-harga-inp" aria-label="Tarif upah dalam rupiah" placeholder="Tarif upah (Rp)" inputmode="numeric" data-rupiah-input data-inline-input="cekSimpanHargaBaru()">
         <button class="hrg-row-remove" aria-label="Hapus model" data-inline-click="hapusHrgRow(this)"><i class="fa-solid fa-xmark"></i></button>
       </div>`;
 }
@@ -3850,7 +3854,7 @@ window.cekSimpanHargaBaru = () => {
   let ada = false;
   document.querySelectorAll('#hrg_rows_container .hrg-row').forEach((row) => {
     const pek = row.querySelector('.hrg-model-select')?.value.trim();
-    const hrg = parseInt(row.querySelector('.hrg-harga-inp')?.value) || 0;
+    const hrg = window.RupiahInput.parse(row.querySelector('.hrg-harga-inp')?.value);
     if (pek && hrg > 0) ada = true;
   });
   setDis('btnSimpanSemuaHarga', !(brand && $('hrg_bagian').value && ada));
@@ -3874,7 +3878,7 @@ window.simpanSemuaHarga = async () => {
   const rows = [];
   document.querySelectorAll('#hrg_rows_container .hrg-row').forEach((row) => {
     const pek = row.querySelector('.hrg-model-select')?.value.trim();
-    const hrg = parseInt(row.querySelector('.hrg-harga-inp')?.value) || 0;
+    const hrg = window.RupiahInput.parse(row.querySelector('.hrg-harga-inp')?.value);
     if (pek && hrg > 0) rows.push({ pekerjaan: pek, harga: hrg });
   });
   if (!rows.length) {
@@ -4008,7 +4012,7 @@ function renderDaftarHarga() {
               </div>
               <div class="hrgEditForm_${hid}" style="flex:1;display:none;gap:5px;align-items:center;">
                 <input id="hrgEditNama_${hid}" type="text" value="${hpek}" style="flex:1;padding:6px 8px;border:1.5px solid var(--primary);border-radius:9px;background:#fff;font-size:12px;font-family:inherit;color:var(--text);outline:none;min-width:0;">
-                <input id="hrgEditHarga_${hid}" type="number" value="${hhrg}" inputmode="numeric" style="width:75px;padding:6px 7px;border:1.5px solid var(--primary);border-radius:9px;background:#fff;font-size:12px;font-family:inherit;color:var(--text);outline:none;">
+                <input id="hrgEditHarga_${hid}" type="text" value="${fmt(hhrg)}" inputmode="numeric" data-rupiah-input style="width:75px;padding:6px 7px;border:1.5px solid var(--primary);border-radius:9px;background:#fff;font-size:12px;font-family:inherit;color:var(--text);outline:none;">
               </div>
               <div style="display:flex;gap:4px;flex-shrink:0;">
                 <button id="hrgBtnEdit_${hid}" data-inline-click="window.toggleEditHargaItem('${hid}')" style="width:28px;height:28px;border-radius:7px;border:1.5px solid var(--primary);background:var(--primaryDim);color:var(--primary3);font-size:11px;cursor:pointer;display:flex;align-items:center;justify-content:center;"><i class='fa-solid fa-pencil'></i></button>
@@ -4050,7 +4054,7 @@ window.simpanEditHargaItem = async (id) => {
   const hargaInp = document.getElementById('hrgEditHarga_' + id);
   if (!namaInp || !hargaInp) return;
   const newNama = namaInp.value.trim().toUpperCase();
-  const newHarga = parseInt(hargaInp.value) || 0;
+  const newHarga = window.RupiahInput.parse(hargaInp.value);
   if (!newNama || newHarga <= 0) {
     showToast('⚠ Nama & harga tidak boleh kosong!');
     return;
@@ -4152,7 +4156,7 @@ function _renderTamDaftarBagian(bagian) {
     .forEach((t) => {
       html += `<div style="display:grid;grid-template-columns:1fr 90px 64px auto;gap:6px;align-items:center;margin-bottom:8px;" data-tam-id="${t.id || ''}" data-tam-jenis="${t.jenis}">
           <div style="padding:11px 12px;border:1.5px solid var(--muted);border-radius:12px;background:var(--bg2);font-size:13px;font-family:inherit;font-weight:700;color:var(--text2);overflow:hidden;text-overflow:ellipsis;">${t.jenis}</div>
-          <input type="number" class="tam-edit-harga" value="${t.harga || ''}" placeholder="Rp" inputmode="numeric" data-inline-change="simpanEditTambahan(this, '${bagian}', '${t.jenis}')" style="width:90px;padding:11px 8px;border:1.5px solid var(--muted);border-radius:12px;background:var(--card2);font-size:13px;font-family:inherit;color:var(--text);outline:none;text-align:right;">
+          <input type="text" class="tam-edit-harga" value="${t.harga ? fmt(t.harga) : ''}" placeholder="Rp" inputmode="numeric" data-rupiah-input data-inline-change="simpanEditTambahan(this, '${bagian}', '${t.jenis}')" style="width:90px;padding:11px 8px;border:1.5px solid var(--muted);border-radius:12px;background:var(--card2);font-size:13px;font-family:inherit;color:var(--text);outline:none;text-align:right;">
           <select class="tam-edit-satuan" data-inline-change="simpanSatuanTambahan(this, '${bagian}', '${t.jenis}')" style="width:64px;padding:11px 4px;border:1.5px solid var(--muted);border-radius:12px;background:var(--card2);font-size:11px;font-family:inherit;font-weight:700;color:var(--text);outline:none;appearance:none;-webkit-appearance:none;text-align:center;">${_satOpts(t.satuan || 'HARI')}</select>
           <button data-inline-click="hapusTambahan('${bagian}','${t.jenis}')" style="width:38px;height:42px;border-radius:12px;border:1.5px solid var(--red);background:transparent;color:var(--red);font-size:13px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;"><i class="fa-solid fa-trash"></i></button>
         </div>`;
@@ -4160,7 +4164,7 @@ function _renderTamDaftarBagian(bagian) {
   defaultMissing.forEach((jenis) => {
     html += `<div style="display:grid;grid-template-columns:1fr 90px 64px auto;gap:6px;align-items:center;margin-bottom:8px;">
           <div style="padding:11px 12px;border:1.5px solid var(--muted);border-radius:12px;background:var(--bg2);font-size:13px;font-family:inherit;font-weight:700;color:var(--muted);overflow:hidden;text-overflow:ellipsis;">${jenis}</div>
-          <input type="number" class="tam-edit-harga" placeholder="Rp" inputmode="numeric" data-inline-change="simpanEditTambahan(this, '${bagian}', '${jenis}')" style="width:90px;padding:11px 8px;border:1.5px dashed var(--muted);border-radius:12px;background:var(--card2);font-size:13px;font-family:inherit;color:var(--text);outline:none;text-align:right;">
+          <input type="text" class="tam-edit-harga" placeholder="Rp" inputmode="numeric" data-rupiah-input data-inline-change="simpanEditTambahan(this, '${bagian}', '${jenis}')" style="width:90px;padding:11px 8px;border:1.5px dashed var(--muted);border-radius:12px;background:var(--card2);font-size:13px;font-family:inherit;color:var(--text);outline:none;text-align:right;">
           <select class="tam-edit-satuan" disabled style="width:64px;padding:11px 4px;border:1.5px dashed var(--muted);border-radius:12px;background:var(--card2);font-size:11px;font-family:inherit;font-weight:700;color:var(--muted);outline:none;appearance:none;-webkit-appearance:none;text-align:center;">${_satOpts('HARI')}</select>
           <div style="width:38px;height:42px;"></div>
         </div>`;
@@ -4197,12 +4201,12 @@ window.toggleTamFormBaru = () => {
 
 window.cekSimpanTambahanBaru = () => {
   const nama = $('tam_new_nama')?.value.trim();
-  const hrg = parseInt($('tam_new_harga')?.value) || 0;
+  const hrg = window.RupiahInput.parse($('tam_new_harga')?.value);
   setDis('btnTamSimpanBaru', !(nama && hrg > 0));
 };
 
 window.simpanEditTambahan = async (inp, bagian, jenis) => {
-  const harga = parseInt(inp.value) || 0;
+  const harga = window.RupiahInput.parse(inp.value);
   if (!harga) {
     inp.value = '';
     return;
@@ -4290,7 +4294,7 @@ window.hapusTambahan = (bagian, jenis) => {
 window.simpanTambahanBaru = async () => {
   const bagian = $('tam_bagian_sel')?.value;
   const jenis = $('tam_new_nama')?.value.trim().toUpperCase();
-  const harga = parseInt($('tam_new_harga')?.value) || 0;
+  const harga = window.RupiahInput.parse($('tam_new_harga')?.value);
   const satuan = $('tam_new_satuan')?.value || 'HARI';
   if (!bagian) {
     showToast('⚠ Pilih Bagian!');

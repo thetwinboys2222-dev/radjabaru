@@ -1,4 +1,4 @@
-const CACHE_NAME = 'payroll-radja-v3.2.4';
+const CACHE_NAME = 'payroll-radja-v3.2.5';
 
 const FONT_ASSETS = [
   '../assets/fonts/fonts.css',
@@ -14,7 +14,13 @@ const FONT_ASSETS = [
   '../assets/fonts/fontawesome/fa-v4compatibility.woff2',
 ];
 
-const STATIC_ASSETS = ['./', './index.html', './payroll-background.webp', ...FONT_ASSETS];
+const STATIC_ASSETS = [
+  './',
+  './index.html',
+  './payroll-background.webp',
+  '../shared/rupiah-input.js',
+  ...FONT_ASSETS,
+];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(

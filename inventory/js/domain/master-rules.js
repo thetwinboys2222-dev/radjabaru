@@ -26,7 +26,13 @@
     }
 
     function parseMoney(value) {
-        const amount = Number(value);
+        const normalized = String(value == null ? '' : value)
+            .trim()
+            .replace(/^Rp\s*/i, '')
+            .replace(/\s/g, '');
+        const amount = /^\d{1,3}(?:\.\d{3})+$/.test(normalized)
+            ? Number(normalized.replace(/\./g, ''))
+            : Number(normalized);
         return Number.isFinite(amount) && amount > 0 ? Math.trunc(amount) : 0;
     }
 

@@ -612,6 +612,7 @@ test('master rules normalize and validate master-data input', () => {
     false,
   );
   assert.equal(RPMasterRules.parseMoney('12.9'), 12);
+  assert.equal(RPMasterRules.parseMoney('Rp 1.234.567'), 1234567);
   assert.equal(RPMasterRules.parseMoney('-5'), 0);
 });
 
