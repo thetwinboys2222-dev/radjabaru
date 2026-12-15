@@ -202,10 +202,9 @@ function mount() {
           'border:1px solid #6b88a2;border-radius:9px;padding:9px 11px;background:#183551;color:#fff;font-weight:800;cursor:pointer';
         const approve = el(
           'button',
-          employee.status === 'active' ? 'Sudah disetujui' : 'OK · Setujui',
+          employee.status === 'active' ? 'Sinkronkan ke Master' : 'OK · Setujui',
         );
         approve.type = 'button';
-        approve.disabled = employee.status === 'active';
         approve.style.cssText =
           'border:0;border-radius:9px;padding:9px 13px;background:#45d58b;color:#082416;font-weight:900;cursor:pointer';
         const resetToggle = el('button', 'Reset PIN');
@@ -236,11 +235,17 @@ function mount() {
         approve.addEventListener('click', async () => {
           approve.disabled = true;
           save.disabled = true;
-          message.textContent = 'Menyimpan dan menyetujui…';
+          message.textContent =
+            employee.status === 'active'
+              ? 'Menyinkronkan master pegawai…'
+              : 'Menyimpan dan menyetujui…';
           try {
-            await editEmployee(employee.id, updates());
+            if (employee.status !== 'active') await editEmployee(employee.id, updates());
             await approveEmployee(employee.id);
-            message.textContent = 'Akun disetujui di kedua aplikasi.';
+            message.textContent =
+              employee.status === 'active'
+                ? 'Master pegawai berhasil disinkronkan.'
+                : 'Akun disetujui di kedua aplikasi.';
             await load();
           } catch (error) {
             message.textContent = error.message || 'Gagal menyetujui akun.';
