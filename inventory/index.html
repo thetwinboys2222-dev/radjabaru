@@ -2411,6 +2411,9 @@ color:#64b5f6!important;}@media (max-width:360px){
 }
 </style>
 <style id="rp-input-data-orange-borders">
+/* Input Data tidak memakai tombol Back lama; navigasi tetap melalui tombol Home. */
+body[data-active-tab="input"] #rp-main-menu-button { display: none !important; }
+
 /* Kontur Input Data mengikuti treatment kuning/oranye Stok Produk. */
 #tab-input {
   --input-border: rgba(255,171,24,.6);
