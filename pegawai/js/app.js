@@ -183,7 +183,7 @@ function _currentFormGroup() {
   const selected = String(
     (MASTER.pegawaiData[$('p_nama')?.value] || {}).kelompok_form || '',
   ).toLowerCase();
-  return ['cutting', 'primary', 'secondary', 'packing'].includes(selected) ? selected : '';
+  return ['cutting', 'primary', 'secondary', 'packing', 'admin'].includes(selected) ? selected : '';
 }
 function _isPackingStockSection() {
   const section = _currentEmployeeSection();
@@ -247,6 +247,9 @@ function _prodRole() {
   if (group === 'cutting') return 'cutting';
   if (group === 'packing') return 'packing';
   if (group === 'primary' || group === 'secondary') return 'linked';
+  // ADMIN memakai form payroll standar, bukan alur produksi. Return lebih awal
+  // sebelum fallback nama bagian agar tidak mendapat akses produksi secara tidak sengaja.
+  if (group === 'admin') return '';
   if (bagian.includes('cut')) return 'cutting';
   if (bagian.includes('jahit') || bagian.includes('sew')) return 'jahit';
   if (PACKING_FORM_SECTIONS.some((x) => bagian.includes(x))) return 'packing';

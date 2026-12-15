@@ -26,6 +26,7 @@ const PRODUCTION_FORM_GROUPS = [
   { value: 'primary', label: 'SEWING' },
   { value: 'secondary', label: 'QC' },
   { value: 'packing', label: 'PACKING' },
+  { value: 'admin', label: 'ADMIN' },
 ];
 
 // ====================================================================

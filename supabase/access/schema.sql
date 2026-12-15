@@ -87,7 +87,7 @@ declare
 begin
   if p_id is null or p_name is null or char_length(trim(p_name)) not between 1 and 120
      or p_bagian is null or char_length(trim(p_bagian)) not between 1 and 120
-     or p_kelompok_form is null or p_kelompok_form not in ('cutting','primary','secondary','packing')
+     or p_kelompok_form is null or p_kelompok_form not in ('cutting','primary','secondary','packing','admin')
      or p_auth_email <> p_id::text || '@access.radja.invalid'
      or p_pin is null or p_pin !~ '^[0-9]{6}$' then
     raise exception 'INVALID_REGISTRATION_FIELDS';
