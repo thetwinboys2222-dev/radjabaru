@@ -291,7 +291,10 @@ export async function createEmployeeByOwner({ name, bagian, kelompok_form, pin }
       'payroll',
     );
   } catch (error) {
-    throw new Error(`Payroll: ${error.message || 'pembuatan akun gagal.'}`, { cause: error });
+    const wrapped = new Error(`Payroll: ${error.message || 'pembuatan akun gagal.'}`, { cause: error });
+    wrapped.status = error.status;
+    wrapped.code = error.code;
+    throw wrapped;
   }
   const accountId = payroll.account_id;
   if (!accountId || payroll.employee_id !== accountId || payroll.status !== 'active') {
@@ -313,10 +316,13 @@ export async function createEmployeeByOwner({ name, bagian, kelompok_form, pin }
     }
     return { account_id: accountId, payroll, inventory };
   } catch (error) {
-    throw new Error(
+    const wrapped = new Error(
       `Payroll berhasil, tetapi Inventory gagal untuk account_id ${accountId}. Jangan buat akun baru dengan nama berbeda; ulangi recovery setelah memeriksa status Inventory. Detail: ${error.message || 'pembuatan akun gagal.'}`,
       { cause: error },
     );
+    wrapped.status = error.status;
+    wrapped.code = error.code;
+    throw wrapped;
   }
 }
 export async function archiveEmployee(id) {

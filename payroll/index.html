@@ -8409,6 +8409,7 @@ function markPegawaiErrorFromMessage(message) {
     return markPegawaiFieldError('pin');
   if (lower.includes('bagian')) return markPegawaiFieldError('bagian');
   if (lower.includes('kelompok')) return markPegawaiFieldError('kelompok');
+  if (lower.includes(' 409 ') || lower.endsWith(' 409')) return markPegawaiFieldError('pin');
 }
 
 function getPegawaiFriendlyErrorMessage(message) {
@@ -8676,7 +8677,7 @@ window.simpanPegawai = async () => {
       $('set_peg_pin').value = '';
       window.modeSelectPeg();
     } catch (e) {
-      markPegawaiErrorFromMessage([e.code, e.message].filter(Boolean).join(' '));
+      markPegawaiErrorFromMessage([e.code, e.status, e.message].filter(Boolean).join(' '));
       showToast('❌ Gagal: ' + getPegawaiFriendlyErrorMessage(e.message));
     } finally {
       hideLoading();
