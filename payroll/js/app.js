@@ -479,13 +479,21 @@ const PAYROLL_LOADING_STARTED_AT = performance.now();
 // ===== HELPERS =====
 const $ = (id) => document.getElementById(id);
 const showLoading = (t) => {
-  $('loadingText').textContent = t || 'Memuat...';
+  const message = t || 'Memuat...';
+  $('loadingText').textContent = message;
+  if (window.RadjaAuthTransition?.isActive())
+    window.RadjaAuthTransition.update(String(message).toUpperCase());
   $('loadingOverlay').classList.add('active');
 };
 let _payrollInitialLoading = true;
 const hideLoading = (force = false) => {
   const overlay = $('loadingOverlay');
   if (!overlay) return;
+  if (window.RadjaAuthTransition?.isActive()) {
+    _payrollInitialLoading = false;
+    overlay.classList.remove('active');
+    return;
+  }
   if (force) {
     _payrollInitialLoading = false;
     overlay.classList.remove('active');
@@ -1131,6 +1139,7 @@ function _tryInit() {
     clearTimeout(_initTimeout);
     hideLoading();
     window.loadDashboardDana();
+    window.RadjaAuthTransition?.finish();
   }
 }
 function _showDbError(msg) {
