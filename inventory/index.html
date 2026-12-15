@@ -4124,6 +4124,21 @@ END $$;</textarea>
                 pressedTimer = window.setTimeout(clearPressed, 500);
             });
         });
+        // Perpindahan tab biasanya ditangani delegated listener di document dan
+        // terjadi seketika, sehingga efek tekan hilang sebelum sempat terlihat.
+        // Tangkap empat shortcut utama lebih dulu, beri jeda visual singkat,
+        // lalu jalankan navigasi yang sama secara manual.
+        document.querySelectorAll('#tab-stok .rp-stock-fab[data-rp-tab], .rp-menu-shortcut[data-rp-tab]').forEach(btn => {
+            btn.addEventListener('click', event => {
+                event.preventDefault();
+                event.stopImmediatePropagation();
+                if (btn.dataset.rpTab) lastMenuTab = btn.dataset.rpTab;
+                btn.classList.add('rp-is-pressed');
+                window.setTimeout(() => {
+                    if (typeof switchTab === 'function') switchTab(btn.dataset.rpTab);
+                }, 220);
+            }, true);
+        });
         // Expose penutup ke luar IIFE supaya _doSwitchTab bisa menutup menu
         // dari mana saja (FAB, shortcut kartu, tombol Riwayat, dll.)
         window._closeFloatingNav = () => setOpen(false);
