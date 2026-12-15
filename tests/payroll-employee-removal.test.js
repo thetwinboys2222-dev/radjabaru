@@ -49,4 +49,6 @@ test('rejected employees cannot be approved back into the active master list', (
   assert.match(edge, /row\.status === "rejected"/);
   assert.match(approvals, /const canApprove = employee\.status !== 'rejected'/);
   assert.match(approvals, /approve\.disabled = !canApprove/);
+  assert.match(approvals, /Hapus Permanen/);
+  assert.match(approvals, /permanentlyDeleteEmployee\(employee\.id\)/);
 });

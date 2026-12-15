@@ -4,6 +4,7 @@ import {
   editEmployee,
   approveEmployee,
   resetEmployeePin,
+  permanentlyDeleteEmployee,
 } from '../../shared/radja-access.js';
 
 const groups = [
@@ -360,6 +361,29 @@ function mount() {
           resetToggle.setAttribute('aria-expanded', 'false');
           resetMessage.textContent = '';
         });
+
+        if (employee.status === 'rejected') {
+          const permanentlyDelete = el('button', 'Hapus Permanen');
+          permanentlyDelete.type = 'button';
+          permanentlyDelete.style.cssText =
+            'border:0;border-radius:9px;padding:9px 11px;background:#b91c1c;color:#fff;font-weight:900;cursor:pointer';
+          permanentlyDelete.addEventListener('click', async () => {
+            const confirmed = window.confirm(
+              `Hapus permanen akun ${employee.name || 'ini'}? Akun dan master akan dihapus dari Payroll dan Inventory.`,
+            );
+            if (!confirmed) return;
+            permanentlyDelete.disabled = true;
+            message.textContent = 'Menghapus permanen di Payroll dan Inventory…';
+            try {
+              await permanentlyDeleteEmployee(employee.id);
+              await load();
+            } catch (error) {
+              message.textContent = error.message || 'Gagal menghapus permanen.';
+              permanentlyDelete.disabled = false;
+            }
+          });
+          actions.append(permanentlyDelete);
+        }
 
         actions.append(save, approve, resetToggle, message);
         card.append(top, fields, actions, resetForm);
