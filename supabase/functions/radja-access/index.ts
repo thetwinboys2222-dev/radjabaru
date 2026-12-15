@@ -501,7 +501,8 @@ Deno.serve(async (req) => {
           account = await createOrActivateEmployee(admin, accountId, name, bagian, kelompok, pin);
           await syncPayrollEmployeeMaster(admin, account);
         } catch (error) {
-          return fail(error instanceof Error ? error.message : "Pembuatan akun Payroll gagal; periksa status sebelum mencoba ulang.", 500);
+          const message = error instanceof Error ? error.message : "Pembuatan akun Payroll gagal; periksa status sebelum mencoba ulang.";
+          return fail(message, message === DUPLICATE_PIN_MESSAGE ? 409 : 500);
         }
         return response({ ok: true, project, account_id: account.id, employee_id: account.employee_id, status: account.status });
       }
@@ -510,7 +511,8 @@ Deno.serve(async (req) => {
         const account = await createOrActivateEmployee(admin, accountId, name, bagian, kelompok, pin);
         return response({ ok: true, project, account_id: account.id, employee_id: account.employee_id, status: account.status });
       } catch (error) {
-        return fail(error instanceof Error ? error.message : "Pembuatan akun Inventory gagal; akun Payroll mungkin sudah dibuat dan perlu recovery.", 500);
+        const message = error instanceof Error ? error.message : "Pembuatan akun Inventory gagal; akun Payroll mungkin sudah dibuat dan perlu recovery.";
+        return fail(message, message === DUPLICATE_PIN_MESSAGE ? 409 : 500);
       }
     }
 
