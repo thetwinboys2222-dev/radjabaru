@@ -3939,13 +3939,17 @@ END $$;</textarea>
                 ? !stockTab.classList.contains('hidden')
                 : document.body.getAttribute('data-active-tab') === 'stok';
         };
+        const isStockDetailActive = () => {
+            const detailView = document.getElementById('stok-detail-view');
+            return isStockTabActive() && detailView && !detailView.classList.contains('hidden');
+        };
         const updateToggleVisual = () => {
-            const onMainMenu = isStockTabActive();
+            const onMainMenu = isStockTabActive() && !isStockDetailActive();
             const showHome = open || !onMainMenu;
             toggle.setAttribute('aria-label', showHome ? 'Kembali ke Menu Utama' : 'Buka menu navigasi');
             toggle.innerHTML = showHome ? '<i class="fa-solid fa-house"></i>' : '<i class="fa-solid fa-bars"></i>';
             if (mainMenuButton) {
-                mainMenuButton.classList.toggle('rp-main-menu-button-hidden', open);
+                mainMenuButton.classList.toggle('rp-main-menu-button-hidden', open || isStockDetailActive());
                 mainMenuButton.setAttribute('aria-label', onMainMenu ? 'Kembali ke Menu Utama' : 'Kembali ke Stok Produk');
                 mainMenuButton.setAttribute('title', onMainMenu ? 'Kembali ke Menu Utama' : 'Kembali ke Stok Produk');
                 mainMenuButton.innerHTML = onMainMenu
@@ -3974,11 +3978,11 @@ END $$;</textarea>
             updateToggleVisual();
             // Tombol Riwayat hanya tampil saat menu navbar terbuka.
             if (backBtn) {
-                const onMainMenu = isStockTabActive();
+                const onMainMenu = isStockTabActive() && !isStockDetailActive();
                 backBtn.classList.toggle('rp-back-hidden', !open || !onMainMenu);
             }
             // Semua shortcut utama tampil serentak hanya saat menu navbar terbuka.
-            shortcutFabs.forEach(fab => fab.classList.toggle('rp-back-hidden', !open));
+            shortcutFabs.forEach(fab => fab.classList.toggle('rp-back-hidden', !open || isStockDetailActive()));
             // Tombol BATAL/TAGIHAN/SURAT JALAN (kalau sedang tampil di tab RIWAYAT
             // TRANSAKSI) ikut hilang dengan cara & animasi yang sama seperti BACK.
             if (cetakBar) cetakBar.classList.toggle('rp-back-hidden', open);
@@ -3988,6 +3992,11 @@ END $$;</textarea>
             if (labaOwnerActionBar) labaOwnerActionBar.classList.toggle('rp-back-hidden', open);
         };
         toggle.addEventListener('click', () => {
+            if (isStockDetailActive()) {
+                if (typeof _closeAnyBlockingOverlay === 'function' && _closeAnyBlockingOverlay()) return;
+                if (typeof closeBrandDetail === 'function') closeBrandDetail();
+                return;
+            }
             if (!open) {
                 if (!isStockTabActive()) {
                     if (typeof _closeAnyBlockingOverlay === 'function' && _closeAnyBlockingOverlay()) return;
@@ -7813,6 +7822,8 @@ function updateSSK(tab, rowId) {
         const tableWrap = document.getElementById('stok-detail-table-wrap');
         if (tableWrap) tableWrap.scrollTop = 0;
         window.scrollTo(0, 0);
+        // Detail brand hanya memakai satu tombol Home untuk kembali ke daftar brand.
+        if (typeof window._closeFloatingNav === 'function') window._closeFloatingNav();
         _updateBackBtnMode();
     }
 
