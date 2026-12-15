@@ -2488,6 +2488,28 @@ color:#64b5f6!important;}@media (max-width:360px){
   border-color: var(--input-border-strong) !important;
 }
 </style>
+    <style id="inventory-layout-fix">
+      /* Keep the stock dashboard aligned to the viewport and let brand cards use the full content width. */
+      #tab-stok.rp-stock-screen {
+        overflow-y: auto !important;
+        overflow-x: hidden !important;
+      }
+      #tab-stok.rp-stock-screen .rp-stock-hero,
+      #tab-stok.rp-stock-screen .rp-stock-kpis,
+      #tab-stok.rp-stock-screen .rp-stock-section-head,
+      #tab-stok.rp-stock-screen #stok-brand-card {
+        width: 100% !important;
+        margin-left: 0 !important;
+        margin-right: 0 !important;
+      }
+      #tab-stok.rp-stock-screen #stok-brand-list {
+        align-items: stretch !important;
+      }
+      #tab-stok.rp-stock-screen .rp-brand-card {
+        width: 100% !important;
+        max-width: none !important;
+      }
+    </style>
 </head>
 <body class="w-full min-h-screen overflow-x-hidden bg-light">
     <style id="comfortable-contrast-theme">
