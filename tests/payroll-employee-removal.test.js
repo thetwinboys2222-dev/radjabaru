@@ -7,6 +7,7 @@ const { test } = require('node:test');
 
 const root = path.resolve(__dirname, '..');
 const client = fs.readFileSync(path.join(root, 'payroll/js/app.js'), 'utf8');
+const access = fs.readFileSync(path.join(root, 'shared/radja-access.js'), 'utf8');
 const approvals = fs.readFileSync(
   path.join(root, 'payroll/js/employee-approvals.js'),
   'utf8',
@@ -35,4 +36,11 @@ test('permanent removal deletes the account instead of archiving it as rejected'
   );
   assert.match(permanent, /\.from\(TABLE\)\.delete\(\)/);
   assert.doesNotMatch(permanent, /status:\s*["']rejected["']/);
+  const clientRemoval = access.slice(
+    access.indexOf('export async function permanentlyDeleteEmployee'),
+    access.indexOf('export async function listEmployees'),
+  );
+  assert.match(clientRemoval, /ownerRequest\(payload, 'payroll'\)/);
+  assert.match(clientRemoval, /ownerRequest\(payload, 'inventory'\)/);
+  assert.doesNotMatch(clientRemoval, /archivePeerConfig/);
 });

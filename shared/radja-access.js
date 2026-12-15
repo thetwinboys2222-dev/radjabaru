@@ -333,7 +333,10 @@ export async function archiveEmployee(id) {
 }
 export async function permanentlyDeleteEmployee(id) {
   if (!id) throw new Error('ID akun pegawai tidak valid.');
-  return ownerRequest({ action: 'permanent-delete-employee', id }, 'payroll');
+  const payload = { action: 'permanent-delete-employee', id };
+  const payroll = await ownerRequest(payload, 'payroll');
+  const inventory = await ownerRequest(payload, 'inventory');
+  return { payroll, inventory };
 }
 export async function listEmployees() {
   const r = await ownerRequest({ action: 'list-employees' });

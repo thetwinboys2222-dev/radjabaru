@@ -439,30 +439,23 @@ Deno.serve(async (req) => {
       if (!await requireOwner(req, anon)) return fail("Owner authorization required", 401);
       const id = text(body.id, 36);
       if (!id || !UUID_RE.test(id)) return fail("Invalid account ID");
-      if (project !== "payroll") return fail("Penghapusan permanen harus dimulai dari Payroll.", 409);
       const { data: account, error: accountError } = await readAccount(admin, id);
       if (accountError || !account) return fail("Akun pegawai tidak ditemukan.", 404);
       if (account.role !== "employee") return fail("Hanya akun pegawai yang dapat dihapus.", 400);
       try {
-        const [{ data: loans, error: loansError }, { data: payments, error: paymentsError }] = await Promise.all([
-          admin.from("payroll_pinjaman").select("data").eq("data->>nama", account.name).limit(5000),
-          admin.from("payroll_bayar").select("data").eq("data->>nama", account.name).limit(5000),
-        ]);
-        if (loansError || paymentsError) throw new Error("Tidak dapat memeriksa kewajiban pinjaman pegawai.");
-        const totalLoans = (loans ?? []).reduce((sum, row) => sum + Number((row.data as Json)?.nominal || 0), 0);
-        const totalPayments = (payments ?? []).reduce((sum, row) => sum + Number((row.data as Json)?.bayar || 0), 0);
-        if (Math.max(0, totalLoans - totalPayments) > 0) {
-          throw new Error("Pegawai masih memiliki kewajiban pembayaran pinjaman; gunakan Nonaktifkan.");
+        if (project === "payroll") {
+          const [{ data: loans, error: loansError }, { data: payments, error: paymentsError }] = await Promise.all([
+            admin.from("payroll_pinjaman").select("data").eq("data->>nama", account.name).limit(5000),
+            admin.from("payroll_bayar").select("data").eq("data->>nama", account.name).limit(5000),
+          ]);
+          if (loansError || paymentsError) throw new Error("Tidak dapat memeriksa kewajiban pinjaman pegawai.");
+          const totalLoans = (loans ?? []).reduce((sum, row) => sum + Number((row.data as Json)?.nominal || 0), 0);
+          const totalPayments = (payments ?? []).reduce((sum, row) => sum + Number((row.data as Json)?.bayar || 0), 0);
+          if (Math.max(0, totalLoans - totalPayments) > 0) {
+            throw new Error("Pegawai masih memiliki kewajiban pembayaran pinjaman; gunakan Nonaktifkan.");
+          }
         }
-        const { url, secret } = archivePeerConfig();
-        const peerResponse = await fetch(url, {
-          method: "POST",
-          headers: { "Content-Type": "application/json", "X-Radja-Internal-Secret": secret },
-          body: JSON.stringify({ action: "permanent-delete-employee-peer", project: "inventory", id }),
-        });
-        const peerBody = await peerResponse.json().catch(() => ({}));
-        if (!peerResponse.ok) throw new Error(typeof peerBody?.error === "string" ? peerBody.error : "Penghapusan akun Inventory gagal.");
-        return response(await permanentlyDeleteLocalEmployee(admin, "payroll", account as Account));
+        return response(await permanentlyDeleteLocalEmployee(admin, project as "payroll" | "inventory", account as Account));
       } catch (error) {
         return fail(error instanceof Error ? error.message : "Penghapusan permanen gagal.", 409);
       }
