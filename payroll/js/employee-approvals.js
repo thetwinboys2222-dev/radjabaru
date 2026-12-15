@@ -205,13 +205,21 @@ function mount() {
         save.type = 'button';
         save.style.cssText =
           'border:1px solid #6b88a2;border-radius:9px;padding:9px 11px;background:#183551;color:#fff;font-weight:800;cursor:pointer';
-        const approve = el(
-          'button',
-          employee.status === 'active' ? 'Sinkronkan ke Master' : 'OK · Setujui',
-        );
+        const isActive = employee.status === 'active';
+        const approve = el('button', isActive ? '' : 'OK · Setujui');
         approve.type = 'button';
+        if (isActive) {
+          const syncIcon = el('i');
+          syncIcon.className = 'fa-solid fa-arrows-rotate';
+          syncIcon.setAttribute('aria-hidden', 'true');
+          approve.append(syncIcon);
+          approve.setAttribute('aria-label', 'Sinkronkan master pegawai');
+          approve.title = 'Sinkronkan master pegawai';
+        }
         approve.style.cssText =
-          'border:0;border-radius:9px;padding:9px 13px;background:#45d58b;color:#082416;font-weight:900;cursor:pointer';
+          isActive
+            ? 'width:40px;height:40px;border:0;border-radius:9px;padding:0;background:#45d58b;color:#082416;font-size:15px;font-weight:900;cursor:pointer'
+            : 'border:0;border-radius:9px;padding:9px 13px;background:#45d58b;color:#082416;font-weight:900;cursor:pointer';
         const resetToggle = el('button', 'Reset PIN');
         resetToggle.type = 'button';
         resetToggle.setAttribute('aria-expanded', 'false');
