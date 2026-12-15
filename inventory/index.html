@@ -2532,6 +2532,12 @@ color:#64b5f6!important;}@media (max-width:360px){
       #rp-fab-master.rp-is-pressed {
         box-shadow: 0 0 0 6px rgba(255, 255, 255, .88), 0 4px 12px rgba(0, 0, 0, .48) !important;
       }
+      .rp-menu-shortcut.rp-nav-selected,
+      #tab-stok .rp-stock-fab.rp-nav-selected {
+        outline: 3px solid rgba(255, 255, 255, .92) !important;
+        outline-offset: 4px !important;
+        filter: brightness(1.14) saturate(1.12) !important;
+      }
     </style>
 </head>
 <body class="w-full min-h-screen overflow-x-hidden bg-light">
@@ -3994,6 +4000,7 @@ END $$;</textarea>
         const labaOwnerActionBar = document.getElementById('action-bar-laba-owner');
         if (!nav || !toggle) return;
         let open = false;
+        let lastMenuTab = null;
         const isStockTabActive = () => {
             const stockTab = document.getElementById('tab-stok');
             return stockTab
@@ -4043,7 +4050,11 @@ END $$;</textarea>
                 backBtn.classList.toggle('rp-back-hidden', !open || !onMainMenu);
             }
             // Semua shortcut utama tampil serentak hanya saat menu navbar terbuka.
-            shortcutFabs.forEach(fab => fab.classList.toggle('rp-back-hidden', !open || isStockDetailActive()));
+            const activeTab = document.body.getAttribute('data-active-tab');
+            shortcutFabs.forEach(fab => {
+                fab.classList.toggle('rp-back-hidden', !open || isStockDetailActive());
+                fab.classList.toggle('rp-nav-selected', open && fab.dataset.rpTab === (lastMenuTab || activeTab));
+            });
             // Tombol BATAL/TAGIHAN/SURAT JALAN (kalau sedang tampil di tab RIWAYAT
             // TRANSAKSI) ikut hilang dengan cara & animasi yang sama seperti BACK.
             if (cetakBar) cetakBar.classList.toggle('rp-back-hidden', open);
@@ -4078,8 +4089,11 @@ END $$;</textarea>
         nav.querySelectorAll('.nav-btn').forEach(btn => {
             btn.addEventListener('click', () => setTimeout(() => setOpen(false), 220));
         });
-        document.querySelectorAll('.rp-menu-shortcut').forEach(btn => {
-            btn.addEventListener('click', () => setTimeout(() => setOpen(false), 220));
+        document.querySelectorAll('.rp-stock-fab, .rp-menu-shortcut').forEach(btn => {
+            btn.addEventListener('click', () => {
+                if (btn.dataset.rpTab) lastMenuTab = btn.dataset.rpTab;
+                setTimeout(() => setOpen(false), 220);
+            });
         });
         document.querySelectorAll('.rp-stock-fab, .rp-menu-shortcut').forEach(btn => {
             let pressedTimer;
