@@ -3241,12 +3241,21 @@ function bindPegawaiFieldErrorClear() {
 
 function markPegawaiErrorFromMessage(message) {
   const lower = String(message || '').toLocaleLowerCase('id');
-  if (lower.includes('nama') || lower.includes('sudah memiliki akun'))
+  if (
+    lower.includes('nama') ||
+    lower.includes('sudah memiliki akun') ||
+    lower.includes('name_already_exists') ||
+    lower.includes('duplicate_name')
+  )
     return markPegawaiFieldError('name');
-  if (lower.includes('pin')) return markPegawaiFieldError('pin');
+  if (
+    lower.includes('pin') ||
+    lower.includes('pin_already_exists') ||
+    lower.includes('duplicate_pin')
+  )
+    return markPegawaiFieldError('pin');
   if (lower.includes('bagian')) return markPegawaiFieldError('bagian');
   if (lower.includes('kelompok')) return markPegawaiFieldError('kelompok');
-  ['name', 'bagian', 'kelompok', 'pin'].forEach(markPegawaiFieldError);
 }
 
 function getPegawaiFriendlyErrorMessage(message) {
@@ -3504,6 +3513,7 @@ window.simpanPegawai = async () => {
       showToast('⚠ Nama, Bagian, Kelompok Form, dan PIN 6 digit wajib diisi!');
       return;
     }
+    clearPegawaiFieldErrors();
     showLoading('Menyimpan...');
     try {
       await createEmployeeByOwner({ name: nama, bagian, kelompok_form, pin });

@@ -74,6 +74,13 @@ test('form pegawai menandai field yang gagal dan mengarahkan duplicate name ke n
   assert.match(payrollHtml, /\.toast\.toast-error \{ width:min\(92vw,520px\)/);
 });
 
+test('form pegawai tidak menandai semua field untuk error backend yang tidak dikenali', () => {
+  assert.match(client, /lower\.includes\('pin_already_exists'\)/);
+  assert.match(client, /lower\.includes\('duplicate_pin'\)/);
+  assert.doesNotMatch(client, /\['name', 'bagian', 'kelompok', 'pin'\]\.forEach\(markPegawaiFieldError\)/);
+  assert.match(client, /clearPegawaiFieldErrors\(\);\n    showLoading\('Menyimpan\.\.\.'\);/);
+});
+
 test('panel Pengaturan memakai accordion dan ikon judul yang konsisten', () => {
   assert.match(payrollHtml, /<details id="employeeMasterAccordion" class="setting-account-card setting-accordion-card" open>/);
   assert.match(payrollHtml, /fa-users.*AKUN &amp; MASTER PEGAWAI/);
