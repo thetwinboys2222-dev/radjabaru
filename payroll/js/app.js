@@ -6,7 +6,7 @@ const {
   permanentlyDeleteEmployee,
   listEmployees,
   renamePayrollSection,
-} = await import(new URL('/shared/radja-access.js?v=3', location.origin));
+} = await import(new URL('/shared/radja-access.js?v=4', location.origin));
 
 const SUPABASE_URL = 'https://zekapkummftbpgyfcemr.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_uhI2424t32ar_rVLkAfZ5w_FnsTU_YL';
