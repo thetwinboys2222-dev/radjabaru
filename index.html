@@ -696,7 +696,6 @@
       deferredInstall = null;
       installBtn.style.display = 'none';
     });
-    let moduleNavigationStarted = false;
     document.querySelectorAll('.app-card').forEach((card) => {
       let pressedTimer = null;
       const clearPressed = () => {
@@ -709,19 +708,6 @@
         pressedTimer = window.setTimeout(clearPressed, 800);
       }, { passive: true });
       ['pointercancel', 'blur'].forEach((type) => card.addEventListener(type, clearPressed, { passive: true }));
-      card.addEventListener('click', (event) => {
-        if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-        event.preventDefault();
-        event.stopImmediatePropagation();
-        if (moduleNavigationStarted) {
-          return;
-        }
-        moduleNavigationStarted = true;
-        card.setAttribute('aria-busy', 'true');
-        card.classList.add('is-pressed');
-        // Beri waktu feedback pressed terlihat sebelum browser berpindah halaman.
-        window.setTimeout(() => { window.location.href = card.href; }, 220);
-      }, true);
     });
   </script>
 </body>
