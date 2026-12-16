@@ -35,6 +35,8 @@ const SAFE_MESSAGES = Object.freeze({
   permission: 'Akun ini tidak memiliki akses ke halaman tersebut.',
   malformed: 'Data yang diterima tidak sesuai. Muat ulang halaman.',
   server: 'Server belum dapat memproses permintaan. Coba lagi.',
+  duplicate_pin:
+    'PIN tersebut sudah digunakan pegawai lain. Gunakan PIN 6 digit yang berbeda dari bagian lain.',
 });
 
 export function radjaError(kind = 'server', cause) {
@@ -140,6 +142,14 @@ async function request(project, payload, token, options = {}) {
         !response.ok &&
         !(payload.action === 'register' && response.status === 202 && result.status === 'pending')
       ) {
+        const responseMessage = String(result.message || result.error || '');
+        if (
+          payload.action === 'register' &&
+          response.status === 409 &&
+          /pin.*(?:already|sudah|duplicate|terdaftar|dipakai|digunakan)/i.test(responseMessage)
+        ) {
+          throw radjaError('duplicate_pin');
+        }
         const error = radjaError(
           response.status === 401 ? 'auth' : response.status === 403 ? 'permission' : 'server',
         );

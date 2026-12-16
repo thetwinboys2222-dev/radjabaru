@@ -43,6 +43,27 @@ test('timeout memiliki taxonomy terpisah dari network', async () => {
   );
 });
 
+test('conflict PIN registrasi diberi pesan khusus tanpa membocorkan detail server', async () => {
+  const originalFetch = global.fetch;
+  try {
+    global.fetch = async () => ({
+      ok: false,
+      status: 409,
+      text: async () => JSON.stringify({ message: 'PIN ini sudah digunakan oleh pengguna lain.' }),
+    });
+    await assert.rejects(
+      access.__radjaRequestForTest('payroll', { action: 'register' }),
+      (error) => {
+        assert.equal(error.kind, 'duplicate_pin');
+        assert.match(error.message, /PIN.*sudah digunakan.*6 digit.*berbeda/i);
+        return true;
+      },
+    );
+  } finally {
+    global.fetch = originalFetch;
+  }
+});
+
 test('retry eksplisit berhenti setelah satu percobaan ulang', async () => {
   let attempts = 0;
   const result = await access.retryRadja(async () => {
