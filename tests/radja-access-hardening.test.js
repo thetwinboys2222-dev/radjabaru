@@ -73,7 +73,10 @@ test('login akun pending menampilkan status sedang dalam pengecekan', async () =
       text: async () =>
         JSON.stringify({ status: 'pending', message: 'akun sedang diproses Admin' }),
     });
-    await assert.rejects(access.loginRadja('123456'), /Akun sedang dalam pengecekan/);
+    await assert.rejects(
+      access.loginRadja('123456'),
+      /Akun sedang dicek Owner\. Tunggu persetujuan\./,
+    );
   } finally {
     global.fetch = originalFetch;
   }

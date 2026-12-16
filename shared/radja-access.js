@@ -204,9 +204,13 @@ export async function loginRadja(pin) {
     const pending = results.find((r) => r.status === 'fulfilled' && r.value?.status === 'pending');
     const failure = results.find((r) => r.status === 'rejected')?.reason;
     throw new Error(
-      (pending ? 'Akun sedang dalam pengecekan. Silakan tunggu persetujuan Owner.' : '') ||
-        (failure ? safeRadjaErrorMessage(failure) : '') ||
-        'Kata sandi tidak cocok atau akun belum disetujui.',
+      (pending ? 'Akun sedang dicek Owner. Tunggu persetujuan.' : '') ||
+        (failure?.kind === 'auth'
+          ? 'PIN salah. Sesi Anda berakhir.'
+          : failure
+            ? safeRadjaErrorMessage(failure)
+            : '') ||
+        'PIN salah. Sesi Anda berakhir.',
     );
   }
   const replies = [...sessions.values()];
