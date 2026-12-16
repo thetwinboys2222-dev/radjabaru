@@ -45,3 +45,16 @@ test('daftar Harga dibuka sebagai popup scrollable dan ditutup saat form Harga d
   assert.match(payroll, /if \(event\.target === popup\) window\.tutupDaftarHargaPopup\(\);/);
   assert.match(payroll, /const body = \$\('hargaListPopupBody'\) \|\| \$\('daftarHrgBody'\)/);
 });
+
+test('Harga mendukung pekerjaan manual di luar daftar model Inventory', () => {
+  assert.match(payroll, /function _newHrgManualRowHtml\(\)/);
+  assert.match(payroll, /window\.tambahHrgManualRow = \(\) => \{/);
+  assert.match(payroll, /class="hrg-manual-pekerjaan"/);
+  assert.match(
+    payroll,
+    /rows\.push\(\{ pekerjaan: pek\.toUpperCase\(\), harga: hrg, manual: !!manual \}\)/,
+  );
+  assert.match(payroll, /!row\.manual && !allowedModels\.has/);
+  assert.match(payrollHtml, /data-inline-click="tambahHrgManualRow\(\)"/);
+  assert.match(payrollHtml, /\+ Tambah Pekerjaan Lain/);
+});

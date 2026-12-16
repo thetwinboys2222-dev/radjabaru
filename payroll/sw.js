@@ -1,4 +1,4 @@
-const CACHE_NAME = 'payroll-radja-v70182ed876a8';
+const CACHE_NAME = 'payroll-radja-v716f81ef550d';
 
 const FONT_ASSETS = [
   '../assets/fonts/fonts.css',

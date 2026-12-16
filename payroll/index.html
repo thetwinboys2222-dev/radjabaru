@@ -3353,9 +3353,9 @@
     #hargaPage .harga-filter-grid{gap:12px!important;margin-bottom:16px!important}
     #hargaPage .harga-filter-grid>div>div:first-child{color:#d9e7f3!important;font-size:10px!important;letter-spacing:.1em!important;margin-bottom:7px!important}
     #hargaPage #hrg_brand,#hargaPage #hrg_bagian,
-    #hargaPage .hrg-model-select,#hargaPage .hrg-harga-inp{box-sizing:border-box!important;width:100%!important;min-width:0!important;min-height:48px!important;padding:12px 13px!important;border:1px solid rgba(151,190,219,.56)!important;border-radius:11px!important;background:#204766!important;color:#f8fbff!important;-webkit-text-fill-color:#f8fbff!important;font-family:inherit!important;font-size:13px!important;font-weight:600!important;line-height:1.35!important;outline:none!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.04)!important}
+    #hargaPage .hrg-model-select,#hargaPage .hrg-manual-pekerjaan,#hargaPage .hrg-harga-inp{box-sizing:border-box!important;width:100%!important;min-width:0!important;min-height:48px!important;padding:12px 13px!important;border:1px solid rgba(151,190,219,.56)!important;border-radius:11px!important;background:#204766!important;color:#f8fbff!important;-webkit-text-fill-color:#f8fbff!important;font-family:inherit!important;font-size:13px!important;font-weight:600!important;line-height:1.35!important;outline:none!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.04)!important}
     #hargaPage #hrg_brand:focus,#hargaPage #hrg_bagian:focus,
-    #hargaPage .hrg-model-select:focus,#hargaPage .hrg-harga-inp:focus{border-color:#69c7ee!important;box-shadow:0 0 0 3px rgba(82,195,235,.16)!important}
+    #hargaPage .hrg-model-select:focus,#hargaPage .hrg-manual-pekerjaan:focus,#hargaPage .hrg-harga-inp:focus{border-color:#69c7ee!important;box-shadow:0 0 0 3px rgba(82,195,235,.16)!important}
     #hargaPage #hrg_bagian:disabled{background:#183750!important;color:#b8c8d8!important;-webkit-text-fill-color:#b8c8d8!important;opacity:1!important}
     #hargaPage .hrg-model-select option{background:#193953!important;color:#f8fbff!important}
     #hargaPage .harga-rows{display:grid;gap:9px;margin-bottom:14px}
@@ -3372,7 +3372,7 @@
     @media(max-width:420px){
       #hargaPage .harga-filter-grid{grid-template-columns:minmax(0,1fr)!important;gap:11px!important}
       #hargaPage .hrg-row{grid-template-columns:minmax(0,1fr) 40px}
-      #hargaPage .hrg-model-select{grid-column:1/-1}
+      #hargaPage .hrg-model-select,#hargaPage .hrg-manual-pekerjaan{grid-column:1/-1}
       #hargaPage .hrg-harga-inp{grid-column:1;grid-row:2}
       #hargaPage .hrg-row-remove{grid-column:2;grid-row:2}
     }
@@ -4330,6 +4330,7 @@
             </div>
           </div>
           <button class="harga-add-model" data-inline-click="tambahHrgRow()">+ Tambah Model Lain</button>
+          <button class="harga-add-model" data-inline-click="tambahHrgManualRow()">+ Tambah Pekerjaan Lain</button>
           <button id="btnSimpanSemuaHarga" data-inline-click="simpanSemuaHarga()" disabled><i class="fa-solid fa-floppy-disk"></i> Simpan Semua Harga</button>
           <div style="margin-top:12px;">
             <button data-inline-click="toggleDaftarHarga()" style="width:100%;padding:10px 14px;background:transparent;border:none;color:var(--primary3);font-size:13px;font-weight:700;font-family:inherit;cursor:pointer;display:flex;align-items:center;gap:8px;letter-spacing:.02em;">
@@ -9266,6 +9267,14 @@ function _newHrgRowHtml() {
       </div>`;
 }
 
+function _newHrgManualRowHtml() {
+  return `<div class="hrg-row">
+        <input type="text" class="hrg-manual-pekerjaan" aria-label="Nama pekerjaan manual" placeholder="Nama pekerjaan (contoh: MEMASANG LABEL BAJU)" data-inline-input="this.value=this.value.toUpperCase();cekSimpanHargaBaru()">
+        <input type="text" class="hrg-harga-inp" aria-label="Tarif upah dalam rupiah" placeholder="Tarif upah (Rp)" inputmode="numeric" data-rupiah-input data-inline-input="cekSimpanHargaBaru()">
+        <button class="hrg-row-remove" aria-label="Hapus pekerjaan" data-inline-click="hapusHrgRow(this)"><i class="fa-solid fa-xmark"></i></button>
+      </div>`;
+}
+
 function initHargaPage() {
   _loadInventoryPayrollModels(true);
   _populateHrgBrandSelect();
@@ -9324,11 +9333,23 @@ window.tambahHrgRow = () => {
   _refreshHrgModelSelects();
 };
 
+window.tambahHrgManualRow = () => {
+  const cont = $('hrg_rows_container');
+  if (!cont) return;
+  const div = document.createElement('div');
+  div.innerHTML = _newHrgManualRowHtml();
+  cont.appendChild(div.firstElementChild);
+  cont.lastElementChild?.querySelector('.hrg-manual-pekerjaan')?.focus();
+};
+
 window.cekSimpanHargaBaru = () => {
   const brand = $('hrg_brand').value;
   let ada = false;
   document.querySelectorAll('#hrg_rows_container .hrg-row').forEach((row) => {
-    const pek = row.querySelector('.hrg-model-select')?.value.trim();
+    const pek = (
+      row.querySelector('.hrg-model-select')?.value ||
+      row.querySelector('.hrg-manual-pekerjaan')?.value || ''
+    ).trim();
     const hrg = window.RupiahInput.parse(row.querySelector('.hrg-harga-inp')?.value);
     if (pek && hrg > 0) ada = true;
   });
@@ -9353,9 +9374,10 @@ window.simpanSemuaHarga = async () => {
   }
   const rows = [];
   document.querySelectorAll('#hrg_rows_container .hrg-row').forEach((row) => {
-    const pek = row.querySelector('.hrg-model-select')?.value.trim();
+    const manual = row.querySelector('.hrg-manual-pekerjaan');
+    const pek = (manual?.value || row.querySelector('.hrg-model-select')?.value || '').trim();
     const hrg = window.RupiahInput.parse(row.querySelector('.hrg-harga-inp')?.value);
-    if (pek && hrg > 0) rows.push({ pekerjaan: pek, harga: hrg });
+    if (pek && hrg > 0) rows.push({ pekerjaan: pek.toUpperCase(), harga: hrg, manual: !!manual });
   });
   if (!rows.length) {
     showToast('⚠ Isi minimal satu pekerjaan & harga!');
@@ -9368,7 +9390,7 @@ window.simpanSemuaHarga = async () => {
           .filter((model) => model.brand === _normHargaPart(brand))
           .map((model) => model.nama),
       );
-  if (rows.some((row) => !allowedModels.has(_normHargaPart(row.pekerjaan)))) {
+  if (rows.some((row) => !row.manual && !allowedModels.has(_normHargaPart(row.pekerjaan)))) {
     showToast(
       adminSelection
         ? '⚠ Model harus dipilih dari nama pegawai ADMIN yang terdaftar.'
@@ -13377,7 +13399,7 @@ document.getElementById('pwaSkipBtn')?.addEventListener('click', () => {
         // menganggap sw.js "tidak berubah" padahal di server sudah beda,
         // sehingga updatefound tidak pernah terpicu.
         if (!('serviceWorker' in navigator)) return;
-        navigator.serviceWorker.register('./sw.js?v=70182ed876a8', { updateViaCache: 'none' })
+        navigator.serviceWorker.register('./sw.js?v=716f81ef550d', { updateViaCache: 'none' })
           .then(reg => {
             swReg = reg;
             window.__radjaDebugLog('SW registered:', reg.scope);

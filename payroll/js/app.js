@@ -4064,6 +4064,14 @@ function _newHrgRowHtml() {
       </div>`;
 }
 
+function _newHrgManualRowHtml() {
+  return `<div class="hrg-row">
+        <input type="text" class="hrg-manual-pekerjaan" aria-label="Nama pekerjaan manual" placeholder="Nama pekerjaan (contoh: MEMASANG LABEL BAJU)" data-inline-input="this.value=this.value.toUpperCase();cekSimpanHargaBaru()">
+        <input type="text" class="hrg-harga-inp" aria-label="Tarif upah dalam rupiah" placeholder="Tarif upah (Rp)" inputmode="numeric" data-rupiah-input data-inline-input="cekSimpanHargaBaru()">
+        <button class="hrg-row-remove" aria-label="Hapus pekerjaan" data-inline-click="hapusHrgRow(this)"><i class="fa-solid fa-xmark"></i></button>
+      </div>`;
+}
+
 function initHargaPage() {
   _loadInventoryPayrollModels(true);
   _populateHrgBrandSelect();
@@ -4122,11 +4130,23 @@ window.tambahHrgRow = () => {
   _refreshHrgModelSelects();
 };
 
+window.tambahHrgManualRow = () => {
+  const cont = $('hrg_rows_container');
+  if (!cont) return;
+  const div = document.createElement('div');
+  div.innerHTML = _newHrgManualRowHtml();
+  cont.appendChild(div.firstElementChild);
+  cont.lastElementChild?.querySelector('.hrg-manual-pekerjaan')?.focus();
+};
+
 window.cekSimpanHargaBaru = () => {
   const brand = $('hrg_brand').value;
   let ada = false;
   document.querySelectorAll('#hrg_rows_container .hrg-row').forEach((row) => {
-    const pek = row.querySelector('.hrg-model-select')?.value.trim();
+    const pek = (
+      row.querySelector('.hrg-model-select')?.value ||
+      row.querySelector('.hrg-manual-pekerjaan')?.value || ''
+    ).trim();
     const hrg = window.RupiahInput.parse(row.querySelector('.hrg-harga-inp')?.value);
     if (pek && hrg > 0) ada = true;
   });
@@ -4151,9 +4171,10 @@ window.simpanSemuaHarga = async () => {
   }
   const rows = [];
   document.querySelectorAll('#hrg_rows_container .hrg-row').forEach((row) => {
-    const pek = row.querySelector('.hrg-model-select')?.value.trim();
+    const manual = row.querySelector('.hrg-manual-pekerjaan');
+    const pek = (manual?.value || row.querySelector('.hrg-model-select')?.value || '').trim();
     const hrg = window.RupiahInput.parse(row.querySelector('.hrg-harga-inp')?.value);
-    if (pek && hrg > 0) rows.push({ pekerjaan: pek, harga: hrg });
+    if (pek && hrg > 0) rows.push({ pekerjaan: pek.toUpperCase(), harga: hrg, manual: !!manual });
   });
   if (!rows.length) {
     showToast('⚠ Isi minimal satu pekerjaan & harga!');
@@ -4166,7 +4187,7 @@ window.simpanSemuaHarga = async () => {
           .filter((model) => model.brand === _normHargaPart(brand))
           .map((model) => model.nama),
       );
-  if (rows.some((row) => !allowedModels.has(_normHargaPart(row.pekerjaan)))) {
+  if (rows.some((row) => !row.manual && !allowedModels.has(_normHargaPart(row.pekerjaan)))) {
     showToast(
       adminSelection
         ? '⚠ Model harus dipilih dari nama pegawai ADMIN yang terdaftar.'
