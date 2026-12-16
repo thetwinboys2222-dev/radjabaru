@@ -3267,11 +3267,21 @@
     #settingPage .pegawai-field-error input::placeholder{color:#ffb4b4!important;-webkit-text-fill-color:#ffb4b4!important}
     #settingPage .form-group select:focus,#settingPage .form-group input:focus{border-color:#68e6a3!important;box-shadow:0 0 0 3px rgba(104,230,163,.18)!important}
     #settingPage .pegawai-field-error input:focus,#settingPage .pegawai-field-error select:focus,#settingPage .pegawai-field-error .pegawai-select-control button:focus{border-color:#ff5c6c!important;box-shadow:0 0 0 3px rgba(255,92,108,.18)!important}
+    :root{--rp-setting-control-bg:rgba(38,82,116,.96);--rp-setting-control-border:rgba(151,190,219,.55);--rp-setting-control-text:#f8fbff;--rp-setting-control-focus:#68e6a3;--rp-setting-control-error:#ff5c6c;--rp-setting-control-radius:12px}
+    #settingPage .setting-pin-input{width:100%;min-width:0;min-height:48px;padding:12px 13px;border:1.5px solid var(--rp-setting-control-border);border-radius:var(--rp-setting-control-radius);background:var(--rp-setting-control-bg);color:var(--rp-setting-control-text);-webkit-text-fill-color:var(--rp-setting-control-text);font-family:inherit;font-size:15px;font-weight:700;letter-spacing:.2em;outline:none;box-shadow:inset 0 1px 3px rgba(0,0,0,.12);transition:border-color .15s ease,box-shadow .15s ease}
+    #settingPage .setting-pin-input:focus-visible{outline:2px solid var(--rp-setting-control-focus);outline-offset:2px;border-color:var(--rp-setting-control-focus);box-shadow:0 0 0 3px rgba(104,230,163,.18)}
+    #settingPage .setting-pin-input[aria-invalid="true"]{border:2px solid var(--rp-setting-control-error);box-shadow:0 0 0 3px rgba(255,92,108,.18)}
+    #settingPage .setting-pin-input[aria-invalid="true"]:focus-visible{outline-color:var(--rp-setting-control-error)}
+    #settingPage .setting-pin-input::placeholder{color:#c0d2e2;-webkit-text-fill-color:#c0d2e2}
+    #settingPage #set_peg_reset_pin_message[data-state="loading"]{color:#ffe2a3!important}
+    #settingPage #set_peg_reset_pin_message[data-state="success"]{color:#8cf0bd!important}
+    #settingPage #set_peg_reset_pin_message[data-state="validation-error"],#settingPage #set_peg_reset_pin_message[data-state="server-error"],#settingPage #set_peg_reset_pin_message[data-state="conflict"]{color:#ffb4b4!important}
     @keyframes resetPinLoadingBar{from{transform:translateX(-110%)}to{transform:translateX(280%)}}
     #btnResetPegawaiPin[aria-busy="true"]{opacity:.92;cursor:wait}
     #resetPinLoadingTrack{display:none;height:4px;margin-top:7px;border-radius:99px;overflow:hidden;background:rgba(255,255,255,.24)}
     #resetPinLoadingTrack span{display:block;width:38%;height:100%;border-radius:inherit;background:#fff1c2;animation:resetPinLoadingBar 1.15s ease-in-out infinite}
     #btnResetPegawaiPin[aria-busy="true"] #resetPinLoadingTrack{display:block}
+    @media(prefers-reduced-motion:reduce){#resetPinLoadingTrack span{width:100%;animation:none}}
     #settingPage .back-bar{background:rgba(25,57,83,.96)!important;border-top-color:rgba(151,190,219,.34)!important}
     #settingPage .back-bar-btn{background:linear-gradient(135deg,#20a568,#68e6a3)!important;color:#08251b!important}
     #settingPage hr,#settingPage>div>div[style*="height:1px"]{background:rgba(151,190,219,.38)!important}
@@ -4082,6 +4092,7 @@
       <button class="back-bar-btn" data-inline-click="tutupInputData()"><i class="fa-solid fa-house"></i> Kembali ke Menu Utama</button>
     </div>
   </div>
+<!-- BEGIN GENERATED PAYROLL SETTINGS -->
 <!-- ===== SETTING PAGE ===== -->
   <div class="page" id="settingPage">
     <div class="page-header">
@@ -4152,14 +4163,14 @@
           <div style="font-size:11px;font-weight:800;letter-spacing:.05em;color:#ffe2a3;margin-bottom:8px;"><i class="fa-solid fa-key" aria-hidden="true" style="margin-right:5px;"></i>RESET PIN LOGIN PEGAWAI</div>
           <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;">
             <div id="set_peg_reset_pin_group" style="min-width:0;"><label style="display:grid;gap:6px;min-width:0;font-size:11px;font-weight:800;color:var(--muted);">PIN BARU (6 DIGIT)
-              <input type="password" id="set_peg_reset_pin" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="new-password" placeholder="6 digit angka" data-inline-input="clearResetPinDuplicateState()" style="width:100%;min-width:0;min-height:48px;padding:12px 13px;border:1.5px solid rgba(151,190,219,.55);border-radius:12px;background:rgba(38,82,116,.96);color:#f8fbff;-webkit-text-fill-color:#f8fbff;font-family:inherit;font-size:15px;font-weight:700;letter-spacing:.2em;outline:none;box-shadow:inset 0 1px 3px rgba(0,0,0,.12);">
+              <input type="password" id="set_peg_reset_pin" class="setting-pin-input" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="new-password" placeholder="6 digit angka" aria-invalid="false" aria-describedby="set_peg_reset_pin_message" data-inline-input="clearResetPinDuplicateState()">
             </label></div>
             <div id="set_peg_reset_pin_confirm_group" style="min-width:0;"><label style="display:grid;gap:6px;min-width:0;font-size:11px;font-weight:800;color:var(--muted);">ULANGI PIN BARU
-              <input type="password" id="set_peg_reset_pin_confirm" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="new-password" placeholder="Ulangi PIN" data-inline-input="clearResetPinDuplicateState()" style="width:100%;min-width:0;min-height:48px;padding:12px 13px;border:1.5px solid rgba(151,190,219,.55);border-radius:12px;background:rgba(38,82,116,.96);color:#f8fbff;-webkit-text-fill-color:#f8fbff;font-family:inherit;font-size:15px;font-weight:700;letter-spacing:.2em;outline:none;box-shadow:inset 0 1px 3px rgba(0,0,0,.12);">
+              <input type="password" id="set_peg_reset_pin_confirm" class="setting-pin-input" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="new-password" placeholder="Ulangi PIN" aria-invalid="false" aria-describedby="set_peg_reset_pin_message" data-inline-input="clearResetPinDuplicateState()">
             </label></div>
           </div>
           <button type="button" id="btnResetPegawaiPin" data-inline-click="resetPinPegawaiTerpilih()" style="width:100%;margin-top:9px;padding:10px 12px;border:1px solid #f0c674;border-radius:10px;background:#49391e;color:#ffe2a3;font-family:inherit;font-size:12px;font-weight:900;cursor:pointer;"><span id="resetPinButtonLabel">RESET PIN</span><span id="resetPinLoadingTrack" aria-hidden="true"><span></span></span></button>
-          <small id="set_peg_reset_pin_message" role="status" style="display:block;margin-top:7px;color:var(--muted);font-size:10px;line-height:1.5;">PIN baru akan diperbarui pada Payroll dan Inventory.</small>
+          <small id="set_peg_reset_pin_message" role="status" aria-live="polite" aria-atomic="true" data-state="idle" style="display:block;margin-top:7px;color:var(--muted);font-size:10px;line-height:1.5;">PIN baru akan diperbarui pada Payroll dan Inventory.</small>
         </div>
         <div class="form-group" id="setting-bagian-group">
           <label>Bagian</label>
@@ -4283,6 +4294,7 @@
       <button class="back-bar-btn" data-inline-click="tutupSetting();history.replaceState({page:&#x27;home&#x27;},&#x27;&#x27;)"><i class="fa-solid fa-house"></i> Kembali ke Menu Utama</button>
     </div>
   </div>
+<!-- END GENERATED PAYROLL SETTINGS -->
 
   <!-- ===== HARGA PAGE ===== -->
   <div class="page" id="hargaPage">
@@ -8683,13 +8695,17 @@ window.onPilihPegawai = () => {
     $('pegRowHapusSave').style.display = 'none';
     $('set_peg_reset_pin').value = '';
     $('set_peg_reset_pin_confirm').value = '';
-    $('set_peg_reset_pin_message').textContent = 'PIN baru akan diperbarui pada Payroll dan Inventory.';
+    _setResetPinFieldInvalid('set_peg_reset_pin', false);
+    _setResetPinFieldInvalid('set_peg_reset_pin_confirm', false);
+    _setResetPinStatus('idle', 'PIN baru akan diperbarui pada Payroll dan Inventory.');
     _applyPegMode();
     return;
   }
   $('set_peg_reset_pin').value = '';
   $('set_peg_reset_pin_confirm').value = '';
-  $('set_peg_reset_pin_message').textContent = 'PIN baru akan diperbarui pada Payroll dan Inventory.';
+  _setResetPinFieldInvalid('set_peg_reset_pin', false);
+  _setResetPinFieldInvalid('set_peg_reset_pin_confirm', false);
+  _setResetPinStatus('idle', 'PIN baru akan diperbarui pada Payroll dan Inventory.');
   const d = MASTER.pegawaiData[nama] || {};
   $('set_peg_bagian_ro').textContent = d.bagian || '—';
   $('set_peg_kelompok_ro').textContent =
@@ -8698,12 +8714,30 @@ window.onPilihPegawai = () => {
   _applyPegMode();
 };
 
+function _setResetPinStatus(state, text) {
+  const message = $('set_peg_reset_pin_message');
+  if (!message) return;
+  message.dataset.state = state;
+  message.textContent = text;
+}
+
+function _setResetPinFieldInvalid(id, invalid) {
+  const field = $(id);
+  if (field) field.setAttribute('aria-invalid', invalid ? 'true' : 'false');
+}
+
 window.clearResetPinDuplicateState = () => {
   $('set_peg_reset_pin_group')?.classList.remove('pegawai-field-error');
   $('set_peg_reset_pin_confirm_group')?.classList.remove('pegawai-field-error');
+  _setResetPinFieldInvalid('set_peg_reset_pin', false);
+  _setResetPinFieldInvalid('set_peg_reset_pin_confirm', false);
   const message = $('set_peg_reset_pin_message');
-  if (message?.dataset.duplicatePin === 'true') {
-    message.textContent = 'PIN baru akan diperbarui pada Payroll dan Inventory.';
+  if (
+    message?.dataset.state === 'conflict' ||
+    message?.dataset.state === 'validation-error' ||
+    message?.dataset.duplicatePin === 'true'
+  ) {
+    _setResetPinStatus('idle', 'PIN baru akan diperbarui pada Payroll dan Inventory.');
     delete message.dataset.duplicatePin;
   }
 };
@@ -8715,16 +8749,19 @@ window.resetPinPegawaiTerpilih = () => {
   const message = $('set_peg_reset_pin_message');
   const button = $('btnResetPegawaiPin');
   if (!nama) {
-    message.textContent = 'Pilih nama pegawai terlebih dahulu.';
+    _setResetPinStatus('validation-error', 'Pilih nama pegawai terlebih dahulu.');
     return;
   }
   if (!/^\d{6}$/.test(pin)) {
-    message.textContent = 'PIN baru harus tepat 6 digit angka.';
+    _setResetPinFieldInvalid('set_peg_reset_pin', true);
+    _setResetPinStatus('validation-error', 'PIN baru harus tepat 6 digit angka.');
     $('set_peg_reset_pin').focus();
     return;
   }
   if (pin !== konfirmasi) {
-    message.textContent = 'Konfirmasi PIN tidak sama.';
+    _setResetPinFieldInvalid('set_peg_reset_pin', false);
+    _setResetPinFieldInvalid('set_peg_reset_pin_confirm', true);
+    _setResetPinStatus('validation-error', 'Konfirmasi PIN tidak sama.');
     $('set_peg_reset_pin_confirm').focus();
     return;
   }
@@ -8740,7 +8777,7 @@ window.resetPinPegawaiTerpilih = () => {
       button.disabled = true;
       button.setAttribute('aria-busy', 'true');
       $('resetPinButtonLabel').textContent = 'SEDANG MEMPROSES RESET PIN…';
-      message.textContent = 'Menyimpan PIN baru di Payroll dan Inventory…';
+      _setResetPinStatus('loading', 'Menyimpan PIN baru di Payroll dan Inventory…');
       try {
         const employees = await listEmployees();
         const account = employees.find(
@@ -8751,18 +8788,29 @@ window.resetPinPegawaiTerpilih = () => {
         $('set_peg_reset_pin').value = '';
         $('set_peg_reset_pin_confirm').value = '';
         window.clearResetPinDuplicateState();
-        message.textContent = 'PIN berhasil direset di Payroll dan Inventory. Sampaikan secara pribadi kepada pegawai; jangan bagikan di grup.';
+        _setResetPinStatus(
+          'success',
+          'PIN berhasil direset di Payroll dan Inventory. Sampaikan secara pribadi kepada pegawai; jangan bagikan di grup.',
+        );
         showToast('PIN pegawai berhasil diperbarui');
       } catch (error) {
         const detail = error.message || 'Gagal mereset PIN.';
-        const duplicate = /pin_already_exists|pin.*(?:sudah digunakan|sudah dipakai|already|dipakai|digunakan|duplicate)|duplicate.*pin/i.test(detail);
+        const duplicate =
+          /pin_already_exists|pin.*(?:sudah digunakan|sudah dipakai|already|dipakai|digunakan|duplicate)|duplicate.*pin/i.test(
+            detail,
+          );
         if (duplicate) {
+          _setResetPinFieldInvalid('set_peg_reset_pin', true);
+          _setResetPinFieldInvalid('set_peg_reset_pin_confirm', true);
           $('set_peg_reset_pin_group').classList.add('pegawai-field-error');
           $('set_peg_reset_pin_confirm_group').classList.add('pegawai-field-error');
           message.dataset.duplicatePin = 'true';
-          message.textContent = 'PIN ini sudah digunakan pegawai lain. Pilih PIN baru yang berbeda.';
+          _setResetPinStatus(
+            'conflict',
+            'PIN ini sudah digunakan pegawai lain. Pilih PIN baru yang berbeda.',
+          );
         } else {
-          message.textContent = detail;
+          _setResetPinStatus('server-error', detail);
         }
       } finally {
         button.disabled = false;
@@ -8898,7 +8946,9 @@ window.clearFormPegawai = () => {
   $('set_peg_pin').value = '';
   $('set_peg_reset_pin').value = '';
   $('set_peg_reset_pin_confirm').value = '';
-  $('set_peg_reset_pin_message').textContent = 'PIN baru akan diperbarui pada Payroll dan Inventory.';
+  _setResetPinFieldInvalid('set_peg_reset_pin', false);
+  _setResetPinFieldInvalid('set_peg_reset_pin_confirm', false);
+  _setResetPinStatus('idle', 'PIN baru akan diperbarui pada Payroll dan Inventory.');
   $('set_peg_bagian').value = '';
   $('set_peg_kelompok').value = '';
   $('set_peg_bagian_ro').textContent = '—';

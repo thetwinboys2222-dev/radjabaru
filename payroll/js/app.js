@@ -3493,13 +3493,17 @@ window.onPilihPegawai = () => {
     $('pegRowHapusSave').style.display = 'none';
     $('set_peg_reset_pin').value = '';
     $('set_peg_reset_pin_confirm').value = '';
-    $('set_peg_reset_pin_message').textContent = 'PIN baru akan diperbarui pada Payroll dan Inventory.';
+    _setResetPinFieldInvalid('set_peg_reset_pin', false);
+    _setResetPinFieldInvalid('set_peg_reset_pin_confirm', false);
+    _setResetPinStatus('idle', 'PIN baru akan diperbarui pada Payroll dan Inventory.');
     _applyPegMode();
     return;
   }
   $('set_peg_reset_pin').value = '';
   $('set_peg_reset_pin_confirm').value = '';
-  $('set_peg_reset_pin_message').textContent = 'PIN baru akan diperbarui pada Payroll dan Inventory.';
+  _setResetPinFieldInvalid('set_peg_reset_pin', false);
+  _setResetPinFieldInvalid('set_peg_reset_pin_confirm', false);
+  _setResetPinStatus('idle', 'PIN baru akan diperbarui pada Payroll dan Inventory.');
   const d = MASTER.pegawaiData[nama] || {};
   $('set_peg_bagian_ro').textContent = d.bagian || '—';
   $('set_peg_kelompok_ro').textContent =
@@ -3508,12 +3512,30 @@ window.onPilihPegawai = () => {
   _applyPegMode();
 };
 
+function _setResetPinStatus(state, text) {
+  const message = $('set_peg_reset_pin_message');
+  if (!message) return;
+  message.dataset.state = state;
+  message.textContent = text;
+}
+
+function _setResetPinFieldInvalid(id, invalid) {
+  const field = $(id);
+  if (field) field.setAttribute('aria-invalid', invalid ? 'true' : 'false');
+}
+
 window.clearResetPinDuplicateState = () => {
   $('set_peg_reset_pin_group')?.classList.remove('pegawai-field-error');
   $('set_peg_reset_pin_confirm_group')?.classList.remove('pegawai-field-error');
+  _setResetPinFieldInvalid('set_peg_reset_pin', false);
+  _setResetPinFieldInvalid('set_peg_reset_pin_confirm', false);
   const message = $('set_peg_reset_pin_message');
-  if (message?.dataset.duplicatePin === 'true') {
-    message.textContent = 'PIN baru akan diperbarui pada Payroll dan Inventory.';
+  if (
+    message?.dataset.state === 'conflict' ||
+    message?.dataset.state === 'validation-error' ||
+    message?.dataset.duplicatePin === 'true'
+  ) {
+    _setResetPinStatus('idle', 'PIN baru akan diperbarui pada Payroll dan Inventory.');
     delete message.dataset.duplicatePin;
   }
 };
@@ -3525,16 +3547,19 @@ window.resetPinPegawaiTerpilih = () => {
   const message = $('set_peg_reset_pin_message');
   const button = $('btnResetPegawaiPin');
   if (!nama) {
-    message.textContent = 'Pilih nama pegawai terlebih dahulu.';
+    _setResetPinStatus('validation-error', 'Pilih nama pegawai terlebih dahulu.');
     return;
   }
   if (!/^\d{6}$/.test(pin)) {
-    message.textContent = 'PIN baru harus tepat 6 digit angka.';
+    _setResetPinFieldInvalid('set_peg_reset_pin', true);
+    _setResetPinStatus('validation-error', 'PIN baru harus tepat 6 digit angka.');
     $('set_peg_reset_pin').focus();
     return;
   }
   if (pin !== konfirmasi) {
-    message.textContent = 'Konfirmasi PIN tidak sama.';
+    _setResetPinFieldInvalid('set_peg_reset_pin', false);
+    _setResetPinFieldInvalid('set_peg_reset_pin_confirm', true);
+    _setResetPinStatus('validation-error', 'Konfirmasi PIN tidak sama.');
     $('set_peg_reset_pin_confirm').focus();
     return;
   }
@@ -3550,7 +3575,7 @@ window.resetPinPegawaiTerpilih = () => {
       button.disabled = true;
       button.setAttribute('aria-busy', 'true');
       $('resetPinButtonLabel').textContent = 'SEDANG MEMPROSES RESET PIN…';
-      message.textContent = 'Menyimpan PIN baru di Payroll dan Inventory…';
+      _setResetPinStatus('loading', 'Menyimpan PIN baru di Payroll dan Inventory…');
       try {
         const employees = await listEmployees();
         const account = employees.find(
@@ -3561,18 +3586,29 @@ window.resetPinPegawaiTerpilih = () => {
         $('set_peg_reset_pin').value = '';
         $('set_peg_reset_pin_confirm').value = '';
         window.clearResetPinDuplicateState();
-        message.textContent = 'PIN berhasil direset di Payroll dan Inventory. Sampaikan secara pribadi kepada pegawai; jangan bagikan di grup.';
+        _setResetPinStatus(
+          'success',
+          'PIN berhasil direset di Payroll dan Inventory. Sampaikan secara pribadi kepada pegawai; jangan bagikan di grup.',
+        );
         showToast('PIN pegawai berhasil diperbarui');
       } catch (error) {
         const detail = error.message || 'Gagal mereset PIN.';
-        const duplicate = /pin_already_exists|pin.*(?:sudah digunakan|sudah dipakai|already|dipakai|digunakan|duplicate)|duplicate.*pin/i.test(detail);
+        const duplicate =
+          /pin_already_exists|pin.*(?:sudah digunakan|sudah dipakai|already|dipakai|digunakan|duplicate)|duplicate.*pin/i.test(
+            detail,
+          );
         if (duplicate) {
+          _setResetPinFieldInvalid('set_peg_reset_pin', true);
+          _setResetPinFieldInvalid('set_peg_reset_pin_confirm', true);
           $('set_peg_reset_pin_group').classList.add('pegawai-field-error');
           $('set_peg_reset_pin_confirm_group').classList.add('pegawai-field-error');
           message.dataset.duplicatePin = 'true';
-          message.textContent = 'PIN ini sudah digunakan pegawai lain. Pilih PIN baru yang berbeda.';
+          _setResetPinStatus(
+            'conflict',
+            'PIN ini sudah digunakan pegawai lain. Pilih PIN baru yang berbeda.',
+          );
         } else {
-          message.textContent = detail;
+          _setResetPinStatus('server-error', detail);
         }
       } finally {
         button.disabled = false;
@@ -3708,7 +3744,9 @@ window.clearFormPegawai = () => {
   $('set_peg_pin').value = '';
   $('set_peg_reset_pin').value = '';
   $('set_peg_reset_pin_confirm').value = '';
-  $('set_peg_reset_pin_message').textContent = 'PIN baru akan diperbarui pada Payroll dan Inventory.';
+  _setResetPinFieldInvalid('set_peg_reset_pin', false);
+  _setResetPinFieldInvalid('set_peg_reset_pin_confirm', false);
+  _setResetPinStatus('idle', 'PIN baru akan diperbarui pada Payroll dan Inventory.');
   $('set_peg_bagian').value = '';
   $('set_peg_kelompok').value = '';
   $('set_peg_bagian_ro').textContent = '—';
