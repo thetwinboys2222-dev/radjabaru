@@ -7,6 +7,7 @@
     "build:css": "tailwindcss -i ./styles/tailwind.css -o ./styles/app.css --minify",
     "test": "npm run test:unit && playwright test",
     "test:unit": "node --test tests/unit.test.js",
+    "smoke:public": "playwright test tests/public-smoke.spec.js --workers=1",
     "preview:payroll": "playwright test tests/payroll-preview.spec.js --workers=1",
     "preview:pegawai": "playwright test tests/pegawai-preview.spec.js --workers=1",
     "sync:modules": "node tools/sync-inline-modules.js",

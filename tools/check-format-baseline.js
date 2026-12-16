@@ -7,7 +7,6 @@ const baseline = new Set([
   'inventory/service-worker.js',
   'payroll/js/app.js',
   'payroll/js/employee-approvals.js',
-  'shared/radja-access.js',
   'tests/payroll-employee-removal.test.js',
 ]);
 

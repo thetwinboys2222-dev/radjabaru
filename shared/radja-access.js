@@ -291,7 +291,9 @@ export async function createEmployeeByOwner({ name, bagian, kelompok_form, pin }
       'payroll',
     );
   } catch (error) {
-    const wrapped = new Error(`Payroll: ${error.message || 'pembuatan akun gagal.'}`, { cause: error });
+    const wrapped = new Error(`Payroll: ${error.message || 'pembuatan akun gagal.'}`, {
+      cause: error,
+    });
     wrapped.status = error.status;
     wrapped.code = error.code;
     throw wrapped;

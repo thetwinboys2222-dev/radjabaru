@@ -9,7 +9,7 @@ npm ci
 npm --prefix inventory ci
 ```
 
-Playwright memakai Chromium sistem (`/usr/bin/chromium`) pada konfigurasi repository saat ini. Di Linux lain, set `PLAYWRIGHT_EXECUTABLE_PATH` ke lokasi Chromium yang tersedia.
+Playwright memakai Chromium sistem (`/usr/bin/chromium`) bila tersedia, lalu menggunakan browser bawaan Playwright bila tidak. CI memasang browser dan dependency dengan `npx playwright install --with-deps chromium` dari direktori `inventory`. Di Linux lain, set `PLAYWRIGHT_EXECUTABLE_PATH` bila perlu memakai Chromium dari lokasi khusus.
 
 ## Pemeriksaan
 
@@ -20,7 +20,7 @@ npm run lint
 npm run format:check
 ```
 
-`npm run check` menjalankan empat pemeriksaan tersebut berurutan. Baseline terbaru: 72 tes lulus, quality lulus, dan lint lulus. `format:check` masih gagal pada lima berkas lama: `inventory/service-worker.js`, `payroll/js/app.js`, `payroll/js/employee-approvals.js`, `shared/radja-access.js`, dan `tests/payroll-employee-removal.test.js`. Jangan jalankan format massal untuk menutupi baseline itu; format hanya berkas yang memang menjadi bagian perubahan dan telah ditinjau.
+`npm run check` menjalankan empat pemeriksaan tersebut berurutan. Baseline terbaru: 80 tes lulus, quality lulus, dan lint lulus. `format:check` masih gagal pada empat berkas lama: `inventory/service-worker.js`, `payroll/js/app.js`, `payroll/js/employee-approvals.js`, dan `tests/payroll-employee-removal.test.js`. Jangan jalankan format massal untuk menutupi baseline itu; format hanya berkas yang memang menjadi bagian perubahan dan telah ditinjau.
 
 ## Sumber markup Pengaturan Payroll
 
@@ -70,9 +70,23 @@ Jika update tertunda, biarkan aplikasi tetap terbuka sampai banner muncul atau t
 
 ## CI branch dan pull request
 
-Workflow `.github/workflows/ci.yml` berjalan pada pull request serta push ke `main`, `refactor/**`, `feature/**`, dan `fix/**`. Workflow ini hanya memvalidasi commit yang diuji; tidak mem-publish GitHub Pages dan tidak men-deploy Supabase. Pemeriksaan meliputi instalasi dari dua lockfile, tes unit, quality/sinkronisasi, lint, format check, dan `git diff --check`.
+Workflow `.github/workflows/ci.yml` berjalan pada pull request serta push ke `main`, `refactor/**`, `feature/**`, dan `fix/**`. Workflow ini hanya memvalidasi commit yang diuji; tidak mem-publish GitHub Pages dan tidak men-deploy Supabase. Pemeriksaan meliputi instalasi dari dua lockfile, tes unit, quality/sinkronisasi, lint, smoke browser, format check, dan `git diff --check`.
 
-`tools/check-format-baseline.js` membuat status format transparan. Lima berkas baseline lama boleh dilaporkan sebagai warning, tetapi berkas baru yang tidak sesuai format akan membuat CI gagal. Jika baseline berubah atau salah satu file lama tidak lagi terlapor, pemeriksaan juga gagal agar pengecualian tidak diam-diam meluas.
+### Smoke test halaman publik
+
+`npm run test:smoke` menjalankan smoke test Playwright pada viewport mobile (390×844) dan desktop (1440×1000). Tes membuka halaman utama/login serta route Payroll, Pegawai, Inventory, dan Pesanan; memeriksa status/judul halaman dan daftar eksplisit asset shell utama, mendeteksi 404 same-origin, serta menganggap JavaScript `pageerror` dan `console.error` same-origin sebagai kegagalan. Service worker diblokir dan storage state dikosongkan agar hasil tes deterministik.
+
+Secara default tes memakai preview statis lokal Playwright pada `http://127.0.0.1:4173`. Semua request ke `*.supabase.co` diintersep di browser dan diganti fixture kosong/sesi sintetis; tidak ada kredensial, request baca/tulis, atau data produksi. CI memasang Chromium Playwright lalu menjalankan command yang sama, sehingga tes aman untuk pull request.
+
+Untuk pemeriksaan read-only setelah publish, jalankan terhadap domain yang dirilis:
+
+```sh
+RADJABARU_SMOKE_BASE_URL=https://radjaproduction.web.id npm run test:smoke
+```
+
+Mode itu memeriksa isi yang disajikan domain publik tanpa storage state; request Supabase tetap dimock. Jika halaman tidak memiliki marker build/commit, hasil tes sendiri tidak membuktikan commit tertentu sudah ter-publish. Catat SHA yang diharapkan, status GitHub Pages, waktu `Last-Modified`, hasil Actions, dan URL yang diperiksa secara terpisah. Periksa juga status/fingerprint service worker dan asset utama. Jangan memasukkan storage state, PIN, atau secret produksi. Rollback perubahan Fase 7 dengan mengembalikan commit yang menambahkan smoke test, konfigurasi CI dan dokumentasinya; tidak ada perubahan backend atau database.
+
+`tools/check-format-baseline.js` membuat status format transparan. Empat berkas baseline lama boleh dilaporkan sebagai warning, tetapi berkas baru yang tidak sesuai format akan membuat CI gagal. Jika baseline berubah atau salah satu file lama tidak lagi terlapor, pemeriksaan juga gagal agar pengecualian tidak diam-diam meluas.
 
 ## Pilot aplikasi Pegawai
 

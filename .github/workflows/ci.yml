@@ -40,6 +40,10 @@ jobs:
       - name: Instal dependency Inventory dari lockfile
         run: npm ci --prefix inventory
 
+      - name: Siapkan Chromium untuk smoke test
+        working-directory: inventory
+        run: npx playwright install --with-deps chromium
+
       - name: Tes unit dan source/runtime
         run: npm test
 
@@ -48,6 +52,9 @@ jobs:
 
       - name: Lint
         run: npm run lint
+
+      - name: Smoke test halaman publik dengan backend sintetis
+        run: npm run test:smoke
 
       - name: Format check dengan baseline eksplisit
         run: node tools/check-format-baseline.js
