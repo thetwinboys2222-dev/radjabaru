@@ -64,6 +64,21 @@ test('conflict PIN registrasi diberi pesan khusus tanpa membocorkan detail serve
   }
 });
 
+test('login akun pending menampilkan status sedang dalam pengecekan', async () => {
+  const originalFetch = global.fetch;
+  try {
+    global.fetch = async () => ({
+      ok: true,
+      status: 200,
+      text: async () =>
+        JSON.stringify({ status: 'pending', message: 'akun sedang diproses Admin' }),
+    });
+    await assert.rejects(access.loginRadja('123456'), /Akun sedang dalam pengecekan/);
+  } finally {
+    global.fetch = originalFetch;
+  }
+});
+
 test('retry eksplisit berhenti setelah satu percobaan ulang', async () => {
   let attempts = 0;
   const result = await access.retryRadja(async () => {

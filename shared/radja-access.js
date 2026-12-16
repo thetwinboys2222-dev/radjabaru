@@ -204,7 +204,7 @@ export async function loginRadja(pin) {
     const pending = results.find((r) => r.status === 'fulfilled' && r.value?.status === 'pending');
     const failure = results.find((r) => r.status === 'rejected')?.reason;
     throw new Error(
-      (pending ? 'Akun belum disetujui. Hubungi Owner.' : '') ||
+      (pending ? 'Akun sedang dalam pengecekan. Silakan tunggu persetujuan Owner.' : '') ||
         (failure ? safeRadjaErrorMessage(failure) : '') ||
         'Kata sandi tidak cocok atau akun belum disetujui.',
     );
