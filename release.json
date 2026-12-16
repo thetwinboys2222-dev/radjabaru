@@ -1,9 +1,9 @@
 {
   "schema_version": 1,
-  "tested_commit": "ab4e6fb6972bedc8f9e6498d00b1d14473d45864",
+  "tested_commit": "57cc0d4d4a2ee606df6a5fabc41d972a242cb1a6",
   "repository": "thetwinboys2222-dev/radjabaru",
   "branch": "main",
   "public_base_url": "https://radjaproduction.web.id",
-  "release_status": "teruji-lokal-dan-publik-sebelum-fase-11",
+  "release_status": "teruji-lokal, CI lulus, dan dipublikasikan setelah fase-12",
   "catatan": "Marker ini tidak memuat secret. Perbarui tested_commit hanya saat artifact yang diuji benar-benar akan dipublikasikan."
 }
