@@ -58,6 +58,28 @@ Tes menjalankan server statis lokal di `http://127.0.0.1:4173`, memakai pegawai 
 
 Preview ini cocok untuk memeriksa pemuatan halaman, susunan layar Pengaturan, dan tampilan dasar pada viewport 390×844 serta 1440×1000. Data backend kosong; alur yang membutuhkan autentikasi sungguhan atau respons data nyata tidak tercakup. Untuk pengujian tersebut, gunakan backend staging yang terpisah dan disetujui. Jangan membuka Payroll pada server statis biasa untuk interaksi sebelum request backend diganti dengan mock atau diarahkan ke staging.
 
+## Versi dan pembaruan PWA Payroll
+
+Versi cache Payroll tidak dinaikkan manual. `npm run sync:payroll-pwa` menghitung fingerprint dari halaman, modul Payroll, markup Pengaturan, manifest, helper bersama, service worker, dan aset shell yang tersedia. Fingerprint yang sama ditulis ke nama cache serta query registrasi `sw.js`; `npm run check:payroll-pwa` gagal jika keduanya tidak sinkron. `npm run sync:payroll` dan `npm run sync` menjalankan sinkronisasi ini setelah membangun artefak Payroll.
+
+Service worker tidak memanggil `skipWaiting()` saat install. Jika update tersedia, Payroll menampilkan banner **Update tersedia** dan hanya mengaktifkannya setelah pengguna menekan **Update** pada kondisi aman. Form, dialog, popup, dan halaman aktif tidak dipaksa reload. Respons Supabase, manifest, dan ikon tetap diambil langsung dari jaringan; aset shell dapat digunakan offline dan akan diperbarui kembali setelah koneksi pulih.
+
+Pada Android/PWA, buka Payroll secara berkala dan tunggu banner **Update tersedia**. Tekan **Update** ketika tidak sedang mengisi form. Untuk memeriksa versi yang sedang disajikan tanpa menghapus cache, buka informasi halaman/aplikasi di browser dan pastikan URL service worker memuat `sw.js?v=<fingerprint>` yang sama dengan cache key `payroll-radja-v<fingerprint>` pada build. Pembersihan cache manual hanya langkah pemulihan terakhir, bukan prosedur normal.
+
+Jika update tertunda, biarkan aplikasi tetap terbuka sampai banner muncul atau tutup-buka kembali Payroll setelah koneksi tersedia. Jika rilis perlu dibatalkan, kembalikan commit yang mengubah `tools/sync-payroll-pwa.js`, `payroll/sw.js`, `payroll/index.html`, tes, dan dokumentasi; jangan menghapus cache perangkat secara massal. Cache lama akan dibersihkan oleh service worker saat versi yang dikembalikan berhasil diaktifkan.
+
+## CI branch dan pull request
+
+Workflow `.github/workflows/ci.yml` berjalan pada pull request serta push ke `main`, `refactor/**`, `feature/**`, dan `fix/**`. Workflow ini hanya memvalidasi commit yang diuji; tidak mem-publish GitHub Pages dan tidak men-deploy Supabase. Pemeriksaan meliputi instalasi dari dua lockfile, tes unit, quality/sinkronisasi, lint, format check, dan `git diff --check`.
+
+`tools/check-format-baseline.js` membuat status format transparan. Lima berkas baseline lama boleh dilaporkan sebagai warning, tetapi berkas baru yang tidak sesuai format akan membuat CI gagal. Jika baseline berubah atau salah satu file lama tidak lagi terlapor, pemeriksaan juga gagal agar pengecualian tidak diam-diam meluas.
+
+## Pilot aplikasi Pegawai
+
+Untuk aplikasi Pegawai, edit JavaScript hanya di `pegawai/js/app.js`. Runtime inline di `pegawai/index.html` dibangun dengan `npm run sync:pegawai` dan diverifikasi dengan `npm run check:pegawai`. Quality check root ikut memeriksa source/runtime Pegawai agar perubahan pada source tidak tertinggal di halaman yang dikirim ke browser.
+
+Preview aman Pegawai dapat dijalankan dengan `npm --prefix inventory run preview:pegawai`. Tes memakai profil pegawai sintetis, memblokir service worker, mengganti request Supabase dengan respons sintetis, dan menyimpan screenshot pada `/tmp/radjabaru-pegawai-preview/`. Tes mencakup viewport 390×844 dan 1440×1000; tidak membaca atau menulis data produksi.
+
 ## Batas perubahan dan rollback
 
 Fase 1 menambahkan preview sintetis. Fase 2 memisahkan sumber markup Pengaturan dari halaman hasil build. Fase 3 menerapkan token field dan status aksesibel hanya pada reset PIN, tanpa mengubah backend atau alur deploy. Untuk membatalkan Fase 3, kembalikan perubahan kelas/atribut reset PIN di `payroll/settings.html`, token dan aturan CSS serta helper status di `payroll/index.html`, assertion baru pada preview, dan bagian pola UI di dokumen ini. Pertahankan generator sumber dan preview Fase 1–2 jika rollback hanya mencakup Fase 3.

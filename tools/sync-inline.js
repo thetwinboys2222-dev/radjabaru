@@ -5,6 +5,7 @@ const fs = require('fs');
 const path = require('path');
 
 const root = path.resolve(__dirname, '..');
+const checkOnly = process.argv.includes('--check');
 const APPS = {
   pegawai: ['js/app.js'],
   payroll: ['js/app.js'],
@@ -70,11 +71,21 @@ function syncApp(app) {
   }
 
   const nextHtml = html.slice(0, contentStart) + `\n${rebuilt}` + html.slice(scriptEnd);
+  if (checkOnly) {
+    if (nextHtml !== html) {
+      throw new Error(
+        `${app}: runtime inline berbeda dari source ${modules.join(', ')}; jalankan npm run sync:${app.toLowerCase()}`,
+      );
+    }
+    console.log(`[${app}] inline modules sesuai dengan source`);
+    return;
+  }
+
   fs.writeFileSync(indexPath, nextHtml);
   console.log(`[${app}] inline modules synchronized: ${modules.length}`);
 }
 
-const requested = process.argv.slice(2);
+const requested = process.argv.slice(2).filter((arg) => arg !== '--check');
 const apps = requested.length > 0 ? requested : Object.keys(APPS);
 for (const app of apps) {
   if (!APPS[app]) throw new Error(`App tidak dikenal: ${app}`);

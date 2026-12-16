@@ -1,0 +1,56 @@
+name: CI aplikasi RadjaBaru
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+      - 'refactor/**'
+      - 'feature/**'
+      - 'fix/**'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    name: Validasi source dan artifact
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout commit yang diuji
+        uses: actions/checkout@v4
+
+      - name: Siapkan Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            inventory/package-lock.json
+
+      - name: Instal dependency root dari lockfile
+        run: npm ci
+
+      - name: Instal dependency Inventory dari lockfile
+        run: npm ci --prefix inventory
+
+      - name: Tes unit dan source/runtime
+        run: npm test
+
+      - name: Quality, sintaks, dan sinkronisasi PWA
+        run: npm run quality
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Format check dengan baseline eksplisit
+        run: node tools/check-format-baseline.js
+
+      - name: Pemeriksaan whitespace dan diff
+        run: git diff --check
