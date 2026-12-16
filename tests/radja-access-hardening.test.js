@@ -1,0 +1,103 @@
+'use strict';
+
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const { test } = require('node:test');
+
+const source = fs.readFileSync(path.join(__dirname, '..', 'shared', 'radja-access.js'), 'utf8');
+const fixturePath = path.join('/tmp', `radja-access-hardening-${process.pid}.mjs`);
+fs.writeFileSync(fixturePath, source);
+const moduleUrl = `file://${fixturePath}`;
+let access;
+
+test.before(async () => {
+  access = await import(moduleUrl);
+});
+
+test.after(() => {
+  fs.rmSync(fixturePath, { force: true });
+});
+
+test('response object wajib valid dan response malformed ditolak', () => {
+  assert.deepEqual(access.validateAccessResponse({ ok: true }), { ok: true });
+  assert.throws(
+    () => access.validateAccessResponse(null),
+    (error) => error.kind === 'malformed',
+  );
+  assert.throws(
+    () => access.validateAccessResponse([]),
+    (error) => error.kind === 'malformed',
+  );
+});
+
+test('timeout memiliki taxonomy terpisah dari network', async () => {
+  await assert.rejects(access.withRadjaTimeout(new Promise(() => {}), 5), (error) => {
+    assert.equal(error.kind, 'timeout');
+    assert.equal(error.message, 'Koneksi terlalu lama. Periksa internet lalu coba lagi.');
+    return true;
+  });
+  assert.equal(
+    access.safeRadjaErrorMessage(new TypeError('Failed to fetch')),
+    'Koneksi bermasalah. Periksa internet lalu coba lagi.',
+  );
+});
+
+test('retry eksplisit berhenti setelah satu percobaan ulang', async () => {
+  let attempts = 0;
+  const result = await access.retryRadja(async () => {
+    attempts += 1;
+    if (attempts === 1) throw new Error('fixture network');
+    return 'recovered';
+  });
+  assert.equal(result, 'recovered');
+  assert.equal(attempts, 2);
+
+  await assert.rejects(
+    access.retryRadja(async () => {
+      throw new Error('still failing');
+    }),
+    /still failing/,
+  );
+});
+
+test('request mock menolak body kosong dan JSON malformed tanpa membocorkan isi server', async () => {
+  const originalFetch = global.fetch;
+  try {
+    global.fetch = async () => ({ ok: true, status: 200, text: async () => '' });
+    await assert.rejects(
+      access.__radjaRequestForTest('inventory', { action: 'fixture' }),
+      (error) => {
+        assert.equal(error.kind, 'malformed');
+        assert.equal(error.message, 'Data yang diterima tidak sesuai. Muat ulang halaman.');
+        return true;
+      },
+    );
+
+    global.fetch = async () => ({
+      ok: false,
+      status: 500,
+      text: async () => JSON.stringify({ message: 'SQL table secret' }),
+    });
+    await assert.rejects(
+      access.__radjaRequestForTest('inventory', { action: 'fixture' }),
+      (error) => {
+        assert.equal(error.kind, 'server');
+        assert.doesNotMatch(error.message, /SQL|table|secret/i);
+        return true;
+      },
+    );
+  } finally {
+    global.fetch = originalFetch;
+  }
+});
+
+test('route guard dan submit utama memiliki pencegahan operasi ganda', () => {
+  const guard = fs.readFileSync(path.join(__dirname, '..', 'shared', 'route-guard.js'), 'utf8');
+  const pegawai = fs.readFileSync(path.join(__dirname, '..', 'pegawai', 'js', 'app.js'), 'utf8');
+  assert.match(guard, /pathname\.startsWith\(RADJA_BASE_PATH\)/);
+  assert.match(guard, /new URL\(urls\.login\)\.pathname/);
+  assert.match(pegawai, /if \(_saveInFlight\) return/);
+  assert.match(pegawai, /_saveInFlight = false/);
+  assert.doesNotMatch(pegawai, /new Promise\(\(\) => \{\}\)/);
+});

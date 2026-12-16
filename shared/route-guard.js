@@ -23,13 +23,18 @@ export function guardRadjaRoute(pathname = window.location.pathname) {
   if (!route) return true;
   const profile = getRadjaProfile();
   if (!profile) {
+    if (pathname === new URL(urls.login).pathname) return false;
     const login = new URL(urls.login);
-    login.searchParams.set('next', pathname);
+    login.searchParams.set(
+      'next',
+      pathname.startsWith(RADJA_BASE_PATH) ? pathname : RADJA_BASE_PATH,
+    );
     window.location.replace(login.href);
     return false;
   }
   if (!route.roles.includes(profile.role)) {
-    window.location.replace(urls.home);
+    const target = radjaHomeForRole(profile.role);
+    if (new URL(target).pathname !== pathname) window.location.replace(target);
     return false;
   }
   return true;

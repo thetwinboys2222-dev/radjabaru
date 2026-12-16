@@ -12,11 +12,10 @@ const INVENTORY_URL = 'https://lkguasmeqbucsserqujd.supabase.co';
 const INVENTORY_ANON_KEY = 'sb_publishable_3sXr47QVZJgN26MDELyc5A_99WcLLOt';
 const invSb = createClient(INVENTORY_URL, INVENTORY_ANON_KEY);
 const { getRadjaIdentity, logoutRadja } = await import('../shared/radja-access.js');
-const RADJA_IDENTITY = await getRadjaIdentity();
+const RADJA_IDENTITY = await getRadjaIdentity().catch(() => null);
 if (!RADJA_IDENTITY || RADJA_IDENTITY.role === 'buyer') {
   location.replace(RADJA_IDENTITY?.role === 'buyer' ? '../Pesanan/' : '../login.html');
-  await new Promise(() => {});
-}
+} else {
 window.logoutPegawai = async () => {
   await logoutRadja();
   location.replace('../login.html');
@@ -38,6 +37,7 @@ const $ = (id) => document.getElementById(id);
 const fmt = (n) => Number(n || 0).toLocaleString('id-ID');
 const PEGAWAI_LOADING_MIN_MS = 0;
 const PEGAWAI_LOADING_STARTED_AT = performance.now();
+let _saveInFlight = false;
 const showLoading = (t) => {
   $('loadingText').textContent = t || 'MEMUAT DATA...';
   if (window.RadjaAuthTransition?.isActive())
@@ -2287,8 +2287,11 @@ window.switchTab = (n) => {
 
 // ===== SIMPAN LANGSUNG (tanpa staging) =====
 window.simpanData = async () => {
+  if (_saveInFlight) return;
+  _saveInFlight = true;
   if (MASTER.inputLocked) {
     showToast('🔒 Input sedang ditutup oleh admin');
+    _saveInFlight = false;
     return;
   }
   const nama = $('p_nama').value;
@@ -2483,6 +2486,7 @@ window.simpanData = async () => {
         else btnProd.disabled = false;
       }
       hideLoading();
+      _saveInFlight = false;
     }
     return;
   }
@@ -2566,6 +2570,7 @@ window.simpanData = async () => {
   } finally {
     btn.style.pointerEvents = '';
     hideLoading();
+    _saveInFlight = false;
   }
 };
 
@@ -3335,4 +3340,5 @@ if ('serviceWorker' in navigator) {
       })
       .catch((e) => console.warn('SW gagal register:', e));
   });
+}
 }

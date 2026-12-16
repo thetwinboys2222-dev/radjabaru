@@ -18,6 +18,7 @@ const PROJECTS = Object.freeze({
   },
 });
 const PROFILE_KEY = 'radja_access_profile';
+const REQUEST_TIMEOUT_MS = 12000;
 const clients = new Map();
 const URLS = Object.freeze({
   login: new URL('../login.html', import.meta.url),
@@ -26,6 +27,71 @@ const URLS = Object.freeze({
   employee: new URL('../pegawai/', import.meta.url),
 });
 export const RADJA_BASE_PATH = new URL('../', import.meta.url).pathname;
+
+const SAFE_MESSAGES = Object.freeze({
+  network: 'Koneksi bermasalah. Periksa internet lalu coba lagi.',
+  timeout: 'Koneksi terlalu lama. Periksa internet lalu coba lagi.',
+  auth: 'Sesi Anda berakhir. Silakan masuk kembali.',
+  permission: 'Akun ini tidak memiliki akses ke halaman tersebut.',
+  malformed: 'Data yang diterima tidak sesuai. Muat ulang halaman.',
+  server: 'Server belum dapat memproses permintaan. Coba lagi.',
+});
+
+export function radjaError(kind = 'server', cause) {
+  const error = new Error(SAFE_MESSAGES[kind] || SAFE_MESSAGES.server, { cause });
+  error.kind = kind;
+  if (cause?.status) error.status = cause.status;
+  return error;
+}
+
+export function safeRadjaErrorMessage(error) {
+  if (error?.kind && SAFE_MESSAGES[error.kind]) return SAFE_MESSAGES[error.kind];
+  const raw = String(error?.message || '').toLowerCase();
+  if (error?.name === 'AbortError' || /timeout|timed out|terlalu lama/.test(raw))
+    return SAFE_MESSAGES.timeout;
+  if (/network|fetch|offline|failed to fetch|load failed/.test(raw)) return SAFE_MESSAGES.network;
+  if (error?.status === 403 || /forbidden/.test(raw)) return SAFE_MESSAGES.permission;
+  if (error?.status === 401 || /unauthori|session|token/.test(raw)) return SAFE_MESSAGES.auth;
+  return SAFE_MESSAGES.server;
+}
+
+function timeoutSignal(ms) {
+  if (typeof AbortController === 'undefined') return { signal: undefined, cancel: () => {} };
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), ms);
+  return { signal: controller.signal, cancel: () => clearTimeout(timer) };
+}
+
+export function validateAccessResponse(result) {
+  if (!result || typeof result !== 'object' || Array.isArray(result)) throw radjaError('malformed');
+  return result;
+}
+
+export function withRadjaTimeout(promise, ms = REQUEST_TIMEOUT_MS) {
+  return Promise.race([
+    promise,
+    new Promise((_, reject) => {
+      setTimeout(
+        () => reject(radjaError('timeout')),
+        Math.max(1, Number(ms) || REQUEST_TIMEOUT_MS),
+      );
+    }),
+  ]);
+}
+
+export async function retryRadja(operation, retries = 1) {
+  const maxAttempts = Math.max(1, Math.min(2, Number(retries) + 1));
+  let lastError;
+  for (let attempt = 0; attempt < maxAttempts; attempt += 1) {
+    try {
+      return await operation(attempt);
+    } catch (error) {
+      lastError = error;
+      if (attempt + 1 >= maxAttempts) throw error;
+    }
+  }
+  throw lastError || radjaError('server');
+}
 
 async function getClient(project) {
   const cfg = PROJECTS[project];
@@ -45,33 +111,57 @@ async function getClient(project) {
 function accessUrl(project) {
   return `${PROJECTS[project].url}/functions/v1/radja-access`;
 }
-async function request(project, payload, token) {
+async function request(project, payload, token, options = {}) {
   const cfg = PROJECTS[project];
+  if (!cfg) throw radjaError('server');
   const headers = { 'Content-Type': 'application/json', apikey: cfg.key };
   if (token) headers.Authorization = `Bearer ${token}`;
-  const response = await fetch(accessUrl(project), {
-    method: 'POST',
-    headers,
-    body: JSON.stringify({ ...payload, project }),
-  });
-  let result = {};
-  try {
-    result = await response.json();
-  } catch {
-    /* invalid payload handled below */
+  const attempts = Math.max(1, Math.min(2, Number(options.retries || 0) + 1));
+  let lastError;
+  for (let attempt = 0; attempt < attempts; attempt += 1) {
+    const timer = timeoutSignal(REQUEST_TIMEOUT_MS);
+    try {
+      const response = await fetch(accessUrl(project), {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({ ...payload, project }),
+        ...(timer.signal ? { signal: timer.signal } : {}),
+      });
+      let result;
+      try {
+        const text = await response.text();
+        if (!text.trim()) throw radjaError('malformed');
+        result = validateAccessResponse(JSON.parse(text));
+      } catch (error) {
+        if (error?.kind === 'malformed') throw error;
+        throw radjaError('malformed', error);
+      }
+      if (
+        !response.ok &&
+        !(payload.action === 'register' && response.status === 202 && result.status === 'pending')
+      ) {
+        const error = radjaError(
+          response.status === 401 ? 'auth' : response.status === 403 ? 'permission' : 'server',
+        );
+        error.status = response.status;
+        throw error;
+      }
+      return result;
+    } catch (error) {
+      lastError = error?.kind
+        ? error
+        : error?.name === 'AbortError'
+          ? radjaError('timeout', error)
+          : radjaError('network', error);
+      if (attempt + 1 >= attempts || (lastError.kind !== 'network' && lastError.kind !== 'timeout'))
+        throw lastError;
+    } finally {
+      timer.cancel();
+    }
   }
-  if (
-    !response.ok &&
-    !(payload.action === 'register' && response.status === 202 && result.status === 'pending')
-  ) {
-    const error = new Error(
-      result.message || result.error || `Permintaan gagal (${response.status}).`,
-    );
-    error.status = response.status;
-    throw error;
-  }
-  return result;
+  throw lastError || radjaError('server');
 }
+export const __radjaRequestForTest = request;
 function active(reply) {
   const account = reply?.account || reply?.user;
   return (
@@ -104,8 +194,8 @@ export async function loginRadja(pin) {
     const pending = results.find((r) => r.status === 'fulfilled' && r.value?.status === 'pending');
     const failure = results.find((r) => r.status === 'rejected')?.reason;
     throw new Error(
-      pending?.value?.message ||
-        failure?.message ||
+      (pending ? 'Akun belum disetujui. Hubungi Owner.' : '') ||
+        (failure ? safeRadjaErrorMessage(failure) : '') ||
         'Kata sandi tidak cocok atau akun belum disetujui.',
     );
   }
@@ -123,7 +213,7 @@ export async function loginRadja(pin) {
     );
   } catch (error) {
     await logoutRadja();
-    throw new Error(`Gagal memulai sesi: ${error.message}`, { cause: error });
+    throw radjaError(error?.kind === 'auth' ? 'auth' : 'server', error);
   }
   const user = replies[0].account || replies[0].user || {},
     profile = {
@@ -168,7 +258,7 @@ export async function registerEmployee({ name, bagian, kelompok_form, password }
   });
   const accountId = payroll.account_id;
   if (!accountId || payroll.status !== 'pending')
-    throw new Error(payroll.message || 'Pendaftaran Payroll belum tercatat sebagai pending.');
+    throw new Error('Pendaftaran Payroll belum tercatat sebagai pending. Coba lagi.');
   const inventory = await request('inventory', {
     action: 'register',
     ...fields,
@@ -189,7 +279,8 @@ function getRadjaProfile() {
     return p &&
       ['owner', 'buyer', 'employee'].includes(p.role) &&
       p.account &&
-      typeof p.account.id === 'string'
+      typeof p.account.id === 'string' &&
+      p.account.id.trim().length > 0
       ? p
       : null;
   } catch {
@@ -291,7 +382,9 @@ export async function createEmployeeByOwner({ name, bagian, kelompok_form, pin }
       'payroll',
     );
   } catch (error) {
-    const wrapped = new Error(`Payroll: ${error.message || 'pembuatan akun gagal.'}`, { cause: error });
+    const wrapped = new Error(`Payroll: ${safeRadjaErrorMessage(error)}`, {
+      cause: error,
+    });
     wrapped.status = error.status;
     wrapped.code = error.code;
     throw wrapped;
@@ -317,7 +410,7 @@ export async function createEmployeeByOwner({ name, bagian, kelompok_form, pin }
     return { account_id: accountId, payroll, inventory };
   } catch (error) {
     const wrapped = new Error(
-      `Payroll berhasil, tetapi Inventory gagal untuk account_id ${accountId}. Jangan buat akun baru dengan nama berbeda; ulangi recovery setelah memeriksa status Inventory. Detail: ${error.message || 'pembuatan akun gagal.'}`,
+      `Payroll berhasil, tetapi Inventory belum tersinkron. Jangan buat akun baru dengan nama berbeda; periksa status Inventory lalu coba recovery.`,
       { cause: error },
     );
     wrapped.status = error.status;
@@ -332,7 +425,7 @@ export async function archiveEmployee(id) {
     return await ownerRequest({ action: 'archive-employee', id, operation_id }, 'payroll');
   } catch (error) {
     throw new Error(
-      `Arsip payroll/inventory gagal atau masuk recovery. Operation ID ${operation_id}. ${error.message || 'gagal'}`,
+      `Arsip payroll/inventory gagal atau masuk recovery. Operation ID ${operation_id}. Coba lagi setelah memeriksa status akun.`,
       { cause: error },
     );
   }
@@ -378,10 +471,7 @@ export async function renamePayrollSection(oldName, newName) {
       throw new Error('Nama bagian tersebut sudah digunakan pada akun Inventory.', {
         cause: inventoryError,
       });
-    throw new Error(
-      `Gagal menyinkronkan akun Inventory: ${inventoryError.message || 'kesalahan database'}.`,
-      { cause: inventoryError },
-    );
+    throw new Error('Gagal menyinkronkan akun Inventory. Coba lagi.', { cause: inventoryError });
   }
 
   try {
@@ -402,7 +492,7 @@ export async function renamePayrollSection(oldName, newName) {
       if (rollbackError) throw rollbackError;
     } catch (rollbackError) {
       throw new Error(
-        `Gagal memperbarui Payroll (${error.message || 'kesalahan database'}). Sinkronisasi akun Inventory juga gagal dipulihkan: ${rollbackError.message || 'kesalahan layanan'}. Hubungi Owner sebelum mencoba lagi.`,
+        'Gagal memperbarui Payroll dan pemulihan Inventory. Hubungi Owner sebelum mencoba lagi.',
         { cause: rollbackError },
       );
     }
@@ -412,7 +502,7 @@ export async function renamePayrollSection(oldName, newName) {
       throw new Error('Bagian lama tidak ditemukan. Muat ulang aplikasi lalu coba lagi.', {
         cause: error,
       });
-    throw new Error(`Gagal mengganti nama bagian: ${error.message || 'kesalahan database'}.`, {
+    throw new Error('Gagal mengganti nama bagian. Muat ulang aplikasi lalu coba lagi.', {
       cause: error,
     });
   }
@@ -447,8 +537,10 @@ export async function resetEmployeePin(id, pin) {
     .map((result, index) => {
       const message =
         result.status === 'rejected'
-          ? result.reason?.message
-          : result.value?.message || result.value?.error || result.value?.status;
+          ? safeRadjaErrorMessage(result.reason)
+          : result.value?.status === 'updated'
+            ? 'berhasil'
+            : 'gagal diproses';
       return message
         ? `${projects[index] === 'payroll' ? 'Payroll' : 'Inventory'}: ${message}`
         : null;
