@@ -7,8 +7,11 @@ const baseline = new Set([
   'inventory/service-worker.js',
   'payroll/js/app.js',
   'payroll/js/employee-approvals.js',
-  'shared/radja-access.js',
+  'pegawai/js/app.js',
+  'pegawai/sw.js',
   'tests/payroll-employee-removal.test.js',
+  'tests/pegawai-sw.test.js',
+  'tools/fingerprint-pegawai-pwa.js',
 ]);
 
 const result = spawnSync('npm', ['run', 'format:check'], {

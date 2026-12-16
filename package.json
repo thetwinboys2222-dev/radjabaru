@@ -20,6 +20,8 @@
     "sync:pesanan": "node tools/sync-inline.js Pesanan",
     "test": "node --test inventory/tests/unit.test.js tests/*.test.js",
     "test:e2e:access": "node scripts/e2e-access-flow.mjs",
+    "test:release-marker": "node tools/check-release-marker.js",
+    "test:release-smoke": "node scripts/release-smoke.mjs",
     "quality": "node tools/quality-check.js && npm run check:payroll-settings && npm run check:payroll-pwa && npm run check:pegawai",
     "check": "npm test && npm run quality && npm run lint && npm run format:check",
     "fingerprint:pegawai-pwa": "node tools/fingerprint-pegawai-pwa.js",
