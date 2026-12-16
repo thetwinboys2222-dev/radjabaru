@@ -1574,7 +1574,7 @@ html, body { background: #ffffff !important; }}</style>
 
         if ('serviceWorker' in navigator) {
             window.addEventListener('load', () => {
-                navigator.serviceWorker.register('./service-worker.js?v=14.1', { updateViaCache: 'none' })
+                navigator.serviceWorker.register('./service-worker.js?v=14.2', { updateViaCache: 'none' })
                     .then(reg => {
                         window.__radjaDebugLog('✅ SW registered:', reg.scope);
                         _swRegistrationGlobal = reg;
@@ -2391,7 +2391,7 @@ color:#64b5f6!important;}@media (max-width:360px){
 <style id="rp-stock-line-weight">
   /* Garis Stok Produk dibuat tipis dan konsisten dengan kontur menu utama. */
   #tab-stok.rp-stock-screen .rp-brand-card {
-    border-width: 1px !important;
+    border-width: 1.5px !important;
   }
   #tab-stok.rp-stock-screen .rp-brand-card::after {
     width: 0.5px !important;
