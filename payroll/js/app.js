@@ -3548,6 +3548,8 @@ window.resetPinPegawaiTerpilih = () => {
     okBg: 'linear-gradient(135deg,#d99a27,#f0c674)',
     callback: async () => {
       button.disabled = true;
+      button.setAttribute('aria-busy', 'true');
+      $('resetPinButtonLabel').textContent = 'SEDANG MEMPROSES RESET PIN…';
       message.textContent = 'Menyimpan PIN baru di Payroll dan Inventory…';
       try {
         const employees = await listEmployees();
@@ -3574,6 +3576,8 @@ window.resetPinPegawaiTerpilih = () => {
         }
       } finally {
         button.disabled = false;
+        button.removeAttribute('aria-busy');
+        $('resetPinButtonLabel').textContent = 'RESET PIN';
       }
     },
   });
