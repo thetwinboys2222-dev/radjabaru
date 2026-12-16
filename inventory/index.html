@@ -1574,7 +1574,7 @@ html, body { background: #ffffff !important; }}</style>
 
         if ('serviceWorker' in navigator) {
             window.addEventListener('load', () => {
-                navigator.serviceWorker.register('./service-worker.js?v=14.0', { updateViaCache: 'none' })
+                navigator.serviceWorker.register('./service-worker.js?v=14.1', { updateViaCache: 'none' })
                     .then(reg => {
                         window.__radjaDebugLog('✅ SW registered:', reg.scope);
                         _swRegistrationGlobal = reg;
@@ -2389,12 +2389,12 @@ color:#64b5f6!important;}@media (max-width:360px){
   }
 </style>
 <style id="rp-stock-line-weight">
-  /* Garis Stok Produk dibuat lebih tegas agar kartu dan baris data mudah dibaca. */
+  /* Garis Stok Produk dibuat tipis dan konsisten dengan kontur menu utama. */
   #tab-stok.rp-stock-screen .rp-brand-card {
-    border-width: 3px !important;
+    border-width: 1px !important;
   }
   #tab-stok.rp-stock-screen .rp-brand-card::after {
-    width: 10px !important;
+    width: 0.5px !important;
   }
   #tab-stok.rp-stock-screen .rp-stock-compact-table,
   #tab-stok.rp-stock-screen .rp-stock-compact-head {
@@ -2404,7 +2404,7 @@ color:#64b5f6!important;}@media (max-width:360px){
     border-bottom-width: 1.5px;
   }
   #tab-stok.rp-stock-screen .rp-brand-divider-vertical {
-    width: 2px !important;
+    width: 1px !important;
   }
 </style>
 <style id="rp-transaksi-orange-borders">
