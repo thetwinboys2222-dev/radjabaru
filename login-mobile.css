@@ -291,7 +291,7 @@
     z-index: 4;
     bottom: -1vh;
     max-height: 43vh;
-    opacity: 0;
+    opacity: 1;
     animation: none;
   }
 
