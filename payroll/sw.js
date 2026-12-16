@@ -1,4 +1,4 @@
-const CACHE_NAME = 'payroll-radja-v716f81ef550d';
+const CACHE_NAME = 'payroll-radja-v81eac76066c6';
 
 const FONT_ASSETS = [
   '../assets/fonts/fonts.css',
@@ -121,14 +121,20 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // HTML/CSS/JS/aset lokal: cache-first untuk first paint cepat.
-  const cachedAsset = caches.match(event.request);
-  const refreshAsset = fetch(event.request, { cache: 'no-store' }).then((response) => {
+  // HTML/CSS/JS/aset lokal: cache-first. Aset yang sudah tercache tidak
+  // melakukan refresh network kedua pada setiap request. Versi CACHE_NAME
+  // berubah melalui fingerprint saat aset berubah sehingga update tetap
+  // ditemukan oleh registrasi Service Worker.
+  const networkAsset = fetch(event.request, { cache: 'no-store' }).then((response) => {
     if (response && response.status === 200 && event.request.method === 'GET') {
       caches.open(CACHE_NAME).then((cache) => cache.put(event.request, response.clone()));
     }
     return response;
   });
-  event.respondWith(cachedAsset.then((cached) => cached || refreshAsset).catch(() => refreshAsset));
-  event.waitUntil(refreshAsset.catch(() => undefined));
+  event.respondWith(
+    caches
+      .match(event.request)
+      .then((cached) => cached || networkAsset)
+      .catch(() => networkAsset),
+  );
 });

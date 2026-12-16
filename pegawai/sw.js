@@ -1,6 +1,6 @@
 // Service worker Pegawai — shell statis saja, data tetap live dari Supabase.
 // CACHE_NAME diisi otomatis oleh tools/fingerprint-pegawai-pwa.js.
-const CACHE_NAME = 'pegawai-shell-78f1cbe3b087';
+const CACHE_NAME = 'pegawai-shell-3a1f39039a8d';
 const CACHE_PREFIX = 'pegawai-shell-';
 const SHELL_FILES = [
   './index.html',
@@ -85,13 +85,12 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  const refreshAsset = fetch(new Request(request, { cache: 'no-store' })).then((response) => {
+  const networkAsset = fetch(new Request(request, { cache: 'no-store' })).then((response) => {
     if (response.ok) {
       const copy = response.clone();
       caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
     }
     return response;
   });
-  event.respondWith(caches.match(request).then((cached) => cached || refreshAsset).catch(() => refreshAsset));
-  event.waitUntil(refreshAsset.catch(() => undefined));
+  event.respondWith(caches.match(request).then((cached) => cached || networkAsset).catch(() => networkAsset));
 });

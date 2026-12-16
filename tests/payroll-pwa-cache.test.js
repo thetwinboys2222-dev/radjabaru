@@ -51,9 +51,11 @@ test('respons Supabase dan manifest tidak masuk cache aplikasi', () => {
   assert.match(sw, /url\.pathname\.endsWith\('icon-512\.png'\)/);
 });
 
-test('pemulihan jaringan memperbarui cache aset setelah fetch berhasil', () => {
+test('aset lokal cache-first dan hanya request baru yang mengisi cache', () => {
   assert.match(sw, /fetch\(event\.request, \{ cache: 'no-store' \}\)/);
   assert.match(sw, /response\.status === 200/);
   assert.match(sw, /cache\.put\(event\.request, response\.clone\(\)\)/);
-  assert.match(sw, /event\.waitUntil\(refreshAsset\.catch\(\(\) => undefined\)\)/);
+  assert.match(sw, /const networkAsset = fetch\(event\.request/);
+  assert.match(sw, /cached \|\| networkAsset/);
+  assert.doesNotMatch(sw, /event\.waitUntil\(refreshAsset/);
 });
