@@ -3680,13 +3680,13 @@
     @media(max-width:420px){.home-page .menu-grid{gap:9px!important}.home-page .menu-grid>.menu-card{min-height:144px!important;padding:12px!important}}
   </style>
   <style id="payroll-home-contour-weight">
-    /* Samakan garis beranda Payroll dengan Inventory: kontur 1.5px, aksen samping 10px. */
-    #homePage .home-header{border-bottom-width:1.5px!important}
+    /* Pertebal kontur beranda Payroll; aksen samping warna tetap 10px. */
+    #homePage .home-header{border-bottom-width:3px!important}
     #homePage .summary-card,
     #homePage .status-badge-card,
     #homePage .menu-card,
     #homePage .menu-card-sm,
-    #homePage .home-stat-card{border-width:1.5px!important}
+    #homePage .home-stat-card{border-width:3px!important}
     #homePage .summary-card,
     #homePage .status-badge-card,
     #homePage .menu-card{border-left-width:10px!important}
@@ -13153,7 +13153,7 @@ document.getElementById('pwaSkipBtn')?.addEventListener('click', () => {
         // menganggap sw.js "tidak berubah" padahal di server sudah beda,
         // sehingga updatefound tidak pernah terpicu.
         if (!('serviceWorker' in navigator)) return;
-        navigator.serviceWorker.register('./sw.js?v=3.2.17', { updateViaCache: 'none' })
+        navigator.serviceWorker.register('./sw.js?v=3.2.18', { updateViaCache: 'none' })
           .then(reg => {
             swReg = reg;
             window.__radjaDebugLog('SW registered:', reg.scope);
