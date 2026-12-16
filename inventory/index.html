@@ -1574,7 +1574,7 @@ html, body { background: #ffffff !important; }}</style>
 
         if ('serviceWorker' in navigator) {
             window.addEventListener('load', () => {
-                navigator.serviceWorker.register('./service-worker.js?v=14.3', { updateViaCache: 'none' })
+                navigator.serviceWorker.register('./service-worker.js?v=14.4', { updateViaCache: 'none' })
                     .then(reg => {
                         window.__radjaDebugLog('✅ SW registered:', reg.scope);
                         _swRegistrationGlobal = reg;
@@ -2832,8 +2832,9 @@ grid-template-columns: repeat(4, 1fr);}
                 <style>
                     #tab-stok.rp-stock-screen .rp-brand-realtime-note {
                         position: relative;
-                        top: 60px;
-                        margin: 0 4px 64px !important;
+                        top: 0;
+                        transform: translateY(90px);
+                        margin: 0 4px 94px !important;
                         z-index: 2;
                         font-size: clamp(29px, 7.4vw, 39px);
                         line-height: .94;
