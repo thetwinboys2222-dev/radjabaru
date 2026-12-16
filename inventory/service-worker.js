@@ -2,8 +2,8 @@
 // SERVICE WORKER - RADJA PRODUCTION PWA
 // ============================================
 
-const CACHE_NAME = 'radja-production-v13.9';
-const STATIC_CACHE = 'radja-static-v13.9';
+const CACHE_NAME = 'radja-production-v14.0';
+const STATIC_CACHE = 'radja-static-v14.0';
 const BASE = '/inventory';
 
 const FONT_ASSETS = [
@@ -99,7 +99,7 @@ self.addEventListener('notificationclick', (event) => {
 
 // ===== INSTALL =====
 self.addEventListener('install', (event) => {
-    console.log('[SW] Installing v13.9...');
+    console.log('[SW] Installing v14.0...');
   event.waitUntil(
     caches.open(STATIC_CACHE).then((cache) => {
       console.log('[SW] Caching static assets');
@@ -122,7 +122,7 @@ self.addEventListener('message', (event) => {
 
 // ===== ACTIVATE =====
 self.addEventListener('activate', (event) => {
-  console.log('[SW] Activating v13.9...');
+  console.log('[SW] Activating v14.0...');
   event.waitUntil(
     caches
       .keys()
