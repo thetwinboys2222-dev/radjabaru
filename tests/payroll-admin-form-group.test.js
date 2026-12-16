@@ -8,6 +8,7 @@ const { test } = require('node:test');
 const root = path.resolve(__dirname, '..');
 const payroll = fs.readFileSync(path.join(root, 'payroll/js/app.js'), 'utf8');
 const payrollHtml = fs.readFileSync(path.join(root, 'payroll/index.html'), 'utf8');
+const loginHtml = fs.readFileSync(path.join(root, 'login.html'), 'utf8');
 const pegawai = fs.readFileSync(path.join(root, 'pegawai/js/app.js'), 'utf8');
 const schema = fs.readFileSync(path.join(root, 'supabase/access/schema.sql'), 'utf8');
 const migration = fs.readFileSync(
@@ -20,6 +21,10 @@ test('ADMIN tersedia pada dua runtime Payroll dan dropdown pengaturan', () => {
   assert.match(payroll, /\{ value: 'admin', label: 'ADMIN' \}/);
   assert.match(payrollHtml, /<option value="admin">ADMIN<\/option>/);
   assert.match(payrollHtml, /\{ value: 'admin', label: 'ADMIN' \}/);
+});
+
+test('ADMIN tersedia pada dropdown sign up mandiri', () => {
+  assert.match(loginHtml, /<select[^>]+id="kelompok_form"[^>]*>[\s\S]*<option value="admin">ADMIN<\/option>/);
 });
 
 test('ADMIN memakai form standar dan tidak jatuh ke role produksi', () => {
