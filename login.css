@@ -113,12 +113,12 @@ body::after {
   max-height: 48vh;
   object-fit: contain;
   object-position: center bottom;
-  opacity: 1;
+  opacity: 0;
   visibility: hidden;
   pointer-events: none;
-  transform: translate3d(-50%, 100%, 0);
+  transform: translateX(-50%) translateY(100%);
   animation: none;
-  will-change: transform;
+  will-change: transform, opacity, visibility;
   user-select: none;
 }
 
@@ -971,8 +971,8 @@ button.signup-open-button {
   to { opacity: 1; translate: 0 0; scale: 1; }
 }
 @keyframes login-team-in {
-  from { opacity: 1; visibility: hidden; transform: translate3d(-50%, 100%, 0); }
-  to { opacity: 1; visibility: visible; transform: translate3d(-50%, 0, 0); }
+  from { opacity: 0; visibility: hidden; transform: translateX(-50%) translateY(100%); }
+  to { opacity: 1; visibility: visible; transform: translateX(-50%) translateY(0); }
 }
 @keyframes login-card-in {
   from { opacity: 0; translate: 0 18px; scale: .985; }
@@ -992,7 +992,7 @@ html.auth-ready .signup-open-button {
   animation: login-screen-in 520ms 1540ms cubic-bezier(.22,.61,.36,1) both;
 }
 html.auth-ready .login-team-decor {
-  animation: login-team-in 1200ms 0ms cubic-bezier(.25,.46,.45,.94) both;
+  animation: login-team-in 1500ms 1200ms cubic-bezier(.25,.46,.45,.94) both;
 }
 
 @media (max-width: 920px) {

@@ -291,12 +291,12 @@
     z-index: 4;
     bottom: -1vh;
     max-height: 43vh;
-    opacity: 1;
+    opacity: 0;
     animation: none;
   }
 
   html.auth-ready .login-team-decor {
-    animation: login-team-in 1200ms 0ms cubic-bezier(.25,.46,.45,.94) both;
+    animation: login-team-in 1500ms 1200ms cubic-bezier(.25,.46,.45,.94) both;
   }
 
   .auth-shell > .form-surface {
