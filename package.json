@@ -21,7 +21,9 @@
     "test": "node --test inventory/tests/unit.test.js tests/*.test.js",
     "test:e2e:access": "node scripts/e2e-access-flow.mjs",
     "quality": "node tools/quality-check.js && npm run check:payroll-settings && npm run check:payroll-pwa && npm run check:pegawai",
-    "check": "npm test && npm run quality && npm run lint && npm run format:check"
+    "check": "npm test && npm run quality && npm run lint && npm run format:check",
+    "fingerprint:pegawai-pwa": "node tools/fingerprint-pegawai-pwa.js",
+    "test:pegawai-pwa": "node tests/pegawai-sw.test.js"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.0",

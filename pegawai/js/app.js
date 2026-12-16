@@ -3278,16 +3278,60 @@ window.bukaDetailPendapatan = async () => {
   window.addEventListener('resize', sync, { passive: true });
 })();
 
-// ===== PWA: registrasi service worker (cache app shell saja, data tetap live dari Supabase) =====
+// ===== PWA: update aman (shell saja, data tetap live dari Supabase) =====
+let _pegawaiWaitingWorker = null;
+let _pegawaiReloadAfterUpdate = false;
+function _pegawaiFormSedangAktif() {
+  const active = document.activeElement;
+  return Boolean(
+    active &&
+    /^(INPUT|TEXTAREA|SELECT)$/.test(active.tagName) &&
+    !active.readOnly &&
+    !active.disabled,
+  );
+}
+function _tampilkanUpdatePegawai() {
+  const el = $('swUpdateOverlay');
+  if (el) el.classList.add('active');
+}
+function _tundaUpdatePegawaiSampaiAman() {
+  if (!_pegawaiFormSedangAktif()) _tampilkanUpdatePegawai();
+}
+window.tutupUpdatePegawai = () => {
+  const el = $('swUpdateOverlay');
+  if (el) el.classList.remove('active');
+};
+window.terapkanUpdatePegawai = () => {
+  if (!_pegawaiWaitingWorker) return;
+  window.tutupUpdatePegawai();
+  _pegawaiReloadAfterUpdate = true;
+  _pegawaiWaitingWorker.postMessage('SKIP_WAITING');
+};
+
 if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (_pegawaiReloadAfterUpdate) window.location.reload();
+  });
+  window.addEventListener('focusout', _tundaUpdatePegawaiSampaiAman);
   window.addEventListener('load', () => {
     navigator.serviceWorker
       .register('./sw.js', { updateViaCache: 'none' })
-      .then((reg) => {
-        reg.update().catch(() => {});
-        if (reg.waiting && navigator.serviceWorker.controller) {
-          reg.waiting.postMessage('SKIP_WAITING');
+      .then((registration) => {
+        const observe = (worker) => {
+          if (!worker) return;
+          worker.addEventListener('statechange', () => {
+            if (worker.state === 'installed' && navigator.serviceWorker.controller) {
+              _pegawaiWaitingWorker = registration.waiting || worker;
+              _tundaUpdatePegawaiSampaiAman();
+            }
+          });
+        };
+        observe(registration.installing);
+        if (registration.waiting && navigator.serviceWorker.controller) {
+          _pegawaiWaitingWorker = registration.waiting;
+          _tundaUpdatePegawaiSampaiAman();
         }
+        registration.update().catch(() => {});
       })
       .catch((e) => console.warn('SW gagal register:', e));
   });
