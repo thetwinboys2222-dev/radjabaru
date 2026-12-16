@@ -2,6 +2,7 @@
 const { createClient } = await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');
 const {
   createEmployeeByOwner,
+  resetEmployeePin,
   archiveEmployee,
   permanentlyDeleteEmployee,
   listEmployees,
@@ -3470,6 +3471,7 @@ function _applyPegMode() {
   $('set_peg_kelompok_ro').style.display = isSelect ? 'flex' : 'none';
   $('set_peg_kelompok').style.display = isSelect ? 'none' : '';
   $('set_peg_pin_group').style.display = isTambah ? '' : 'none';
+  $('set_peg_reset_pin_panel').style.display = isSelect && !!$('set_peg_dropdown').value ? '' : 'none';
   $('btnEditPeg').style.display = isSelect ? 'flex' : 'none';
   $('spacerEditPeg').style.display = isEdit || isTambah ? 'block' : 'none';
   $('pegRowHapusSave').style.display = isSelect ? 'none' : isEdit ? 'grid' : 'none';
@@ -3489,14 +3491,61 @@ window.onPilihPegawai = () => {
     $('set_peg_bagian_ro').textContent = '—';
     $('set_peg_kelompok_ro').textContent = '—';
     $('pegRowHapusSave').style.display = 'none';
+    $('set_peg_reset_pin').value = '';
+    $('set_peg_reset_pin_confirm').value = '';
+    $('set_peg_reset_pin_message').textContent = 'PIN baru akan diperbarui pada Payroll dan Inventory.';
+    _applyPegMode();
     return;
   }
+  $('set_peg_reset_pin').value = '';
+  $('set_peg_reset_pin_confirm').value = '';
+  $('set_peg_reset_pin_message').textContent = 'PIN baru akan diperbarui pada Payroll dan Inventory.';
   const d = MASTER.pegawaiData[nama] || {};
   $('set_peg_bagian_ro').textContent = d.bagian || '—';
   $('set_peg_kelompok_ro').textContent =
     PRODUCTION_FORM_GROUPS.find((x) => x.value === d.kelompok_form)?.label || '—';
   _pegMode = 'select';
   _applyPegMode();
+};
+
+window.resetPinPegawaiTerpilih = async () => {
+  const nama = $('set_peg_dropdown').value;
+  const pin = $('set_peg_reset_pin').value;
+  const konfirmasi = $('set_peg_reset_pin_confirm').value;
+  const message = $('set_peg_reset_pin_message');
+  const button = $('btnResetPegawaiPin');
+  if (!nama) {
+    message.textContent = 'Pilih nama pegawai terlebih dahulu.';
+    return;
+  }
+  if (!/^\d{6}$/.test(pin)) {
+    message.textContent = 'PIN baru harus tepat 6 digit angka.';
+    $('set_peg_reset_pin').focus();
+    return;
+  }
+  if (pin !== konfirmasi) {
+    message.textContent = 'Konfirmasi PIN tidak sama.';
+    $('set_peg_reset_pin_confirm').focus();
+    return;
+  }
+  if (!window.confirm(`Reset PIN login ${nama}? PIN akan diperbarui di Payroll dan Inventory.`)) return;
+  button.disabled = true;
+  message.textContent = 'Menyimpan PIN baru di Payroll dan Inventory…';
+  try {
+    const employees = await listEmployees();
+    const account = employees.find(
+      (item) => item.role === 'employee' && item.status === 'active' && item.name === nama,
+    );
+    if (!account?.id) throw new Error('Akun aktif pegawai tidak ditemukan; PIN tidak diubah.');
+    await resetEmployeePin(account.id, pin);
+    $('set_peg_reset_pin').value = '';
+    $('set_peg_reset_pin_confirm').value = '';
+    message.textContent = 'PIN berhasil direset di Payroll dan Inventory. Sampaikan secara pribadi kepada pegawai; jangan bagikan di grup.';
+  } catch (error) {
+    message.textContent = error.message || 'Gagal mereset PIN.';
+  } finally {
+    button.disabled = false;
+  }
 };
 
 window.modeTambahPeg = () => {
@@ -3622,6 +3671,9 @@ window.clearFormPegawai = () => {
   _syncPegawaiDropdown('');
   $('set_peg_nama').value = '';
   $('set_peg_pin').value = '';
+  $('set_peg_reset_pin').value = '';
+  $('set_peg_reset_pin_confirm').value = '';
+  $('set_peg_reset_pin_message').textContent = 'PIN baru akan diperbarui pada Payroll dan Inventory.';
   $('set_peg_bagian').value = '';
   $('set_peg_kelompok').value = '';
   $('set_peg_bagian_ro').textContent = '—';
