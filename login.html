@@ -101,7 +101,8 @@
     let loginInFlight = false, loginLockoutTimer = null;
     const LOGIN_MAX_ATTEMPTS = 3, LOGIN_LOCKOUT_MS = 100000, LOGIN_ATTEMPTS_KEY = 'radja_login_failed_attempts', LOGIN_LOCKOUT_KEY = 'radja_login_lockout_until';
     let failedLoginAttempts = Number(sessionStorage.getItem(LOGIN_ATTEMPTS_KEY)) || 0, loginLockoutUntil = Number(sessionStorage.getItem(LOGIN_LOCKOUT_KEY)) || 0;
-    const showMessage = (text, kind) => { notice.textContent = text; notice.dataset.kind = kind; };
+    let noticeTimer = null;
+    const showMessage = (text, kind) => { window.clearTimeout(noticeTimer); notice.textContent = text; notice.dataset.kind = kind; noticeTimer = window.setTimeout(() => { notice.removeAttribute('data-kind'); notice.textContent = ''; }, 5000); };
     const isLoginLocked = () => loginLockoutUntil > Date.now();
     const setKeypadDisabled = disabled => { pinInput.readOnly=disabled; keypad.querySelectorAll('button').forEach(button=>{button.disabled=disabled||loginInFlight;}); };
     const renderLockout = () => { const remaining=Math.max(0,loginLockoutUntil-Date.now()), seconds=Math.ceil(remaining/1000), progress=Math.min(100,(remaining/LOGIN_LOCKOUT_MS)*100); lockoutCount.textContent=String(seconds); lockoutCount.style.setProperty('--lockout-progress',`${progress}%`); pinDisplay.classList.add('is-lockout'); pinError.hidden=true; pinChecking.hidden=true; pinLockout.hidden=false; };
