@@ -3508,7 +3508,17 @@ window.onPilihPegawai = () => {
   _applyPegMode();
 };
 
-window.resetPinPegawaiTerpilih = async () => {
+window.clearResetPinDuplicateState = () => {
+  $('set_peg_reset_pin_group')?.classList.remove('pegawai-field-error');
+  $('set_peg_reset_pin_confirm_group')?.classList.remove('pegawai-field-error');
+  const message = $('set_peg_reset_pin_message');
+  if (message?.dataset.duplicatePin === 'true') {
+    message.textContent = 'PIN baru akan diperbarui pada Payroll dan Inventory.';
+    delete message.dataset.duplicatePin;
+  }
+};
+
+window.resetPinPegawaiTerpilih = () => {
   const nama = $('set_peg_dropdown').value;
   const pin = $('set_peg_reset_pin').value;
   const konfirmasi = $('set_peg_reset_pin_confirm').value;
@@ -3528,24 +3538,45 @@ window.resetPinPegawaiTerpilih = async () => {
     $('set_peg_reset_pin_confirm').focus();
     return;
   }
-  if (!window.confirm(`Reset PIN login ${nama}? PIN akan diperbarui di Payroll dan Inventory.`)) return;
-  button.disabled = true;
-  message.textContent = 'Menyimpan PIN baru di Payroll dan Inventory…';
-  try {
-    const employees = await listEmployees();
-    const account = employees.find(
-      (item) => item.role === 'employee' && item.status === 'active' && item.name === nama,
-    );
-    if (!account?.id) throw new Error('Akun aktif pegawai tidak ditemukan; PIN tidak diubah.');
-    await resetEmployeePin(account.id, pin);
-    $('set_peg_reset_pin').value = '';
-    $('set_peg_reset_pin_confirm').value = '';
-    message.textContent = 'PIN berhasil direset di Payroll dan Inventory. Sampaikan secara pribadi kepada pegawai; jangan bagikan di grup.';
-  } catch (error) {
-    message.textContent = error.message || 'Gagal mereset PIN.';
-  } finally {
-    button.disabled = false;
-  }
+  window.bukaConfirm({
+    icon: '<i class="fa-solid fa-shield-keyhole" aria-hidden="true"></i>',
+    iconBg: 'linear-gradient(135deg,#fff1c2,#ffe08a)',
+    iconColor: '#9a6410',
+    title: 'Konfirmasi Reset PIN',
+    msg: 'PIN login pegawai akan diperbarui pada Payroll dan Inventory. Pastikan PIN baru disampaikan langsung dan secara pribadi kepada pegawai.',
+    okLabel: 'Ya, Reset PIN',
+    okBg: 'linear-gradient(135deg,#d99a27,#f0c674)',
+    callback: async () => {
+      button.disabled = true;
+      message.textContent = 'Menyimpan PIN baru di Payroll dan Inventory…';
+      try {
+        const employees = await listEmployees();
+        const account = employees.find(
+          (item) => item.role === 'employee' && item.status === 'active' && item.name === nama,
+        );
+        if (!account?.id) throw new Error('Akun aktif pegawai tidak ditemukan; PIN tidak diubah.');
+        await resetEmployeePin(account.id, pin);
+        $('set_peg_reset_pin').value = '';
+        $('set_peg_reset_pin_confirm').value = '';
+        window.clearResetPinDuplicateState();
+        message.textContent = 'PIN berhasil direset di Payroll dan Inventory. Sampaikan secara pribadi kepada pegawai; jangan bagikan di grup.';
+        showToast('PIN pegawai berhasil diperbarui');
+      } catch (error) {
+        const detail = error.message || 'Gagal mereset PIN.';
+        const duplicate = /pin_already_exists|pin.*(?:sudah digunakan|sudah dipakai|already|dipakai|digunakan|duplicate)|duplicate.*pin/i.test(detail);
+        if (duplicate) {
+          $('set_peg_reset_pin_group').classList.add('pegawai-field-error');
+          $('set_peg_reset_pin_confirm_group').classList.add('pegawai-field-error');
+          message.dataset.duplicatePin = 'true';
+          message.textContent = 'PIN ini sudah digunakan pegawai lain. Pilih PIN baru yang berbeda.';
+        } else {
+          message.textContent = detail;
+        }
+      } finally {
+        button.disabled = false;
+      }
+    },
+  });
 };
 
 window.modeTambahPeg = () => {

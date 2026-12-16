@@ -4146,12 +4146,12 @@
         <div id="set_peg_reset_pin_panel" style="display:none;margin:0 0 14px;padding:13px;border:1px solid rgba(240,198,116,.55);border-radius:12px;background:rgba(73,57,30,.22);">
           <div style="font-size:11px;font-weight:800;letter-spacing:.05em;color:#ffe2a3;margin-bottom:8px;"><i class="fa-solid fa-key" aria-hidden="true" style="margin-right:5px;"></i>RESET PIN LOGIN PEGAWAI</div>
           <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;">
-            <label style="display:grid;gap:6px;min-width:0;font-size:11px;font-weight:800;color:var(--muted);">PIN BARU (6 DIGIT)
-              <input type="password" id="set_peg_reset_pin" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="new-password" placeholder="6 digit angka" style="width:100%;min-width:0;min-height:48px;padding:12px 13px;border:1.5px solid rgba(151,190,219,.55);border-radius:12px;background:rgba(38,82,116,.96);color:#f8fbff;-webkit-text-fill-color:#f8fbff;font-family:inherit;font-size:15px;font-weight:700;letter-spacing:.2em;outline:none;box-shadow:inset 0 1px 3px rgba(0,0,0,.12);">
-            </label>
-            <label style="display:grid;gap:6px;min-width:0;font-size:11px;font-weight:800;color:var(--muted);">ULANGI PIN BARU
-              <input type="password" id="set_peg_reset_pin_confirm" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="new-password" placeholder="Ulangi PIN" style="width:100%;min-width:0;min-height:48px;padding:12px 13px;border:1.5px solid rgba(151,190,219,.55);border-radius:12px;background:rgba(38,82,116,.96);color:#f8fbff;-webkit-text-fill-color:#f8fbff;font-family:inherit;font-size:15px;font-weight:700;letter-spacing:.2em;outline:none;box-shadow:inset 0 1px 3px rgba(0,0,0,.12);">
-            </label>
+            <div id="set_peg_reset_pin_group" style="min-width:0;"><label style="display:grid;gap:6px;min-width:0;font-size:11px;font-weight:800;color:var(--muted);">PIN BARU (6 DIGIT)
+              <input type="password" id="set_peg_reset_pin" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="new-password" placeholder="6 digit angka" data-inline-input="clearResetPinDuplicateState()" style="width:100%;min-width:0;min-height:48px;padding:12px 13px;border:1.5px solid rgba(151,190,219,.55);border-radius:12px;background:rgba(38,82,116,.96);color:#f8fbff;-webkit-text-fill-color:#f8fbff;font-family:inherit;font-size:15px;font-weight:700;letter-spacing:.2em;outline:none;box-shadow:inset 0 1px 3px rgba(0,0,0,.12);">
+            </label></div>
+            <div id="set_peg_reset_pin_confirm_group" style="min-width:0;"><label style="display:grid;gap:6px;min-width:0;font-size:11px;font-weight:800;color:var(--muted);">ULANGI PIN BARU
+              <input type="password" id="set_peg_reset_pin_confirm" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="new-password" placeholder="Ulangi PIN" data-inline-input="clearResetPinDuplicateState()" style="width:100%;min-width:0;min-height:48px;padding:12px 13px;border:1.5px solid rgba(151,190,219,.55);border-radius:12px;background:rgba(38,82,116,.96);color:#f8fbff;-webkit-text-fill-color:#f8fbff;font-family:inherit;font-size:15px;font-weight:700;letter-spacing:.2em;outline:none;box-shadow:inset 0 1px 3px rgba(0,0,0,.12);">
+            </label></div>
           </div>
           <button type="button" id="btnResetPegawaiPin" data-inline-click="resetPinPegawaiTerpilih()" style="width:100%;margin-top:9px;padding:11px;border:1px solid #f0c674;border-radius:10px;background:#49391e;color:#ffe2a3;font-family:inherit;font-size:12px;font-weight:900;cursor:pointer;">RESET PIN</button>
           <small id="set_peg_reset_pin_message" role="status" style="display:block;margin-top:7px;color:var(--muted);font-size:10px;line-height:1.5;">PIN baru akan diperbarui pada Payroll dan Inventory.</small>
@@ -8693,7 +8693,17 @@ window.onPilihPegawai = () => {
   _applyPegMode();
 };
 
-window.resetPinPegawaiTerpilih = async () => {
+window.clearResetPinDuplicateState = () => {
+  $('set_peg_reset_pin_group')?.classList.remove('pegawai-field-error');
+  $('set_peg_reset_pin_confirm_group')?.classList.remove('pegawai-field-error');
+  const message = $('set_peg_reset_pin_message');
+  if (message?.dataset.duplicatePin === 'true') {
+    message.textContent = 'PIN baru akan diperbarui pada Payroll dan Inventory.';
+    delete message.dataset.duplicatePin;
+  }
+};
+
+window.resetPinPegawaiTerpilih = () => {
   const nama = $('set_peg_dropdown').value;
   const pin = $('set_peg_reset_pin').value;
   const konfirmasi = $('set_peg_reset_pin_confirm').value;
@@ -8713,24 +8723,45 @@ window.resetPinPegawaiTerpilih = async () => {
     $('set_peg_reset_pin_confirm').focus();
     return;
   }
-  if (!window.confirm(`Reset PIN login ${nama}? PIN akan diperbarui di Payroll dan Inventory.`)) return;
-  button.disabled = true;
-  message.textContent = 'Menyimpan PIN baru di Payroll dan Inventory…';
-  try {
-    const employees = await listEmployees();
-    const account = employees.find(
-      (item) => item.role === 'employee' && item.status === 'active' && item.name === nama,
-    );
-    if (!account?.id) throw new Error('Akun aktif pegawai tidak ditemukan; PIN tidak diubah.');
-    await resetEmployeePin(account.id, pin);
-    $('set_peg_reset_pin').value = '';
-    $('set_peg_reset_pin_confirm').value = '';
-    message.textContent = 'PIN berhasil direset di Payroll dan Inventory. Sampaikan secara pribadi kepada pegawai; jangan bagikan di grup.';
-  } catch (error) {
-    message.textContent = error.message || 'Gagal mereset PIN.';
-  } finally {
-    button.disabled = false;
-  }
+  window.bukaConfirm({
+    icon: '<i class="fa-solid fa-shield-keyhole" aria-hidden="true"></i>',
+    iconBg: 'linear-gradient(135deg,#fff1c2,#ffe08a)',
+    iconColor: '#9a6410',
+    title: 'Konfirmasi Reset PIN',
+    msg: 'PIN login pegawai akan diperbarui pada Payroll dan Inventory. Pastikan PIN baru disampaikan langsung dan secara pribadi kepada pegawai.',
+    okLabel: 'Ya, Reset PIN',
+    okBg: 'linear-gradient(135deg,#d99a27,#f0c674)',
+    callback: async () => {
+      button.disabled = true;
+      message.textContent = 'Menyimpan PIN baru di Payroll dan Inventory…';
+      try {
+        const employees = await listEmployees();
+        const account = employees.find(
+          (item) => item.role === 'employee' && item.status === 'active' && item.name === nama,
+        );
+        if (!account?.id) throw new Error('Akun aktif pegawai tidak ditemukan; PIN tidak diubah.');
+        await resetEmployeePin(account.id, pin);
+        $('set_peg_reset_pin').value = '';
+        $('set_peg_reset_pin_confirm').value = '';
+        window.clearResetPinDuplicateState();
+        message.textContent = 'PIN berhasil direset di Payroll dan Inventory. Sampaikan secara pribadi kepada pegawai; jangan bagikan di grup.';
+        showToast('PIN pegawai berhasil diperbarui');
+      } catch (error) {
+        const detail = error.message || 'Gagal mereset PIN.';
+        const duplicate = /pin_already_exists|pin.*(?:sudah digunakan|sudah dipakai|already|dipakai|digunakan|duplicate)|duplicate.*pin/i.test(detail);
+        if (duplicate) {
+          $('set_peg_reset_pin_group').classList.add('pegawai-field-error');
+          $('set_peg_reset_pin_confirm_group').classList.add('pegawai-field-error');
+          message.dataset.duplicatePin = 'true';
+          message.textContent = 'PIN ini sudah digunakan pegawai lain. Pilih PIN baru yang berbeda.';
+        } else {
+          message.textContent = detail;
+        }
+      } finally {
+        button.disabled = false;
+      }
+    },
+  });
 };
 
 window.modeTambahPeg = () => {
@@ -13218,7 +13249,7 @@ document.getElementById('pwaSkipBtn')?.addEventListener('click', () => {
         // menganggap sw.js "tidak berubah" padahal di server sudah beda,
         // sehingga updatefound tidak pernah terpicu.
         if (!('serviceWorker' in navigator)) return;
-        navigator.serviceWorker.register('./sw.js?v=3.2.20', { updateViaCache: 'none' })
+        navigator.serviceWorker.register('./sw.js?v=3.2.21', { updateViaCache: 'none' })
           .then(reg => {
             swReg = reg;
             window.__radjaDebugLog('SW registered:', reg.scope);
