@@ -24,7 +24,10 @@ if (result.status === 0) {
   process.exit(0);
 }
 
-const output = `${result.stdout || ''}\n${result.stderr || ''}`;
+const output = `${result.stdout || ''}\n${result.stderr || ''}`.replace(
+  /\u001B\[[0-?]*[ -/]*[@-~]/g,
+  '',
+);
 const reported = new Set(
   [...output.matchAll(/^\[warn\] (.+)$/gm)]
     .map(([, file]) => file.trim())
