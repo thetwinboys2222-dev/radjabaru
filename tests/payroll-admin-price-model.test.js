@@ -18,3 +18,18 @@ test('Harga ADMINISTRASI memakai nama pegawai ADMIN sebagai model', () => {
   assert.match(payrollHtml, /_getAdminHargaModels/);
   assert.match(payroll, /window\.onHrgBagian = \(\) => \{[\s\S]*?_refreshHrgModelSelects\(\);/);
 });
+
+test('keluar dari Harga mereset seluruh form dan tombol back memakai jalur reset', () => {
+  assert.match(payroll, /function _resetHargaPageForm\(\)/);
+  assert.match(payroll, /window\.tutupHarga = \(\) => \{[\s\S]*?_resetHargaPageForm\(\);/);
+  assert.match(payroll, /if \(activePage === 'hargaPage'\) _resetHargaPageForm\(\);/);
+  assert.match(
+    payroll,
+    /const rows = \$\('hrg_rows_container'\);[\s\S]*?rows\.innerHTML = _newHrgRowHtml\(\);/,
+  );
+  assert.match(
+    payroll,
+    /const bagianTambahan = \$\('tam_bagian_sel'\);[\s\S]*?bagianTambahan\.value = '';/,
+  );
+  assert.match(payrollHtml, /id="hargaPage"[\s\S]*?data-inline-click="tutupHarga\(\)"/);
+});

@@ -4299,7 +4299,7 @@
   <!-- ===== HARGA PAGE ===== -->
   <div class="page" id="hargaPage">
     <div class="page-header">
-      <div class="page-back" data-inline-click="document.getElementById(&#x27;hargaPage&#x27;).classList.remove(&#x27;active&#x27;)"><i class="fa-solid fa-chevron-left"></i></div>
+      <div class="page-back" data-inline-click="tutupHarga()"><i class="fa-solid fa-chevron-left"></i></div>
       <div class="page-title">Harga</div>
     </div>
     <div class="page-body" style="padding:14px 14px;padding-bottom:calc(90px + var(--safe-bottom));">
@@ -9066,8 +9066,51 @@ window.bukaHarga = () => {
   $('hargaPage').classList.add('active');
   history.pushState({ page: 'hargaPage' }, '');
 };
+function _resetHargaPageForm() {
+  const brand = $('hrg_brand');
+  const bagian = $('hrg_bagian');
+  if (brand) brand.value = '';
+  if (bagian) {
+    bagian.innerHTML = '<option value="">--- PILIH ---</option>';
+    bagian.value = '';
+    bagian.disabled = true;
+  }
+
+  const rows = $('hrg_rows_container');
+  if (rows) rows.innerHTML = _newHrgRowHtml();
+  setDis('btnSimpanSemuaHarga', true);
+
+  const daftarHarga = $('daftarHrgBody');
+  if (daftarHarga) {
+    daftarHarga.innerHTML = '';
+    daftarHarga.style.display = 'none';
+  }
+  const daftarHargaChevron = $('daftarHrgChevron');
+  if (daftarHargaChevron) daftarHargaChevron.style.transform = '';
+
+  const bagianTambahan = $('tam_bagian_sel');
+  if (bagianTambahan) bagianTambahan.value = '';
+  const namaTambahan = $('tam_new_nama');
+  const hargaTambahan = $('tam_new_harga');
+  const satuanTambahan = $('tam_new_satuan');
+  if (namaTambahan) namaTambahan.value = '';
+  if (hargaTambahan) hargaTambahan.value = '';
+  if (satuanTambahan) satuanTambahan.value = 'HARI';
+  const formTambahan = $('tam_form_baru');
+  if (formTambahan) formTambahan.style.display = 'none';
+  const btnSimpanTambahan = $('btnTamSimpanBaru');
+  if (btnSimpanTambahan) btnSimpanTambahan.disabled = true;
+  const daftarTambahan = $('daftarTamBody');
+  if (daftarTambahan) {
+    daftarTambahan.innerHTML = '';
+    daftarTambahan.style.display = 'none';
+  }
+  const daftarTambahanChevron = $('daftarTamChevron');
+  if (daftarTambahanChevron) daftarTambahanChevron.style.transform = '';
+}
 window.tutupHarga = () => {
   $('hargaPage').classList.remove('active');
+  _resetHargaPageForm();
   if (history.state && history.state.page === 'hargaPage') history.back();
   if (_dashboardStale) {
     _dashboardStale = false;
@@ -13126,6 +13169,7 @@ window.addEventListener('popstate', () => {
       return;
     }
     document.getElementById(activePage).classList.remove('active');
+    if (activePage === 'hargaPage') _resetHargaPageForm();
     if (activePage === 'rekapPage')
       try {
         window.loadDashboardDana();
@@ -13308,7 +13352,7 @@ document.getElementById('pwaSkipBtn')?.addEventListener('click', () => {
         // menganggap sw.js "tidak berubah" padahal di server sudah beda,
         // sehingga updatefound tidak pernah terpicu.
         if (!('serviceWorker' in navigator)) return;
-        navigator.serviceWorker.register('./sw.js?v=c40c12e43f81', { updateViaCache: 'none' })
+        navigator.serviceWorker.register('./sw.js?v=aa5ab96aed50', { updateViaCache: 'none' })
           .then(reg => {
             swReg = reg;
             window.__radjaDebugLog('SW registered:', reg.scope);

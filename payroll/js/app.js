@@ -3864,8 +3864,51 @@ window.bukaHarga = () => {
   $('hargaPage').classList.add('active');
   history.pushState({ page: 'hargaPage' }, '');
 };
+function _resetHargaPageForm() {
+  const brand = $('hrg_brand');
+  const bagian = $('hrg_bagian');
+  if (brand) brand.value = '';
+  if (bagian) {
+    bagian.innerHTML = '<option value="">--- PILIH ---</option>';
+    bagian.value = '';
+    bagian.disabled = true;
+  }
+
+  const rows = $('hrg_rows_container');
+  if (rows) rows.innerHTML = _newHrgRowHtml();
+  setDis('btnSimpanSemuaHarga', true);
+
+  const daftarHarga = $('daftarHrgBody');
+  if (daftarHarga) {
+    daftarHarga.innerHTML = '';
+    daftarHarga.style.display = 'none';
+  }
+  const daftarHargaChevron = $('daftarHrgChevron');
+  if (daftarHargaChevron) daftarHargaChevron.style.transform = '';
+
+  const bagianTambahan = $('tam_bagian_sel');
+  if (bagianTambahan) bagianTambahan.value = '';
+  const namaTambahan = $('tam_new_nama');
+  const hargaTambahan = $('tam_new_harga');
+  const satuanTambahan = $('tam_new_satuan');
+  if (namaTambahan) namaTambahan.value = '';
+  if (hargaTambahan) hargaTambahan.value = '';
+  if (satuanTambahan) satuanTambahan.value = 'HARI';
+  const formTambahan = $('tam_form_baru');
+  if (formTambahan) formTambahan.style.display = 'none';
+  const btnSimpanTambahan = $('btnTamSimpanBaru');
+  if (btnSimpanTambahan) btnSimpanTambahan.disabled = true;
+  const daftarTambahan = $('daftarTamBody');
+  if (daftarTambahan) {
+    daftarTambahan.innerHTML = '';
+    daftarTambahan.style.display = 'none';
+  }
+  const daftarTambahanChevron = $('daftarTamChevron');
+  if (daftarTambahanChevron) daftarTambahanChevron.style.transform = '';
+}
 window.tutupHarga = () => {
   $('hargaPage').classList.remove('active');
+  _resetHargaPageForm();
   if (history.state && history.state.page === 'hargaPage') history.back();
   if (_dashboardStale) {
     _dashboardStale = false;
@@ -7924,6 +7967,7 @@ window.addEventListener('popstate', () => {
       return;
     }
     document.getElementById(activePage).classList.remove('active');
+    if (activePage === 'hargaPage') _resetHargaPageForm();
     if (activePage === 'rekapPage')
       try {
         window.loadDashboardDana();
