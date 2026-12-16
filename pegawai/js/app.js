@@ -3278,17 +3278,105 @@ window.bukaDetailPendapatan = async () => {
   window.addEventListener('resize', sync, { passive: true });
 })();
 
-// ===== PWA: registrasi service worker (cache app shell saja, data tetap live dari Supabase) =====
+// ===== PWA: shell statis saja; data dan antrean input tetap di luar cache SW =====
 if ('serviceWorker' in navigator) {
-  window.addEventListener('load', () => {
-    navigator.serviceWorker
-      .register('./sw.js', { updateViaCache: 'none' })
-      .then((reg) => {
-        reg.update().catch(() => {});
-        if (reg.waiting && navigator.serviceWorker.controller) {
-          reg.waiting.postMessage('SKIP_WAITING');
-        }
-      })
-      .catch((e) => console.warn('SW gagal register:', e));
-  });
+  (function initPegawaiPwaUpdates() {
+    let swReg = null;
+    let updateRequested = false;
+    const banner = document.getElementById('appUpdateBanner');
+    const updateBtn = document.getElementById('appUpdateBtn');
+
+    function isPegawaiWorker(worker) {
+      if (!worker || !worker.scriptURL) return false;
+      const actual = new URL(worker.scriptURL, location.href);
+      const expected = new URL('./sw.js', location.href);
+      return actual.origin === expected.origin && actual.pathname === expected.pathname;
+    }
+
+    function isSafeToApplyUpdate() {
+      const active = document.activeElement;
+      const editing =
+        active &&
+        typeof active.matches === 'function' &&
+        active.matches('input:not([type="hidden"]), select, textarea, [contenteditable="true"]');
+      const saveButton = document.getElementById('btnSimpan');
+      const saving = /menyimpan/i.test(saveButton?.textContent || '');
+      return (
+        document.visibilityState === 'visible' &&
+        !editing &&
+        !saving &&
+        !document.querySelector(
+          '.popup.active, .delete-confirm-overlay, dialog[open], .loading-overlay.active',
+        ) &&
+        !saveButton?.classList.contains('active')
+      );
+    }
+
+    function showUpdateBanner() {
+      if (!banner) return;
+      banner.classList.add('show');
+      if (updateBtn) {
+        updateBtn.disabled = false;
+        updateBtn.textContent = 'Update';
+      }
+    }
+
+    function activateWaitingUpdate() {
+      const worker = swReg?.waiting;
+      if (!worker) {
+        swReg?.update().catch(() => {});
+        return;
+      }
+      if (!isSafeToApplyUpdate()) {
+        showToast('⚠ Selesaikan atau simpan input dan tutup panel aktif sebelum update.');
+        return;
+      }
+      updateRequested = true;
+      if (updateBtn) {
+        updateBtn.disabled = true;
+        updateBtn.textContent = 'Memasang…';
+      }
+      worker.postMessage({ type: 'SKIP_WAITING' });
+    }
+
+    function watchForUpdate(reg) {
+      if (reg.waiting && isPegawaiWorker(reg.active)) showUpdateBanner();
+
+      reg.addEventListener('updatefound', () => {
+        const newWorker = reg.installing;
+        if (!newWorker) return;
+        newWorker.addEventListener('statechange', () => {
+          if (newWorker.state === 'installed' && isPegawaiWorker(reg.active)) {
+            showUpdateBanner();
+          }
+        });
+      });
+    }
+
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (!updateRequested || !isPegawaiWorker(navigator.serviceWorker.controller)) return;
+      updateRequested = false;
+      if (banner) banner.classList.remove('show');
+      showToast('✅ Update siap. Versi baru digunakan saat aplikasi dibuka ulang.');
+    });
+
+    if (updateBtn) updateBtn.addEventListener('click', activateWaitingUpdate);
+
+    window.addEventListener('load', () => {
+      navigator.serviceWorker
+        .register('./sw.js?v=ec996586911e', { updateViaCache: 'none' })
+        .then((reg) => {
+          swReg = reg;
+          watchForUpdate(reg);
+          reg.update().catch(() => {});
+          document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'visible' && swReg) {
+              swReg.update().catch(() => {});
+            }
+          });
+          setInterval(() => swReg?.update().catch(() => {}), 5 * 60 * 1000);
+        })
+        .catch((error) => console.warn('SW gagal register:', error));
+    });
+  })();
 }
