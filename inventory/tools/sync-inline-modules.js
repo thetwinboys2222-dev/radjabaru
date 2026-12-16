@@ -5,6 +5,7 @@ const path = require('path');
 
 const root = path.resolve(__dirname, '..');
 const indexPath = path.join(root, 'index.html');
+const checkOnly = process.argv.includes('--check');
 const modules = [
   'js/data/supabase-repository.js',
   'js/data/data-mappers.js',
@@ -58,5 +59,15 @@ for (const relativePath of modules) {
   html = `${html.slice(0, scriptStart + '<script>'.length)}\n${source}\n    ${html.slice(scriptEnd)}`;
 }
 
-fs.writeFileSync(indexPath, html);
-console.log(`Inline modules synchronized: ${modules.length}`);
+if (checkOnly) {
+  const current = fs.readFileSync(indexPath, 'utf8');
+  if (html !== current) {
+    throw new Error(
+      'Runtime inline berbeda dari source modules; jalankan "npm run sync:modules" di folder inventory',
+    );
+  }
+  console.log(`Inline modules sesuai dengan source: ${modules.length}`);
+} else {
+  fs.writeFileSync(indexPath, html);
+  console.log(`Inline modules synchronized: ${modules.length}`);
+}
