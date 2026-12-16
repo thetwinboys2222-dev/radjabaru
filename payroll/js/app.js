@@ -3865,6 +3865,7 @@ window.bukaHarga = () => {
   history.pushState({ page: 'hargaPage' }, '');
 };
 function _resetHargaPageForm() {
+  window.tutupDaftarHargaPopup();
   const brand = $('hrg_brand');
   const bagian = $('hrg_bagian');
   if (brand) brand.value = '';
@@ -4235,22 +4236,46 @@ window.simpanSemuaHarga = async () => {
   }
 };
 
-window.toggleDaftarHarga = () => {
+window.tutupDaftarHargaPopup = () => {
+  const popup = $('hargaListPopup');
+  if (popup) popup.remove();
   const body = $('daftarHrgBody');
-  const chev = $('daftarHrgChevron');
-  if (body.style.display === 'none') {
-    body.style.display = 'block';
-    chev.style.transform = 'rotate(180deg)';
-    renderDaftarHarga();
-  } else {
+  if (body) {
+    body.innerHTML = '';
     body.style.display = 'none';
-    chev.style.transform = '';
   }
+  const chev = $('daftarHrgChevron');
+  if (chev) chev.style.transform = '';
+};
+
+window.toggleDaftarHarga = () => {
+  if ($('hargaListPopup')) {
+    window.tutupDaftarHargaPopup();
+    return;
+  }
+  const popup = document.createElement('div');
+  popup.id = 'hargaListPopup';
+  popup.setAttribute('role', 'dialog');
+  popup.setAttribute('aria-modal', 'true');
+  popup.style.cssText =
+    'position:fixed;inset:0;z-index:999999;display:flex;align-items:flex-end;justify-content:center;padding:12px 12px calc(12px + var(--safe-bottom));background:rgba(2,12,26,.68);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);';
+  popup.innerHTML = `<div style="width:100%;max-width:620px;max-height:calc(100vh - 24px - var(--safe-top) - var(--safe-bottom));max-height:calc(100dvh - 24px - var(--safe-top) - var(--safe-bottom));display:flex;flex-direction:column;background:var(--card);border:1px solid var(--muted);border-radius:20px;box-shadow:0 18px 50px rgba(0,0,0,.42);overflow:hidden;">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px;background:linear-gradient(135deg,var(--primary3),var(--primary));color:#fff;flex-shrink:0;">
+      <div style="font-size:13px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;"><i class="fa-solid fa-list" style="margin-right:7px;"></i>Daftar Harga</div>
+      <button type="button" aria-label="Tutup daftar harga" data-inline-click="window.tutupDaftarHargaPopup()" style="width:34px;height:34px;border:1px solid rgba(255,255,255,.5);border-radius:10px;background:rgba(255,255,255,.15);color:#fff;font-size:16px;cursor:pointer;"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div id="hargaListPopupBody" style="padding:14px;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y;"></div>
+  </div>`;
+  popup.addEventListener('click', (event) => {
+    if (event.target === popup) window.tutupDaftarHargaPopup();
+  });
+  document.body.appendChild(popup);
+  renderDaftarHarga();
 };
 
 function renderDaftarHarga() {
-  const body = $('daftarHrgBody');
-  if (!body || body.style.display === 'none') return;
+  const body = $('hargaListPopupBody') || $('daftarHrgBody');
+  if (!body || (body.id === 'daftarHrgBody' && body.style.display === 'none')) return;
   const brand = $('hrg_brand').value,
     bagian = $('hrg_bagian').value;
   if (!brand && !bagian) {

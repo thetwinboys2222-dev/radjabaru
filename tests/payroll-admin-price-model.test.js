@@ -33,3 +33,15 @@ test('keluar dari Harga mereset seluruh form dan tombol back memakai jalur reset
   );
   assert.match(payrollHtml, /id="hargaPage"[\s\S]*?data-inline-click="tutupHarga\(\)"/);
 });
+
+test('daftar Harga dibuka sebagai popup scrollable dan ditutup saat form Harga direset', () => {
+  assert.match(payroll, /window\.tutupDaftarHargaPopup = \(\) => \{/);
+  assert.match(
+    payroll,
+    /window\.tutupDaftarHargaPopup\(\);[\s\S]*?const brand = \$\('hrg_brand'\)/,
+  );
+  assert.match(payroll, /popup\.id = 'hargaListPopup';/);
+  assert.match(payroll, /id="hargaListPopupBody" style="padding:14px;overflow-y:auto/);
+  assert.match(payroll, /if \(event\.target === popup\) window\.tutupDaftarHargaPopup\(\);/);
+  assert.match(payroll, /const body = \$\('hargaListPopupBody'\) \|\| \$\('daftarHrgBody'\)/);
+});
