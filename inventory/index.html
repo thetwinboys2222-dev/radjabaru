@@ -2389,12 +2389,40 @@ color:#64b5f6!important;}@media (max-width:360px){
   }
 </style>
 <style id="rp-stock-line-weight">
-  /* Kontur kartu stok tetap tipis, sementara aksen warna kiri tetap terlihat jelas. */
+  /* Aksen kiri 10px untuk kartu brand dan tiga kartu ringkasan stok. */
   #tab-stok.rp-stock-screen .rp-brand-card {
     border-width: 1.5px !important;
   }
   #tab-stok.rp-stock-screen .rp-brand-card::after {
-    width: 5px !important;
+    width: 10px !important;
+  }
+  #tab-stok.rp-stock-screen .rp-stock-kpi {
+    position: relative !important;
+    overflow: hidden !important;
+    padding-left: 16px !important;
+  }
+  #tab-stok.rp-stock-screen .rp-stock-kpi::before {
+    content: "";
+    position: absolute;
+    z-index: 0;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 10px;
+    pointer-events: none;
+  }
+  #tab-stok.rp-stock-screen .rp-stock-kpi > * {
+    position: relative;
+    z-index: 1;
+  }
+  #tab-stok.rp-stock-screen .rp-stock-kpi.rp-kpi-orange::before {
+    background: linear-gradient(180deg, #ffb11a, #ff7800);
+  }
+  #tab-stok.rp-stock-screen .rp-stock-kpi.rp-kpi-blue::before {
+    background: linear-gradient(180deg, #42a5ff, #1264da);
+  }
+  #tab-stok.rp-stock-screen .rp-stock-kpi.rp-kpi-green::before {
+    background: linear-gradient(180deg, #45d58b, #179c60);
   }
   #tab-stok.rp-stock-screen .rp-stock-compact-table,
   #tab-stok.rp-stock-screen .rp-stock-compact-head {
