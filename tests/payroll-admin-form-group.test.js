@@ -24,7 +24,10 @@ test('ADMIN tersedia pada dua runtime Payroll dan dropdown pengaturan', () => {
 });
 
 test('ADMIN tersedia pada dropdown sign up mandiri', () => {
-  assert.match(loginHtml, /<select[^>]+id="kelompok_form"[^>]*>[\s\S]*<option value="admin">ADMIN<\/option>/);
+  assert.match(
+    loginHtml,
+    /<select[^>]+id="kelompok_form"[^>]*>[\s\S]*<option value="admin">ADMIN<\/option>/,
+  );
 });
 
 test('ADMIN memakai form standar dan tidak jatuh ke role produksi', () => {
