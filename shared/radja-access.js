@@ -140,7 +140,12 @@ async function request(project, payload, token, options = {}) {
       }
       if (
         !response.ok &&
-        !(payload.action === 'register' && response.status === 202 && result.status === 'pending')
+        !(
+          (payload.action === 'register' &&
+            response.status === 202 &&
+            result.status === 'pending') ||
+          (payload.action === 'login' && response.status === 403 && result.status === 'pending')
+        )
       ) {
         const responseMessage = String(result.message || result.error || '');
         if (

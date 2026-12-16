@@ -68,8 +68,8 @@ test('login akun pending menampilkan status sedang dalam pengecekan', async () =
   const originalFetch = global.fetch;
   try {
     global.fetch = async () => ({
-      ok: true,
-      status: 200,
+      ok: false,
+      status: 403,
       text: async () =>
         JSON.stringify({ status: 'pending', message: 'akun sedang diproses Admin' }),
     });
