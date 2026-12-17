@@ -111,6 +111,7 @@ let _prodCuttingSizes = [];
 let _prodBatches = [];
 let _prodBatchUsage = new Map();
 let _prodBatchGood = new Map();
+let _prodBatchRetur = new Map();
 const LINKED_PRODUCTION_SECTIONS = [
   'overdek',
   'obras',
@@ -225,8 +226,24 @@ function _linkedBatchGood(batchId, stage) {
   return Number(_prodBatchGood.get(`${String(batchId)}|${stage}`) || 0);
 }
 function _batchForwardQty(batch, targetStage = '') {
+  const jahitKey = `${String(batch?.id)}|jahit`;
+  const effectiveBatch = batch
+    ? {
+        ...batch,
+        jahit_baik: Math.max(
+          0,
+          Number(batch.jahit_baik || 0),
+          Number(_prodBatchGood.get(jahitKey) || 0),
+        ),
+        jahit_retur: Math.max(
+          0,
+          Number(batch.jahit_retur || 0),
+          Number(_prodBatchRetur.get(jahitKey) || 0),
+        ),
+      }
+    : batch;
   return calculateForwardQuantity({
-    batch,
+    batch: effectiveBatch,
     targetStage,
     primaryStages: PRIMARY_PRODUCTION_STAGES,
     secondaryStages: SECONDARY_PRODUCTION_STAGES,
@@ -1045,11 +1062,17 @@ async function _loadProductionBatches() {
     const payrollRows = await sbGetAllRows(COL.input);
     _prodBatchUsage = new Map();
     _prodBatchGood = new Map();
+    _prodBatchRetur = new Map();
     (payrollRows || []).forEach((row) => {
       const d = row.data || {};
       if (String(d.production_stage || '').toLowerCase() !== 'linked') return;
       const id = String(d.production_batch_id || '');
-      const stage = _prodStageKey(d.bagian || '');
+      const rawStage = String(d.bagian || '')
+        .toLowerCase()
+        .replace(/\btim\s+/g, '')
+        .replace(/\bbagian\s+/g, '')
+        .trim();
+      const stage = _prodStageKey(d.bagian || '') || (rawStage === 'jahit' ? 'jahit' : '');
       const usedQty =
         d.production_good_qty !== undefined || d.production_reject_qty !== undefined
           ? Math.max(0, Number(d.production_good_qty || 0)) +
@@ -1060,12 +1083,15 @@ async function _loadProductionBatches() {
         _prodBatchUsage.set(key, (_prodBatchUsage.get(key) || 0) + usedQty);
         const goodQty = Math.max(0, Number(d.production_good_qty || 0));
         _prodBatchGood.set(key, (_prodBatchGood.get(key) || 0) + goodQty);
+        const returQty = Math.max(0, Number(d.production_reject_qty || 0));
+        _prodBatchRetur.set(key, (_prodBatchRetur.get(key) || 0) + returQty);
       }
     });
   } catch (e) {
     console.warn('Pemakaian batch belum termuat:', e);
     _prodBatchUsage = new Map();
     _prodBatchGood = new Map();
+    _prodBatchRetur = new Map();
   }
   ['prod_batch_jahit', 'prod_batch_packing', 'prod_batch_linked'].forEach((id) => {
     const el = $(id);
