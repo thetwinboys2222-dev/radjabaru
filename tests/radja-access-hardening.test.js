@@ -82,6 +82,73 @@ test('login akun pending menampilkan status sedang dalam pengecekan', async () =
   }
 });
 
+test('login membedakan PIN salah dari gangguan sementara pada salah satu project', async () => {
+  const originalFetch = global.fetch;
+  try {
+    global.fetch = async (url) => {
+      if (String(url).includes('lkguasmeqbucsserqujd')) {
+        return {
+          ok: true,
+          status: 200,
+          text: async () =>
+            JSON.stringify({
+              ok: true,
+              role: 'employee',
+              session: { access_token: 'access', refresh_token: 'refresh' },
+              account: { id: 'employee-1', name: 'Test' },
+            }),
+        };
+      }
+      throw new TypeError('Failed to fetch');
+    };
+    await assert.rejects(access.loginRadja('123456'), (error) => {
+      assert.equal(error.kind, 'network');
+      assert.match(error.message, /Koneksi bermasalah/);
+      return true;
+    });
+
+    global.fetch = async () => ({
+      ok: false,
+      status: 401,
+      text: async () => JSON.stringify({ message: 'Invalid PIN' }),
+    });
+    await assert.rejects(access.loginRadja('123456'), (error) => {
+      assert.equal(error.kind, 'auth');
+      return true;
+    });
+  } finally {
+    global.fetch = originalFetch;
+  }
+});
+
+test('login mengulang sekali setelah gangguan jaringan', async () => {
+  const originalFetch = global.fetch;
+  let attempts = 0;
+  try {
+    global.fetch = async (url) => {
+      if (String(url).includes('zekapkummftbpgyfcemr')) {
+        attempts += 1;
+        throw new TypeError('Failed to fetch');
+      }
+      return {
+        ok: true,
+        status: 200,
+        text: async () =>
+          JSON.stringify({
+            ok: true,
+            role: 'employee',
+            session: { access_token: 'access', refresh_token: 'refresh' },
+            account: { id: 'employee-1', name: 'Test' },
+          }),
+      };
+    };
+    await assert.rejects(access.loginRadja('123456'), (error) => error.kind === 'network');
+    assert.equal(attempts, 2);
+  } finally {
+    global.fetch = originalFetch;
+  }
+});
+
 test('retry eksplisit berhenti setelah satu percobaan ulang', async () => {
   let attempts = 0;
   const result = await access.retryRadja(async () => {

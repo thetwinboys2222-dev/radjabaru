@@ -19,6 +19,7 @@ const PROJECTS = Object.freeze({
 });
 const PROFILE_KEY = 'radja_access_profile';
 const REQUEST_TIMEOUT_MS = 12000;
+const LOGIN_TIMEOUT_MS = 20000;
 const clients = new Map();
 const URLS = Object.freeze({
   login: new URL('../login.html', import.meta.url),
@@ -119,9 +120,10 @@ async function request(project, payload, token, options = {}) {
   const headers = { 'Content-Type': 'application/json', apikey: cfg.key };
   if (token) headers.Authorization = `Bearer ${token}`;
   const attempts = Math.max(1, Math.min(2, Number(options.retries || 0) + 1));
+  const timeoutMs = Math.max(1, Number(options.timeoutMs) || REQUEST_TIMEOUT_MS);
   let lastError;
   for (let attempt = 0; attempt < attempts; attempt += 1) {
-    const timer = timeoutSignal(REQUEST_TIMEOUT_MS);
+    const timer = timeoutSignal(timeoutMs);
     try {
       const response = await fetch(accessUrl(project), {
         method: 'POST',
@@ -129,15 +131,15 @@ async function request(project, payload, token, options = {}) {
         body: JSON.stringify({ ...payload, project }),
         ...(timer.signal ? { signal: timer.signal } : {}),
       });
-      let result;
+      const text = await response.text();
+      if (!text.trim()) throw radjaError('malformed');
+      let parsed;
       try {
-        const text = await response.text();
-        if (!text.trim()) throw radjaError('malformed');
-        result = validateAccessResponse(JSON.parse(text));
+        parsed = JSON.parse(text);
       } catch (error) {
-        if (error?.kind === 'malformed') throw error;
         throw radjaError('malformed', error);
       }
+      const result = validateAccessResponse(parsed);
       if (
         !response.ok &&
         !(
@@ -196,9 +198,10 @@ async function saveSession(project, session) {
 export async function loginRadja(pin) {
   if (typeof pin !== 'string' || !/^\d{6}$/.test(pin))
     throw new Error('Masukkan PIN tepat 6 digit angka.');
+  const loginOptions = { retries: 1, timeoutMs: LOGIN_TIMEOUT_MS };
   const results = await Promise.allSettled([
-    request('inventory', { action: 'login', password: pin }),
-    request('payroll', { action: 'login', password: pin }),
+    request('inventory', { action: 'login', password: pin }, undefined, loginOptions),
+    request('payroll', { action: 'login', password: pin }, undefined, loginOptions),
   ]);
   const sessions = new Map();
   results.forEach((r, i) => {
@@ -207,16 +210,14 @@ export async function loginRadja(pin) {
   });
   if (!sessions.size) {
     const pending = results.find((r) => r.status === 'fulfilled' && r.value?.status === 'pending');
-    const failure = results.find((r) => r.status === 'rejected')?.reason;
-    throw new Error(
-      (pending ? 'Akun sedang dicek Owner. Tunggu persetujuan.' : '') ||
-        (failure?.kind === 'auth'
-          ? 'PIN salah. Sesi Anda berakhir.'
-          : failure
-            ? safeRadjaErrorMessage(failure)
-            : '') ||
-        'PIN salah. Sesi Anda berakhir.',
+    const failures = results.filter((r) => r.status === 'rejected').map((r) => r.reason);
+    if (pending) throw new Error('Akun sedang dicek Owner. Tunggu persetujuan.');
+    const transient = failures.find((error) =>
+      ['timeout', 'network', 'server'].includes(error?.kind),
     );
+    if (transient) throw transient;
+    if (failures.some((error) => error?.kind === 'auth')) throw radjaError('auth');
+    throw failures[0] || radjaError('auth');
   }
   const replies = [...sessions.values()];
   const roleOf = (r) => r.role || r.account?.role || r.user?.role;
@@ -224,8 +225,14 @@ export async function loginRadja(pin) {
     throw new Error('Peran akun tidak konsisten antar aplikasi. Hubungi Owner.');
   const role = roleOf(replies[0]),
     required = role === 'buyer' ? ['inventory'] : ['inventory', 'payroll'];
-  if (required.some((p) => !sessions.has(p)))
+  if (required.some((p) => !sessions.has(p))) {
+    const transient = results
+      .filter((r) => r.status === 'rejected')
+      .map((r) => r.reason)
+      .find((error) => ['timeout', 'network', 'server'].includes(error?.kind));
+    if (transient) throw transient;
     throw new Error('Akun tidak ditemukan di seluruh aplikasi yang diperlukan. Hubungi Owner.');
+  }
   try {
     await Promise.all(
       required.map((project) => saveSession(project, sessions.get(project).session)),
