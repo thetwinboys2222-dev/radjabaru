@@ -43,6 +43,8 @@
       <section id="login-panel" aria-label="Masuk">
         <h2 class="form-title login-title">Selamat datang</h2>
         <p class="form-subtitle">Masukkan PIN pribadi untuk membuka aplikasi.</p>
+        <button id="installAppBtn" class="install-app-button" type="button">Pasang aplikasi</button>
+        <p id="installAppMessage" class="install-app-message" role="status" aria-live="polite" hidden></p>
           <form id="login-form" autocomplete="off">
           <label class="pin-label" for="login-password"><span>PIN akses</span><span>6 DIGIT</span></label>
           <div class="pin-entry">
@@ -63,8 +65,6 @@
           </div>
           <p class="keypad-hint">PIN akan diperiksa otomatis setelah 6 angka dimasukkan.</p>
         </form>
-        <button id="installAppBtn" class="install-app-button" type="button">Pasang aplikasi</button>
-        <p id="installAppMessage" class="install-app-message" role="status" aria-live="polite" hidden></p>
       </section>
       <p class="login-trust">Jaga kerahasiaan PIN dan jangan bagikan kepada orang lain.</p>
     </div>

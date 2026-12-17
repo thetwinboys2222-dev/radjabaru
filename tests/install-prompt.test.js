@@ -14,6 +14,10 @@ test('halaman login menampilkan tombol install dan menyimpan prompt PWA', () => 
     loginHtml,
     /<button id="installAppBtn" class="install-app-button" type="button">Pasang aplikasi<\/button>/,
   );
+  assert.ok(
+    loginHtml.indexOf('id="installAppBtn"') < loginHtml.indexOf('id="login-form"'),
+    'CTA install harus berada sebelum keypad PIN pada halaman login',
+  );
   assert.match(loginHtml, /window\.addEventListener\('beforeinstallprompt'/);
   assert.match(loginHtml, /installPrompt\.prompt\(\)/);
   assert.match(loginCss, /\.install-app-button\[hidden\] \{ display: none; \}/);
