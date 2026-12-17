@@ -2717,6 +2717,15 @@ async function _saveProductionData(nama, bagian) {
     const available = _linkedBatchRemaining(batch);
     if (qty < 1) throw new Error('Isi hasil pekerjaan terlebih dahulu.');
     if (qty > available) throw new Error(`Qty melebihi sisa batch. Maksimal ${available} pcs.`);
+    if (String(_currentLinkedStage()).toLowerCase() === 'jahit') {
+      const { error: jahitError } = await invSb.rpc('rp_record_jahit_production', {
+        p_batch_id: batchId,
+        p_qty_baik: baik,
+        p_qty_retur: retur,
+        p_keterangan: returReason,
+      });
+      if (jahitError) throw jahitError;
+    }
 
     return `✅ ${bagian} tersimpan pada batch ${batch.batch_code}: ${baik} baik + ${retur} retur (diteruskan ${baik} pcs)`;
   }
@@ -4145,7 +4154,11 @@ function _syncEditProductionColors() {
 window._syncEditProductionColors = _syncEditProductionColors;
 async function _syncProductionHistoryToInventory(data, action) {
   if (!data?.production_stage) return;
-  const stage = String(data.production_stage).toLowerCase();
+  const rawStage = String(data.production_stage).toLowerCase();
+  const stage =
+    rawStage === 'linked' && String(data.bagian || '').toLowerCase().includes('jahit')
+      ? 'jahit'
+      : rawStage;
   const batchId = Number(data.production_batch_id || 0);
   let legacyHeader = null;
   if ((stage === 'cutting' || stage === 'maklun') && !data.production_batch_code) {
@@ -4273,6 +4286,14 @@ async function _syncProductionHistoryToInventory(data, action) {
         })
         .eq('id', batchId);
       if (e2) throw e2;
+    } else {
+      const { error: e } = await invSb.rpc('rp_record_jahit_production', {
+        p_batch_id: batchId,
+        p_qty_baik: Number(data.production_good_qty || 0),
+        p_qty_retur: Number(data.production_reject_qty || 0),
+        p_keterangan: data.production_reject_reason || 'Koreksi hasil Jahit',
+      });
+      if (e) throw e;
     }
   }
   if (stage === 'packing') {
