@@ -27,6 +27,25 @@ test('Harga ADMINISTRASI memakai nama pegawai ADMIN sebagai model', () => {
   assert.match(payroll, /window\.onHrgBagian = \(\) => \{[\s\S]*?_refreshHrgModelSelects\(\);/);
 });
 
+test('nama admin yang sudah dipilih tidak ditampilkan di dropdown baris lain', () => {
+  assert.match(
+    payroll,
+    /const selects = \[\.\.\.document\.querySelectorAll\('#hrg_rows_container \.hrg-model-select'\)\]/,
+  );
+  assert.match(
+    payroll,
+    /selects\s*\.filter\(\(other\) => other !== sel\)[\s\S]*?map\(\(other\) => _normHargaPart\(other\.value\)\)/,
+  );
+  assert.match(payroll, /const availableModels = models\.filter\([\s\S]*?selectedByOtherRows\.has/);
+  assert.match(payroll, /data-inline-change="onHrgModelSelectChange\(this\)"/);
+  assert.match(payrollHtml, /data-inline-change="onHrgModelSelectChange\(this\)"/);
+  assert.match(
+    payroll,
+    /window\.onHrgModelSelectChange = \(\) => \{[\s\S]*?_refreshHrgModelSelects\(\);/,
+  );
+  assert.match(payroll, /window\.hapusHrgRow = \(btn\) => \{[\s\S]*?_refreshHrgModelSelects\(\);/);
+});
+
 test('keluar dari Harga mereset seluruh form dan tombol back memakai jalur reset', () => {
   assert.match(payroll, /function _resetHargaPageForm\(\)/);
   assert.match(payroll, /window\.tutupHarga = \(\) => \{[\s\S]*?_resetHargaPageForm\(\);/);

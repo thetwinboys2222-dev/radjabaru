@@ -4067,23 +4067,40 @@ function _refreshHrgModelSelects() {
       seen.add(key);
       return true;
     });
-  document.querySelectorAll('#hrg_rows_container .hrg-model-select').forEach((sel) => {
-    const current = sel.value;
+  const selects = [...document.querySelectorAll('#hrg_rows_container .hrg-model-select')];
+  selects.forEach((sel) => {
+    const current = _normHargaPart(sel.value);
+    const selectedByOtherRows = new Set(
+      adminSelection
+        ? selects
+            .filter((other) => other !== sel)
+            .map((other) => _normHargaPart(other.value))
+            .filter(Boolean)
+        : [],
+    );
+    const availableModels = models.filter(
+      (m) => !selectedByOtherRows.has(_normHargaPart(m.nama)) || _normHargaPart(m.nama) === current,
+    );
     sel.innerHTML =
       `<option value="">${adminSelection ? 'Pilih nama admin...' : 'Pilih model inventory...'}</option>` +
-      models
+      availableModels
         .map(
           (m) =>
             `<option value="${_escapeHtmlHarga(m.nama)}">${_escapeHtmlHarga(m.nama)}${m.brand && m.brand !== brand ? ' · ' + _escapeHtmlHarga(m.brand) : ''}</option>`,
         )
         .join('');
-    if (models.some((m) => m.nama === current)) sel.value = current;
+    if (availableModels.some((m) => _normHargaPart(m.nama) === current)) sel.value = current;
   });
 }
 
+window.onHrgModelSelectChange = () => {
+  _refreshHrgModelSelects();
+  window.cekSimpanHargaBaru();
+};
+
 function _newHrgRowHtml() {
   return `<div class="hrg-row">
-        <select class="hrg-model-select" aria-label="Model Inventory" data-inline-change="cekSimpanHargaBaru()"><option value="">Pilih model inventory...</option></select>
+        <select class="hrg-model-select" aria-label="Model Inventory" data-inline-change="onHrgModelSelectChange(this)"><option value="">Pilih model inventory...</option></select>
         <input type="text" class="hrg-harga-inp" aria-label="Tarif upah dalam rupiah" placeholder="Tarif upah (Rp)" inputmode="numeric" data-rupiah-input data-inline-input="cekSimpanHargaBaru()">
         <button class="hrg-row-remove" aria-label="Hapus model" data-inline-click="hapusHrgRow(this)"><i class="fa-solid fa-xmark"></i></button>
       </div>`;
@@ -4144,6 +4161,7 @@ window.onHrgBagian = () => {
 window.hapusHrgRow = (btn) => {
   const rows = document.querySelectorAll('#hrg_rows_container .hrg-row');
   if (rows.length > 1) btn.closest('.hrg-row').remove();
+  _refreshHrgModelSelects();
   window.cekSimpanHargaBaru();
 };
 
