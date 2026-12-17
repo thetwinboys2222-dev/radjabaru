@@ -19,3 +19,21 @@ test('runtime Pegawai memiliki tepat satu marker source app.js', () => {
   assert.equal((html.match(/\/\/ Inline module: js\/app\.js/g) || []).length, 1);
   assert.match(html, /<script type="module">[\s\S]*\/\/ Inline module: js\/app\.js/);
 });
+
+test('dialog update Pegawai hanya muncul saat worker menunggu dan tidak berulang setelah ditutup', () => {
+  const app = fs.readFileSync(path.join(root, 'pegawai/js/app.js'), 'utf8');
+  const display = app.match(/function _tampilkanUpdatePegawai\(\) \{([\s\S]*?)\n\}/)?.[1];
+  const defer = app.match(/function _tundaUpdatePegawaiSampaiAman\(\) \{([\s\S]*?)\n\}/)?.[1];
+
+  assert.ok(display, 'fungsi penampil update ditemukan');
+  assert.ok(defer, 'fungsi penunda update ditemukan');
+  for (const body of [display, defer]) {
+    assert.match(body, /!_pegawaiWaitingWorker/);
+    assert.match(body, /_pegawaiUpdatePromptDismissed/);
+    assert.match(body, /_pegawaiUpdatePromptShown/);
+  }
+  assert.match(
+    app,
+    /window\.tutupUpdatePegawai = \(\) => \{\s*_pegawaiUpdatePromptDismissed = true;/,
+  );
+});

@@ -4555,6 +4555,8 @@ window.bukaDetailPendapatan = async () => {
 // ===== PWA: update aman (shell saja, data tetap live dari Supabase) =====
 let _pegawaiWaitingWorker = null;
 let _pegawaiReloadAfterUpdate = false;
+let _pegawaiUpdatePromptDismissed = false;
+let _pegawaiUpdatePromptShown = false;
 function _pegawaiFormSedangAktif() {
   const active = document.activeElement;
   return Boolean(
@@ -4565,13 +4567,19 @@ function _pegawaiFormSedangAktif() {
   );
 }
 function _tampilkanUpdatePegawai() {
+  if (!_pegawaiWaitingWorker || _pegawaiUpdatePromptDismissed || _pegawaiUpdatePromptShown) return;
   const el = $('swUpdateOverlay');
-  if (el) el.classList.add('active');
+  if (el) {
+    _pegawaiUpdatePromptShown = true;
+    el.classList.add('active');
+  }
 }
 function _tundaUpdatePegawaiSampaiAman() {
+  if (!_pegawaiWaitingWorker || _pegawaiUpdatePromptDismissed || _pegawaiUpdatePromptShown) return;
   if (!_pegawaiFormSedangAktif()) _tampilkanUpdatePegawai();
 }
 window.tutupUpdatePegawai = () => {
+  _pegawaiUpdatePromptDismissed = true;
   const el = $('swUpdateOverlay');
   if (el) el.classList.remove('active');
 };
