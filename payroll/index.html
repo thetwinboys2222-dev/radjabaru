@@ -3610,10 +3610,10 @@
     #rekapPage .date-chip small{color:#b9d0df!important}
     #rekapPage .date-chip span{color:#8cf0bd!important;font-weight:900}
     #rekapPage .date-bar>div:nth-child(2){color:#69c7ee!important}
-    #rekapPage .search-bar{padding:12px 14px 10px!important;display:flex;flex-wrap:wrap;gap:8px!important;align-items:stretch!important}
-    #rekapPage .search-bar>div:first-child{flex:1 1 100%!important;min-width:0}
+    #rekapPage .search-bar{padding:12px 14px 10px!important;display:flex;flex-wrap:nowrap!important;gap:8px!important;align-items:center!important}
+    #rekapPage .search-bar>div:first-child{flex:1 1 0%!important;min-width:0}
     #rekapPage .search-bar>div:first-child>i{color:#8fb6ce!important}
-    #rekapPage .search-bar input{min-height:46px!important;box-sizing:border-box;background:#204766!important;border:1px solid rgba(151,190,219,.58)!important;border-radius:11px!important;color:#f8fbff!important;-webkit-text-fill-color:#f8fbff!important;box-shadow:none!important;font-size:13px!important}
+    #rekapPage .search-bar input{height:42px!important;min-height:42px!important;box-sizing:border-box;background:#204766!important;border:1px solid rgba(151,190,219,.58)!important;border-radius:11px!important;color:#f8fbff!important;-webkit-text-fill-color:#f8fbff!important;box-shadow:none!important;font-size:13px!important}
     #rekapPage .search-bar input::placeholder{color:#b2c6d6!important;-webkit-text-fill-color:#b2c6d6!important}
     #rekapPage .search-bar input:focus{border-color:#68e6a3!important;box-shadow:0 0 0 3px rgba(104,230,163,.16)!important;outline:none}
     #rekapPage #btnModePilih,#rekapPage #btnBatalPilih,#rekapPage #btnCetakMassal,#rekapPage #btnThermalMassal,#rekapPage #weekToggleWrap{height:42px!important;border-radius:10px!important;box-shadow:none!important}
@@ -3683,7 +3683,7 @@
     #rekapPage .back-bar{padding:12px 14px calc(12px + var(--safe-bottom));background:rgba(16,39,63,.98)!important;border-top-color:rgba(151,190,219,.3)!important}
     #rekapPage .back-bar-btn{min-height:48px;border-radius:12px!important;font-size:12px!important}
     @media(max-width:460px){
-      #rekapPage .search-bar>button,#rekapPage #weekToggleWrap{flex:1 1 calc(50% - 8px);justify-content:center;padding-left:8px!important;padding-right:8px!important}
+      #rekapPage .search-bar>button,#rekapPage #weekToggleWrap{flex:0 0 auto;justify-content:center;padding-left:8px!important;padding-right:8px!important}
       #rekapPage #btnCetakMassal,#rekapPage #btnThermalMassal{flex-basis:calc(50% - 8px)}
       #rekapPage .rekap-card-header{padding:12px 11px 9px!important}
       #rekapPage .rekap-summary-row{padding-left:11px!important;padding-right:11px!important}
@@ -13450,7 +13450,7 @@ document.getElementById('pwaSkipBtn')?.addEventListener('click', () => {
         // menganggap sw.js "tidak berubah" padahal di server sudah beda,
         // sehingga updatefound tidak pernah terpicu.
         if (!('serviceWorker' in navigator)) return;
-        navigator.serviceWorker.register('./sw.js?v=c2653eeeedfa', { updateViaCache: 'none' })
+        navigator.serviceWorker.register('./sw.js?v=029897508c25', { updateViaCache: 'none' })
           .then(reg => {
             swReg = reg;
             window.__radjaDebugLog('SW registered:', reg.scope);
