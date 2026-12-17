@@ -3938,7 +3938,16 @@ function _isAdminHargaSelection(brand = $('hrg_brand')?.value, bagian = $('hrg_b
 }
 function _getAdminHargaModels() {
   const names = (MASTER.pegawai || [])
-    .filter((nama) => String(MASTER.pegawaiData[nama]?.kelompok_form || '').toLowerCase() === 'admin')
+    .filter((nama) => {
+      const profile = MASTER.pegawaiData[nama] || {};
+      const kelompokForm = String(profile.kelompok_form || '')
+        .trim()
+        .toLowerCase();
+      const bagian = String(profile.bagian || '')
+        .trim()
+        .toLowerCase();
+      return kelompokForm ? kelompokForm === 'admin' : bagian === 'admin';
+    })
     .map((nama) => String(nama || '').trim().toUpperCase())
     .filter(Boolean);
   return [...new Set(names)].sort((a, b) => a.localeCompare(b, 'id'));

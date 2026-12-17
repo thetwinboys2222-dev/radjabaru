@@ -13,7 +13,15 @@ test('Harga ADMINISTRASI memakai nama pegawai ADMIN sebagai model', () => {
   assert.match(payroll, /_isAdminHargaSelection/);
   assert.match(payroll, /_getAdminHargaModels/);
   assert.match(payroll, /\['ADMINISTRASI'\]/);
-  assert.match(payroll, /kelompok_form \|\| ''\)\.toLowerCase\(\) === 'admin'/);
+  assert.match(
+    payroll,
+    /const kelompokForm = String\(profile\.kelompok_form \|\| ''\)[\s\S]*?\.trim\(\)[\s\S]*?\.toLowerCase\(\)/,
+  );
+  assert.match(
+    payroll,
+    /const bagian = String\(profile\.bagian \|\| ''\)[\s\S]*?\.trim\(\)[\s\S]*?\.toLowerCase\(\)/,
+  );
+  assert.match(payroll, /return kelompokForm \? kelompokForm === 'admin' : bagian === 'admin';/);
   assert.match(payroll, /nama pegawai ADMIN yang terdaftar/);
   assert.match(payrollHtml, /_getAdminHargaModels/);
   assert.match(payroll, /window\.onHrgBagian = \(\) => \{[\s\S]*?_refreshHrgModelSelects\(\);/);
