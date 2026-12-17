@@ -1667,6 +1667,12 @@ function hargaFor(brand, bagian, jenis) {
 function hargaProduksiFor(brand, bagian, jenis) {
   const direct = hargaFor(brand, bagian, jenis);
   if (direct > 0) return direct;
+  const isCurrentAdmin = RADJA_IDENTITY?.role === 'employee' && _nk(bagian) === 'admin' &&
+    (_nk(RADJA_IDENTITY.bagian) === 'admin' || _nk(RADJA_IDENTITY.kelompok_form) === 'admin');
+  if (_nk(brand) === 'administrasi' && _nk(jenis) === 'admin' && isCurrentAdmin) {
+    const personalAdminRate = hargaFor('ADMINISTRASI', bagian, RADJA_IDENTITY.name);
+    if (personalAdminRate > 0) return Number(personalAdminRate);
+  }
   const rows = (MASTER.hargaList || []).filter(
     (h) =>
       _nk(h.brand) === _nk(brand) &&
@@ -1915,6 +1921,14 @@ window.onGantiBrand = () => {
         .map((h) => h.pekerjaan),
     ),
   ].sort();
+  const isCurrentAdmin = RADJA_IDENTITY?.role === 'employee' && _nb(bagian) === 'admin' &&
+    (_nk(RADJA_IDENTITY.bagian) === 'admin' || _nk(RADJA_IDENTITY.kelompok_form) === 'admin');
+  if (_nk(brand) === 'administrasi' && isCurrentAdmin &&
+      hargaFor('ADMINISTRASI', bagian, RADJA_IDENTITY.name) > 0 &&
+      !pekerjaanList.some((pekerjaan) => _nk(pekerjaan) === 'admin')) {
+    pekerjaanList.push('ADMIN');
+    pekerjaanList.sort((a, b) => a.localeCompare(b, 'id'));
+  }
   resetSelect('p_jenis', pekerjaanList, '-- pekerjaan --', !brand || !pekerjaanList.length);
   _resetQty();
   $('p_hargaHint').className = 'harga-hint show';
@@ -1976,7 +1990,7 @@ function _refreshFormAfterMasterUpdate() {
   $('p_qtyDisplay').value = qty > 0 ? String(qty) : '';
   $('p_qtyDisplay').classList.toggle('f-placeholder', !(qty > 0));
 
-  const harga = hargaFor(previous.brand, (MASTER.pegawaiData[nama] || {}).bagian, previous.jenis);
+  const harga = hargaProduksiFor(previous.brand, (MASTER.pegawaiData[nama] || {}).bagian, previous.jenis);
   const hint = $('p_hargaHint');
   if (harga > 0) {
     $('p_qtyTrigger').style.opacity = '1';
@@ -2509,7 +2523,7 @@ window.simpanData = async () => {
     showToast('⚠ Lengkapi semua field dulu!');
     return;
   }
-  const harga = hargaFor(brand, bagian, jenis);
+  const harga = hargaProduksiFor(brand, bagian, jenis);
   if (!harga) {
     showToast('⚠ Harga belum diset admin!');
     return;

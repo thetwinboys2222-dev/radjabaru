@@ -20,6 +20,20 @@ test('runtime Pegawai memiliki tepat satu marker source app.js', () => {
   assert.match(html, /<script type="module">[\s\S]*\/\/ Inline module: js\/app\.js/);
 });
 
+test('pekerjaan ADMIN memakai tarif ADMINISTRASI sesuai nama akun pegawai yang login', () => {
+  const app = fs.readFileSync(path.join(root, 'pegawai/js/app.js'), 'utf8');
+  assert.match(
+    app,
+    /_nk\(brand\) === 'administrasi' && _nk\(jenis\) === 'admin' && isCurrentAdmin[\s\S]*?hargaFor\('ADMINISTRASI', bagian, RADJA_IDENTITY\.name\)/,
+  );
+  assert.match(
+    app,
+    /hargaFor\('ADMINISTRASI', bagian, RADJA_IDENTITY\.name\) > 0[\s\S]*?pekerjaanList\.push\('ADMIN'\)/,
+  );
+  assert.match(app, /const harga = hargaProduksiFor\(brand, bagian, jenis\);/);
+  assert.match(app, /window\.onGantiJenis = \(\) => \{[\s\S]*?hargaProduksiFor\(/);
+});
+
 test('dialog update Pegawai hanya muncul saat worker menunggu dan tidak berulang setelah ditutup', () => {
   const app = fs.readFileSync(path.join(root, 'pegawai/js/app.js'), 'utf8');
   const display = app.match(/function _tampilkanUpdatePegawai\(\) \{([\s\S]*?)\n\}/)?.[1];
