@@ -348,6 +348,7 @@ function go(v, fromBack) {
   }
   document.querySelectorAll('.view').forEach((s) => s.classList.remove('on'));
   $('view-' + v).classList.add('on');
+  window.updatePesananOwnerHomeButton?.(v);
   window.scrollTo({ top: 0, behavior: 'auto' });
   $('backBar').classList.toggle('show', v !== 'home');
   document.body.classList.toggle('bg-catalog', v === 'catalog');

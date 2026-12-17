@@ -16,6 +16,11 @@
     homeUrl.searchParams.set('v', String(Date.now()));
     window.location.href = homeUrl.href;
   };
+  window.updatePesananOwnerHomeButton = function (view) {
+    const button = document.getElementById('pesanan-owner-home');
+    if (!button || button.getAttribute('data-inline-click') !== 'logoutPesanan()') return;
+    button.classList.toggle('show', view === 'home');
+  };
   window.initPesananOwnerHome = function () {
     const button = document.getElementById('pesanan-owner-home');
     const role = getRadjaProfile()?.role;
@@ -27,6 +32,7 @@
       button.setAttribute('data-inline-click', 'logoutPesanan()');
       button.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 17l5-5-5-5M15 12H3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>LOGOUT</span>';
     }
+    window.updatePesananOwnerHomeButton(document.querySelector('.view.on')?.id?.replace('view-', '') || 'home');
   };
   guardRadjaRoute();
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', window.initPesananOwnerHome);
