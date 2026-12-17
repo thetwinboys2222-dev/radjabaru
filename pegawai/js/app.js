@@ -773,6 +773,9 @@ function _renderProductionColorPicker(colors) {
       const select = $('prod_warna');
       if (select) select.value = button.dataset.colorValue || '';
       _toggleProductionColorPicker(false);
+      if (select?.value && !$('prod_size_grid')?.querySelector('.prod-size-row')) {
+        _addProductionSizeRow();
+      }
       _updateProductionColorRows();
       _updateProductionTotal();
     });
