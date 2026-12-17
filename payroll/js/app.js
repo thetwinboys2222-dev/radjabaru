@@ -158,6 +158,8 @@ function sbWatch(collRef, onNext, onError, queryModifier) {
   const table = collRef.__table;
   let _seq = 0; // token urutan: cegah fetch lama menimpa fetch baru
   let _realtimeFetchTimer = null;
+  let _realtimeFetchPromise = null;
+  let _realtimeRefreshQueued = false;
 
   function pushSnapshot(rows) {
     const docs = (rows || []).map((r) => ({
@@ -214,14 +216,28 @@ function sbWatch(collRef, onNext, onError, queryModifier) {
   // tidak menimpa hasil yang lebih baru kalau ada beberapa event
   // realtime datang berdekatan dan resolve tidak berurutan.
   function _fetchAndPush() {
+    if (_realtimeFetchPromise) {
+      // Event selama fetch aktif cukup menandai satu refresh lanjutan.
+      // Ini mencegah request yang sama berjalan bersamaan tanpa melewatkan
+      // perubahan yang tiba saat request pertama belum selesai.
+      _realtimeRefreshQueued = true;
+      return;
+    }
     const mySeq = ++_seq;
-    _fetchAllRows(mySeq)
+    _realtimeFetchPromise = _fetchAllRows(mySeq)
       .then((allRows) => {
         if (allRows === null) return; // dibatalkan oleh fetch yang lebih baru
         pushSnapshot(allRows);
       })
       .catch((error) => {
         if (mySeq === _seq && onError) onError(_mkError(error, 'supabase/read-failed'));
+      })
+      .finally(() => {
+        _realtimeFetchPromise = null;
+        if (_realtimeRefreshQueued) {
+          _realtimeRefreshQueued = false;
+          _scheduleFetchAndPush();
+        }
       });
   }
 
