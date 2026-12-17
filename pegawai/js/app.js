@@ -2013,7 +2013,7 @@ window.onGantiJenis = () => {
       hint.innerHTML = `Harga satuan: <b>Rp ${fmt(harga)}</b>`;
       // Untuk input borongan biasa, numpad tetap dibuka otomatis.
       // Alur produksi tidak memakai QTY manual; total dihitung dari rincian ukuran.
-      if (!_prodRole()) setTimeout(window.bukaNumpad, 150);
+      if (!_prodRole()) requestAnimationFrame(() => window.bukaNumpad());
     } else {
       hint.className = 'harga-hint show warn';
       hint.innerHTML = `<i class="fa-solid fa-triangle-exclamation"></i> Harga belum diset admin untuk pekerjaan ini`;
@@ -2192,6 +2192,18 @@ window.numpadConfirm = () => {
   window.tutupNumpad();
   _updateBtnSimpan();
 };
+
+// Tangani tombol numpad langsung pada overlay agar setiap ketukan tidak
+// membuat fungsi baru lewat runtime handler inline generik.
+$('numpadOverlay')?.addEventListener('click', (event) => {
+  const button = event.target?.closest?.('[data-numpad-key]');
+  if (!button) return;
+  const key = button.dataset.numpadKey;
+  if (key === 'backspace') return window.numpadBackspace();
+  if (key === 'cancel') return window.tutupNumpad();
+  if (key === 'confirm') return window.numpadConfirm();
+  if (/^\d$/.test(key || '')) window.numpadInput(key);
+});
 
 // ===== TAB SWITCH =====
 let _historySheetCloseTimer = null;

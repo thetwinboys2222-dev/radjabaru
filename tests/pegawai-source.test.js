@@ -37,3 +37,18 @@ test('dialog update Pegawai hanya muncul saat worker menunggu dan tidak berulang
     /window\.tutupUpdatePegawai = \(\) => \{\s*_pegawaiUpdatePromptDismissed = true;/,
   );
 });
+
+test('numpad Pegawai memakai handler langsung dan respons sentuh cepat', () => {
+  const app = fs.readFileSync(path.join(root, 'pegawai/js/app.js'), 'utf8');
+  const html = fs.readFileSync(path.join(root, 'pegawai/index.html'), 'utf8');
+  const keypad = html.split('<!-- NUMPAD QTY -->')[1]?.split('<!-- UPDATE NOTIF -->')[0] || '';
+
+  assert.match(keypad, /data-numpad-key="1"/);
+  assert.match(keypad, /data-numpad-key="backspace"/);
+  assert.match(keypad, /data-numpad-key="confirm"/);
+  assert.doesNotMatch(keypad, /data-inline-click=/);
+  assert.match(app, /\$\('numpadOverlay'\)\?\.addEventListener\('click'/);
+  assert.match(app, /window\.numpadInput\(key\)/);
+  assert.match(app, /requestAnimationFrame\(\(\) => window\.bukaNumpad\(\)\)/);
+  assert.match(html, /\.numpad-btn\{[^}]*touch-action:manipulation;/);
+});

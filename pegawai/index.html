@@ -303,11 +303,11 @@
   .numpad-display-value{font-size:36px;font-weight:900;color:var(--primary3)}
   .numpad-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:16px}
   .numpad-btn{padding:16px 0;border-radius:14px;border:1px solid rgba(112,146,190,.25);background:#DCEBFA;background:rgba(220,235,250,.86);font-size:19px;font-weight:800;
-    color:var(--text);font-family:inherit;cursor:pointer}
-  .numpad-btn:active{background:var(--primaryDim)}
+    color:var(--text);font-family:inherit;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+  .numpad-btn:active{background:var(--primaryDim);transform:scale(.97)}
   .numpad-btn.wide{grid-column:span 2}
   .numpad-actions{display:grid;grid-template-columns:1fr 1.4fr;gap:10px}
-  .numpad-cancel, .numpad-confirm{padding:15px;border-radius:14px;border:none;font-weight:800;font-size:14px;font-family:inherit;cursor:pointer}
+  .numpad-cancel, .numpad-confirm{padding:15px;border-radius:14px;border:none;font-weight:800;font-size:14px;font-family:inherit;cursor:pointer;touch-action:manipulation}
   .numpad-cancel{background:var(--bg2);color:var(--muted)}
   .numpad-confirm{background:linear-gradient(135deg,var(--primary3),var(--primary));color:#fff}
 
@@ -1168,21 +1168,21 @@
       <div class="numpad-display-value" id="numpadDisplay">0</div>
     </div>
     <div class="numpad-grid">
-      <button class="numpad-btn" data-inline-click="numpadInput(&#x27;1&#x27;)">1</button>
-      <button class="numpad-btn" data-inline-click="numpadInput(&#x27;2&#x27;)">2</button>
-      <button class="numpad-btn" data-inline-click="numpadInput(&#x27;3&#x27;)">3</button>
-      <button class="numpad-btn" data-inline-click="numpadInput(&#x27;4&#x27;)">4</button>
-      <button class="numpad-btn" data-inline-click="numpadInput(&#x27;5&#x27;)">5</button>
-      <button class="numpad-btn" data-inline-click="numpadInput(&#x27;6&#x27;)">6</button>
-      <button class="numpad-btn" data-inline-click="numpadInput(&#x27;7&#x27;)">7</button>
-      <button class="numpad-btn" data-inline-click="numpadInput(&#x27;8&#x27;)">8</button>
-      <button class="numpad-btn" data-inline-click="numpadInput(&#x27;9&#x27;)">9</button>
-      <button class="numpad-btn wide" data-inline-click="numpadInput(&#x27;0&#x27;)">0</button>
-      <button class="numpad-btn" data-inline-click="numpadBackspace()"><i class="fa-solid fa-delete-left"></i></button>
+      <button type="button" class="numpad-btn" data-numpad-key="1">1</button>
+      <button type="button" class="numpad-btn" data-numpad-key="2">2</button>
+      <button type="button" class="numpad-btn" data-numpad-key="3">3</button>
+      <button type="button" class="numpad-btn" data-numpad-key="4">4</button>
+      <button type="button" class="numpad-btn" data-numpad-key="5">5</button>
+      <button type="button" class="numpad-btn" data-numpad-key="6">6</button>
+      <button type="button" class="numpad-btn" data-numpad-key="7">7</button>
+      <button type="button" class="numpad-btn" data-numpad-key="8">8</button>
+      <button type="button" class="numpad-btn" data-numpad-key="9">9</button>
+      <button type="button" class="numpad-btn wide" data-numpad-key="0">0</button>
+      <button type="button" class="numpad-btn" data-numpad-key="backspace"><i class="fa-solid fa-delete-left"></i></button>
     </div>
     <div class="numpad-actions">
-      <button class="numpad-cancel" data-inline-click="tutupNumpad()">Batal</button>
-      <button class="numpad-confirm" data-inline-click="numpadConfirm()">OK</button>
+      <button type="button" class="numpad-cancel" data-numpad-key="cancel">Batal</button>
+      <button type="button" class="numpad-confirm" data-numpad-key="confirm">OK</button>
     </div>
   </div>
 </div>
@@ -3282,7 +3282,7 @@ window.onGantiJenis = () => {
       hint.innerHTML = `Harga satuan: <b>Rp ${fmt(harga)}</b>`;
       // Untuk input borongan biasa, numpad tetap dibuka otomatis.
       // Alur produksi tidak memakai QTY manual; total dihitung dari rincian ukuran.
-      if (!_prodRole()) setTimeout(window.bukaNumpad, 150);
+      if (!_prodRole()) requestAnimationFrame(() => window.bukaNumpad());
     } else {
       hint.className = 'harga-hint show warn';
       hint.innerHTML = `<i class="fa-solid fa-triangle-exclamation"></i> Harga belum diset admin untuk pekerjaan ini`;
@@ -3461,6 +3461,18 @@ window.numpadConfirm = () => {
   window.tutupNumpad();
   _updateBtnSimpan();
 };
+
+// Tangani tombol numpad langsung pada overlay agar setiap ketukan tidak
+// membuat fungsi baru lewat runtime handler inline generik.
+$('numpadOverlay')?.addEventListener('click', (event) => {
+  const button = event.target?.closest?.('[data-numpad-key]');
+  if (!button) return;
+  const key = button.dataset.numpadKey;
+  if (key === 'backspace') return window.numpadBackspace();
+  if (key === 'cancel') return window.tutupNumpad();
+  if (key === 'confirm') return window.numpadConfirm();
+  if (/^\d$/.test(key || '')) window.numpadInput(key);
+});
 
 // ===== TAB SWITCH =====
 let _historySheetCloseTimer = null;
