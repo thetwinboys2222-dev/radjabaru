@@ -1,6 +1,7 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const vm = require('node:vm');
 const { spawnSync } = require('node:child_process');
 const test = require('node:test');
 
@@ -149,4 +150,31 @@ test('kolom batch memakai teks placeholder yang diminta pada Jahit, lanjutan, da
     'Pilih pekerjaan nya disini',
   ]);
   assert.equal((app.match(/title\.textContent = 'Pilih pekerjaan nya disini';/g) || []).length, 3);
+});
+
+test('retur otomatis dibatasi agar hasil baik + retur tidak melebihi sisa batch', () => {
+  const app = fs.readFileSync(path.join(root, 'pegawai/js/app.js'), 'utf8');
+  const helper = app.match(/function _limitProductionBatchResult\([\s\S]*?\n\}/)?.[0];
+  assert.ok(helper, 'helper pembatas hasil batch ditemukan');
+  const limitResult = vm.runInNewContext(`(${helper})`);
+
+  assert.deepEqual(JSON.parse(JSON.stringify(limitResult(560, 50, 600))), {
+    baik: 560,
+    retur: 40,
+  });
+  assert.deepEqual(JSON.parse(JSON.stringify(limitResult(610, 50, 600))), {
+    baik: 600,
+    retur: 0,
+  });
+  assert.deepEqual(JSON.parse(JSON.stringify(limitResult(560, 0, 600))), {
+    baik: 560,
+    retur: 0,
+  });
+  assert.match(app, /_applyProductionBatchResultLimit\([\s\S]*?_linkedBatchRemaining\(batch\)/);
+  assert.match(
+    app,
+    /_applyProductionBatchResultLimit\('prod_jahit_baik', 'prod_jahit_retur', available\)/,
+  );
+  assert.match(app, /_enforceProductionBatchResultLimit\(role\);/);
+  assert.match(app, /role === 'jahit' \? total \+ Math\.max\(0, Number\(\$\('prod_jahit_retur'\)/);
 });

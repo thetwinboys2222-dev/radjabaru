@@ -615,8 +615,51 @@ function _updateFilledFieldStates() {
 window._updateFilledFieldStates = _updateFilledFieldStates;
 document.addEventListener('input', _updateFilledFieldStates, true);
 document.addEventListener('change', _updateFilledFieldStates, true);
+// Retur dibatasi pada kapasitas tersisa; sisa pekerjaan yang belum dikerjakan bukan otomatis cacat.
+function _limitProductionBatchResult(good, reject, available) {
+  const limit = Math.max(0, Number(available || 0));
+  const baik = Math.min(limit, Math.max(0, Number(good || 0)));
+  const retur = Math.min(Math.max(0, Number(reject || 0)), Math.max(0, limit - baik));
+  return { baik, retur };
+}
+function _applyProductionBatchResultLimit(goodId, rejectId, available) {
+  const goodInput = $(goodId);
+  const rejectInput = $(rejectId);
+  const result = _limitProductionBatchResult(goodInput?.value, rejectInput?.value, available);
+  if (goodInput && String(goodInput.value ?? '').trim() && Number(goodInput.value) !== result.baik)
+    goodInput.value = String(result.baik);
+  if (
+    rejectInput &&
+    String(rejectInput.value ?? '').trim() &&
+    Number(rejectInput.value) !== result.retur
+  )
+    rejectInput.value = String(result.retur);
+}
+function _enforceProductionBatchResultLimit(role = _prodRole()) {
+  if (_isMaklunMode()) return;
+  if (role === 'linked') {
+    const batchId = Number($('prod_batch_linked')?.value || 0);
+    const batch = _prodBatches.find((item) => Number(item.id) === batchId);
+    if (batch)
+      _applyProductionBatchResultLimit(
+        'prod_linked_baik',
+        'prod_linked_retur',
+        _linkedBatchRemaining(batch),
+      );
+  } else if (role === 'jahit') {
+    const batchId = Number($('prod_batch_jahit')?.value || 0);
+    const batch = _prodBatches.find((item) => Number(item.id) === batchId);
+    if (batch) {
+      const used =
+        Math.max(0, Number(batch.jahit_baik || 0)) + Math.max(0, Number(batch.jahit_retur || 0));
+      const available = Math.max(0, Number(batch.cutting_total || 0) - used);
+      _applyProductionBatchResultLimit('prod_jahit_baik', 'prod_jahit_retur', available);
+    }
+  }
+}
 function _updateProductionTotal() {
   const role = _prodRole();
+  _enforceProductionBatchResultLimit(role);
   if (role === 'linked') _syncLinkedStageFields();
   let total = 0;
   const linkedBatchSelected = !!Number($('prod_batch_linked')?.value || 0);
@@ -682,15 +725,17 @@ function _updateProductionTotal() {
     const jahitAvailable = jahitBatch
       ? Math.max(0, Number(jahitBatch.cutting_total || 0) - jahitUsed)
       : 0;
+    const resultTotal =
+      role === 'jahit' ? total + Math.max(0, Number($('prod_jahit_retur')?.value || 0)) : total;
     const linkedTotalHint = $('prod_linked_total_hint');
     if (linkedTotalHint) {
       const limit = role === 'linked' ? linkedAvailable : role === 'jahit' ? jahitAvailable : 0;
       const over =
         (role === 'linked' || role === 'jahit') &&
         !!(role === 'linked' ? linkedBatch : jahitBatch) &&
-        total > limit;
+        resultTotal > limit;
       linkedTotalHint.textContent = over
-        ? `Hasil ${fmt(total)} pcs melebihi sisa pekerjaan ${fmt(limit)} pcs.`
+        ? `Hasil ${fmt(resultTotal)} pcs melebihi sisa pekerjaan ${fmt(limit)} pcs.`
         : '';
       linkedTotalHint.classList.toggle('show', over);
       linkedTotalHint.classList.toggle('error', over);
@@ -703,7 +748,7 @@ function _updateProductionTotal() {
           : role === 'linked'
             ? !!(batch && total > 0 && total <= linkedAvailable)
             : role === 'jahit'
-              ? !!(batch && total > 0 && total <= jahitAvailable)
+              ? !!(batch && resultTotal > 0 && resultTotal <= jahitAvailable)
               : !!(batch && total > 0);
     const btn = $('btnSimpan');
     if (btn) {
