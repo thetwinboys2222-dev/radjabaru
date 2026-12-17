@@ -225,12 +225,19 @@ function _linkedBatchGood(batchId, stage) {
 function _batchForwardQty(batch, targetStage = '') {
   if (!batch) return 0;
   const id = String(batch.id);
+  const cuttingTotal = Math.max(0, Number(batch.cutting_total || 0));
+  const jahitBaik = Math.max(0, Number(batch.jahit_baik || 0));
+  const jahitRetur = Math.max(0, Number(batch.jahit_retur || 0));
+  const jahitForwardQty =
+    jahitBaik > 0 || jahitRetur > 0
+      ? Math.min(jahitBaik, Math.max(0, cuttingTotal - jahitRetur))
+      : cuttingTotal;
   const target = String(targetStage || '').toLowerCase();
   const primaryIndex = PRIMARY_PRODUCTION_STAGES.indexOf(target);
   const upstreamPrimaryStages =
     primaryIndex >= 0 ? PRIMARY_PRODUCTION_STAGES.slice(0, primaryIndex) : PRIMARY_PRODUCTION_STAGES;
   const primary = upstreamPrimaryStages.map((stage) =>
-    stage === 'jahit' ? Math.max(0, Number(batch.jahit_baik || 0)) : _linkedBatchGood(id, stage),
+    stage === 'jahit' ? jahitForwardQty : _linkedBatchGood(id, stage),
   ).filter((qty) => qty > 0);
   const secondary = SECONDARY_PRODUCTION_STAGES.filter((stage) => stage !== target)
     .map((stage) => _linkedBatchGood(id, stage))
