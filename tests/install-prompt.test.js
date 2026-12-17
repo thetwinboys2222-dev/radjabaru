@@ -9,6 +9,14 @@ const loginCss = fs.readFileSync(path.join(root, 'login.css'), 'utf8');
 const dashboardHtml = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const serviceWorker = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
 
+test('font halaman login dipreload dan tidak mengalami pergantian font terlambat', () => {
+  assert.match(loginHtml, /rel="preload" href="\.\/assets\/fonts\/dm-sans-400\.woff2" as="font"/);
+  assert.match(loginHtml, /rel="preload" href="\.\/assets\/fonts\/space-grotesk-700\.woff2" as="font"/);
+  assert.match(loginCss, /font-family: 'Radja Login Sans'.*font-display: optional/);
+  assert.match(loginCss, /font-family: 'Radja Login Display'.*font-display: optional/);
+  assert.match(loginHtml, /login\.css\?v=89/);
+});
+
 test('halaman login menampilkan tombol install dan menyimpan prompt PWA', () => {
   assert.match(
     loginHtml,
@@ -35,5 +43,6 @@ test('handler dashboard menggunakan tombol pada cakupan yang benar', () => {
 });
 
 test('cache PWA dinaikkan untuk menyegarkan halaman hasil perbaikan', () => {
-  assert.match(serviceWorker, /const CACHE_NAME = 'radjabaru-shell-v136';/);
+  assert.match(serviceWorker, /const CACHE_NAME = 'radjabaru-shell-v137';/);
+  assert.match(serviceWorker, /'\.\/login\.css\?v=89'/);
 });
