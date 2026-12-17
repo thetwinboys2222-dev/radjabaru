@@ -13,4 +13,5 @@ test('tabel Rekap Pinjaman muat pada layar tanpa minimum lebar atau scroll horiz
   );
   assert.match(html, /#rekapPage #tablePinjaman th\{[^}]*padding:8px 2px!important/);
   assert.match(html, /#rekapPage #tablePinjaman td\{[^}]*padding:7px 2px!important/);
+  assert.match(html, /#rekapPage #tablePinjaman td:first-child\{text-align:center!important/);
 });

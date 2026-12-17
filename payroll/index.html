@@ -3680,6 +3680,7 @@
     #rekapPage #tablePinjaman table{width:100%!important;min-width:0!important;table-layout:fixed!important;background:#10263c!important;color:#f8fbff!important}
     #rekapPage #tablePinjaman th{padding:8px 2px!important;background:#204766!important;color:#dceaf4!important;border-color:rgba(151,190,219,.3)!important;font-size:9px!important;letter-spacing:.02em;white-space:normal!important;overflow-wrap:anywhere}
     #rekapPage #tablePinjaman td{padding:7px 2px!important;background:rgba(16,39,63,.78)!important;color:#f8fbff!important;border-color:rgba(151,190,219,.2)!important;font-size:9px!important;overflow-wrap:anywhere}
+    #rekapPage #tablePinjaman td:first-child{text-align:center!important;padding-left:2px!important;padding-right:2px!important}
     #rekapPage .back-bar{padding:12px 14px calc(12px + var(--safe-bottom));background:rgba(16,39,63,.98)!important;border-top-color:rgba(151,190,219,.3)!important}
     #rekapPage .back-bar-btn{min-height:48px;border-radius:12px!important;font-size:12px!important}
     @media(max-width:460px){
@@ -13450,7 +13451,7 @@ document.getElementById('pwaSkipBtn')?.addEventListener('click', () => {
         // menganggap sw.js "tidak berubah" padahal di server sudah beda,
         // sehingga updatefound tidak pernah terpicu.
         if (!('serviceWorker' in navigator)) return;
-        navigator.serviceWorker.register('./sw.js?v=c9135da791e1', { updateViaCache: 'none' })
+        navigator.serviceWorker.register('./sw.js?v=ba1ff0c87f6b', { updateViaCache: 'none' })
           .then(reg => {
             swReg = reg;
             window.__radjaDebugLog('SW registered:', reg.scope);
