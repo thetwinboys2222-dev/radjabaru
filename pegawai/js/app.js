@@ -105,6 +105,7 @@ function todayISO() {
 
 const PROD_SIZES = ['XS', 'S', 'M', 'L', 'XL', 'XXL'];
 let _prodModels = [];
+let _prodCuttingSizes = [];
 let _prodBatches = [];
 let _prodBatchUsage = new Map();
 let _prodBatchGood = new Map();
@@ -719,6 +720,57 @@ function _updateProductionTotal() {
 // Karena kode utama memakai script module, fungsi harus diekspos ke window
 // agar browser dapat menjalankannya dari atribut HTML tersebut.
 window._updateProductionTotal = _updateProductionTotal;
+function _updateProductionColorRows() {
+  const warna = $('prod_warna')?.value || '';
+  document.querySelectorAll('[data-prod-color-name]').forEach((el) => {
+    el.textContent = warna || 'Pilih warna';
+  });
+  document.querySelectorAll('[data-prod-color-swatch]').forEach((el) => {
+    el.style.background = warna ? _prodColorHex(warna) : 'rgba(255,255,255,.16)';
+  });
+  const addButton = $('prod_add_size');
+  if (addButton) addButton.disabled = !warna || !_prodCuttingSizes.length;
+}
+window._updateProductionColorRows = _updateProductionColorRows;
+function _renderProductionSizeRows() {
+  const grid = $('prod_size_grid');
+  if (!grid) return;
+  grid.innerHTML = '<div class="prod-size-empty">Tekan <b>+ TAMBAH SIZE</b> untuk mengisi hasil cutting.</div>';
+  _updateProductionColorRows();
+}
+function _addProductionSizeRow() {
+  if (!$('prod_warna')?.value) {
+    showToast('⚠ Pilih warna terlebih dahulu.');
+    return;
+  }
+  const grid = $('prod_size_grid');
+  if (!grid || !_prodCuttingSizes.length) return;
+  grid.querySelector('.prod-size-empty')?.remove();
+  const row = document.createElement('div');
+  row.className = 'prod-size-row';
+  row.innerHTML =
+    '<div class="prod-size-color"><span class="prod-size-swatch" data-prod-color-swatch></span><span data-prod-color-name></span></div>' +
+    '<select class="f-input prod-size-select" aria-label="Pilih size"><option value="">-- size --</option>' +
+    _prodCuttingSizes.map((size) => `<option value="${_escProd(size)}">${_escProd(size)}</option>`).join('') +
+    '</select>' +
+    '<input class="f-input prod-size-qty" data-size="" type="number" min="0" placeholder="Qty" aria-label="Qty size" />' +
+    '<button type="button" class="prod-size-remove" aria-label="Hapus baris size">×</button>';
+  const select = row.querySelector('.prod-size-select');
+  const qty = row.querySelector('.prod-size-qty');
+  select.addEventListener('change', () => {
+    qty.dataset.size = select.value;
+    _updateProductionTotal();
+  });
+  _bindProductionNumber(qty);
+  row.querySelector('.prod-size-remove').addEventListener('click', () => {
+    row.remove();
+    if (!grid.querySelector('.prod-size-row')) _renderProductionSizeRows();
+    _updateProductionTotal();
+  });
+  grid.appendChild(row);
+  _updateProductionColorRows();
+}
+window.addProductionSizeRow = _addProductionSizeRow;
 async function _loadProductionMasters() {
   if (!$('produksiFormCard')) return;
   try {
@@ -760,6 +812,7 @@ async function _loadProductionMasters() {
       };
       return rank(a) - rank(b);
     });
+    _prodCuttingSizes = cuttingSizes;
     const warnaOptions = ['', 'UMUM', ...warna.filter((x) => x !== 'UMUM')]
       .map(
         (x) =>
@@ -772,13 +825,7 @@ async function _loadProductionMasters() {
     if (mw) mw.innerHTML = warnaOptions;
     const grid = $('prod_size_grid');
     if (grid) {
-      grid.innerHTML = cuttingSizes
-        .map(
-          (s) =>
-            `<label class="prod-size-label" style="font-size:20px;color:#f8fbff;font-weight:900;line-height:1.25;">${_escProd(s)}<input class="f-input prod-size-qty" data-size="${_escProd(s)}" type="number" min="0" placeholder="0" style="margin-top:3px;"></label>`,
-        )
-        .join('');
-      grid.querySelectorAll('input').forEach((input) => _bindProductionNumber(input));
+      _renderProductionSizeRows();
     }
     // Non-Cutting/Maklun hanya memakai Qty total, tanpa rincian size.
     _renderProductionModels();
@@ -2090,6 +2137,8 @@ function _resetProductionFields() {
   document
     .querySelectorAll('.prod-size-qty,.prod-maklun-size-qty,.prod-final-qty,.prod-pack-retur')
     .forEach((el) => (el.value = ''));
+  const sizeGrid = $('prod_size_grid');
+  if (sizeGrid) _renderProductionSizeRows();
   const total = $('prod_total_qty');
   if (total) total.textContent = 'QTY: 0 PCS';
   const grid = $('prod_packing_grid');

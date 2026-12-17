@@ -514,6 +514,7 @@
   .qty-trigger{opacity:.5}
   .qty-trigger.qty-invalid .f-input{background:#fff0ed!important;border-color:#c84a34!important;color:#b54727!important;box-shadow:0 0 0 3px rgba(200,74,52,.14)!important}
   .production-stage-note{margin:0 0 12px;padding:10px 12px;border:1px solid rgba(66,165,255,.24);border-radius:12px;background:rgba(66,165,255,.08);color:var(--muted);font-size:10.5px;line-height:1.45;font-weight:700}.production-stage-note::before{content:'\f05a';font-family:'Font Awesome 6 Free';font-weight:900;margin-right:6px;color:var(--primary3)}
+  .prod-size-list{display:grid;gap:8px}.prod-size-row{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(86px,.75fr) minmax(72px,.65fr) 34px;align-items:center;gap:7px;padding:8px;border:1px solid rgba(151,190,219,.35);border-radius:12px;background:rgba(38,82,116,.45)}.prod-size-color{display:flex;align-items:center;gap:7px;min-width:0;color:#f8fbff;font-size:11px;font-weight:800;overflow:hidden}.prod-size-color span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.prod-size-swatch{width:18px;height:18px;flex:0 0 18px;border:2px solid rgba(255,255,255,.7);border-radius:50%;box-shadow:0 1px 4px rgba(0,0,0,.25)}.prod-size-row .f-input{min-width:0;margin:0!important;padding:9px 8px!important}.prod-size-remove{width:32px;height:32px;border:1px solid rgba(248,113,113,.55);border-radius:9px;background:rgba(248,113,113,.12);color:#fecaca;font-size:20px;line-height:1;cursor:pointer}.prod-size-empty{padding:11px 12px;border:1px dashed rgba(151,190,219,.4);border-radius:11px;color:#b8cde1;font-size:11px;text-align:center}.prod-add-size{width:100%;margin-top:8px;padding:10px 12px;border:1px dashed rgba(255,189,105,.7);border-radius:10px;background:rgba(255,140,0,.12);color:#ffbd69;font-size:11px;font-weight:900;cursor:pointer}.prod-add-size:disabled{opacity:.45;cursor:not-allowed}@media(max-width:480px){.prod-size-row{grid-template-columns:minmax(0,1fr) 82px 68px 32px;gap:5px;padding:6px}.prod-size-color{font-size:10px}.prod-size-row .f-input{font-size:11px!important}}
   .linked-return-note{font-size:10px;color:#8b6b52;line-height:1.4;margin-top:7px}
   .linked-total-hint{display:none;font-size:10px;font-weight:800;line-height:1.4;margin-top:8px;color:#607180}
   .linked-total-hint.show{display:block}
@@ -1085,8 +1086,8 @@
     <div class="card" id="produksiFormCard" style="display:none;border:1px solid rgba(255,140,0,.38);background:rgba(255,140,0,.07);">
       <div id="produksiCuttingFields" style="display:none;">
         <div class="field-group" id="prod_model_field" style="display:none;"><label class="card-label">Model</label><select class="f-input" id="prod_model" data-inline-change="onProductionModelChange()"><option value="">-- pilih model --</option></select></div>
-        <div class="field-group"><label class="card-label">Warna</label><select class="f-input" id="prod_warna" data-inline-change="_updateProductionTotal()"><option value="">-- pilih warna --</option></select></div>
-        <div class="field-group"><label class="card-label">Rincian hasil cutting per ukuran</label><div id="prod_size_grid" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;"></div><div id="prod_total_qty" style="margin-top:10px;padding:10px 12px;border-radius:10px;background:rgba(255,140,0,.13);color:#ffbd69;font-size:12px;font-weight:900;">QTY: 0 PCS</div></div>
+        <div class="field-group"><label class="card-label">Warna</label><select class="f-input" id="prod_warna" data-inline-change="_updateProductionColorRows();_updateProductionTotal()"><option value="">-- pilih warna --</option></select></div>
+        <div class="field-group"><label class="card-label">Rincian hasil cutting per ukuran</label><div id="prod_size_grid" class="prod-size-list"></div><button type="button" id="prod_add_size" class="prod-add-size" data-inline-click="addProductionSizeRow()" disabled>+ TAMBAH SIZE</button><div id="prod_total_qty" style="margin-top:10px;padding:10px 12px;border-radius:10px;background:rgba(255,140,0,.13);color:#ffbd69;font-size:12px;font-weight:900;">QTY: 0 PCS</div></div>
       </div>
       <div id="produksiJahitFields" style="display:none;">
         <div class="field-group"><label class="card-label">Sumber pekerjaan</label><select class="f-input" id="prod_source" data-inline-change="onProductionSourceChange()"><option value="cutting">Dari Cutting</option><option value="maklun">Maklun / Non-Cutting</option></select></div>
@@ -1370,6 +1371,7 @@ function todayISO() {
 
 const PROD_SIZES = ['XS', 'S', 'M', 'L', 'XL', 'XXL'];
 let _prodModels = [];
+let _prodCuttingSizes = [];
 let _prodBatches = [];
 let _prodBatchUsage = new Map();
 let _prodBatchGood = new Map();
@@ -1984,6 +1986,57 @@ function _updateProductionTotal() {
 // Karena kode utama memakai script module, fungsi harus diekspos ke window
 // agar browser dapat menjalankannya dari atribut HTML tersebut.
 window._updateProductionTotal = _updateProductionTotal;
+function _updateProductionColorRows() {
+  const warna = $('prod_warna')?.value || '';
+  document.querySelectorAll('[data-prod-color-name]').forEach((el) => {
+    el.textContent = warna || 'Pilih warna';
+  });
+  document.querySelectorAll('[data-prod-color-swatch]').forEach((el) => {
+    el.style.background = warna ? _prodColorHex(warna) : 'rgba(255,255,255,.16)';
+  });
+  const addButton = $('prod_add_size');
+  if (addButton) addButton.disabled = !warna || !_prodCuttingSizes.length;
+}
+window._updateProductionColorRows = _updateProductionColorRows;
+function _renderProductionSizeRows() {
+  const grid = $('prod_size_grid');
+  if (!grid) return;
+  grid.innerHTML = '<div class="prod-size-empty">Tekan <b>+ TAMBAH SIZE</b> untuk mengisi hasil cutting.</div>';
+  _updateProductionColorRows();
+}
+function _addProductionSizeRow() {
+  if (!$('prod_warna')?.value) {
+    showToast('⚠ Pilih warna terlebih dahulu.');
+    return;
+  }
+  const grid = $('prod_size_grid');
+  if (!grid || !_prodCuttingSizes.length) return;
+  grid.querySelector('.prod-size-empty')?.remove();
+  const row = document.createElement('div');
+  row.className = 'prod-size-row';
+  row.innerHTML =
+    '<div class="prod-size-color"><span class="prod-size-swatch" data-prod-color-swatch></span><span data-prod-color-name></span></div>' +
+    '<select class="f-input prod-size-select" aria-label="Pilih size"><option value="">-- size --</option>' +
+    _prodCuttingSizes.map((size) => `<option value="${_escProd(size)}">${_escProd(size)}</option>`).join('') +
+    '</select>' +
+    '<input class="f-input prod-size-qty" data-size="" type="number" min="0" placeholder="Qty" aria-label="Qty size" />' +
+    '<button type="button" class="prod-size-remove" aria-label="Hapus baris size">×</button>';
+  const select = row.querySelector('.prod-size-select');
+  const qty = row.querySelector('.prod-size-qty');
+  select.addEventListener('change', () => {
+    qty.dataset.size = select.value;
+    _updateProductionTotal();
+  });
+  _bindProductionNumber(qty);
+  row.querySelector('.prod-size-remove').addEventListener('click', () => {
+    row.remove();
+    if (!grid.querySelector('.prod-size-row')) _renderProductionSizeRows();
+    _updateProductionTotal();
+  });
+  grid.appendChild(row);
+  _updateProductionColorRows();
+}
+window.addProductionSizeRow = _addProductionSizeRow;
 async function _loadProductionMasters() {
   if (!$('produksiFormCard')) return;
   try {
@@ -2025,6 +2078,7 @@ async function _loadProductionMasters() {
       };
       return rank(a) - rank(b);
     });
+    _prodCuttingSizes = cuttingSizes;
     const warnaOptions = ['', 'UMUM', ...warna.filter((x) => x !== 'UMUM')]
       .map(
         (x) =>
@@ -2037,13 +2091,7 @@ async function _loadProductionMasters() {
     if (mw) mw.innerHTML = warnaOptions;
     const grid = $('prod_size_grid');
     if (grid) {
-      grid.innerHTML = cuttingSizes
-        .map(
-          (s) =>
-            `<label class="prod-size-label" style="font-size:20px;color:#f8fbff;font-weight:900;line-height:1.25;">${_escProd(s)}<input class="f-input prod-size-qty" data-size="${_escProd(s)}" type="number" min="0" placeholder="0" style="margin-top:3px;"></label>`,
-        )
-        .join('');
-      grid.querySelectorAll('input').forEach((input) => _bindProductionNumber(input));
+      _renderProductionSizeRows();
     }
     // Non-Cutting/Maklun hanya memakai Qty total, tanpa rincian size.
     _renderProductionModels();
@@ -3355,6 +3403,8 @@ function _resetProductionFields() {
   document
     .querySelectorAll('.prod-size-qty,.prod-maklun-size-qty,.prod-final-qty,.prod-pack-retur')
     .forEach((el) => (el.value = ''));
+  const sizeGrid = $('prod_size_grid');
+  if (sizeGrid) _renderProductionSizeRows();
   const total = $('prod_total_qty');
   if (total) total.textContent = 'QTY: 0 PCS';
   const grid = $('prod_packing_grid');
