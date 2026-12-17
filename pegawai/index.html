@@ -4505,6 +4505,28 @@ window.hapusRiwayatPegawai = async (rowId) => {
 window.muatRiwayat = async (manual) => {
   const nama = $('p_nama').value;
   const rwList = $('rwList');
+  if (rwList && rwList.dataset.historyActionsBound !== 'true') {
+    rwList.dataset.historyActionsBound = 'true';
+    rwList.addEventListener('click', (event) => {
+      const deleteButton = event.target.closest('[data-history-delete]');
+      if (deleteButton && rwList.contains(deleteButton)) {
+        event.preventDefault();
+        event.stopPropagation();
+        window.hapusRiwayatPegawai(deleteButton.dataset.historyDelete);
+        return;
+      }
+      const editButton = event.target.closest('[data-history-edit]');
+      if (editButton && rwList.contains(editButton)) {
+        event.preventDefault();
+        event.stopPropagation();
+        window.bukaEditRiwayat(editButton.dataset.historyEdit);
+        return;
+      }
+      const row = event.target.closest('[data-history-row]');
+      if (row && rwList.contains(row) && !event.target.closest('button'))
+        window.bukaEditRiwayat(row.dataset.historyRow);
+    });
+  }
   if (!nama) {
     $('rwEntri').textContent = '—';
     $('rwTotal').textContent = '—';
@@ -4560,15 +4582,15 @@ window.muatRiwayat = async (manual) => {
               ? `${fmt(it.production_good_qty || it.qty || 0)} hasil · ${fmt(it.production_reject_qty || 0)} sisa`
               : `${fmt(it.qty || 0)}x @ Rp ${fmt(it.harga)}`;
           const correctionButton = it.production_stage
-            ? `<button type="button" data-inline-click="event.stopPropagation();bukaEditRiwayat('${_escProd(row.id)}')" title="Koreksi hasil input" style="display:inline-flex;align-items:center;gap:5px;margin-top:7px;padding:5px 8px;border:1px solid #e0a900;border-radius:7px;background:#f4c542;color:#3b2b00;font-size:9px;font-weight:900;cursor:pointer;box-shadow:0 3px 8px rgba(105,77,0,.2);"><i class="fa-solid fa-pen-to-square"></i> KOREKSI</button>`
+            ? `<button type="button" data-history-edit="${_escProd(row.id)}" title="Koreksi hasil input" style="display:inline-flex;align-items:center;gap:5px;margin-top:7px;padding:5px 8px;border:1px solid #e0a900;border-radius:7px;background:#f4c542;color:#3b2b00;font-size:9px;font-weight:900;cursor:pointer;box-shadow:0 3px 8px rgba(105,77,0,.2);"><i class="fa-solid fa-pen-to-square"></i> KOREKSI</button>`
             : '';
-          return `<div class="rw-item" data-inline-click="bukaEditRiwayat('${_escProd(row.id)}')" title="Tekan KOREKSI untuk memperbaiki hasil input">
+          return `<div class="rw-item" data-history-row="${_escProd(row.id)}" title="Tekan KOREKSI untuk memperbaiki hasil input">
           <div class="rw-item-main">
             <div class="rw-item-title">${it.brand || ''} — ${it.jenis || ''}</div>
             <div class="rw-item-sub">${tgl}${productionQtyDetail}</div>${correctionButton}
           </div>
           <div class="rw-item-jum">Rp ${fmt(it.jumlah)}</div>
-          <button data-inline-click="event.stopPropagation();hapusRiwayatPegawai('${_escProd(row.id)}')" title="Hapus riwayat" style="width:30px;height:30px;flex-shrink:0;border:1px solid rgba(248,113,113,.5);border-radius:8px;background:rgba(248,113,113,.12);color:#fecaca;cursor:pointer;"><i class="fa-regular fa-trash-can"></i></button>
+          <button type="button" data-history-delete="${_escProd(row.id)}" title="Hapus riwayat" style="width:40px;height:40px;flex-shrink:0;border:1px solid rgba(248,113,113,.5);border-radius:8px;background:rgba(248,113,113,.12);color:#fecaca;cursor:pointer;touch-action:manipulation;"><i class="fa-regular fa-trash-can"></i></button>
         </div>`;
         })
         .join('');

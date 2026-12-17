@@ -235,3 +235,12 @@ test('retur linked mengurangi alokasi batch tetapi tidak menambah Qty upah', () 
   assert.match(app, /payrollTx\.reservation = \{[\s\S]*?qty,[\s\S]*?productionStage: stage,/);
   assert.match(app, /_reserveLinkedBatchAtomic\([\s\S]*?productionBatchId,[\s\S]*?qty,/);
 });
+
+test('tombol hapus riwayat dinamis memakai delegated click handler dan area sentuh memadai', () => {
+  const app = fs.readFileSync(path.join(root, 'pegawai/js/app.js'), 'utf8');
+  assert.match(app, /rwList\.addEventListener\('click', \(event\) =>/);
+  assert.match(app, /const deleteButton = event\.target\.closest\('\[data-history-delete\]'\)/);
+  assert.match(app, /window\.hapusRiwayatPegawai\(deleteButton\.dataset\.historyDelete\)/);
+  assert.match(app, /data-history-delete="\$\{_escProd\(row\.id\)\}"[^>]*width:40px;height:40px/);
+  assert.doesNotMatch(app, /button data-inline-click="event\.stopPropagation\(\);hapusRiwayatPegawai/);
+});
