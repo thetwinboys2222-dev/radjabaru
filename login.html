@@ -63,6 +63,8 @@
           </div>
           <p class="keypad-hint">PIN akan diperiksa otomatis setelah 6 angka dimasukkan.</p>
         </form>
+        <button id="installAppBtn" class="install-app-button" type="button">Pasang aplikasi</button>
+        <p id="installAppMessage" class="install-app-message" role="status" aria-live="polite" hidden></p>
       </section>
       <p class="login-trust">Jaga kerahasiaan PIN dan jangan bagikan kepada orang lain.</p>
     </div>
@@ -215,6 +217,53 @@
     })();
   </script>
   <script>
+    (() => {
+      const installButton = document.getElementById('installAppBtn');
+      const installMessage = document.getElementById('installAppMessage');
+      if (!installButton || !installMessage) return;
+
+      let deferredInstallPrompt = null;
+      const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+      const isIOS = /iPad|iPhone|iPod/.test(window.navigator.userAgent)
+        || (window.navigator.platform === 'MacIntel' && window.navigator.maxTouchPoints > 1);
+      const showInstallMessage = (message) => {
+        installMessage.textContent = message;
+        installMessage.hidden = false;
+      };
+
+      if (isStandalone) installButton.hidden = true;
+
+      window.addEventListener('beforeinstallprompt', (event) => {
+        event.preventDefault();
+        deferredInstallPrompt = event;
+      });
+
+      installButton.addEventListener('click', async () => {
+        if (!deferredInstallPrompt) {
+          showInstallMessage(isIOS
+            ? 'Di Safari, ketuk Bagikan lalu pilih Tambahkan ke Layar Utama.'
+            : 'Buka menu browser (⋮), lalu pilih Pasang aplikasi atau Tambahkan ke layar utama.');
+          return;
+        }
+
+        const installPrompt = deferredInstallPrompt;
+        deferredInstallPrompt = null;
+        try {
+          await installPrompt.prompt();
+          const choice = await installPrompt.userChoice;
+          if (choice.outcome === 'accepted') installButton.hidden = true;
+          else showInstallMessage('Pemasangan belum dilakukan. Anda bisa mencoba lagi nanti.');
+        } catch {
+          showInstallMessage('Buka menu browser untuk memasang aplikasi ke layar utama.');
+        }
+      });
+
+      window.addEventListener('appinstalled', () => {
+        installButton.hidden = true;
+        showInstallMessage('Aplikasi berhasil dipasang.');
+      });
+    })();
+
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
         window.setTimeout(() => {

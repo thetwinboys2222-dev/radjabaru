@@ -1,0 +1,35 @@
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const test = require('node:test');
+
+const root = path.resolve(__dirname, '..');
+const loginHtml = fs.readFileSync(path.join(root, 'login.html'), 'utf8');
+const loginCss = fs.readFileSync(path.join(root, 'login.css'), 'utf8');
+const dashboardHtml = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+const serviceWorker = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
+
+test('halaman login menampilkan tombol install dan menyimpan prompt PWA', () => {
+  assert.match(
+    loginHtml,
+    /<button id="installAppBtn" class="install-app-button" type="button">Pasang aplikasi<\/button>/,
+  );
+  assert.match(loginHtml, /window\.addEventListener\('beforeinstallprompt'/);
+  assert.match(loginHtml, /installPrompt\.prompt\(\)/);
+  assert.match(loginCss, /\.install-app-button\[hidden\] \{ display: none; \}/);
+});
+
+test('login memberi instruksi pemasangan manual untuk browser tanpa prompt PWA', () => {
+  assert.match(loginHtml, /Tambahkan ke Layar Utama/);
+  assert.match(loginHtml, /Tambahkan ke layar utama/);
+  assert.match(loginHtml, /window\.addEventListener\('appinstalled'/);
+});
+
+test('handler dashboard menggunakan tombol pada cakupan yang benar', () => {
+  assert.match(dashboardHtml, /const installBtn = document\.getElementById\('installBtn'\);/);
+  assert.match(dashboardHtml, /installBtn\?\.addEventListener\('click'/);
+});
+
+test('cache PWA dinaikkan untuk menyegarkan halaman hasil perbaikan', () => {
+  assert.match(serviceWorker, /const CACHE_NAME = 'radjabaru-shell-v136';/);
+});

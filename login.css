@@ -663,6 +663,36 @@ button:disabled { opacity: .64; cursor: wait; }
 }
 .form-surface.register-mode .login-trust { display: none; }
 
+.install-app-button {
+  display: flex;
+  width: 100%;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  margin: 12px 0 0;
+  padding: 0 14px;
+  border: 1px solid rgba(6,20,43,.18);
+  border-radius: 12px;
+  color: #163252;
+  background: linear-gradient(145deg, #fff, #f3f7fc);
+  font: 800 .82rem 'DM Sans', sans-serif;
+  cursor: pointer;
+  transition: border-color .18s, background-color .18s, transform .18s;
+}
+.install-app-button:hover { border-color: rgba(255,145,0,.55); background: #fffaf0; transform: translateY(-1px); }
+.install-app-button:active { transform: translateY(1px); }
+.install-app-button[hidden] { display: none; }
+.install-app-message {
+  margin: 8px 2px 0;
+  color: #5c6c80;
+  font-size: .72rem;
+  line-height: 1.45;
+  text-align: center;
+}
+.install-app-message[hidden] { display: none; }
+.form-surface.register-mode .install-app-button,
+.form-surface.register-mode .install-app-message { display: none; }
+
 .notice {
   display: none;
   margin: 14px 0 0;

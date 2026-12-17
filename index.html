@@ -676,19 +676,26 @@
     <div class="mobile-ambient" aria-hidden="true"><span>Workspace aktif</span></div>
   </main>
   <script>
+    const installBtn = document.getElementById('installBtn');
     let deferredInstall = null;
     window.addEventListener('beforeinstallprompt', (e) => {
       e.preventDefault();
       deferredInstall = e;
-      const installBtn = document.getElementById('installBtn');
       if (installBtn) installBtn.style.display = 'inline-flex';
     });
-    document.getElementById('installBtn')?.addEventListener('click', async () => {
+    installBtn?.addEventListener('click', async () => {
       if (!deferredInstall) return;
-      deferredInstall.prompt();
-      await deferredInstall.userChoice;
+      const installPrompt = deferredInstall;
       deferredInstall = null;
-      installBtn.style.display = 'none';
+      try {
+        await installPrompt.prompt();
+        await installPrompt.userChoice;
+      } finally {
+        installBtn.style.display = 'none';
+      }
+    });
+    window.addEventListener('appinstalled', () => {
+      if (installBtn) installBtn.style.display = 'none';
     });
     document.querySelectorAll('.app-card').forEach((card) => {
       let pressedTimer = null;
