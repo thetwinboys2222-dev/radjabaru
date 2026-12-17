@@ -2264,13 +2264,13 @@ function _updateRingkasan(ok, brand, jenis, qty, harga) {
 
   detail.innerHTML =
     '<div class="ringkasan-rows">' +
-    '<div class="ringkasan-row"><span>Qty</span><span>' +
+    '<div class="ringkasan-row"><span><i class="fa-solid fa-cubes"></i> Qty</span><span>' +
     qtyVal +
     '</span></div>' +
-    '<div class="ringkasan-row"><span>Harga satuan</span><span>' +
+    '<div class="ringkasan-row"><span><i class="fa-solid fa-tag"></i> Harga satuan</span><span>' +
     hargaVal +
     '</span></div>' +
-    '<div class="ringkasan-row total"><span>Total</span><span>' +
+    '<div class="ringkasan-row total"><span><i class="fa-solid fa-receipt"></i> Total</span><span>' +
     totalVal +
     '</span></div>' +
     '</div>';
