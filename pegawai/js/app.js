@@ -749,7 +749,7 @@ async function _loadProductionMasters() {
     ];
     const usedSizes = sizeNames.length ? sizeNames : PROD_SIZES;
     const cuttingSizes = usedSizes.filter(
-      (s) => !['ROLL', 'KG', 'PCS'].includes(String(s).toUpperCase()),
+      (s) => !['ROLL', 'KG', 'PC', 'PCS'].includes(String(s).toUpperCase()),
     );
     const warnaOptions = ['', 'UMUM', ...warna.filter((x) => x !== 'UMUM')]
       .map(
