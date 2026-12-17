@@ -20,6 +20,16 @@ test('runtime Pegawai memiliki tepat satu marker source app.js', () => {
   assert.match(html, /<script type="module">[\s\S]*\/\/ Inline module: js\/app\.js/);
 });
 
+test('Input Pegawai memakai ilustrasi tim bersama sebagai background dan cache PWA', () => {
+  const html = fs.readFileSync(path.join(root, 'pegawai/index.html'), 'utf8');
+  const serviceWorker = fs.readFileSync(path.join(root, 'pegawai/sw.js'), 'utf8');
+
+  assert.match(html, /rel="preload" as="image" href="\.\.\/app\/workspace-team\.webp"/);
+  assert.match(html, /background-image:[^;]*url\('\.\.\/app\/workspace-team\.webp'\) !important/);
+  assert.doesNotMatch(html, /\.\/factory-background\.webp/);
+  assert.match(serviceWorker, /'\.\.\/app\/workspace-team\.webp'/);
+});
+
 test('ikon Riwayat tetap berfungsi tanpa badge', () => {
   const html = fs.readFileSync(path.join(root, 'pegawai/index.html'), 'utf8');
 

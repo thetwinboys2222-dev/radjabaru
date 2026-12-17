@@ -1,13 +1,13 @@
 // Service worker Pegawai — shell statis saja, data tetap live dari Supabase.
 // CACHE_NAME diisi otomatis oleh tools/fingerprint-pegawai-pwa.js.
-const CACHE_NAME = 'pegawai-shell-deeae62ee763';
+const CACHE_NAME = 'pegawai-shell-3d27eb644ecf';
 const CACHE_PREFIX = 'pegawai-shell-';
 const SHELL_FILES = [
   './index.html',
   './manifest.json',
   './icon-192.png',
   './icon-512.png',
-  './factory-background.webp',
+  '../app/workspace-team.webp',
   '../inventory/radja_transaksi_background.webp?v=12.7',
   '../shared/auth-transition.css?v=122',
   '../shared/auth-transition.js?v=111',
