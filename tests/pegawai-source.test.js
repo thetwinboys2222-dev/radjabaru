@@ -199,3 +199,32 @@ test('retur otomatis dibatasi agar hasil baik + retur tidak melebihi sisa batch'
   );
   assert.match(html, /\.auto-return-input\{[^}]*pointer-events:none/);
 });
+
+test('Overdek memakai hasil baik Jahit sebagai kapasitas batch forward', () => {
+  const app = fs.readFileSync(path.join(root, 'pegawai/js/app.js'), 'utf8');
+  const forwardSource = app.match(
+    /function _batchForwardQty\(batch, targetStage = ''\) \{[\s\S]*?\n\}/,
+  )?.[0];
+  const availableSource = app.match(
+    /function _linkedBatchAvailable\(batch, stage\) \{[\s\S]*?\n\}/,
+  )?.[0];
+  assert.ok(forwardSource, 'perhitungan qty forward per stage ditemukan');
+  assert.ok(availableSource, 'perhitungan kapasitas per stage ditemukan');
+
+  const goodByStage = new Map();
+  const forwardQty = vm.runInNewContext(`(${forwardSource})`, {
+    PRIMARY_PRODUCTION_STAGES: ['jahit', 'overdek', 'obras'],
+    SECONDARY_PRODUCTION_STAGES: ['bb', 'sablon', 'bordir', 'finishing'],
+    _linkedBatchGood: (id, stage) => goodByStage.get(`${id}|${stage}`) || 0,
+  });
+  const availableQty = vm.runInNewContext(`(${availableSource})`, {
+    _batchForwardQty: forwardQty,
+  });
+  const batch = { id: 42, cutting_total: 600, jahit_baik: 590, jahit_retur: 10 };
+
+  assert.equal(availableQty(batch, 'jahit'), 600);
+  assert.equal(availableQty(batch, 'overdek'), 590);
+  goodByStage.set('42|overdek', 580);
+  assert.equal(availableQty(batch, 'overdek'), 590);
+  assert.equal(availableQty(batch, 'obras'), 580);
+});

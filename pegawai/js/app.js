@@ -222,24 +222,32 @@ function _linkedBatchUsed(batchId, stage) {
 function _linkedBatchGood(batchId, stage) {
   return Number(_prodBatchGood.get(`${String(batchId)}|${stage}`) || 0);
 }
-function _batchForwardQty(batch) {
+function _batchForwardQty(batch, targetStage = '') {
   if (!batch) return 0;
   const id = String(batch.id);
-  const primary = PRIMARY_PRODUCTION_STAGES.map((stage) =>
+  const target = String(targetStage || '').toLowerCase();
+  const primaryIndex = PRIMARY_PRODUCTION_STAGES.indexOf(target);
+  const upstreamPrimaryStages =
+    primaryIndex >= 0 ? PRIMARY_PRODUCTION_STAGES.slice(0, primaryIndex) : PRIMARY_PRODUCTION_STAGES;
+  const primary = upstreamPrimaryStages.map((stage) =>
     stage === 'jahit' ? Math.max(0, Number(batch.jahit_baik || 0)) : _linkedBatchGood(id, stage),
   ).filter((qty) => qty > 0);
-  const secondary = SECONDARY_PRODUCTION_STAGES.map((stage) => _linkedBatchGood(id, stage)).filter(
-    (qty) => qty > 0,
-  );
-  const source = secondary.length ? secondary : primary;
+  const secondary = SECONDARY_PRODUCTION_STAGES.filter((stage) => stage !== target)
+    .map((stage) => _linkedBatchGood(id, stage))
+    .filter((qty) => qty > 0);
+  const source = primaryIndex >= 0 ? primary : secondary.length ? secondary : primary;
   return source.length ? Math.min(...source) : Number(batch.cutting_total || 0);
+}
+function _linkedBatchAvailable(batch, stage) {
+  if (!batch) return 0;
+  return String(stage || '').toLowerCase() === 'jahit'
+    ? Math.max(0, Number(batch.cutting_total || 0))
+    : _batchForwardQty(batch, stage);
 }
 function _linkedBatchRemaining(batch) {
   if (!batch) return 0;
   const stage = _currentLinkedStage();
-  const available = _stageIsSecondary(stage)
-    ? _batchForwardQty(batch)
-    : Number(batch.cutting_total || 0);
+  const available = _linkedBatchAvailable(batch, stage);
   return Math.max(0, available - _linkedBatchUsed(batch.id, stage));
 }
 function _prodRole() {
