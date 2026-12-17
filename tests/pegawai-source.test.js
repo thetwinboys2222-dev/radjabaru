@@ -154,10 +154,16 @@ test('kolom batch memakai teks placeholder yang diminta pada Jahit, lanjutan, da
 
 test('retur otomatis dibatasi agar hasil baik + retur tidak melebihi sisa batch', () => {
   const app = fs.readFileSync(path.join(root, 'pegawai/js/app.js'), 'utf8');
+  const html = fs.readFileSync(path.join(root, 'pegawai/index.html'), 'utf8');
+  const autoHelper = app.match(/function _autoProductionReturnFromGood\([\s\S]*?\n\}/)?.[0];
   const helper = app.match(/function _limitProductionBatchResult\([\s\S]*?\n\}/)?.[0];
+  assert.ok(autoHelper, 'helper pengisian retur otomatis ditemukan');
   assert.ok(helper, 'helper pembatas hasil batch ditemukan');
+  const autoReturn = vm.runInNewContext(`(${autoHelper})`);
   const limitResult = vm.runInNewContext(`(${helper})`);
 
+  assert.equal(autoReturn(560, 600), 40);
+  assert.equal(autoReturn(600, 600), 0);
   assert.deepEqual(JSON.parse(JSON.stringify(limitResult(560, 50, 600))), {
     baik: 560,
     retur: 40,
@@ -177,4 +183,7 @@ test('retur otomatis dibatasi agar hasil baik + retur tidak melebihi sisa batch'
   );
   assert.match(app, /_enforceProductionBatchResultLimit\(role\);/);
   assert.match(app, /role === 'jahit' \? total \+ Math\.max\(0, Number\(\$\('prod_jahit_retur'\)/);
+  const linkedGoodInput = html.match(/<input[^>]*id="prod_linked_baik"[^>]*>/)?.[0];
+  assert.ok(linkedGoodInput, 'input hasil baik lanjutan ditemukan');
+  assert.match(linkedGoodInput, /_syncLinkedReturnFromGood\(\)/);
 });

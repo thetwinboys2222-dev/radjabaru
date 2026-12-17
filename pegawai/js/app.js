@@ -615,7 +615,12 @@ function _updateFilledFieldStates() {
 window._updateFilledFieldStates = _updateFilledFieldStates;
 document.addEventListener('input', _updateFilledFieldStates, true);
 document.addEventListener('change', _updateFilledFieldStates, true);
-// Retur dibatasi pada kapasitas tersisa; sisa pekerjaan yang belum dikerjakan bukan otomatis cacat.
+// Retur otomatis mengisi kapasitas tersisa setelah hasil baik; nilai retur tetap bisa dikoreksi.
+function _autoProductionReturnFromGood(good, available) {
+  const limit = Math.max(0, Number(available || 0));
+  const baik = Math.min(limit, Math.max(0, Number(good || 0)));
+  return Math.max(0, limit - baik);
+}
 function _limitProductionBatchResult(good, reject, available) {
   const limit = Math.max(0, Number(available || 0));
   const baik = Math.min(limit, Math.max(0, Number(good || 0)));
@@ -1191,11 +1196,13 @@ window._syncLinkedReturnFromGood = () => {
   const batchId = Number($('prod_batch_linked')?.value || 0);
   const batch = _prodBatches.find((b) => Number(b.id) === batchId);
   const good = Math.max(0, Number($('prod_linked_baik')?.value || 0));
-  const retur = _stageIsSecondary(_currentLinkedStage())
-    ? 0
-    : Math.max(0, Number($('prod_linked_retur')?.value || 0));
+  const secondary = _stageIsSecondary(_currentLinkedStage());
+  const returInput = $('prod_linked_retur');
   const reason = $('prod_linked_retur_reason');
   const available = batch ? _linkedBatchRemaining(batch) : 0;
+  if (batch && good > 0 && !secondary && !_isMaklunMode() && returInput)
+    returInput.value = String(_autoProductionReturnFromGood(good, available));
+  const retur = secondary ? 0 : Math.max(0, Number(returInput?.value || 0));
   const total = good + retur;
   const hint = $('prod_linked_total_hint');
   if (hint)
@@ -1207,8 +1214,15 @@ window._syncLinkedReturnFromGood = () => {
 };
 window._syncJahitRemainingFromGood = () => {
   if (_prodRole() !== 'jahit') return;
-  // Retur/cacat sekarang diisi manual. Batas hasil baik + retur divalidasi
-  // kembali di server saat penyimpanan.
+  const batchId = Number($('prod_batch_jahit')?.value || 0);
+  const batch = _prodBatches.find((item) => Number(item.id) === batchId);
+  const good = Math.max(0, Number($('prod_jahit_baik')?.value || 0));
+  if (batch && good > 0) {
+    const used =
+      Math.max(0, Number(batch.jahit_baik || 0)) + Math.max(0, Number(batch.jahit_retur || 0));
+    const available = Math.max(0, Number(batch.cutting_total || 0) - used);
+    $('prod_jahit_retur').value = String(_autoProductionReturnFromGood(good, available));
+  }
   _updateProductionTotal();
 };
 window.onProductionBatchLinkedChange = () => {
