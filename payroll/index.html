@@ -3676,10 +3676,10 @@
     #rekapPage .rekap-action-btn.danger{background:rgba(116,42,58,.5)!important;color:#ffacb9!important;border-color:rgba(255,130,148,.48)!important}
     #rekapPage .rekap-empty{background:rgba(25,57,83,.8)!important;border:1px dashed rgba(151,190,219,.4)!important;border-radius:16px!important;color:#b9d0df!important;padding:28px 18px!important}
     #rekapPage .rekap-empty i{color:#69c7ee!important}
-    #rekapPage #tablePinjaman{margin:0 0 16px!important;border:1px solid rgba(151,190,219,.38)!important;border-radius:16px!important;background:rgba(25,57,83,.96)!important;overflow:auto!important;box-shadow:0 12px 28px rgba(0,0,0,.2)}
-    #rekapPage #tablePinjaman table{min-width:640px!important;background:#10263c!important;color:#f8fbff!important}
-    #rekapPage #tablePinjaman th{background:#204766!important;color:#dceaf4!important;border-color:rgba(151,190,219,.3)!important;font-size:10px!important;letter-spacing:.06em}
-    #rekapPage #tablePinjaman td{background:rgba(16,39,63,.78)!important;color:#f8fbff!important;border-color:rgba(151,190,219,.2)!important;font-size:11px!important}
+    #rekapPage #tablePinjaman{margin:0 0 16px!important;border:1px solid rgba(151,190,219,.38)!important;border-radius:16px!important;background:rgba(25,57,83,.96)!important;overflow-x:hidden!important;overflow-y:auto!important;box-shadow:0 12px 28px rgba(0,0,0,.2)}
+    #rekapPage #tablePinjaman table{width:100%!important;min-width:0!important;table-layout:fixed!important;background:#10263c!important;color:#f8fbff!important}
+    #rekapPage #tablePinjaman th{padding:8px 2px!important;background:#204766!important;color:#dceaf4!important;border-color:rgba(151,190,219,.3)!important;font-size:9px!important;letter-spacing:.02em;white-space:normal!important;overflow-wrap:anywhere}
+    #rekapPage #tablePinjaman td{padding:7px 2px!important;background:rgba(16,39,63,.78)!important;color:#f8fbff!important;border-color:rgba(151,190,219,.2)!important;font-size:9px!important;overflow-wrap:anywhere}
     #rekapPage .back-bar{padding:12px 14px calc(12px + var(--safe-bottom));background:rgba(16,39,63,.98)!important;border-top-color:rgba(151,190,219,.3)!important}
     #rekapPage .back-bar-btn{min-height:48px;border-radius:12px!important;font-size:12px!important}
     @media(max-width:460px){
@@ -13450,7 +13450,7 @@ document.getElementById('pwaSkipBtn')?.addEventListener('click', () => {
         // menganggap sw.js "tidak berubah" padahal di server sudah beda,
         // sehingga updatefound tidak pernah terpicu.
         if (!('serviceWorker' in navigator)) return;
-        navigator.serviceWorker.register('./sw.js?v=029897508c25', { updateViaCache: 'none' })
+        navigator.serviceWorker.register('./sw.js?v=c9135da791e1', { updateViaCache: 'none' })
           .then(reg => {
             swReg = reg;
             window.__radjaDebugLog('SW registered:', reg.scope);
