@@ -135,3 +135,18 @@ test('pilihan batch menampilkan brand-model dan mengunci brand pada semua alur l
   assert.match(app, /_escProd\(b\.brand\)} - \$\{_escProd\(b\.model\)/);
   assert.doesNotMatch(app, /if \(jenis\) jenis\.value/);
 });
+
+test('kolom batch memakai teks placeholder yang diminta pada Jahit, lanjutan, dan Packing', () => {
+  const app = fs.readFileSync(path.join(root, 'pegawai/js/app.js'), 'utf8');
+  const html = fs.readFileSync(path.join(root, 'pegawai/index.html'), 'utf8');
+  const labels = [...html.matchAll(/class="batch-picker-trigger-title">([^<]+)<\/span>/g)].map(
+    ([, label]) => label,
+  );
+
+  assert.deepEqual(labels, [
+    'Pilih pekerjaan nya disini',
+    'Pilih pekerjaan nya disini',
+    'Pilih pekerjaan nya disini',
+  ]);
+  assert.equal((app.match(/title\.textContent = 'Pilih pekerjaan nya disini';/g) || []).length, 3);
+});

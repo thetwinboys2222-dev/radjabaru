@@ -317,7 +317,7 @@ function _renderLinkedBatchTrigger() {
     if (sub)
       sub.textContent = `Sisa ${fmt(_linkedBatchRemaining(selected))} pcs · batch siap dipilih`;
   } else {
-    if (title) title.textContent = 'Pilih batch Cutting';
+    if (title) title.textContent = 'Pilih pekerjaan nya disini';
     if (sub)
       sub.textContent = _prodBatches.length
         ? 'Pilih sumber pekerjaan terlebih dahulu'
@@ -342,7 +342,7 @@ function _renderPackingBatchTrigger() {
     if (sub)
       sub.textContent = `${fmt(Math.max(0, Number(selected.cutting_total || 0)))} pcs · batch siap dipacking`;
   } else {
-    if (title) title.textContent = 'Pilih batch Cutting';
+    if (title) title.textContent = 'Pilih pekerjaan nya disini';
     if (sub)
       sub.textContent = _prodBatches.length
         ? 'Pilih batch untuk proses Packing'
@@ -373,7 +373,7 @@ function _renderJahitBatchTrigger() {
     if (sub)
       sub.textContent = `${fmt(Math.max(0, Number(selected.cutting_total || 0) - Number(selected.jahit_baik || 0) - Number(selected.jahit_retur || 0)))} pcs · batch siap dijahit`;
   } else {
-    if (title) title.textContent = 'Pilih batch Cutting';
+    if (title) title.textContent = 'Pilih pekerjaan nya disini';
     if (sub) sub.textContent = 'Tentukan batch untuk proses Jahit';
   }
 }
