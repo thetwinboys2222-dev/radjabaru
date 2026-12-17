@@ -10443,7 +10443,7 @@ function renderTabelRekap(filter = '') {
         .map(
           (it) =>
             `<div class="rekap-breakdown-row rekap-breakdown-clickable" data-inline-click="event.stopPropagation(); bukaDetailPekerjaan(${idx}, '${q0(it.jenis || '-')}', ${it.harga || 0}, '${q0(it.brand || '')}', '${q0(it.bagian || '')}', '${q0(it.productionStage || '')}')">
-          <span class="rekap-job-copy"><span class="rekap-job-title">${it.jenis || '-'}</span><span class="rekap-job-meta">${it.brand ? 'Brand: ' + it.brand + ' · ' : ''}${it.bagian ? 'Bagian: ' + it.bagian + ' · ' : ''}${it.qty || 0} pcs × Rp ${fmt(it.harga)}</span></span>
+          <span class="rekap-job-copy"><span class="rekap-job-title">${it.jenis || '-'}</span><span class="rekap-job-meta">${it.brand ? it.brand + ' · ' : ''}${it.bagian ? it.bagian + ' · ' : ''}${it.qty || 0} pcs × Rp ${fmt(it.harga)}</span></span>
           <span class="rekap-breakdown-amount">Rp ${fmt(it.jumlah)} <i class="fa-solid fa-chevron-right" style="font-size:10px;color:var(--muted);margin-left:5px;"></i></span>
         </div>`,
         )
@@ -10640,7 +10640,7 @@ window.bukaDetailPekerjaan = (idx, jenis, harga, brand = '', bagian = '', produc
         <div style="font-size:11px;font-weight:700;color:var(--muted);"><i class="fa-solid fa-calendar-day" style="margin-right:4px;"></i>${tglLabel}</div>
         <div style="font-size:13px;font-weight:800;color:var(--text);">${it.qty || 0} x Rp${fmt(harga)} = Rp ${fmt(it.jumlah || 0)}</div>
       </div>
-      ${it.brand || it.bagian ? `<div style="font-size:10px;color:var(--muted);margin-bottom:8px;">${it.brand ? 'Brand: ' + it.brand : ''}${it.brand && it.bagian ? ' · ' : ''}${it.bagian ? 'Bagian: ' + it.bagian : ''}</div>` : ''}
+      ${it.brand || it.bagian ? `<div style="font-size:10px;color:var(--muted);margin-bottom:8px;">${it.brand || ''}${it.brand && it.bagian ? ' · ' : ''}${it.bagian || ''}</div>` : ''}
       <div style="display:flex;gap:8px;">
         <button ${lewat ? 'disabled' : ''} data-inline-click="window.tutupDetailPekerjaan(); bukaEditQty('${it.id}', ${it.qty || 0}, ${harga})"
           style="flex:1;padding:9px;border-radius:10px;border:1.5px solid ${lewat ? 'var(--muted)' : 'var(--primary)'};background:${lewat ? 'var(--bg2)' : 'var(--primaryDim)'};color:${lewat ? 'var(--muted)' : 'var(--primary3)'};font-size:12px;font-weight:700;font-family:inherit;cursor:${lewat ? 'not-allowed' : 'pointer'};">
@@ -13450,7 +13450,7 @@ document.getElementById('pwaSkipBtn')?.addEventListener('click', () => {
         // menganggap sw.js "tidak berubah" padahal di server sudah beda,
         // sehingga updatefound tidak pernah terpicu.
         if (!('serviceWorker' in navigator)) return;
-        navigator.serviceWorker.register('./sw.js?v=578850ceb617', { updateViaCache: 'none' })
+        navigator.serviceWorker.register('./sw.js?v=c2653eeeedfa', { updateViaCache: 'none' })
           .then(reg => {
             swReg = reg;
             window.__radjaDebugLog('SW registered:', reg.scope);
