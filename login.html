@@ -106,7 +106,7 @@
     const pinInput = document.querySelector('#login-password'), pinSlots = [...document.querySelectorAll('.pin-slot')], pinHelper = document.querySelector('#pin-helper'), pinDisplay = document.querySelector('#pin-display'), pinChecking = document.querySelector('.pin-checking'), pinError = document.querySelector('.pin-error'), pinErrorCopy = document.querySelector('.pin-error-copy'), pinLockout = document.querySelector('.pin-lockout'), lockoutCount = document.querySelector('.lockout-count');
     const bagianSelect = document.querySelector('#bagian'), bagianStatus = document.querySelector('#bagian-status'), registerPassword = document.querySelector('#register-password'), registerButton = registerForm.querySelector('button[type="submit"]');
     const registerDialog = document.querySelector('#register-dialog'), signupOpenButton = document.querySelector('#signup-open-button'), signupDialogSheet = document.querySelector('.signup-dialog-sheet'), signupDialogHeader = document.querySelector('.signup-dialog-header');
-    let loginInFlight = false, loginLockoutTimer = null;
+    let loginInFlight = false, loginLockoutTimer = null, loginSubmitFrame = 0;
     const LOGIN_MAX_ATTEMPTS = 3, LOGIN_LOCKOUT_MS = 100000, LOGIN_ATTEMPTS_KEY = 'radja_login_failed_attempts', LOGIN_LOCKOUT_KEY = 'radja_login_lockout_until';
     let failedLoginAttempts = Number(sessionStorage.getItem(LOGIN_ATTEMPTS_KEY)) || 0, loginLockoutUntil = Number(sessionStorage.getItem(LOGIN_LOCKOUT_KEY)) || 0;
     let noticeTimer = null;
@@ -125,9 +125,10 @@
     const setLoginBusy = busy => { loginInFlight=busy; loginForm.setAttribute('aria-busy',String(busy)); const locked=isLoginLocked(); pinInput.readOnly=busy||locked; pinDisplay.classList.remove('is-checking'); pinChecking.hidden=true; keypad.querySelectorAll('button').forEach(button=>{button.disabled=busy||locked;}); };
     function renderPin() { const value=pinInput.value; pinSlots.forEach((slot,index)=>{slot.textContent=value[index]?'•':'';slot.classList.toggle('filled',index<value.length);slot.classList.toggle('active',index===value.length&&value.length<6)}); pinHelper.textContent=value.length===6?'PIN siap digunakan':`${value.length}/6 angka`; }
     function closeNativeKeyboard() { pinInput.blur(); if(document.activeElement instanceof HTMLElement) document.activeElement.blur(); }
-    function maybeSubmitLogin() { if(!loginInFlight && /^\d{6}$/.test(pinInput.value)) loginForm.requestSubmit(); }
+    function cancelScheduledLogin() { if(loginSubmitFrame){window.cancelAnimationFrame(loginSubmitFrame);loginSubmitFrame=0;} }
+    function maybeSubmitLogin() { cancelScheduledLogin(); if(!loginInFlight && /^\d{6}$/.test(pinInput.value)){ loginSubmitFrame=window.requestAnimationFrame(()=>{loginSubmitFrame=0;if(!loginInFlight && /^\d{6}$/.test(pinInput.value)) loginForm.requestSubmit();}); } }
     function addDigit(digit) { if(isLoginLocked())return; if(pinDisplay.classList.contains('is-error')) pinInput.value=''; if(pinInput.value.length<6){clearValidationFeedback();pinInput.value+=digit;renderPin();maybeSubmitLogin();} closeNativeKeyboard(); }
-    function deleteDigit() { if(isLoginLocked())return; clearValidationFeedback();pinInput.value=pinInput.value.slice(0,-1);renderPin();closeNativeKeyboard(); }
+    function deleteDigit() { if(isLoginLocked())return; cancelScheduledLogin(); clearValidationFeedback();pinInput.value=pinInput.value.slice(0,-1);renderPin();closeNativeKeyboard(); }
     function handleKey(button) { button.dataset.key==='delete'?deleteDigit():addDigit(button.dataset.key); button.blur(); }
     document.querySelectorAll('[data-key]').forEach(button=>{ button.addEventListener('pointerdown',event=>{if(button.disabled)return;event.preventDefault();button.dataset.pointerHandled='true';handleKey(button);}); button.addEventListener('click',()=>{if(button.disabled)return;if(button.dataset.pointerHandled==='true'){delete button.dataset.pointerHandled;return;}handleKey(button);}); });
     pinInput.addEventListener('input',()=>{pinInput.value=pinInput.value.replace(/\D/g,'').slice(0,6);clearValidationFeedback();renderPin();maybeSubmitLogin();});
