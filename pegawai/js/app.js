@@ -2249,7 +2249,7 @@ function _updateBtnSimpan() {
 
 // Ringkasan konfirmasi di atas tombol Simpan -- supaya pegawai bisa cek dulu
 // brand/pekerjaan/qty/total sebelum data benar-benar masuk ke database
-// (data tidak bisa diubah sendiri kalau sudah tersimpan).
+// Jika sudah tersimpan, koreksi dilakukan dari tab Riwayat Minggu Ini.
 function _updateRingkasan(ok, brand, jenis, qty, harga) {
   const card = $('ringkasanCard');
   const main = $('ringkasanMain');
@@ -2923,7 +2923,7 @@ window.bukaEditRiwayat = (rowId) => {
   overlay.className = 'popup active';
   overlay.innerHTML = `<div class="popup-sheet" style="color:#14213d;">
     <button data-inline-click="window.tutupEditRiwayat()" style="float:right;border:0;background:rgba(20,33,61,.1);border-radius:50%;width:32px;height:32px;font-size:18px;cursor:pointer;">×</button>
-    <div style="font-size:17px;font-weight:900;margin:4px 0 3px;">Koreksi Hasil Pekerjaan</div>
+    <div style="font-size:17px;font-weight:900;margin:4px 0 3px;">${data.production_stage === 'cutting' ? 'Koreksi Hasil Cutting' : 'Koreksi Hasil Pekerjaan'}</div>
     <div style="font-size:11px;color:#52617a;margin-bottom:16px;">${_escProd(data.brand || '')} — ${_escProd(data.jenis || '')}<br>${data.production_color ? `Warna: <b>${_escProd(data.production_color)}</b><br>` : ''}${_escProd(data.tanggal || '')}</div>
     <label style="display:block;font-size:11px;font-weight:800;margin-bottom:5px;">${data.production_stage === 'linked' ? 'HASIL BAIK' : 'QTY HASIL PEKERJAAN'}</label>
     <input id="editRiwayatQty" class="f-input" style="color:#14213d;background:#eef4fc;border-color:#b6cbe5;" type="number" min="0" step="1" value="${Math.max(0, Number(data.production_stage === 'linked' ? (data.production_good_qty ?? data.qty) : data.qty) || 0)}" ${data.production_stage === 'linked' ? `data-allocated="${Math.max(0, Number(data.production_good_qty || 0) + Number(data.production_reject_qty || 0))}" data-inline-input="this.value=this.value.replace(/\\D/g,'');_syncLinkedHistoryEdit()"` : ''} data-inline-keydown="if(['e','E','+','-','.',','].includes(event.key))event.preventDefault()" ${data.production_stage === 'linked' ? '' : 'oninput="this.value=this.value.replace(/\\D/g,\'\')"'}>
@@ -3085,10 +3085,13 @@ window.muatRiwayat = async (manual) => {
             it.production_stage === 'linked'
               ? `${fmt(it.production_good_qty || it.qty || 0)} hasil · ${fmt(it.production_reject_qty || 0)} sisa`
               : `${fmt(it.qty || 0)}x @ Rp ${fmt(it.harga)}`;
-          return `<div class="rw-item" data-inline-click="bukaEditRiwayat('${_escProd(row.id)}')" title="Klik untuk koreksi hasil pekerjaan">
+          const correctionButton = it.production_stage
+            ? `<button type="button" data-inline-click="event.stopPropagation();bukaEditRiwayat('${_escProd(row.id)}')" title="Koreksi hasil input" style="display:inline-flex;align-items:center;gap:5px;margin-top:7px;padding:5px 8px;border:1px solid rgba(66,165,255,.55);border-radius:7px;background:rgba(66,165,255,.14);color:#8dcbff;font-size:9px;font-weight:900;cursor:pointer;"><i class="fa-solid fa-pen-to-square"></i> KOREKSI</button>`
+            : '';
+          return `<div class="rw-item" data-inline-click="bukaEditRiwayat('${_escProd(row.id)}')" title="Tekan KOREKSI untuk memperbaiki hasil input">
           <div class="rw-item-main">
             <div class="rw-item-title">${it.brand || ''} — ${it.jenis || ''}</div>
-            <div class="rw-item-sub">${tgl}${productionQtyDetail}</div>
+            <div class="rw-item-sub">${tgl}${productionQtyDetail}</div>${correctionButton}
           </div>
           <div class="rw-item-jum">Rp ${fmt(it.jumlah)}</div>
           <button data-inline-click="event.stopPropagation();hapusRiwayatPegawai('${_escProd(row.id)}')" title="Hapus riwayat" style="width:30px;height:30px;flex-shrink:0;border:1px solid rgba(248,113,113,.5);border-radius:8px;background:rgba(248,113,113,.12);color:#fecaca;cursor:pointer;"><i class="fa-regular fa-trash-can"></i></button>
