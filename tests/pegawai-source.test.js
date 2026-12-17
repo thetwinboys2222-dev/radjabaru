@@ -20,6 +20,14 @@ test('runtime Pegawai memiliki tepat satu marker source app.js', () => {
   assert.match(html, /<script type="module">[\s\S]*\/\/ Inline module: js\/app\.js/);
 });
 
+test('ikon Riwayat tetap berfungsi tanpa badge', () => {
+  const html = fs.readFileSync(path.join(root, 'pegawai/index.html'), 'utf8');
+
+  assert.match(html, /id="tabBtn2"[^>]*data-inline-click="switchTab\(2\)"/);
+  assert.match(html, /id="tabBtn2"[^>]*>[\s\S]*?fa-clock-rotate-left/);
+  assert.doesNotMatch(html, /inpRiwayatBadge/);
+});
+
 test('pekerjaan ADMIN memakai tarif ADMINISTRASI sesuai nama akun pegawai yang login', () => {
   const app = fs.readFileSync(path.join(root, 'pegawai/js/app.js'), 'utf8');
   assert.match(
