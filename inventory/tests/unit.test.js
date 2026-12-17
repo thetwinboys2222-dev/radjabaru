@@ -1,6 +1,7 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const { pathToFileURL } = require('node:url');
 const vm = require('node:vm');
 const { test } = require('node:test');
 
@@ -554,29 +555,28 @@ test('transaction rules normalize quantity and monetary totals', () => {
   );
 });
 
-test('transaction view groups vendors and calculates metrics', () => {
+test('transaction view groups vendors and calculates metrics', async () => {
   const context = loadBrowserModule('js/domain/transaction-rules.js');
-  vm.runInNewContext(
-    fs.readFileSync(
-      path.join(__dirname, '..', 'js/features/transactions/transaction-view.js'),
-      'utf8',
-    ),
-    { window: context },
-    { filename: 'js/features/transactions/transaction-view.js' },
+  global.window = context;
+  const { mountFeature } = await import(
+    pathToFileURL(path.join(__dirname, '..', 'js/features/transactions/transaction-view.lazy.mjs'))
+      .href
   );
+  const view = mountFeature();
   const transactions = [
     { vendor: 'A', status: 'credit', harga: 100, items: [{ qty: 2 }] },
     { vendor: 'A', status: 'lunas', harga: 50, items: [{ qty: 1 }] },
     { vendor: 'B', status: 'credit', harga: 25, items: [{ qty: 4 }] },
   ];
-  const groups = context.RPTransactionView.groupByVendor(transactions);
-  const metrics = context.RPTransactionView.metrics(groups.A);
+  const groups = view.groupByVendor(transactions);
+  const metrics = view.metrics(groups.A);
 
   assert.equal(groups.A.length, 2);
   assert.equal(groups.B.length, 1);
   assert.equal(metrics.totalNominal, 250);
   assert.equal(metrics.creditNominal, 200);
   assert.equal(metrics.settledCount, 1);
+  delete global.window;
 });
 
 test('payment rules calculate paid amount, outstanding balance, and progress', () => {
