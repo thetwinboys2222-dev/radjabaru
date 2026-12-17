@@ -3,18 +3,17 @@
 @media screen and (max-width: 760px), screen and (hover: none) and (pointer: coarse) {
   html {
     overflow-x: hidden;
-    overflow-y: hidden;
+    overflow-y: auto;
   }
 
   body {
     display: grid;
-    height: 100vh;
-    height: 100svh;
+    height: auto;
     min-height: 100vh;
     min-height: 100svh;
     place-items: center;
     overflow-x: hidden;
-    overflow-y: hidden;
+    overflow-y: auto;
     padding: max(18px, env(safe-area-inset-top)) max(18px, env(safe-area-inset-right)) max(18px, env(safe-area-inset-bottom)) max(18px, env(safe-area-inset-left));
   }
 
@@ -284,11 +283,11 @@
 /* Layered mobile composition: the team illustration sits above the login panel. */
 @media screen and (max-width: 760px), screen and (hover: none) and (pointer: coarse) {
   .auth-shell {
-    transform: translateY(54px);
+    transform: none;
   }
 
   .login-team-decor {
-    z-index: 4;
+    z-index: 0;
     bottom: -1vh;
     max-height: 43vh;
     opacity: 0;
@@ -307,6 +306,74 @@
 
   button.signup-open-button {
     position: relative;
-    z-index: 5;
+    z-index: 3;
+  }
+}
+
+/* Layar pendek: keypad tetap utuh, sementara halaman boleh digulir jika
+   browser menyisihkan ruang untuk address bar atau navigasi gesture. */
+@media screen and (max-width: 760px) and (max-height: 760px), screen and (hover: none) and (pointer: coarse) and (max-height: 760px) {
+  body {
+    place-items: start center;
+  }
+
+  .auth-shell {
+    align-self: start;
+    min-height: 0;
+    gap: 9px;
+    margin-top: max(8px, env(safe-area-inset-top));
+    padding-top: 15px;
+    padding-bottom: max(14px, env(safe-area-inset-bottom));
+  }
+
+  .auth-shell > .intro,
+  .auth-shell > .form-surface {
+    transform: none;
+  }
+
+  .brand {
+    width: min(150px, 58%);
+    margin-bottom: 12px;
+  }
+
+  #login-heading {
+    max-width: 300px;
+    font-size: clamp(1.45rem, 6.8vw, 1.9rem);
+    line-height: 1.08;
+  }
+
+  .form-surface {
+    padding: 13px 15px 12px;
+  }
+
+  .card-topline {
+    margin-bottom: 9px;
+  }
+
+  .form-title {
+    font-size: 1.3rem;
+  }
+
+  .pin-display {
+    height: 40px;
+    gap: clamp(8px, 3.5vw, 14px);
+  }
+
+  .pin-slot {
+    flex-basis: clamp(18px, 6vw, 22px);
+    width: clamp(18px, 6vw, 22px);
+    height: clamp(18px, 6vw, 22px);
+  }
+
+  .keypad {
+    gap: 5px;
+    margin-top: 8px;
+    margin-bottom: 6px;
+  }
+
+  .key {
+    height: clamp(38px, 9.5vh, 48px);
+    border-radius: 10px;
+    font-size: clamp(1rem, 4.8vw, 1.15rem);
   }
 }
