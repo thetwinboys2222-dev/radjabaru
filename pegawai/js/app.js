@@ -751,6 +751,15 @@ async function _loadProductionMasters() {
     const cuttingSizes = usedSizes.filter(
       (s) => !['ROLL', 'KG', 'PC', 'PCS'].includes(String(s).toUpperCase()),
     );
+    const cuttingSizeOrder = ['S', 'M', 'L', 'XL', '2XL', 'XXL', '3XL', 'ALLSIZE'];
+    cuttingSizes.sort((a, b) => {
+      const rank = (size) => {
+        const normalized = String(size).toUpperCase();
+        const index = cuttingSizeOrder.indexOf(normalized);
+        return index === -1 ? cuttingSizeOrder.length : index;
+      };
+      return rank(a) - rank(b);
+    });
     const warnaOptions = ['', 'UMUM', ...warna.filter((x) => x !== 'UMUM')]
       .map(
         (x) =>
