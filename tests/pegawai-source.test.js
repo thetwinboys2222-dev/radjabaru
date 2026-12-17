@@ -206,13 +206,14 @@ test('Overdek memakai kalkulator batch terpusat dan memperhitungkan retur upstre
   assert.match(app, /import \{ calculateForwardQuantity \} from '\.\/js\/batch-calculator\.mjs';/);
 
   const goodByStage = new Map();
-  const availableQty = (batch, stage) => calculator.calculateForwardQuantity({
-    batch,
-    targetStage: stage,
-    primaryStages: ['jahit', 'overdek', 'obras'],
-    secondaryStages: ['bb', 'sablon', 'bordir', 'finishing'],
-    linkedGood: (id, currentStage) => goodByStage.get(`${id}|${currentStage}`) || 0,
-  });
+  const availableQty = (batch, stage) =>
+    calculator.calculateForwardQuantity({
+      batch,
+      targetStage: stage,
+      primaryStages: ['jahit', 'overdek', 'obras'],
+      secondaryStages: ['bb', 'sablon', 'bordir', 'finishing'],
+      linkedGood: (id, currentStage) => goodByStage.get(`${id}|${currentStage}`) || 0,
+    });
   const batch = { id: 42, cutting_total: 600, jahit_baik: 590, jahit_retur: 10 };
   const returnOnlyBatch = { id: 43, cutting_total: 600, jahit_baik: 0, jahit_retur: 10 };
 
