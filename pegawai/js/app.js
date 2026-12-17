@@ -2087,6 +2087,12 @@ function _resetProductionFields() {
   if (grid) grid.innerHTML = '';
   _updateProductionTotal();
 }
+function _resetWorkEntryFormAfterSave() {
+  if (RADJA_IDENTITY.role !== 'employee') $('p_nama').value = '';
+  window.onGantiNama();
+  _resetProductionFields();
+  _updateBtnSimpan();
+}
 window.cancelTransaksi = () => {
   window.onGantiBrand();
   _resetProductionFields();
@@ -2497,7 +2503,7 @@ window.simpanData = async () => {
         );
       }
       if (_prodRole() !== 'linked') showToast(message, 5000);
-      _resetProductionFields();
+      _resetWorkEntryFormAfterSave();
       await _loadProductionBatches();
     } catch (e) {
       console.error(e);
@@ -2561,20 +2567,7 @@ window.simpanData = async () => {
     await _removePendingInput(tx.id);
     showToast('✅ Data berhasil disimpan!');
     btn.textContent = label;
-    // brand & bagian tetap, pekerjaan+qty direset supaya cepat input item berikutnya
-    const brandsForBagian = [
-      ...new Set(
-        MASTER.hargaList
-          .filter(
-            (h) => (!_nb(bagian) || !_nb(h.bagian) || _nb(h.bagian) === _nb(bagian)) && h.brand,
-          )
-          .map((h) => h.brand),
-      ),
-    ].sort();
-    resetSelect('p_brand', brandsForBagian, '-- pilih brand --', false);
-    $('p_brand').value = brand;
-    window.onGantiBrand();
-    window.muatRiwayat(true);
+    _resetWorkEntryFormAfterSave();
   } catch (e) {
     const isNetworkError =
       !navigator.onLine ||

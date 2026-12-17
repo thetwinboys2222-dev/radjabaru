@@ -44,6 +44,17 @@ test('numpad jumlah baru terbuka setelah pegawai menekan kolom jumlah', () => {
   assert.match(html, /id="p_qtyTrigger"[^>]*data-inline-click="bukaNumpad\(\)"/);
 });
 
+test('simpan hasil kerja mereset seluruh form setelah sukses untuk semua akun', () => {
+  const app = fs.readFileSync(path.join(root, 'pegawai/js/app.js'), 'utf8');
+  const reset = app.match(/function _resetWorkEntryFormAfterSave\(\) \{([\s\S]*?)\n\}/)?.[1];
+
+  assert.ok(reset, 'fungsi reset form setelah simpan ditemukan');
+  assert.match(reset, /RADJA_IDENTITY\.role !== 'employee'/);
+  assert.match(reset, /window\.onGantiNama\(\)/);
+  assert.match(reset, /_resetProductionFields\(\)/);
+  assert.equal((app.match(/_resetWorkEntryFormAfterSave\(\);/g) || []).length, 2);
+});
+
 test('dialog update Pegawai hanya muncul saat worker menunggu dan tidak berulang setelah ditutup', () => {
   const app = fs.readFileSync(path.join(root, 'pegawai/js/app.js'), 'utf8');
   const display = app.match(/function _tampilkanUpdatePegawai\(\) \{([\s\S]*?)\n\}/)?.[1];
