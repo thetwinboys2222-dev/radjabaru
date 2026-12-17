@@ -186,4 +186,16 @@ test('retur otomatis dibatasi agar hasil baik + retur tidak melebihi sisa batch'
   const linkedGoodInput = html.match(/<input[^>]*id="prod_linked_baik"[^>]*>/)?.[0];
   assert.ok(linkedGoodInput, 'input hasil baik lanjutan ditemukan');
   assert.match(linkedGoodInput, /_syncLinkedReturnFromGood\(\)/);
+  for (const fieldId of ['prod_linked_retur', 'prod_jahit_retur']) {
+    const input = html.match(new RegExp(`<input[^>]*id="${fieldId}"[^>]*>`))?.[0];
+    assert.ok(input, `${fieldId} ditemukan`);
+    assert.match(input, /\breadonly\b/);
+    assert.match(input, /tabindex="-1"/);
+    assert.match(input, /class="f-input auto-return-input"/);
+  }
+  assert.match(
+    app,
+    /document\.addEventListener\('focusin',[\s\S]*?auto-return-input[\s\S]*?\.blur\(\)/,
+  );
+  assert.match(html, /\.auto-return-input\{[^}]*pointer-events:none/);
 });

@@ -615,6 +615,9 @@ function _updateFilledFieldStates() {
 window._updateFilledFieldStates = _updateFilledFieldStates;
 document.addEventListener('input', _updateFilledFieldStates, true);
 document.addEventListener('change', _updateFilledFieldStates, true);
+document.addEventListener('focusin', (event) => {
+  if (event.target.matches('.auto-return-input')) event.target.blur();
+});
 // Retur otomatis mengisi kapasitas tersisa setelah hasil baik; nilai retur tetap bisa dikoreksi.
 function _autoProductionReturnFromGood(good, available) {
   const limit = Math.max(0, Number(available || 0));
