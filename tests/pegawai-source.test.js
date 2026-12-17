@@ -242,5 +242,7 @@ test('tombol hapus riwayat dinamis memakai delegated click handler dan area sent
   assert.match(app, /const deleteButton = event\.target\.closest\('\[data-history-delete\]'\)/);
   assert.match(app, /window\.hapusRiwayatPegawai\(deleteButton\.dataset\.historyDelete\)/);
   assert.match(app, /data-history-delete="\$\{_escProd\(row\.id\)\}"[^>]*width:40px;height:40px/);
+  assert.match(app, /fa-solid fa-trash-can/);
+  assert.doesNotMatch(app, /fa-regular fa-trash-can/);
   assert.doesNotMatch(app, /button data-inline-click="event\.stopPropagation\(\);hapusRiwayatPegawai/);
 });

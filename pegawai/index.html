@@ -4469,7 +4469,7 @@ window.hapusRiwayatPegawai = async (rowId) => {
   overlay.className = 'delete-confirm-overlay';
   overlay.setAttribute('role', 'presentation');
   overlay.innerHTML = `<section class="delete-confirm" role="alertdialog" aria-modal="true" aria-labelledby="deleteConfirmTitle" aria-describedby="deleteConfirmCopy">
-    <div class="delete-confirm-icon"><i class="fa-regular fa-trash-can" aria-hidden="true"></i></div>
+    <div class="delete-confirm-icon"><i class="fa-solid fa-trash-can" aria-hidden="true"></i></div>
     <div class="delete-confirm-title" id="deleteConfirmTitle">Hapus riwayat ini?</div>
     <div class="delete-confirm-copy" id="deleteConfirmCopy">Riwayat ini akan dihapus dan pemakaian batch terkait akan dikoreksi. Tindakan ini tidak dapat dibatalkan.</div>
     <div class="delete-confirm-item">${_escProd(data.brand || '')} — ${_escProd(data.jenis || '')}<br>${fmt(total)} pcs</div>
@@ -4590,7 +4590,7 @@ window.muatRiwayat = async (manual) => {
             <div class="rw-item-sub">${tgl}${productionQtyDetail}</div>${correctionButton}
           </div>
           <div class="rw-item-jum">Rp ${fmt(it.jumlah)}</div>
-          <button type="button" data-history-delete="${_escProd(row.id)}" title="Hapus riwayat" style="width:40px;height:40px;flex-shrink:0;border:1px solid rgba(248,113,113,.5);border-radius:8px;background:rgba(248,113,113,.12);color:#fecaca;cursor:pointer;touch-action:manipulation;"><i class="fa-regular fa-trash-can"></i></button>
+          <button type="button" data-history-delete="${_escProd(row.id)}" title="Hapus riwayat" style="width:40px;height:40px;flex-shrink:0;border:1px solid rgba(248,113,113,.5);border-radius:8px;background:rgba(248,113,113,.12);color:#fecaca;cursor:pointer;touch-action:manipulation;"><i class="fa-solid fa-trash-can" aria-hidden="true"></i></button>
         </div>`;
         })
         .join('');
