@@ -730,8 +730,40 @@ function _updateProductionColorRows() {
   });
   const addButton = $('prod_add_size');
   if (addButton) addButton.disabled = !warna || !_prodCuttingSizes.length;
+  const trigger = $('prod_warna_trigger');
+  if (trigger) {
+    const label = trigger.querySelector('[data-prod-color-label]');
+    const swatch = trigger.querySelector('[data-prod-color-trigger-swatch]');
+    if (label) label.textContent = warna || 'Pilih warna';
+    if (swatch) swatch.style.background = warna ? _prodColorHex(warna) : 'rgba(255,255,255,.16)';
+  }
 }
 window._updateProductionColorRows = _updateProductionColorRows;
+function _toggleProductionColorPicker(force) {
+  const menu = $('prod_warna_menu');
+  if (!menu) return;
+  const open = typeof force === 'boolean' ? force : menu.hidden;
+  menu.hidden = !open;
+}
+window.toggleProductionColorPicker = _toggleProductionColorPicker;
+function _renderProductionColorPicker(colors) {
+  const menu = $('prod_warna_menu');
+  if (!menu) return;
+  menu.innerHTML = [''].concat(colors).map((color) => {
+    const label = color || 'Pilih warna';
+    return `<button type="button" class="prod-color-option" data-color-value="${_escProd(color)}"><span class="prod-color-option-swatch" style="background:${color ? _prodColorHex(color) : 'rgba(255,255,255,.16)'}"></span><span>${_escProd(label)}</span></button>`;
+  }).join('');
+  menu.querySelectorAll('[data-color-value]').forEach((button) => {
+    button.addEventListener('click', () => {
+      const select = $('prod_warna');
+      if (select) select.value = button.dataset.colorValue || '';
+      _toggleProductionColorPicker(false);
+      _updateProductionColorRows();
+      _updateProductionTotal();
+    });
+  });
+  _updateProductionColorRows();
+}
 function _renderProductionSizeRows() {
   const grid = $('prod_size_grid');
   if (!grid) return;
@@ -823,6 +855,7 @@ async function _loadProductionMasters() {
       mw = $('prod_maklun_warna');
     if (ws) ws.innerHTML = warnaOptions;
     if (mw) mw.innerHTML = warnaOptions;
+    _renderProductionColorPicker(warna);
     const grid = $('prod_size_grid');
     if (grid) {
       _renderProductionSizeRows();
