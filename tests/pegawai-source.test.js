@@ -200,25 +200,18 @@ test('retur otomatis dibatasi agar hasil baik + retur tidak melebihi sisa batch'
   assert.match(html, /\.auto-return-input\{[^}]*pointer-events:none/);
 });
 
-test('Overdek memakai hasil baik Jahit sebagai kapasitas batch forward', () => {
+test('Overdek memakai kalkulator batch terpusat dan memperhitungkan retur upstream', async () => {
   const app = fs.readFileSync(path.join(root, 'pegawai/js/app.js'), 'utf8');
-  const forwardSource = app.match(
-    /function _batchForwardQty\(batch, targetStage = ''\) \{[\s\S]*?\n\}/,
-  )?.[0];
-  const availableSource = app.match(
-    /function _linkedBatchAvailable\(batch, stage\) \{[\s\S]*?\n\}/,
-  )?.[0];
-  assert.ok(forwardSource, 'perhitungan qty forward per stage ditemukan');
-  assert.ok(availableSource, 'perhitungan kapasitas per stage ditemukan');
+  const calculator = await import('../pegawai/js/batch-calculator.mjs');
+  assert.match(app, /import \{ calculateForwardQuantity \} from '\.\/js\/batch-calculator\.mjs';/);
 
   const goodByStage = new Map();
-  const forwardQty = vm.runInNewContext(`(${forwardSource})`, {
-    PRIMARY_PRODUCTION_STAGES: ['jahit', 'overdek', 'obras'],
-    SECONDARY_PRODUCTION_STAGES: ['bb', 'sablon', 'bordir', 'finishing'],
-    _linkedBatchGood: (id, stage) => goodByStage.get(`${id}|${stage}`) || 0,
-  });
-  const availableQty = vm.runInNewContext(`(${availableSource})`, {
-    _batchForwardQty: forwardQty,
+  const availableQty = (batch, stage) => calculator.calculateForwardQuantity({
+    batch,
+    targetStage: stage,
+    primaryStages: ['jahit', 'overdek', 'obras'],
+    secondaryStages: ['bb', 'sablon', 'bordir', 'finishing'],
+    linkedGood: (id, currentStage) => goodByStage.get(`${id}|${currentStage}`) || 0,
   });
   const batch = { id: 42, cutting_total: 600, jahit_baik: 590, jahit_retur: 10 };
   const returnOnlyBatch = { id: 43, cutting_total: 600, jahit_baik: 0, jahit_retur: 10 };

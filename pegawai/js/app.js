@@ -1,3 +1,5 @@
+import { calculateForwardQuantity } from './js/batch-calculator.mjs';
+
 const { createClient } = await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');
 
 // ===== KONEKSI — sama persis dengan aplikasi utama Payroll Radja =====
@@ -223,29 +225,13 @@ function _linkedBatchGood(batchId, stage) {
   return Number(_prodBatchGood.get(`${String(batchId)}|${stage}`) || 0);
 }
 function _batchForwardQty(batch, targetStage = '') {
-  if (!batch) return 0;
-  const id = String(batch.id);
-  const cuttingTotal = Math.max(0, Number(batch.cutting_total || 0));
-  const jahitBaik = Math.max(0, Number(batch.jahit_baik || 0));
-  const jahitRetur = Math.max(0, Number(batch.jahit_retur || 0));
-  const jahitForwardQty =
-    jahitBaik > 0
-      ? Math.min(jahitBaik, Math.max(0, cuttingTotal - jahitRetur))
-      : jahitRetur > 0
-        ? Math.max(0, cuttingTotal - jahitRetur)
-      : cuttingTotal;
-  const target = String(targetStage || '').toLowerCase();
-  const primaryIndex = PRIMARY_PRODUCTION_STAGES.indexOf(target);
-  const upstreamPrimaryStages =
-    primaryIndex >= 0 ? PRIMARY_PRODUCTION_STAGES.slice(0, primaryIndex) : PRIMARY_PRODUCTION_STAGES;
-  const primary = upstreamPrimaryStages.map((stage) =>
-    stage === 'jahit' ? jahitForwardQty : _linkedBatchGood(id, stage),
-  ).filter((qty) => qty > 0);
-  const secondary = SECONDARY_PRODUCTION_STAGES.filter((stage) => stage !== target)
-    .map((stage) => _linkedBatchGood(id, stage))
-    .filter((qty) => qty > 0);
-  const source = primaryIndex >= 0 ? primary : secondary.length ? secondary : primary;
-  return source.length ? Math.min(...source) : Number(batch.cutting_total || 0);
+  return calculateForwardQuantity({
+    batch,
+    targetStage,
+    primaryStages: PRIMARY_PRODUCTION_STAGES,
+    secondaryStages: SECONDARY_PRODUCTION_STAGES,
+    linkedGood: (id, stage) => _linkedBatchGood(id, stage),
+  });
 }
 function _linkedBatchAvailable(batch, stage) {
   if (!batch) return 0;
