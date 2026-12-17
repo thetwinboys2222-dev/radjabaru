@@ -4428,7 +4428,7 @@
 <div class="search-bar" style="padding:12px 16px; display:flex; gap:10px; align-items:center;">
   <div style="flex:1; position:relative;">
     <i class="fa-solid fa-magnifying-glass" style="position:absolute; left:14px; top:50%; transform:translateY(-50%); color:var(--muted); font-size:13px;"></i>
-    <input type="text" placeholder="Cari nama pegawai atau pekerjaan..." data-inline-input="filterRekap(this.value)" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" style="width:100%; background:var(--card); border:1.5px solid var(--border); border-radius:14px; padding:12px 14px 12px 40px; color:var(--text); font-size:13px; outline:none; font-family:inherit; font-weight:500; box-shadow:var(--shadow);">
+    <input type="text" placeholder="Cari" data-inline-input="filterRekap(this.value)" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" style="width:100%; background:var(--card); border:1.5px solid var(--border); border-radius:14px; padding:12px 14px 12px 40px; color:var(--text); font-size:13px; outline:none; font-family:inherit; font-weight:500; box-shadow:var(--shadow);">
   </div>
   <!-- Mode normal: tombol Pilih -->
   <button id="btnModePilih" data-inline-click="masukModePilih()" style="height:44px; padding:0 16px; background:var(--card); color:var(--primary3); border:1.5px solid var(--primary3); border-radius:14px; font-size:12px; font-weight:800; font-family:inherit; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:6px; white-space:nowrap; flex-shrink:0;">
@@ -13451,7 +13451,7 @@ document.getElementById('pwaSkipBtn')?.addEventListener('click', () => {
         // menganggap sw.js "tidak berubah" padahal di server sudah beda,
         // sehingga updatefound tidak pernah terpicu.
         if (!('serviceWorker' in navigator)) return;
-        navigator.serviceWorker.register('./sw.js?v=ba1ff0c87f6b', { updateViaCache: 'none' })
+        navigator.serviceWorker.register('./sw.js?v=f702f64210d7', { updateViaCache: 'none' })
           .then(reg => {
             swReg = reg;
             window.__radjaDebugLog('SW registered:', reg.scope);

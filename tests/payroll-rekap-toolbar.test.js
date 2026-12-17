@@ -12,6 +12,7 @@ test('toolbar Rekap mempertahankan kolom cari, Pilih, dan Minggu Ini dalam satu 
     /#rekapPage \.search-bar>div:first-child\{flex:1 1 0%!important;min-width:0\}/,
   );
   assert.match(html, /#rekapPage \.search-bar>button,#rekapPage #weekToggleWrap\{flex:0 0 auto/);
+  assert.match(html, /placeholder="Cari" data-inline-input="filterRekap\(this\.value\)"/);
   assert.match(html, /id="btnModePilih"/);
   assert.match(html, /id="weekToggleWrap"[^>]*>[^]*MINGGU INI/);
 });
