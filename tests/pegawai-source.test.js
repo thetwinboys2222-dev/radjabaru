@@ -221,9 +221,11 @@ test('Overdek memakai hasil baik Jahit sebagai kapasitas batch forward', () => {
     _batchForwardQty: forwardQty,
   });
   const batch = { id: 42, cutting_total: 600, jahit_baik: 590, jahit_retur: 10 };
+  const returnOnlyBatch = { id: 43, cutting_total: 600, jahit_baik: 0, jahit_retur: 10 };
 
   assert.equal(availableQty(batch, 'jahit'), 600);
   assert.equal(availableQty(batch, 'overdek'), 590);
+  assert.equal(availableQty(returnOnlyBatch, 'overdek'), 590);
   goodByStage.set('42|overdek', 580);
   assert.equal(availableQty(batch, 'overdek'), 590);
   assert.equal(availableQty(batch, 'obras'), 580);

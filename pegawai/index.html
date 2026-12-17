@@ -1503,8 +1503,10 @@ function _batchForwardQty(batch, targetStage = '') {
   const jahitBaik = Math.max(0, Number(batch.jahit_baik || 0));
   const jahitRetur = Math.max(0, Number(batch.jahit_retur || 0));
   const jahitForwardQty =
-    jahitBaik > 0 || jahitRetur > 0
+    jahitBaik > 0
       ? Math.min(jahitBaik, Math.max(0, cuttingTotal - jahitRetur))
+      : jahitRetur > 0
+        ? Math.max(0, cuttingTotal - jahitRetur)
       : cuttingTotal;
   const target = String(targetStage || '').toLowerCase();
   const primaryIndex = PRIMARY_PRODUCTION_STAGES.indexOf(target);
