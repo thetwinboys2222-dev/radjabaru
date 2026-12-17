@@ -2931,6 +2931,14 @@
     }
     .popup { z-index: 99999 !important; }
     #pinjamanPopup { z-index: 99999 !important; }
+    #pinjamanSheet {
+      height: min(94vh, 720px);
+      height: min(94dvh, 720px);
+      max-height: calc(100vh - env(safe-area-inset-top) - 8px);
+      max-height: calc(100dvh - env(safe-area-inset-top) - 8px);
+    }
+    #pinjamanSheet .popup-body { min-height: 0; overflow-y: auto; }
+    #pinjamanSheet .rp-payroll-select-menu { max-height: min(220px, 24vh); max-height: min(220px, 24dvh); }
     #tambahanPopup { z-index: 999999 !important; }
     #slipPopup { z-index: 9999999 !important; }
 
@@ -13442,7 +13450,7 @@ document.getElementById('pwaSkipBtn')?.addEventListener('click', () => {
         // menganggap sw.js "tidak berubah" padahal di server sudah beda,
         // sehingga updatefound tidak pernah terpicu.
         if (!('serviceWorker' in navigator)) return;
-        navigator.serviceWorker.register('./sw.js?v=adb780c89a7b', { updateViaCache: 'none' })
+        navigator.serviceWorker.register('./sw.js?v=9d90bb2bc177', { updateViaCache: 'none' })
           .then(reg => {
             swReg = reg;
             window.__radjaDebugLog('SW registered:', reg.scope);
