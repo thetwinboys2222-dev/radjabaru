@@ -3191,7 +3191,7 @@ window.hapusRiwayatPegawai = async (rowId) => {
   if (!row) return;
   const data = row.data || {};
   const total = Number(data.qty || 0);
-  const overlay = document.createElement('div');
+  const overlay = document.createElement('dialog');
   overlay.className = 'delete-confirm-overlay';
   overlay.setAttribute('role', 'presentation');
   overlay.innerHTML = `<section class="delete-confirm" role="alertdialog" aria-modal="true" aria-labelledby="deleteConfirmTitle" aria-describedby="deleteConfirmCopy">
@@ -3204,11 +3204,19 @@ window.hapusRiwayatPegawai = async (rowId) => {
   document.body.appendChild(overlay);
   const cancel = overlay.querySelector('.delete-confirm-cancel'),
     confirmDelete = overlay.querySelector('.delete-confirm-submit');
-  const close = () => overlay.remove();
+  const close = () => {
+    if (overlay.open) overlay.close();
+    overlay.remove();
+  };
   cancel.addEventListener('click', close);
+  overlay.addEventListener('cancel', (event) => {
+    event.preventDefault();
+    close();
+  });
   overlay.addEventListener('click', (e) => {
     if (e.target === overlay) close();
   });
+  overlay.showModal();
   confirmDelete.addEventListener('click', async () => {
     close();
     try {

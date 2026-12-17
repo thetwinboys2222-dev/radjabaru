@@ -246,3 +246,14 @@ test('tombol hapus riwayat dinamis memakai delegated click handler dan area sent
   assert.doesNotMatch(app, /fa-regular fa-trash-can/);
   assert.doesNotMatch(app, /button data-inline-click="event\.stopPropagation\(\);hapusRiwayatPegawai/);
 });
+
+test('konfirmasi hapus riwayat memakai native modal agar tampil di atas history dialog', () => {
+  const app = fs.readFileSync(path.join(root, 'pegawai/js/app.js'), 'utf8');
+  const html = fs.readFileSync(path.join(root, 'pegawai/index.html'), 'utf8');
+  const deleteHandler = app.match(/window\.hapusRiwayatPegawai = async \(rowId\) => \{([\s\S]*?)\n\};/)?.[1];
+  assert.ok(deleteHandler, 'handler hapus riwayat ditemukan');
+  assert.match(deleteHandler, /document\.createElement\('dialog'\)/);
+  assert.match(deleteHandler, /overlay\.showModal\(\)/);
+  assert.match(deleteHandler, /if \(overlay\.open\) overlay\.close\(\)/);
+  assert.match(html, /\.delete-confirm-overlay::backdrop\{background:transparent\}/);
+});
