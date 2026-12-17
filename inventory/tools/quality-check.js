@@ -21,6 +21,7 @@ let scriptCount = 0;
 let match;
 while ((match = scriptPattern.exec(html))) {
   if (/\bsrc\s*=/.test(match[1])) continue;
+  if (/\btype\s*=\s*["']module["']/.test(match[1])) continue;
   scriptCount += 1;
   try {
     new Function(match[2]);

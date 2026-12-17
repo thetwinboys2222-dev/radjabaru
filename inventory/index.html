@@ -4,6 +4,39 @@
 <script type="module">
   import { guardRadjaRoute } from '../shared/route-guard.js';
   guardRadjaRoute();
+
+  let transactionFeaturePromise = null;
+  window.__loadInventoryTransactionFeature = () => {
+    if (window.RPTransactionView) return Promise.resolve(window.RPTransactionView);
+    if (transactionFeaturePromise) return transactionFeaturePromise;
+
+    const status = document.getElementById('inventory-transaction-feature-status');
+    if (status) {
+      status.hidden = false;
+      status.innerHTML = '<span>Memuat riwayat transaksi…</span>';
+    }
+
+    transactionFeaturePromise = import('./js/features/transactions/transaction-view.lazy.mjs')
+      .then(({ mountFeature }) => {
+        const feature = mountFeature();
+        if (status) status.hidden = true;
+        window.dispatchEvent(new CustomEvent('radja:transaction-feature-ready'));
+        return feature;
+      })
+      .catch((error) => {
+        transactionFeaturePromise = null;
+        if (status) {
+          status.hidden = false;
+          status.innerHTML = `<span>Riwayat transaksi gagal dimuat.</span><button type="button" data-rp-retry-transaction-feature>Coba lagi</button>`;
+          status.querySelector('[data-rp-retry-transaction-feature]')?.addEventListener('click', () => {
+            window.__loadInventoryTransactionFeature().catch(() => {});
+          }, { once: true });
+        }
+        throw error;
+      });
+
+    return transactionFeaturePromise;
+  };
 </script>
 
 <script>window.__radjaDebugLog = window.__radjaDebugLog || function () {}; window.__radjaDebugDebug = window.__radjaDebugDebug || function () {};</script>
@@ -1396,42 +1429,6 @@ html, body { background: #ffffff !important; }}</style>
             }
 
             global.RPStockView = { visibleBrands, vendorSummary };
-        })(window);
-    </script>
-    <!-- Inline module: js/features/transactions/transaction-view.js -->
-    <script>
-        /* Radja Production - pure view models for transaction screens */
-        (function (global) {
-            'use strict';
-
-            function groupByVendor(transactions) {
-                return (transactions || []).reduce((groups, transaction) => {
-                    const vendor = transaction?.vendor || '';
-                    if (!groups[vendor]) groups[vendor] = [];
-                    groups[vendor].push(transaction);
-                    return groups;
-                }, Object.create(null));
-            }
-
-            function metrics(transactions) {
-                const rows = transactions || [];
-                return {
-                    count: rows.length,
-                    totalNominal: rows.reduce(
-                        (sum, transaction) => sum + global.RPTransactionRules.total(transaction),
-                        0,
-                    ),
-                    creditNominal: rows
-                        .filter(global.RPTransactionRules.isCredit)
-                        .reduce(
-                            (sum, transaction) => sum + global.RPTransactionRules.total(transaction),
-                            0,
-                        ),
-                    settledCount: rows.filter(global.RPTransactionRules.isSettled).length,
-                };
-            }
-
-            global.RPTransactionView = { groupByVendor, metrics };
         })(window);
     </script>
     <!-- Inline module: js/integrations/realtime-config.js -->
@@ -3407,6 +3404,9 @@ END $$;</textarea>
                     <button id="inner-btn-lunas" data-rp-riwayat-subtab="lunas" data-active="true" class="rp-inner-toggle-btn"><i class="fa-solid fa-list-check"></i>LUNAS</button>
                     <button id="inner-btn-pelunasan" data-rp-riwayat-subtab="pelunasan" data-active="false" class="rp-inner-toggle-btn"><i class="fa-solid fa-money-bill-wave"></i>PELUNASAN</button>
                     <button id="inner-btn-bayar-sebagian" data-rp-riwayat-subtab="bayar-sebagian" data-active="false" class="rp-inner-toggle-btn"><i class="fa-solid fa-hand-holding-dollar"></i>SEBAGIAN</button>
+            </div>
+            <div id="inventory-transaction-feature-status" hidden role="status" aria-live="polite" style="align-items:center;justify-content:center;gap:10px;padding:14px;border:1px solid rgba(118,153,201,.28);border-radius:12px;color:#b9c8dc;font-size:10px;font-weight:700;">
+                <span>Memuat riwayat transaksi…</span>
             </div>
             <div id="riwayat-trx-scroll-wrap" style="flex:1 1 auto; min-height:0; overflow-y:auto; overflow-x:hidden; -webkit-overflow-scrolling:touch; overscroll-behavior:none; padding-right:2px;">
             <div id="riwayat-transaksi-list" class="hidden flex-col gap-2"></div>
@@ -7466,6 +7466,10 @@ function updateSSK(tab, rowId) {
         _activeTab = tabName;
         document.body.setAttribute('data-active-tab', tabName);
 
+        const transactionFeaturePromise = tabName === 'riwayat' && typeof window.__loadInventoryTransactionFeature === 'function'
+            ? window.__loadInventoryTransactionFeature()
+            : Promise.resolve();
+
         // Saat navigasi lewat FAB HOME/BACK, siapkan dashboard stok sebelum tab
         // lama disembunyikan. Sebelumnya dashboard baru dirender di dalam
         // requestAnimationFrame + debounce 80ms sehingga layar sempat kosong.
@@ -7542,7 +7546,10 @@ function updateSSK(tab, rowId) {
         requestAnimationFrame(() => {
             const needsHistory = ['riwayat-input', 'riwayat-retur', 'riwayat', 'laba'].includes(tabName);
             if (needsHistory && !_historyDataLoaded) {
-                ensureHistoryDataLoaded().then(() => {
+                Promise.all([
+                    ensureHistoryDataLoaded(),
+                    transactionFeaturePromise,
+                ]).then(() => {
                     if (_activeTab !== tabName) return;
                     if (tabName === 'riwayat-input' && typeof renderRiwayatInputTab === 'function') renderRiwayatInputTab();
                     if (tabName === 'riwayat-retur' && typeof renderRiwayatReturTab === 'function') renderRiwayatReturTab();
@@ -7587,7 +7594,7 @@ function updateSSK(tab, rowId) {
                     _riwayatNeedsReset = false;
                 }
                 const activeSubTab = getActiveRiwayatSubTab();
-                if (_historyDataLoaded && (activeSubTab === 'kredit' || activeSubTab === 'lunas')) _renderRiwayatTransaksiOri();
+                if (_historyDataLoaded && (activeSubTab === 'kredit' || activeSubTab === 'lunas') && window.RPTransactionView) _renderRiwayatTransaksiOri();
                 else if (_historyDataLoaded && activeSubTab === 'pelunasan') _renderPelunasanViewOri();
                 else if (activeSubTab === 'bayar-sebagian') { if (typeof _renderBayarSebagianViewOri === 'function') _renderBayarSebagianViewOri(); }
             }
@@ -7613,6 +7620,14 @@ function updateSSK(tab, rowId) {
             }
         });
     }
+
+    window.addEventListener('radja:transaction-feature-ready', () => {
+        if (_activeTab !== 'riwayat' || !_historyDataLoaded) return;
+        const activeSubTab = getActiveRiwayatSubTab();
+        if (activeSubTab === 'kredit' || activeSubTab === 'lunas') {
+            requestAnimationFrame(() => _renderRiwayatTransaksiOri());
+        }
+    });
 
     // Tab Riwayat Retur pakai filter tanggal yang SAMA (shared field) dgn tab Riwayat
     // Transaksi, tapi defaultnya harus HARI INI, bukan ikut periode mingguan Transaksi.

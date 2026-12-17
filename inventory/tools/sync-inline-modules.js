@@ -28,7 +28,6 @@ const modules = [
   'js/ui/dom.js',
   'js/features/stock/stock-service.js',
   'js/features/stock/stock-view.js',
-  'js/features/transactions/transaction-view.js',
   'js/integrations/external-repository.js',
   'js/integrations/realtime-config.js',
 ];
