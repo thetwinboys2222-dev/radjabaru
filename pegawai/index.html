@@ -4444,7 +4444,7 @@ window.muatRiwayat = async (manual) => {
               ? `${fmt(it.production_good_qty || it.qty || 0)} hasil · ${fmt(it.production_reject_qty || 0)} sisa`
               : `${fmt(it.qty || 0)}x @ Rp ${fmt(it.harga)}`;
           const correctionButton = it.production_stage
-            ? `<button type="button" data-inline-click="event.stopPropagation();bukaEditRiwayat('${_escProd(row.id)}')" title="Koreksi hasil input" style="display:inline-flex;align-items:center;gap:5px;margin-top:7px;padding:5px 8px;border:1px solid #e0a900;border-radius:7px;background:#f4c542;color:#3b2b00;font-size:9px;font-weight:900;cursor:pointer;box-shadow:0 3px 8px rgba(105,77,0,.2);"><i class="fa-solid fa-pen-to-square"></i> KOREKSI</button>`
+            ? `<button type="button" data-inline-click="event.stopPropagation();bukaEditRiwayat('${_escProd(row.id)}')" title="Koreksi hasil input" style="display:inline-flex;align-items:center;gap:5px;margin-top:7px;padding:5px 8px;border:1px solid rgba(151,190,219,.5);border-radius:7px;background:rgba(38,82,116,.96);color:#f8fbff;font-size:9px;font-weight:900;cursor:pointer;box-shadow:0 3px 8px rgba(7,26,45,.25);"><i class="fa-solid fa-pen-to-square"></i> KOREKSI</button>`
             : '';
           return `<div class="rw-item" data-inline-click="bukaEditRiwayat('${_escProd(row.id)}')" title="Tekan KOREKSI untuk memperbaiki hasil input">
           <div class="rw-item-main">
