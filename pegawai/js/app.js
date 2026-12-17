@@ -2740,17 +2740,35 @@ function _historyProductionDetail(data) {
   const items = Array.isArray(data.production_items) ? data.production_items : [];
   if (!items.length)
     return '<div id="editRiwayatSizeDetail" style="margin-top:13px;padding:10px;border-radius:9px;background:#f6f8fc;color:#63718a;font-size:10px;">Rincian ukuran belum tersimpan pada data lama.</div>';
+  const selectedColor = String(data.production_color || items.find((x) => x.warna)?.warna || 'UMUM');
+  const colorSelect = $('prod_warna');
+  const colorOptions = colorSelect
+    ? [...colorSelect.options]
+        .filter((option) => option.value)
+        .map(
+          (option) =>
+            `<option value="${_escProd(option.value)}"${option.value === selectedColor ? ' selected' : ''}>${_escProd(option.textContent.replace(/^Pilih warna:\s*/i, ''))}</option>`,
+        )
+        .join('')
+    : `<option value="${_escProd(selectedColor)}" selected>${_escProd(selectedColor)}</option>`;
   return (
-    '<div id="editRiwayatSizeDetail" style="margin-top:13px;"><div style="font-size:11px;font-weight:900;margin-bottom:7px;">RINCIAN SIZE CUTTING</div><div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;">' +
+    '<div id="editRiwayatSizeDetail" style="margin-top:13px;"><div style="font-size:11px;font-weight:900;margin-bottom:7px;">RINCIAN SIZE CUTTING</div><div style="display:grid;gap:7px;">' +
     items
       .map(
         (x) =>
-          `<label style="font-size:10px;font-weight:800;">${_escProd(x.ukuran)}<input class="f-input edit-prod-size" data-size="${_escProd(x.ukuran)}" style="color:#14213d;background:#eef4fc;border-color:#b6cbe5;margin-top:3px;" type="number" min="0" value="${Math.max(0, Number(x.qty || 0))}" data-inline-input="this.value=this.value.replace(/\\D/g,'');_syncEditProductionQty()"></label>`,
+          `<div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(92px,.7fr);gap:7px;align-items:end;"><label style="font-size:10px;font-weight:800;">Warna<select class="f-input edit-prod-size-color" style="color:#14213d;background:#eef4fc;border-color:#b6cbe5;margin-top:3px;" data-inline-change="_syncEditProductionColors()">${colorOptions}</select></label><label style="font-size:10px;font-weight:800;">Size<input class="f-input" style="color:#14213d;background:#eef4fc;border-color:#b6cbe5;margin-top:3px;" value="${_escProd(x.ukuran)}" readonly></label><label style="font-size:10px;font-weight:800;">Qty<input class="f-input edit-prod-size" data-size="${_escProd(x.ukuran)}" style="color:#14213d;background:#eef4fc;border-color:#b6cbe5;margin-top:3px;" type="number" min="0" value="${Math.max(0, Number(x.qty || 0))}" data-inline-input="this.value=this.value.replace(/\D/g,'');_syncEditProductionQty()"></label></div>`,
       )
       .join('') +
     '</div></div>'
   );
 }
+function _syncEditProductionColors() {
+  const color = $('editRiwayatColor')?.value || 'UMUM';
+  document.querySelectorAll('.edit-prod-size-color').forEach((select) => {
+    select.value = color;
+  });
+}
+window._syncEditProductionColors = _syncEditProductionColors;
 async function _syncProductionHistoryToInventory(data, action) {
   if (!data?.production_stage) return;
   const stage = String(data.production_stage).toLowerCase();
@@ -2810,7 +2828,7 @@ async function _syncProductionHistoryToInventory(data, action) {
       if (old) {
         const { error } = await invSb
           .from('riwayat_input_item')
-          .update({ qty: Number(item.qty) })
+          .update({ warna: data.production_color || item.warna || 'UMUM', qty: Number(item.qty) })
           .eq('id', old.id);
         if (error) throw error;
       } else {
@@ -2940,12 +2958,25 @@ window.bukaEditRiwayat = (rowId) => {
   const overlay = document.createElement('div');
   overlay.id = 'editRiwayatOverlay';
   overlay.className = 'popup active';
+  const correctionColor = String(
+    data.production_color ||
+      (Array.isArray(data.production_items) ? data.production_items.find((x) => x.warna)?.warna : '') ||
+      'UMUM',
+  );
+  const correctionColorOptions = $('prod_warna')
+    ? [...$('prod_warna').options]
+        .filter((option) => option.value)
+        .map(
+          (option) =>
+            `<option value="${_escProd(option.value)}"${option.value === correctionColor ? ' selected' : ''}>${_escProd(option.textContent.replace(/^Pilih warna:\s*/i, ''))}</option>`,
+        )
+        .join('')
+    : `<option value="${_escProd(correctionColor)}" selected>${_escProd(correctionColor)}</option>`;
   overlay.innerHTML = `<div class="popup-sheet" style="color:#14213d;">
     <button data-inline-click="window.tutupEditRiwayat()" style="float:right;border:0;background:rgba(20,33,61,.1);border-radius:50%;width:32px;height:32px;font-size:18px;cursor:pointer;">×</button>
     <div style="font-size:17px;font-weight:900;margin:4px 0 3px;">${data.production_stage === 'cutting' ? 'Koreksi Hasil Cutting' : 'Koreksi Hasil Pekerjaan'}</div>
     <div style="font-size:11px;color:#52617a;margin-bottom:16px;">${_escProd(data.brand || '')} — ${_escProd(data.jenis || '')}<br>${data.production_color ? `Warna: <b>${_escProd(data.production_color)}</b><br>` : ''}${_escProd(data.tanggal || '')}</div>
-    <label style="display:block;font-size:11px;font-weight:800;margin-bottom:5px;">${data.production_stage === 'linked' ? 'HASIL BAIK' : 'QTY HASIL PEKERJAAN'}</label>
-    <input id="editRiwayatQty" class="f-input" style="color:#14213d;background:#eef4fc;border-color:#b6cbe5;" type="number" min="0" step="1" value="${Math.max(0, Number(data.production_stage === 'linked' ? (data.production_good_qty ?? data.qty) : data.qty) || 0)}" ${data.production_stage === 'linked' ? `data-allocated="${Math.max(0, Number(data.production_good_qty || 0) + Number(data.production_reject_qty || 0))}" data-inline-input="this.value=this.value.replace(/\\D/g,'');_syncLinkedHistoryEdit()"` : ''} data-inline-keydown="if(['e','E','+','-','.',','].includes(event.key))event.preventDefault()" ${data.production_stage === 'linked' ? '' : 'oninput="this.value=this.value.replace(/\\D/g,\'\')"'}>
+    <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;"><label style="display:block;font-size:11px;font-weight:800;">${data.production_stage === 'linked' ? 'HASIL BAIK' : 'QTY HASIL PEKERJAAN'}<input id="editRiwayatQty" class="f-input" style="color:#14213d;background:#eef4fc;border-color:#b6cbe5;margin-top:5px;" type="number" min="0" step="1" value="${Math.max(0, Number(data.production_stage === 'linked' ? (data.production_good_qty ?? data.qty) : data.qty) || 0)}" ${data.production_stage === 'linked' ? `data-allocated="${Math.max(0, Number(data.production_good_qty || 0) + Number(data.production_reject_qty || 0))}" data-inline-input="this.value=this.value.replace(/\\D/g,'');_syncLinkedHistoryEdit()"` : ''} data-inline-keydown="if(['e','E','+','-','.',','].includes(event.key))event.preventDefault()" ${data.production_stage === 'linked' ? '' : 'oninput="this.value=this.value.replace(/\\D/g,\'\')"'}></label>${data.production_stage === 'cutting' ? `<label style="display:block;font-size:11px;font-weight:800;">WARNA<select id="editRiwayatColor" class="f-input" style="color:#14213d;background:#eef4fc;border-color:#b6cbe5;margin-top:5px;" data-inline-change="_syncEditProductionColors()">${correctionColorOptions}</select></label>` : ''}</div>
     ${data.production_stage === 'linked' ? `<div style="margin-top:10px;"><label style="display:block;font-size:11px;font-weight:800;margin-bottom:5px;">SISA PEKERJAAN (OTOMATIS)</label><input id="editRiwayatRetur" class="f-input" style="color:#52677a;background:#e8eef2;border-color:#cbd5df;" readonly value="${Math.max(0, Number(data.production_reject_qty || 0))}"></div>` : ''}
     <div style="font-size:10px;color:#63718a;margin-top:8px;">Harga satuan: <b>Rp ${fmt(data.harga || 0)}</b> · Jumlah akan dihitung ulang otomatis.</div>
     ${_historyProductionDetail(data)}
@@ -2953,6 +2984,7 @@ window.bukaEditRiwayat = (rowId) => {
     <div style="display:flex;gap:8px;margin-top:18px;"><button data-inline-click="window.tutupEditRiwayat()" style="flex:1;padding:12px;border:1px solid #b6cbe5;border-radius:10px;background:#fff;color:#52617a;font-weight:800;cursor:pointer;">Batal</button><button data-inline-click="simpanEditRiwayat('${_escProd(row.id)}')" style="flex:1;padding:12px;border:0;border-radius:10px;background:#1f5aa6;color:#fff;font-weight:900;cursor:pointer;">Simpan Koreksi</button></div>
   </div>`;
   document.body.appendChild(overlay);
+  if (data.production_stage === 'cutting') _syncEditProductionColors();
 };
 window.simpanEditRiwayat = async (rowId) => {
   const row = _riwayatRowsCache.get(String(rowId)),
@@ -2971,8 +3003,9 @@ window.simpanEditRiwayat = async (rowId) => {
     data.production_reject_reason = '';
   }
   if (data.production_stage === 'cutting' && document.querySelectorAll('.edit-prod-size').length) {
+    data.production_color = $('editRiwayatColor')?.value || data.production_color || 'UMUM';
     data.production_items = [...document.querySelectorAll('.edit-prod-size')]
-      .map((x) => ({ ukuran: x.dataset.size, qty: Math.max(0, parseInt(x.value, 10) || 0) }))
+      .map((x) => ({ ukuran: x.dataset.size, warna: data.production_color, qty: Math.max(0, parseInt(x.value, 10) || 0) }))
       .filter((x) => x.qty > 0);
     data.qty = data.production_items.reduce((s, x) => s + x.qty, 0);
   }
