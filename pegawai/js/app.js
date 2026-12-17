@@ -2608,6 +2608,9 @@ window.simpanData = async () => {
                       ? 0
                       : Number($('prod_linked_retur')?.value || 0))
                   : Number($('p_qty')?.value || 0);
+        // Retur tetap termasuk alokasi kerja batch, tetapi upah hanya untuk hasil baik.
+        const payrollQty =
+          role === 'linked' ? Number($('prod_linked_baik')?.value || 0) : qty;
         const tanggalISO = todayISO(),
           tanggal =
             String(new Date().getDate()).padStart(2, '0') +
@@ -2699,9 +2702,9 @@ window.simpanData = async () => {
               ? _prodBatches.find((b) => Number(b.id) === productionBatchId)?.warna || ''
               : $('prod_warna')?.value || '',
           brand: brandProduksi,
-          qty,
+          qty: payrollQty,
           harga: hargaProduksi,
-          jumlah: hargaProduksi * qty,
+          jumlah: hargaProduksi * payrollQty,
           production_stage: productionStage,
           waktu: new Date().toISOString(),
         };

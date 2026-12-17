@@ -224,3 +224,14 @@ test('Overdek memakai kalkulator batch terpusat dan memperhitungkan retur upstre
   assert.equal(availableQty(batch, 'overdek'), 590);
   assert.equal(availableQty(batch, 'obras'), 580);
 });
+
+test('retur linked mengurangi alokasi batch tetapi tidak menambah Qty upah', () => {
+  const app = fs.readFileSync(path.join(root, 'pegawai/js/app.js'), 'utf8');
+  assert.match(
+    app,
+    /const payrollQty =\s*role === 'linked' \? Number\(\$\('prod_linked_baik'\)\?\.value \|\| 0\) : qty;/,
+  );
+  assert.match(app, /qty: payrollQty,[\s\S]*?jumlah: hargaProduksi \* payrollQty,/);
+  assert.match(app, /payrollTx\.reservation = \{[\s\S]*?qty,[\s\S]*?productionStage: stage,/);
+  assert.match(app, /_reserveLinkedBatchAtomic\([\s\S]*?productionBatchId,[\s\S]*?qty,/);
+});
