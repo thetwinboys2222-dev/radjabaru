@@ -729,9 +729,11 @@ function _updateProductionColorRows() {
     el.style.background = warna ? _prodColorHex(warna) : 'rgba(255,255,255,.16)';
   });
   const addButton = $('prod_add_size');
-  if (addButton) addButton.disabled = !warna || !_prodCuttingSizes.length;
+  const prerequisitesReady = !!$('p_brand')?.value && !!$('p_jenis')?.value;
+  if (addButton) addButton.disabled = !prerequisitesReady || !warna || !_prodCuttingSizes.length;
   const trigger = $('prod_warna_trigger');
   if (trigger) {
+    trigger.disabled = !prerequisitesReady;
     const label = trigger.querySelector('[data-prod-color-label]');
     const swatch = trigger.querySelector('[data-prod-color-trigger-swatch]');
     if (label) label.textContent = warna || 'Pilih warna';
@@ -739,6 +741,19 @@ function _updateProductionColorRows() {
   }
 }
 window._updateProductionColorRows = _updateProductionColorRows;
+function _updateProductionPrerequisiteState() {
+  const ready = !!$('p_brand')?.value && !!$('p_jenis')?.value;
+  ['produksiCuttingFields', 'produksiJahitFields', 'produksiPackingFields'].forEach((id) => {
+    const section = $(id);
+    if (!section) return;
+    section.inert = !ready;
+    section.classList.toggle('production-prereq-locked', !ready);
+  });
+  const hint = $('prod_prereq_hint');
+  if (hint) hint.hidden = ready;
+  _updateProductionColorRows();
+}
+window._updateProductionPrerequisiteState = _updateProductionPrerequisiteState;
 function _toggleProductionColorPicker(force) {
   const menu = $('prod_warna_menu');
   if (!menu) return;
@@ -1385,6 +1400,7 @@ async function _saveProductionData(nama, bagian) {
 function _refreshProductionForm() {
   const role = _prodRole(),
     active = !!role;
+  _updateProductionPrerequisiteState();
   // Bagian lanjutan (Overdek, Obras, Sablon, Bordir, Finishing) sudah memilih
   // batch pada kartu pekerjaan di atas. Jangan tampilkan kartu Alur Produksi
   // kosong/duplikat untuk bagian tersebut; detail tetap dipakai untuk Cutting,
@@ -2122,6 +2138,7 @@ window.onGantiJenis = () => {
     hint.className = 'harga-hint show';
     hint.innerHTML = 'Harga satuan: <b>Rp 0</b>';
   }
+  _updateProductionPrerequisiteState();
   _updateBtnSimpan();
 };
 
