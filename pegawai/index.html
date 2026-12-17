@@ -4632,5 +4632,39 @@ if ('serviceWorker' in navigator) {
 }
 }
 </script>
+<style id="numpad-high-contrast">
+  #numpadOverlay .popup-sheet {
+    background: #0b1d31 !important;
+    color: #f8fafc !important;
+    border: 1px solid #7892ad !important;
+  }
+  #numpadOverlay .numpad-display {
+    background: #f8fafc !important;
+    border: 2px solid #7892ad !important;
+  }
+  #numpadOverlay .numpad-display-label { color: #334155 !important; }
+  #numpadOverlay .numpad-display-value { color: #0b1d31 !important; -webkit-text-fill-color: #0b1d31 !important; }
+  #numpadOverlay .numpad-btn {
+    background: #f8fafc !important;
+    border: 2px solid #526b85 !important;
+    color: #0b1d31 !important;
+    -webkit-text-fill-color: #0b1d31 !important;
+  }
+  #numpadOverlay .numpad-btn:active,
+  #numpadOverlay .numpad-btn:focus-visible { background: #dbeafe !important; border-color: #1d4ed8 !important; }
+  #numpadOverlay .numpad-cancel {
+    background: #e2e8f0 !important;
+    border: 2px solid #526b85 !important;
+    color: #0b1d31 !important;
+    -webkit-text-fill-color: #0b1d31 !important;
+  }
+  #numpadOverlay .numpad-confirm {
+    background: #087443 !important;
+    border: 2px solid #ffffff !important;
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+  }
+  #numpadOverlay button:focus-visible { outline: 3px solid #f59e0b !important; outline-offset: 2px !important; }
+</style>
 </body>
 </html>

@@ -13450,7 +13450,7 @@ document.getElementById('pwaSkipBtn')?.addEventListener('click', () => {
         // menganggap sw.js "tidak berubah" padahal di server sudah beda,
         // sehingga updatefound tidak pernah terpicu.
         if (!('serviceWorker' in navigator)) return;
-        navigator.serviceWorker.register('./sw.js?v=9d90bb2bc177', { updateViaCache: 'none' })
+        navigator.serviceWorker.register('./sw.js?v=578850ceb617', { updateViaCache: 'none' })
           .then(reg => {
             swReg = reg;
             window.__radjaDebugLog('SW registered:', reg.scope);
@@ -13509,6 +13509,52 @@ document.getElementById('pwaSkipBtn')?.addEventListener('click', () => {
     </div>
     <button class="aub-btn" id="appUpdateBtn">Update</button>
   </div>
+
+  <style id="numpad-high-contrast">
+    #numpadOverlay .numpad-sheet,
+    #numpadQtyOverlay .numpad-sheet,
+    #numpadBayarOverlay .numpad-sheet,
+    #numpadGenOverlay .numpad-sheet {
+      background: #0b1d31 !important;
+      color: #f8fafc !important;
+      border: 1px solid #7892ad !important;
+    }
+    .numpad-display {
+      background: #f8fafc !important;
+      border: 2px solid #7892ad !important;
+    }
+    .numpad-display-label { color: #334155 !important; }
+    .numpad-display-value { color: #0b1d31 !important; -webkit-text-fill-color: #0b1d31 !important; }
+    .numpad-btn:not(.action):not(.danger) {
+      background: #f8fafc !important;
+      border: 2px solid #526b85 !important;
+      color: #0b1d31 !important;
+      -webkit-text-fill-color: #0b1d31 !important;
+    }
+    .numpad-btn:not(.action):not(.danger):active,
+    .numpad-btn:not(.action):not(.danger):focus-visible {
+      background: #dbeafe !important;
+      border-color: #1d4ed8 !important;
+    }
+    .numpad-btn.action,
+    .numpad-confirm {
+      background: #087443 !important;
+      border: 2px solid #ffffff !important;
+      color: #ffffff !important;
+      -webkit-text-fill-color: #ffffff !important;
+    }
+    .numpad-btn.danger { background: #b91c1c !important; color: #ffffff !important; }
+    .numpad-cancel {
+      background: #e2e8f0 !important;
+      border: 2px solid #526b85 !important;
+      color: #0b1d31 !important;
+      -webkit-text-fill-color: #0b1d31 !important;
+    }
+    .numpad-btn:focus-visible, .numpad-confirm:focus-visible, .numpad-cancel:focus-visible {
+      outline: 3px solid #f59e0b !important;
+      outline-offset: 2px !important;
+    }
+  </style>
 
 </body>
 </html>
