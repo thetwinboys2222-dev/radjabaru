@@ -313,7 +313,7 @@ function _renderLinkedBatchTrigger() {
         ? ` • ${selected.warna}`
         : '';
     if (title)
-      title.innerHTML = `<span class="batch-picker-trigger-color" style="background:${_prodColorHex(selected.warna)}"></span><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${_escProd(selected.brand)} · ${_escProd(selected.model)}${_escProd(warna)}</span>`;
+      title.innerHTML = `<span class="batch-picker-trigger-color" style="background:${_prodColorHex(selected.warna)}"></span><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${_escProd(selected.brand)} - ${_escProd(selected.model)}${_escProd(warna)}</span>`;
     if (sub)
       sub.textContent = `Sisa ${fmt(_linkedBatchRemaining(selected))} pcs · batch siap dipilih`;
   } else {
@@ -338,7 +338,7 @@ function _renderPackingBatchTrigger() {
         ? ` · ${selected.warna}`
         : '';
     if (title)
-      title.innerHTML = `<span class="batch-picker-trigger-color" style="background:${_prodColorHex(selected.warna)}"></span><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${_escProd(selected.brand)} · ${_escProd(selected.model)}${_escProd(warna)}</span>`;
+      title.innerHTML = `<span class="batch-picker-trigger-color" style="background:${_prodColorHex(selected.warna)}"></span><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${_escProd(selected.brand)} - ${_escProd(selected.model)}${_escProd(warna)}</span>`;
     if (sub)
       sub.textContent = `${fmt(Math.max(0, Number(selected.cutting_total || 0)))} pcs · batch siap dipacking`;
   } else {
@@ -369,7 +369,7 @@ function _renderJahitBatchTrigger() {
         ? ` · ${selected.warna}`
         : '';
     if (title)
-      title.innerHTML = `<span class="batch-picker-trigger-color" style="background:${_prodColorHex(selected.warna)}"></span><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${_escProd(selected.brand)} · ${_escProd(selected.model)}${_escProd(warna)}</span>`;
+      title.innerHTML = `<span class="batch-picker-trigger-color" style="background:${_prodColorHex(selected.warna)}"></span><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${_escProd(selected.brand)} - ${_escProd(selected.model)}${_escProd(warna)}</span>`;
     if (sub)
       sub.textContent = `${fmt(Math.max(0, Number(selected.cutting_total || 0) - Number(selected.jahit_baik || 0) - Number(selected.jahit_retur || 0)))} pcs · batch siap dijahit`;
   } else {
@@ -423,7 +423,7 @@ function _renderProductionBatchPicker() {
             : _linkedBatchRemaining(b);
       return `<button type="button" class="batch-option${String(b.id) === selected ? ' selected' : ''}" data-inline-click="chooseProductionBatch(${Number(b.id)})">
       <span class="batch-option-mark"></span>
-      <span class="batch-option-copy"><span class="batch-option-title"><span class="batch-option-name">${_escProd(b.brand)} · ${_escProd(b.model)}</span><span class="batch-option-color-name"><span class="batch-option-color" style="background:${_prodColorHex(warna)}"></span><span class="batch-option-color-label">${_escProd(warna)}</span></span></span><span class="batch-option-meta">${mode === 'packing' ? 'Batch Cutting · siap dipacking' : mode === 'jahit' ? 'Batch Cutting · siap dijahit' : 'Sumber Cutting · siap dikerjakan'}</span></span>
+      <span class="batch-option-copy"><span class="batch-option-title"><span class="batch-option-name">${_escProd(b.brand)} - ${_escProd(b.model)}</span><span class="batch-option-color-name"><span class="batch-option-color" style="background:${_prodColorHex(warna)}"></span><span class="batch-option-color-label">${_escProd(warna)}</span></span></span><span class="batch-option-meta">${mode === 'packing' ? 'Batch Cutting · siap dipacking' : mode === 'jahit' ? 'Batch Cutting · siap dijahit' : 'Sumber Cutting · siap dikerjakan'}</span></span>
       <span class="batch-option-qty"><span class="batch-option-qty-num">${fmt(sisa)}</span><span class="batch-option-qty-label">pcs tersedia</span></span>
     </button>`;
     })
@@ -1126,23 +1126,12 @@ window.onProductionBatchLinkedChange = () => {
   _renderLinkedBatchTrigger();
   window._syncLinkedReturnFromGood();
   if (batch) {
-    const brand = $('p_brand'),
-      jenis = $('p_jenis');
+    const brand = $('p_brand');
     if (brand && brand.value !== batch.brand) {
       brand.value = batch.brand;
       window.onGantiBrand();
     }
-    const setJenis = () => {
-      if (!jenis) return;
-      if ([...jenis.options].some((o) => o.value === batch.model)) {
-        jenis.value = batch.model;
-        window.onGantiJenis();
-      }
-      const linked = $('prod_batch_linked');
-      if (linked) linked.value = String(batch.id);
-      _updateProductionTotal();
-    };
-    setTimeout(setJenis, 0);
+    _updateProductionTotal();
   }
   _setQtyLimitHint('');
   _updateProductionTotal();
@@ -1204,8 +1193,7 @@ function _renderPackingRows() {
 window.onProductionBatchChange = () => {
   const batchId = Number($('prod_batch_packing')?.value || 0);
   const batch = _prodBatches.find((x) => Number(x.id) === batchId);
-  const brand = $('p_brand'),
-    jenis = $('p_jenis');
+  const brand = $('p_brand');
   if (!batch) {
     if (brand) brand.value = '';
     if (jenis) jenis.value = '';
@@ -1218,23 +1206,26 @@ window.onProductionBatchChange = () => {
     _updateProductionTotal();
     return;
   }
-  if (batch && brand && jenis) {
+  if (batch && brand) {
     if (![...brand.options].some((o) => o.value === batch.brand))
       brand.add(new Option(batch.brand, batch.brand));
     brand.value = batch.brand;
     window.onGantiBrand();
-    setTimeout(() => {
-      if (![...jenis.options].some((o) => o.value === batch.model))
-        jenis.add(new Option(batch.model, batch.model));
-      jenis.value = batch.model;
-      window.onGantiJenis();
-    }, 0);
   }
   _renderPackingRows();
   _updateProductionTotal();
   _renderPackingBatchTrigger();
 };
 window.onProductionJahitBatchChange = () => {
+  const batchId = Number($('prod_batch_jahit')?.value || 0);
+  const batch = _prodBatches.find((x) => Number(x.id) === batchId);
+  const brand = $('p_brand');
+  if (batch && brand) {
+    if (![...brand.options].some((o) => o.value === batch.brand))
+      brand.add(new Option(batch.brand, batch.brand));
+    brand.value = batch.brand;
+    window.onGantiBrand();
+  }
   window._syncJahitRemainingFromGood();
   _updateProductionTotal();
   _renderJahitBatchTrigger();
@@ -1432,15 +1423,24 @@ function _refreshProductionForm() {
   if (brandJobRow) brandJobRow.style.gridTemplateColumns = 'repeat(2,minmax(0,1fr))';
   if (payrollQty) payrollQty.style.display = role ? 'none' : '';
   if (priceHint) priceHint.style.display = role === 'linked' ? '' : 'none';
+  const selectedBatchId = role === 'linked'
+    ? $('prod_batch_linked')?.value
+    : role === 'jahit'
+      ? $('prod_batch_jahit')?.value
+      : role === 'packing'
+        ? $('prod_batch_packing')?.value
+        : '';
   ['p_brand', 'p_jenis'].forEach((id) => {
     const el = $(id);
     if (!el) return;
-    const lockedByBatch = role === 'linked' && !_isMaklunMode();
+    const lockedByBatch = id === 'p_brand' && !!selectedBatchId && !_isMaklunMode();
     el.disabled = lockedByBatch;
     el.style.pointerEvents = lockedByBatch ? 'none' : '';
     el.style.opacity = lockedByBatch ? '0.78' : '';
     el.setAttribute('aria-readonly', lockedByBatch ? 'true' : 'false');
   });
+  _renderChoicePickerTrigger('brand');
+  _renderChoicePickerTrigger('jenis');
   document
     .querySelectorAll('#produksiFormCard .field-row2')
     .forEach((row) => (row.style.gridTemplateColumns = active ? '1fr' : ''));
