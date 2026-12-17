@@ -785,6 +785,15 @@ function _renderProductionSizeRows() {
   grid.innerHTML = '<div class="prod-size-empty">Tekan <b>+ TAMBAH SIZE</b> untuk mengisi hasil cutting.</div>';
   _updateProductionColorRows();
 }
+function _syncProductionSizeOptions() {
+  const selects = [...document.querySelectorAll('.prod-size-select')];
+  const selected = new Set(selects.map((select) => select.value).filter(Boolean));
+  selects.forEach((select) => {
+    [...select.options].forEach((option) => {
+      option.hidden = !!option.value && selected.has(option.value) && option.value !== select.value;
+    });
+  });
+}
 function _addProductionSizeRow() {
   if (!$('prod_warna')?.value) {
     showToast('⚠ Pilih warna terlebih dahulu.');
@@ -806,15 +815,18 @@ function _addProductionSizeRow() {
   const qty = row.querySelector('.prod-size-qty');
   select.addEventListener('change', () => {
     qty.dataset.size = select.value;
+    _syncProductionSizeOptions();
     _updateProductionTotal();
   });
   _bindProductionNumber(qty);
   row.querySelector('.prod-size-remove').addEventListener('click', () => {
     row.remove();
     if (!grid.querySelector('.prod-size-row')) _renderProductionSizeRows();
+    _syncProductionSizeOptions();
     _updateProductionTotal();
   });
   grid.appendChild(row);
+  _syncProductionSizeOptions();
   _updateProductionColorRows();
 }
 window.addProductionSizeRow = _addProductionSizeRow;
