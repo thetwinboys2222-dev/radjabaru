@@ -34,6 +34,16 @@ test('pekerjaan ADMIN memakai tarif ADMINISTRASI sesuai nama akun pegawai yang l
   assert.match(app, /window\.onGantiJenis = \(\) => \{[\s\S]*?hargaProduksiFor\(/);
 });
 
+test('numpad jumlah baru terbuka setelah pegawai menekan kolom jumlah', () => {
+  const app = fs.readFileSync(path.join(root, 'pegawai/js/app.js'), 'utf8');
+  const html = fs.readFileSync(path.join(root, 'pegawai/index.html'), 'utf8');
+  const changeJob = app.match(/window\.onGantiJenis = \(\) => \{([\s\S]*?)\n\};/)?.[1];
+
+  assert.ok(changeJob, 'handler perubahan pekerjaan ditemukan');
+  assert.doesNotMatch(changeJob, /bukaNumpad/);
+  assert.match(html, /id="p_qtyTrigger"[^>]*data-inline-click="bukaNumpad\(\)"/);
+});
+
 test('dialog update Pegawai hanya muncul saat worker menunggu dan tidak berulang setelah ditutup', () => {
   const app = fs.readFileSync(path.join(root, 'pegawai/js/app.js'), 'utf8');
   const display = app.match(/function _tampilkanUpdatePegawai\(\) \{([\s\S]*?)\n\}/)?.[1];
@@ -63,6 +73,5 @@ test('numpad Pegawai memakai handler langsung dan respons sentuh cepat', () => {
   assert.doesNotMatch(keypad, /data-inline-click=/);
   assert.match(app, /\$\('numpadOverlay'\)\?\.addEventListener\('click'/);
   assert.match(app, /window\.numpadInput\(key\)/);
-  assert.match(app, /requestAnimationFrame\(\(\) => window\.bukaNumpad\(\)\)/);
   assert.match(html, /\.numpad-btn\{[^}]*touch-action:manipulation;/);
 });
