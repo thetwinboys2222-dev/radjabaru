@@ -104,3 +104,34 @@ test('numpad Pegawai memakai handler langsung dan respons sentuh cepat', () => {
   assert.match(app, /window\.numpadInput\(key\)/);
   assert.match(html, /\.numpad-btn\{[^}]*touch-action:manipulation;/);
 });
+
+test('pilihan batch menampilkan brand-model dan mengunci brand pada semua alur lanjutan', () => {
+  const app = fs.readFileSync(path.join(root, 'pegawai/js/app.js'), 'utf8');
+  const syncBrand = app.match(
+    /function _syncProductionBatchBrand\(batch, clearWhenMissing = false\) \{([\s\S]*?)\n\}/,
+  )?.[1];
+  const lockBrand = app.match(/function _syncProductionBatchBrandLock\(\) \{([\s\S]*?)\n\}/)?.[1];
+  const resetProduction = app.match(/function _resetProductionFields\(\) \{([\s\S]*?)\n\}/)?.[1];
+
+  assert.ok(syncBrand, 'sinkronisasi brand dengan batch ditemukan');
+  assert.ok(lockBrand, 'penguncian brand dari batch ditemukan');
+  assert.match(syncBrand, /brand\.add\(new Option\(nextBrand, nextBrand\)\)/);
+  assert.match(syncBrand, /window\.onGantiBrand\(\)/);
+  assert.match(syncBrand, /_syncProductionBatchBrandLock\(\)/);
+  assert.match(lockBrand, /brand\.disabled = locked/);
+  assert.match(lockBrand, /brand\.setAttribute\('aria-readonly'/);
+  assert.match(resetProduction || '', /_syncProductionBatchBrandLock\(\)/);
+
+  for (const handler of [
+    'window.onProductionBatchLinkedChange',
+    'window.onProductionBatchChange',
+    'window.onProductionJahitBatchChange',
+  ]) {
+    const body = app.match(new RegExp(`${handler} = \\(\\) => \\{([\\s\\S]*?)\\n\\};`))?.[1];
+    assert.ok(body, `${handler} ditemukan`);
+    assert.match(body, /_syncProductionBatchBrand\(/);
+  }
+
+  assert.match(app, /_escProd\(b\.brand\)} - \$\{_escProd\(b\.model\)/);
+  assert.doesNotMatch(app, /if \(jenis\) jenis\.value/);
+});

@@ -1062,6 +1062,7 @@ async function _loadProductionBatches() {
   _renderProductionModels();
   _renderPackingRows();
   window._syncJahitRemainingFromGood();
+  _syncProductionBatchBrandLock();
 }
 function _setQtyLimitHint(message = '') {
   const el = $('qtyLimitHint');
@@ -1072,6 +1073,51 @@ function _setQtyLimitHint(message = '') {
 function _setQtyInvalid(invalid) {
   const el = $('p_qtyTrigger');
   if (el) el.classList.toggle('qty-invalid', !!invalid);
+}
+function _selectedProductionBatchId(role = _prodRole()) {
+  const id =
+    role === 'linked'
+      ? 'prod_batch_linked'
+      : role === 'jahit'
+        ? 'prod_batch_jahit'
+        : role === 'packing'
+          ? 'prod_batch_packing'
+          : '';
+  return id ? String($(id)?.value || '') : '';
+}
+function _syncProductionBatchBrandLock() {
+  const brand = $('p_brand');
+  if (!brand) return;
+  const role = _prodRole();
+  const locked =
+    ['linked', 'jahit', 'packing'].includes(role) &&
+    !!_selectedProductionBatchId(role) &&
+    !_isMaklunMode();
+  brand.disabled = locked;
+  brand.style.pointerEvents = locked ? 'none' : '';
+  brand.style.opacity = locked ? '0.78' : '';
+  brand.setAttribute('aria-readonly', locked ? 'true' : 'false');
+  _renderChoicePickerTrigger('brand');
+}
+function _syncProductionBatchBrand(batch, clearWhenMissing = false) {
+  const brand = $('p_brand');
+  if (!brand) return;
+  let nextBrand = brand.value;
+  if (batch?.brand) {
+    nextBrand = String(batch.brand);
+    if (![...brand.options].some((option) => option.value === nextBrand))
+      brand.add(new Option(nextBrand, nextBrand));
+  } else if (clearWhenMissing && !_isMaklunMode()) {
+    nextBrand = '';
+  }
+  if (brand.value !== nextBrand) {
+    brand.value = nextBrand;
+    window.onGantiBrand();
+  } else {
+    _renderChoicePickerTrigger('brand');
+    _updateBtnSimpan();
+  }
+  _syncProductionBatchBrandLock();
 }
 function _syncLinkedStageFields() {
   const secondary = _stageIsSecondary(_currentLinkedStage());
@@ -1125,14 +1171,7 @@ window.onProductionBatchLinkedChange = () => {
     batch = _prodBatches.find((b) => Number(b.id) === id);
   _renderLinkedBatchTrigger();
   window._syncLinkedReturnFromGood();
-  if (batch) {
-    const brand = $('p_brand');
-    if (brand && brand.value !== batch.brand) {
-      brand.value = batch.brand;
-      window.onGantiBrand();
-    }
-    _updateProductionTotal();
-  }
+  _syncProductionBatchBrand(batch, true);
   _setQtyLimitHint('');
   _updateProductionTotal();
 };
@@ -1193,25 +1232,17 @@ function _renderPackingRows() {
 window.onProductionBatchChange = () => {
   const batchId = Number($('prod_batch_packing')?.value || 0);
   const batch = _prodBatches.find((x) => Number(x.id) === batchId);
-  const brand = $('p_brand');
   if (!batch) {
-    if (brand) brand.value = '';
-    if (jenis) jenis.value = '';
     const note = $('prod_packing_ket');
     if (note) note.value = '';
     const grid = $('prod_packing_grid');
     if (grid) grid.innerHTML = '';
-    if (typeof onGantiBrand === 'function') window.onGantiBrand();
+    _syncProductionBatchBrand(null, true);
     _renderPackingBatchTrigger();
     _updateProductionTotal();
     return;
   }
-  if (batch && brand) {
-    if (![...brand.options].some((o) => o.value === batch.brand))
-      brand.add(new Option(batch.brand, batch.brand));
-    brand.value = batch.brand;
-    window.onGantiBrand();
-  }
+  _syncProductionBatchBrand(batch);
   _renderPackingRows();
   _updateProductionTotal();
   _renderPackingBatchTrigger();
@@ -1219,13 +1250,7 @@ window.onProductionBatchChange = () => {
 window.onProductionJahitBatchChange = () => {
   const batchId = Number($('prod_batch_jahit')?.value || 0);
   const batch = _prodBatches.find((x) => Number(x.id) === batchId);
-  const brand = $('p_brand');
-  if (batch && brand) {
-    if (![...brand.options].some((o) => o.value === batch.brand))
-      brand.add(new Option(batch.brand, batch.brand));
-    brand.value = batch.brand;
-    window.onGantiBrand();
-  }
+  _syncProductionBatchBrand(batch, true);
   window._syncJahitRemainingFromGood();
   _updateProductionTotal();
   _renderJahitBatchTrigger();
@@ -1251,6 +1276,7 @@ window.onProductionSourceChange = () => {
       ? 'Maklun tanpa batch: pilih master Brand, Model, Warna, dan Qty. Stok diinput admin melalui Inventory.'
       : 'Pekerjaan dari Cutting; hasil baik dan retur dicatat, stok belum berkurang.';
   _renderProductionModels();
+  _syncProductionBatchBrandLock();
   _updateProductionTotal();
 };
 function _bindProductionNumber(input) {
@@ -1423,22 +1449,7 @@ function _refreshProductionForm() {
   if (brandJobRow) brandJobRow.style.gridTemplateColumns = 'repeat(2,minmax(0,1fr))';
   if (payrollQty) payrollQty.style.display = role ? 'none' : '';
   if (priceHint) priceHint.style.display = role === 'linked' ? '' : 'none';
-  const selectedBatchId = role === 'linked'
-    ? $('prod_batch_linked')?.value
-    : role === 'jahit'
-      ? $('prod_batch_jahit')?.value
-      : role === 'packing'
-        ? $('prod_batch_packing')?.value
-        : '';
-  ['p_brand', 'p_jenis'].forEach((id) => {
-    const el = $(id);
-    if (!el) return;
-    const lockedByBatch = id === 'p_brand' && !!selectedBatchId && !_isMaklunMode();
-    el.disabled = lockedByBatch;
-    el.style.pointerEvents = lockedByBatch ? 'none' : '';
-    el.style.opacity = lockedByBatch ? '0.78' : '';
-    el.setAttribute('aria-readonly', lockedByBatch ? 'true' : 'false');
-  });
+  _syncProductionBatchBrandLock();
   _renderChoicePickerTrigger('brand');
   _renderChoicePickerTrigger('jenis');
   document
@@ -2208,6 +2219,7 @@ function _resetProductionFields() {
   if (total) total.textContent = 'QTY: 0 PCS';
   const grid = $('prod_packing_grid');
   if (grid) grid.innerHTML = '';
+  _syncProductionBatchBrandLock();
   _updateProductionTotal();
 }
 function _resetWorkEntryFormAfterSave() {
@@ -2741,16 +2753,6 @@ function _historyProductionDetail(data) {
   if (!items.length)
     return '<div id="editRiwayatSizeDetail" style="margin-top:13px;padding:10px;border-radius:9px;background:#f6f8fc;color:#63718a;font-size:10px;">Rincian ukuran belum tersimpan pada data lama.</div>';
   const selectedColor = String(data.production_color || items.find((x) => x.warna)?.warna || 'UMUM');
-  const colorSelect = $('prod_warna');
-  const colorOptions = colorSelect
-    ? [...colorSelect.options]
-        .filter((option) => option.value)
-        .map(
-          (option) =>
-            `<option value="${_escProd(option.value)}"${option.value === selectedColor ? ' selected' : ''}>${_escProd(option.textContent.replace(/^Pilih warna:\s*/i, ''))}</option>`,
-        )
-        .join('')
-    : `<option value="${_escProd(selectedColor)}" selected>${_escProd(selectedColor)}</option>`;
   return (
     '<div id="editRiwayatSizeDetail" style="margin-top:13px;"><div style="font-size:11px;font-weight:900;margin-bottom:7px;">RINCIAN SIZE CUTTING</div><div style="display:grid;gap:7px;">' +
     items
