@@ -2347,9 +2347,25 @@ $('numpadOverlay')?.addEventListener('click', (event) => {
 
 // ===== TAB SWITCH =====
 let _historySheetCloseTimer = null;
-window.tutupRiwayatSheet = () => {
+window.tutupRiwayatSheet = (immediate = false) => {
   const dialog = $('tabPanel2');
-  if (!dialog?.open || dialog.classList.contains('is-closing')) return;
+  if (!dialog?.open) return;
+  if (immediate) {
+    window.clearTimeout(_historySheetCloseTimer);
+    dialog.classList.remove('is-closing', 'is-dragging');
+    dialog.style.removeProperty('--history-drag-offset');
+    dialog.close();
+    if (_historyStats && _historyStatsHome && _historyStats.parentElement !== _historyStatsHome)
+      _historyStatsHome.append(_historyStats);
+    if (_historyIncomeStat)
+      _historyIncomeStat.setAttribute('data-inline-click', _historyIncomeHandler);
+    $('tabPanel1').classList.add('active');
+    $('tabBtn1').classList.add('active');
+    $('tabBtn2').classList.remove('active');
+    document.querySelector('.app-header')?.classList.remove('history-visible');
+    return;
+  }
+  if (dialog.classList.contains('is-closing')) return;
   $('tabBtn1').classList.add('active');
   $('tabBtn2').classList.remove('active');
   dialog.classList.add('is-closing');
@@ -2917,6 +2933,9 @@ window.bukaEditRiwayat = (rowId) => {
   const row = _riwayatRowsCache.get(String(rowId));
   if (!row) return;
   const data = row.data || {};
+  // Riwayat memakai native <dialog> (top layer). Tutup dulu secara langsung
+  // agar popup koreksi yang ditempel ke body tidak tertutup di belakangnya.
+  window.tutupRiwayatSheet(true);
   window.tutupEditRiwayat();
   const overlay = document.createElement('div');
   overlay.id = 'editRiwayatOverlay';
