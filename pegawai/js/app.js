@@ -377,36 +377,31 @@ function _renderJahitBatchTrigger() {
     if (sub) sub.textContent = 'Tentukan batch untuk proses Jahit';
   }
 }
-function _renderProductionBatchPicker() {
-  const list = $('batchPickerList'),
-    subtitle = $('batchPickerSubtitle');
+function _productionBatchesForMode(mode) {
+  return mode === 'packing'
+    ? _prodBatches
+    : mode === 'jahit'
+      ? _prodBatches.filter(
+          (b) =>
+            Number(b.cutting_total || 0) -
+              Math.max(0, Number(b.jahit_baik || 0)) -
+              Math.max(0, Number(b.jahit_retur || 0)) >
+            0,
+        )
+      : _prodBatches.filter((b) => _linkedBatchRemaining(b) > 0);
+}
+function _renderProductionBatchOptions(mode, list) {
   if (!list) return;
-  const mode = window._batchPickerMode || 'linked';
-  const available =
-    mode === 'packing'
-      ? _prodBatches
-      : mode === 'jahit'
-        ? _prodBatches.filter(
-            (b) =>
-              Number(b.cutting_total || 0) -
-                Math.max(0, Number(b.jahit_baik || 0)) -
-                Math.max(0, Number(b.jahit_retur || 0)) >
-              0,
-          )
-        : _prodBatches.filter((b) => _linkedBatchRemaining(b) > 0);
-  if (subtitle)
-    subtitle.textContent = available.length
-      ? `${available.length} batch tersedia untuk bagian ini`
-      : 'Tidak ada batch dengan sisa pekerjaan';
+  const available = _productionBatchesForMode(mode);
+  const selectId =
+    mode === 'packing' ? 'prod_batch_packing' : mode === 'jahit' ? 'prod_batch_jahit' : 'prod_batch_linked';
+  const selected = String($(selectId)?.value || '');
   if (!available.length) {
     list.innerHTML =
       '<div class="batch-picker-empty"><i class="fa-solid fa-box-open" style="font-size:22px;display:block;margin-bottom:8px;"></i>Belum ada batch Cutting yang tersedia.</div>';
     return;
   }
-  const selected = String(
-    $(mode === 'packing' ? 'prod_batch_packing' : 'prod_batch_linked')?.value || '',
-  );
-  list.innerHTML = available
+  list.innerHTML = `<div class="production-batch-count">${available.length} batch tersedia · pilih batch yang dikerjakan</div>` + available
     .map((b) => {
       const warna =
         b.warna && String(b.warna).toUpperCase() !== 'SEMUA WARNA' ? b.warna : 'Semua warna';
@@ -421,13 +416,30 @@ function _renderProductionBatchPicker() {
                   Number(b.jahit_retur || 0),
               )
             : _linkedBatchRemaining(b);
-      return `<button type="button" class="batch-option${String(b.id) === selected ? ' selected' : ''}" data-inline-click="chooseProductionBatch(${Number(b.id)})">
-      <span class="batch-option-mark"></span>
-      <span class="batch-option-copy"><span class="batch-option-title"><span class="batch-option-name">${_escProd(b.brand)} - ${_escProd(b.model)}</span><span class="batch-option-color-name"><span class="batch-option-color" style="background:${_prodColorHex(warna)}"></span><span class="batch-option-color-label">${_escProd(warna)}</span></span></span><span class="batch-option-meta">${mode === 'packing' ? 'Batch Cutting · siap dipacking' : mode === 'jahit' ? 'Batch Cutting · siap dijahit' : 'Sumber Cutting · siap dikerjakan'}</span></span>
+      const isSelected = String(b.id) === selected;
+      return `<button type="button" class="batch-option${isSelected ? ' selected' : ''}" aria-pressed="${isSelected}" data-inline-click="chooseProductionBatch(${Number(b.id)},'${mode}')">
+      <span class="batch-option-mark" aria-hidden="true"></span>
+      <span class="batch-option-copy"><span class="batch-option-title"><span class="batch-option-name">${_escProd(b.brand)} - ${_escProd(b.model)}</span><span class="batch-option-color-name"><span class="batch-option-color" style="background:${_prodColorHex(warna)}"></span><span class="batch-option-color-label">${_escProd(warna)}</span></span></span><span class="batch-option-meta">${mode === 'packing' ? 'Batch Cutting · siap dipacking' : mode === 'jahit' ? 'Batch Cutting · siap dijahit' : 'Sumber Cutting · siap dikerjakan'}${isSelected ? ' · dipilih' : ''}</span></span>
       <span class="batch-option-qty"><span class="batch-option-qty-num">${fmt(sisa)}</span><span class="batch-option-qty-label">pcs tersedia</span></span>
     </button>`;
     })
     .join('');
+}
+function _renderProductionBatchLists() {
+  _renderProductionBatchOptions('jahit', $('prod_jahit_batch_options'));
+  _renderProductionBatchOptions('linked', $('prod_linked_batch_options'));
+  _renderProductionBatchOptions('packing', $('prod_packing_batch_options'));
+}
+function _renderProductionBatchPicker() {
+  const list = $('batchPickerList'),
+    subtitle = $('batchPickerSubtitle');
+  const mode = window._batchPickerMode || 'linked';
+  const available = _productionBatchesForMode(mode);
+  if (subtitle)
+    subtitle.textContent = available.length
+      ? `${available.length} batch tersedia untuk bagian ini`
+      : 'Tidak ada batch dengan sisa pekerjaan';
+  _renderProductionBatchOptions(mode, list);
 }
 window.openProductionBatchPicker = (mode = 'linked') => {
   window._batchPickerMode = mode;
@@ -443,8 +455,8 @@ window.openProductionBatchPicker = (mode = 'linked') => {
   $('batchPickerOverlay')?.classList.add('active');
 };
 window.closeProductionBatchPicker = () => $('batchPickerOverlay')?.classList.remove('active');
-window.chooseProductionBatch = (id) => {
-  const mode = window._batchPickerMode || 'linked';
+window.chooseProductionBatch = (id, selectedMode) => {
+  const mode = selectedMode || window._batchPickerMode || 'linked';
   const select = $(
     mode === 'packing'
       ? 'prod_batch_packing'
@@ -1059,6 +1071,7 @@ async function _loadProductionBatches() {
   _renderLinkedBatchTrigger();
   _renderPackingBatchTrigger();
   _renderJahitBatchTrigger();
+  _renderProductionBatchLists();
   _renderProductionModels();
   _renderPackingRows();
   window._syncJahitRemainingFromGood();
@@ -1170,6 +1183,7 @@ window.onProductionBatchLinkedChange = () => {
   const id = Number($('prod_batch_linked')?.value || 0),
     batch = _prodBatches.find((b) => Number(b.id) === id);
   _renderLinkedBatchTrigger();
+  _renderProductionBatchLists();
   window._syncLinkedReturnFromGood();
   _syncProductionBatchBrand(batch, true);
   _setQtyLimitHint('');
@@ -1239,6 +1253,7 @@ window.onProductionBatchChange = () => {
     if (grid) grid.innerHTML = '';
     _syncProductionBatchBrand(null, true);
     _renderPackingBatchTrigger();
+    _renderProductionBatchLists();
     _updateProductionTotal();
     return;
   }
@@ -1246,6 +1261,7 @@ window.onProductionBatchChange = () => {
   _renderPackingRows();
   _updateProductionTotal();
   _renderPackingBatchTrigger();
+  _renderProductionBatchLists();
 };
 window.onProductionJahitBatchChange = () => {
   const batchId = Number($('prod_batch_jahit')?.value || 0);
@@ -1254,6 +1270,7 @@ window.onProductionJahitBatchChange = () => {
   window._syncJahitRemainingFromGood();
   _updateProductionTotal();
   _renderJahitBatchTrigger();
+  _renderProductionBatchLists();
 };
 window.onProductionSourceChange = () => {
   const maklun = _isMaklunMode();
@@ -1276,6 +1293,7 @@ window.onProductionSourceChange = () => {
       ? 'Maklun tanpa batch: pilih master Brand, Model, Warna, dan Qty. Stok diinput admin melalui Inventory.'
       : 'Pekerjaan dari Cutting; hasil baik dan retur dicatat, stok belum berkurang.';
   _renderProductionModels();
+  _renderProductionBatchLists();
   _syncProductionBatchBrandLock();
   _updateProductionTotal();
 };

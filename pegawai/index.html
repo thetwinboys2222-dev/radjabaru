@@ -345,6 +345,10 @@
   .batch-option-qty{text-align:right;flex:0 0 auto}
   .batch-option-qty-num{display:block;font-size:18px;font-weight:950;color:var(--primary3);line-height:1}
   .batch-option-qty-label{display:block;margin-top:4px;font-size:8px;color:var(--muted);font-weight:800;letter-spacing:.06em;text-transform:uppercase}
+  .production-batch-options{display:grid;gap:8px;margin-top:10px}
+  .production-batch-count{font-size:10px;font-weight:750;color:var(--muted);padding:0 2px 2px}
+  .production-batch-options .batch-option{touch-action:manipulation}
+  .production-batch-options .batch-option:focus-visible{outline:3px solid var(--primary2);outline-offset:2px}
   .batch-picker-empty{padding:28px 14px;text-align:center;color:var(--muted);font-size:12px;font-weight:700;background:#f7fbff;border-radius:15px}
   .employee-picker-trigger{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;height:58px;min-height:58px;box-sizing:border-box;padding:0 15px;border:1.5px solid rgba(112,146,190,.48);border-radius:14px;background:var(--card2);color:var(--text);font:600 16px 'Plus Jakarta Sans',sans-serif;text-align:left;cursor:pointer;transition:border-color .15s,box-shadow .15s}
   .employee-picker-trigger:focus-visible{border-color:var(--primary3);box-shadow:0 0 0 3px rgba(22,76,154,.2)}
@@ -1037,11 +1041,7 @@
         <div class="field-group" id="prod_linked_batch_field">
           <label class="card-label">Batch Cutting</label>
           <select class="f-input" id="prod_batch_linked" data-inline-change="onProductionBatchLinkedChange()" aria-hidden="true" tabindex="-1" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;"><option value="">-- pilih batch --</option></select>
-          <button type="button" class="batch-picker-trigger" id="prod_batch_linked_trigger" data-inline-click="openProductionBatchPicker()" disabled aria-haspopup="dialog" aria-controls="batchPickerOverlay">
-            <span class="batch-picker-trigger-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="6" r="2"></circle><circle cx="6" cy="18" r="2"></circle><path d="M8 8l11 11"></path><path d="M8 16L19 5"></path></svg></span>
-            <span class="batch-picker-trigger-copy"><span class="batch-picker-trigger-title">Pilih batch Cutting</span><span class="batch-picker-trigger-sub">Tentukan sumber pekerjaan terlebih dahulu</span></span>
-            <svg class="batch-picker-trigger-chevron" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg>
-          </button>
+          <div class="production-batch-options" id="prod_linked_batch_options" aria-label="Pilih batch Cutting untuk pekerjaan lanjutan"></div>
         </div>
       </div>
       <div class="field-row2 field-group" id="p_brand_job_row">
@@ -1099,7 +1099,7 @@
       <div id="produksiJahitFields" style="display:none;">
         <div class="field-group"><label class="card-label">Sumber pekerjaan</label><select class="f-input" id="prod_source" data-inline-change="onProductionSourceChange()"><option value="cutting">Dari Cutting</option><option value="maklun">Maklun / Non-Cutting</option></select></div>
         <div id="prodJahitCuttingFields">
-        <div class="field-group" id="prod_jahit_batch_field"><label class="card-label">Batch Cutting</label><select class="f-input" id="prod_batch_jahit" data-inline-change="onProductionJahitBatchChange()" aria-hidden="true" tabindex="-1" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;"><option value="">-- pilih batch --</option></select><button type="button" class="batch-picker-trigger" id="prod_batch_jahit_trigger" data-inline-click="openProductionBatchPicker(&#x27;jahit&#x27;)" disabled aria-haspopup="dialog" aria-controls="batchPickerOverlay"><span class="batch-picker-trigger-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="6" r="2"></circle><circle cx="6" cy="18" r="2"></circle><path d="M8 8l11 11"></path><path d="M8 16L19 5"></path></svg></span><span class="batch-picker-trigger-copy"><span class="batch-picker-trigger-title">Pilih batch Cutting</span><span class="batch-picker-trigger-sub">Tentukan batch untuk proses Jahit</span></span><svg class="batch-picker-trigger-chevron" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg></button></div>
+        <div class="field-group" id="prod_jahit_batch_field"><label class="card-label">Batch Cutting</label><select class="f-input" id="prod_batch_jahit" data-inline-change="onProductionJahitBatchChange()" aria-hidden="true" tabindex="-1" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;"><option value="">-- pilih batch --</option></select><div class="production-batch-options" id="prod_jahit_batch_options" aria-label="Pilih batch Cutting untuk Jahit"></div></div>
         <div class="field-row2 field-group"><div><label class="card-label">Hasil jahit</label><input class="f-input" id="prod_jahit_baik" data-inline-input="this.value=this.value.replace(/\D/g,&#x27;&#x27;);_syncJahitRemainingFromGood();_updateProductionTotal()" data-inline-keydown="if([&#x27;e&#x27;,&#x27;E&#x27;,&#x27;+&#x27;,&#x27;-&#x27;,&#x27;.&#x27;,&#x27;,&#x27;].includes(event.key))event.preventDefault()" type="number" min="0" placeholder="0"></div><div><label class="card-label" for="prod_jahit_retur">Retur / cacat</label><input class="f-input" id="prod_jahit_retur" type="number" min="0" placeholder="0" data-inline-input="this.value=this.value.replace(/\D/g,'');_updateProductionTotal()" data-inline-keydown="if(['e','E','+','-','.',','].includes(event.key))event.preventDefault()"></div></div>
         <div class="field-group"><label class="card-label">Keterangan pekerjaan</label><input class="f-input" id="prod_jahit_ket" placeholder="opsional"></div>
         </div>
@@ -1112,7 +1112,7 @@
       <div id="produksiPackingFields" style="display:none;">
         <div class="field-group"><label class="card-label">Sumber pekerjaan</label><select class="f-input" id="prod_packing_source" data-inline-change="onProductionSourceChange()"><option value="cutting">Dari Cutting</option><option value="maklun">Maklun / Non-Cutting</option></select></div>
         <div id="prod_packing_maklun_fields" style="display:none;"><div class="production-stage-note">Packing Maklun hanya mencatat hasil akhir. Stok dimasukkan admin melalui Inventory.</div><div class="field-group"><label class="card-label">Warna Maklun</label><select class="f-input" id="prod_packing_maklun_warna" data-inline-change="_updateProductionTotal()"><option value="">-- pilih warna --</option></select></div><div class="field-group"><label class="card-label" for="prod_packing_maklun_qty">Qty final Maklun</label><input class="f-input" id="prod_packing_maklun_qty" type="number" min="1" placeholder="0" data-inline-input="this.value=this.value.replace(/\D/g,'');_updateProductionTotal()" data-inline-keydown="if(['e','E','+','-','.',','].includes(event.key))event.preventDefault()"></div></div>
-        <div class="field-group" id="prod_packing_batch_field"><label class="card-label">Batch Cutting</label><select class="f-input" id="prod_batch_packing" data-inline-change="onProductionBatchChange()" aria-hidden="true" tabindex="-1" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;"><option value="">-- pilih batch --</option></select><button type="button" class="batch-picker-trigger" id="prod_batch_packing_trigger" data-inline-click="openProductionBatchPicker(&#x27;packing&#x27;)" disabled aria-haspopup="dialog" aria-controls="batchPickerOverlay"><span class="batch-picker-trigger-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="6" r="2"></circle><circle cx="6" cy="18" r="2"></circle><path d="M8 8l11 11"></path><path d="M8 16L19 5"></path></svg></span><span class="batch-picker-trigger-copy"><span class="batch-picker-trigger-title">Pilih batch Cutting</span><span class="batch-picker-trigger-sub">Tentukan batch untuk proses Packing</span></span><svg class="batch-picker-trigger-chevron" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg></button></div>
+        <div class="field-group" id="prod_packing_batch_field"><label class="card-label">Batch Cutting</label><select class="f-input" id="prod_batch_packing" data-inline-change="onProductionBatchChange()" aria-hidden="true" tabindex="-1" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;"><option value="">-- pilih batch --</option></select><div class="production-batch-options" id="prod_packing_batch_options" aria-label="Pilih batch Cutting untuk Packing"></div></div>
         <div id="prod_packing_grid" style="display:grid;gap:7px;"></div>
         <div class="field-group" id="prod_packing_note_field"><label class="card-label">Keterangan koreksi packing</label><input class="f-input" id="prod_packing_ket" placeholder="contoh: cacat jahitan/warna"></div>
       </div>
@@ -1650,36 +1650,31 @@ function _renderJahitBatchTrigger() {
     if (sub) sub.textContent = 'Tentukan batch untuk proses Jahit';
   }
 }
-function _renderProductionBatchPicker() {
-  const list = $('batchPickerList'),
-    subtitle = $('batchPickerSubtitle');
+function _productionBatchesForMode(mode) {
+  return mode === 'packing'
+    ? _prodBatches
+    : mode === 'jahit'
+      ? _prodBatches.filter(
+          (b) =>
+            Number(b.cutting_total || 0) -
+              Math.max(0, Number(b.jahit_baik || 0)) -
+              Math.max(0, Number(b.jahit_retur || 0)) >
+            0,
+        )
+      : _prodBatches.filter((b) => _linkedBatchRemaining(b) > 0);
+}
+function _renderProductionBatchOptions(mode, list) {
   if (!list) return;
-  const mode = window._batchPickerMode || 'linked';
-  const available =
-    mode === 'packing'
-      ? _prodBatches
-      : mode === 'jahit'
-        ? _prodBatches.filter(
-            (b) =>
-              Number(b.cutting_total || 0) -
-                Math.max(0, Number(b.jahit_baik || 0)) -
-                Math.max(0, Number(b.jahit_retur || 0)) >
-              0,
-          )
-        : _prodBatches.filter((b) => _linkedBatchRemaining(b) > 0);
-  if (subtitle)
-    subtitle.textContent = available.length
-      ? `${available.length} batch tersedia untuk bagian ini`
-      : 'Tidak ada batch dengan sisa pekerjaan';
+  const available = _productionBatchesForMode(mode);
+  const selectId =
+    mode === 'packing' ? 'prod_batch_packing' : mode === 'jahit' ? 'prod_batch_jahit' : 'prod_batch_linked';
+  const selected = String($(selectId)?.value || '');
   if (!available.length) {
     list.innerHTML =
       '<div class="batch-picker-empty"><i class="fa-solid fa-box-open" style="font-size:22px;display:block;margin-bottom:8px;"></i>Belum ada batch Cutting yang tersedia.</div>';
     return;
   }
-  const selected = String(
-    $(mode === 'packing' ? 'prod_batch_packing' : 'prod_batch_linked')?.value || '',
-  );
-  list.innerHTML = available
+  list.innerHTML = `<div class="production-batch-count">${available.length} batch tersedia · pilih batch yang dikerjakan</div>` + available
     .map((b) => {
       const warna =
         b.warna && String(b.warna).toUpperCase() !== 'SEMUA WARNA' ? b.warna : 'Semua warna';
@@ -1694,13 +1689,30 @@ function _renderProductionBatchPicker() {
                   Number(b.jahit_retur || 0),
               )
             : _linkedBatchRemaining(b);
-      return `<button type="button" class="batch-option${String(b.id) === selected ? ' selected' : ''}" data-inline-click="chooseProductionBatch(${Number(b.id)})">
-      <span class="batch-option-mark"></span>
-      <span class="batch-option-copy"><span class="batch-option-title"><span class="batch-option-name">${_escProd(b.brand)} - ${_escProd(b.model)}</span><span class="batch-option-color-name"><span class="batch-option-color" style="background:${_prodColorHex(warna)}"></span><span class="batch-option-color-label">${_escProd(warna)}</span></span></span><span class="batch-option-meta">${mode === 'packing' ? 'Batch Cutting · siap dipacking' : mode === 'jahit' ? 'Batch Cutting · siap dijahit' : 'Sumber Cutting · siap dikerjakan'}</span></span>
+      const isSelected = String(b.id) === selected;
+      return `<button type="button" class="batch-option${isSelected ? ' selected' : ''}" aria-pressed="${isSelected}" data-inline-click="chooseProductionBatch(${Number(b.id)},'${mode}')">
+      <span class="batch-option-mark" aria-hidden="true"></span>
+      <span class="batch-option-copy"><span class="batch-option-title"><span class="batch-option-name">${_escProd(b.brand)} - ${_escProd(b.model)}</span><span class="batch-option-color-name"><span class="batch-option-color" style="background:${_prodColorHex(warna)}"></span><span class="batch-option-color-label">${_escProd(warna)}</span></span></span><span class="batch-option-meta">${mode === 'packing' ? 'Batch Cutting · siap dipacking' : mode === 'jahit' ? 'Batch Cutting · siap dijahit' : 'Sumber Cutting · siap dikerjakan'}${isSelected ? ' · dipilih' : ''}</span></span>
       <span class="batch-option-qty"><span class="batch-option-qty-num">${fmt(sisa)}</span><span class="batch-option-qty-label">pcs tersedia</span></span>
     </button>`;
     })
     .join('');
+}
+function _renderProductionBatchLists() {
+  _renderProductionBatchOptions('jahit', $('prod_jahit_batch_options'));
+  _renderProductionBatchOptions('linked', $('prod_linked_batch_options'));
+  _renderProductionBatchOptions('packing', $('prod_packing_batch_options'));
+}
+function _renderProductionBatchPicker() {
+  const list = $('batchPickerList'),
+    subtitle = $('batchPickerSubtitle');
+  const mode = window._batchPickerMode || 'linked';
+  const available = _productionBatchesForMode(mode);
+  if (subtitle)
+    subtitle.textContent = available.length
+      ? `${available.length} batch tersedia untuk bagian ini`
+      : 'Tidak ada batch dengan sisa pekerjaan';
+  _renderProductionBatchOptions(mode, list);
 }
 window.openProductionBatchPicker = (mode = 'linked') => {
   window._batchPickerMode = mode;
@@ -1716,8 +1728,8 @@ window.openProductionBatchPicker = (mode = 'linked') => {
   $('batchPickerOverlay')?.classList.add('active');
 };
 window.closeProductionBatchPicker = () => $('batchPickerOverlay')?.classList.remove('active');
-window.chooseProductionBatch = (id) => {
-  const mode = window._batchPickerMode || 'linked';
+window.chooseProductionBatch = (id, selectedMode) => {
+  const mode = selectedMode || window._batchPickerMode || 'linked';
   const select = $(
     mode === 'packing'
       ? 'prod_batch_packing'
@@ -2332,6 +2344,7 @@ async function _loadProductionBatches() {
   _renderLinkedBatchTrigger();
   _renderPackingBatchTrigger();
   _renderJahitBatchTrigger();
+  _renderProductionBatchLists();
   _renderProductionModels();
   _renderPackingRows();
   window._syncJahitRemainingFromGood();
@@ -2443,6 +2456,7 @@ window.onProductionBatchLinkedChange = () => {
   const id = Number($('prod_batch_linked')?.value || 0),
     batch = _prodBatches.find((b) => Number(b.id) === id);
   _renderLinkedBatchTrigger();
+  _renderProductionBatchLists();
   window._syncLinkedReturnFromGood();
   _syncProductionBatchBrand(batch, true);
   _setQtyLimitHint('');
@@ -2512,6 +2526,7 @@ window.onProductionBatchChange = () => {
     if (grid) grid.innerHTML = '';
     _syncProductionBatchBrand(null, true);
     _renderPackingBatchTrigger();
+    _renderProductionBatchLists();
     _updateProductionTotal();
     return;
   }
@@ -2519,6 +2534,7 @@ window.onProductionBatchChange = () => {
   _renderPackingRows();
   _updateProductionTotal();
   _renderPackingBatchTrigger();
+  _renderProductionBatchLists();
 };
 window.onProductionJahitBatchChange = () => {
   const batchId = Number($('prod_batch_jahit')?.value || 0);
@@ -2527,6 +2543,7 @@ window.onProductionJahitBatchChange = () => {
   window._syncJahitRemainingFromGood();
   _updateProductionTotal();
   _renderJahitBatchTrigger();
+  _renderProductionBatchLists();
 };
 window.onProductionSourceChange = () => {
   const maklun = _isMaklunMode();
@@ -2549,6 +2566,7 @@ window.onProductionSourceChange = () => {
       ? 'Maklun tanpa batch: pilih master Brand, Model, Warna, dan Qty. Stok diinput admin melalui Inventory.'
       : 'Pekerjaan dari Cutting; hasil baik dan retur dicatat, stok belum berkurang.';
   _renderProductionModels();
+  _renderProductionBatchLists();
   _syncProductionBatchBrandLock();
   _updateProductionTotal();
 };
