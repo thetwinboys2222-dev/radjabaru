@@ -1,6 +1,223 @@
-@media (max-width:700px){body{display:block;padding:18px 12px;overflow-y:auto}.auth-stage{width:100%;gap:14px}.brand-lockup{padding:0 4px}.brand-lockup img{width:142px}.brand-lockup span{font-size:.52rem}.auth-card{height:calc(100svh - 68px);min-height:620px;max-height:760px;border-radius:23px}.form-box{width:100%;height:70%;padding:28px 25px 22px;align-items:center}.auth-card.active .form-box{left:0;top:30%}.auth-card.active .form-box.login{visibility:visible}.auth-card.active .form-box.register{visibility:hidden;top:0}.form-box.register{top:0}.auth-card:before{left:0;top:70%;width:100%;height:300%;border-radius:20vw}.auth-card.active:before{left:0;top:-270%}.toggle-panel{width:100%;height:30%}.toggle-panel.toggle-left,.auth-card.active .toggle-panel.toggle-left{left:0}.toggle-panel.toggle-left{top:-30%}.auth-card.active .toggle-panel.toggle-left{top:0}.toggle-panel.toggle-right,.auth-card.active .toggle-panel.toggle-right{right:0}.toggle-panel.toggle-right{top:70%}.auth-card.active .toggle-panel.toggle-right{top:100%}.toggle-panel h2{font-size:1.45rem}.toggle-panel p{margin-bottom:12px;font-size:.7rem}.panel-mark{margin-bottom:10px}.panel-btn{height:39px}.form-box h1{font-size:1.72rem}.form-lead{font-size:.74rem;margin-bottom:16px}.input-box{margin:11px 0}.custom-field,.input-box input{min-height:45px}.pin-input-box{margin-top:20px}.form-note{margin-top:12px}.install-app-button{margin-top:10px}}
-@media (max-width:420px){body{padding:10px 0}.brand-lockup{padding:0 15px}.auth-card{min-height:610px;border-right:0;border-left:0;border-radius:20px}.form-box{padding:24px 20px 18px}.form-box h1{font-size:1.52rem}.form-lead{max-width:255px;font-size:.7rem}.panel-mark{width:27px;height:27px;margin-bottom:8px}.toggle-panel h2{font-size:1.28rem}.toggle-panel p{font-size:.66rem}.panel-btn{width:145px;height:37px;font-size:.7rem}}
-@media (max-height:680px) and (max-width:700px){.auth-card{height:calc(100svh - 58px);min-height:560px}.form-box{padding-top:17px;padding-bottom:13px}.form-box h1{font-size:1.42rem}.form-lead{margin-bottom:10px}.input-box{margin:8px 0}.custom-field,.input-box input{min-height:40px;padding-top:9px;padding-bottom:9px}.pin-input-box{margin-top:14px}.form-note{margin-top:8px}.install-app-button{margin-top:7px}}
+@media screen and (max-width: 650px) {
+  body {
+    padding: 20px;
+  }
 
-/* Final reference alignment: keep the card centered in the mobile viewport. */
-@media (max-width:700px){body{display:flex;align-items:center;justify-content:center;min-height:100svh;padding:20px 12px;overflow-y:auto}.auth-stage{width:100%;margin:0 auto}.auth-card{margin:0 auto}.pin-lockout{display:none!important}}
+  .auth-stage {
+    width: 100%;
+  }
+
+  .auth-card {
+    height: calc(100vh - 40px);
+    height: calc(100dvh - 40px);
+    min-height: 580px;
+    border-radius: 24px;
+  }
+
+  .auth-card .form-box {
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 70%;
+    padding: 16px 24px 12px;
+  }
+
+  .auth-card.active .form-box {
+    top: 30%;
+    left: 0;
+  }
+
+  .auth-card.active .form-box.register {
+    top: 0;
+  }
+
+  .auth-card::before {
+    top: 70%;
+    left: 0;
+    width: 100%;
+    height: 300%;
+    border-radius: 20vw;
+  }
+
+  .auth-card.active::before {
+    top: -270%;
+    left: 0;
+  }
+
+  .toggle-panel {
+    top: 0;
+    width: 100%;
+    height: 30%;
+  }
+
+  .toggle-panel.toggle-left,
+  .auth-card.active .toggle-panel.toggle-left {
+    left: 0;
+  }
+
+  .toggle-panel.toggle-left {
+    top: -30%;
+  }
+
+  .auth-card.active .toggle-panel.toggle-left {
+    top: 0;
+  }
+
+  .toggle-panel.toggle-right,
+  .auth-card.active .toggle-panel.toggle-right {
+    right: 0;
+  }
+
+  .toggle-panel.toggle-right {
+    top: 70%;
+  }
+
+  .auth-card.active .toggle-panel.toggle-right {
+    top: 100%;
+  }
+
+  .toggle-panel .panel-mark {
+    width: 30px;
+    height: 30px;
+    margin-bottom: 8px;
+    border-radius: 8px;
+  }
+
+  .toggle-panel h2 {
+    margin-bottom: 6px;
+    font-size: 1.45rem;
+  }
+
+  .toggle-panel p {
+    margin-bottom: 10px;
+    font-size: .72rem;
+  }
+
+  .toggle-panel .panel-btn {
+    width: 150px;
+    min-height: 40px;
+  }
+
+  .auth-card .form-box h1 {
+    margin-bottom: 5px;
+    font-size: 1.5rem;
+  }
+
+  .auth-card .form-kicker {
+    margin-bottom: 5px;
+    font-size: .58rem;
+  }
+
+  .auth-card .form-lead {
+    max-width: 270px;
+    margin-bottom: 8px;
+    font-size: .7rem;
+    line-height: 1.35;
+  }
+
+  .auth-card .install-app-button {
+    min-height: 32px;
+    margin-bottom: 5px;
+  }
+
+  .auth-card .input-box {
+    margin: 8px 0;
+  }
+
+  .auth-card .custom-field,
+  .auth-card .input-box input {
+    min-height: 42px;
+    padding-top: 9px;
+    padding-bottom: 9px;
+  }
+
+  .auth-card .pin-input-box {
+    height: 42px;
+    margin-top: 10px;
+  }
+
+  .auth-card .pin-helper {
+    min-height: 14px;
+    margin: 3px 0 5px;
+  }
+
+  .auth-card .pin-keypad {
+    gap: 5px;
+    margin: 5px 0;
+  }
+
+  .auth-card .pin-keypad button {
+    height: 32px;
+  }
+
+  .auth-card .pin-status {
+    min-height: 22px;
+    margin-bottom: 5px;
+  }
+
+  .auth-card .pin-error-icon {
+    width: 19px;
+    height: 19px;
+  }
+
+  .auth-card .btn-submit {
+    min-height: 40px;
+  }
+
+  .auth-card .form-note {
+    margin-top: 6px;
+    font-size: .61rem;
+    line-height: 1.25;
+  }
+
+  .auth-card .notice {
+    margin-top: 6px;
+    padding: 6px 8px;
+    font-size: .65rem;
+  }
+}
+
+@media screen and (max-width: 420px) {
+  body {
+    padding: 12px 8px;
+  }
+
+  .auth-card {
+    height: calc(100vh - 24px);
+    height: calc(100dvh - 24px);
+    min-height: 580px;
+    border-radius: 20px;
+  }
+
+  .auth-card .form-box {
+    padding-right: 18px;
+    padding-left: 18px;
+  }
+
+  .auth-card .form-box h1 {
+    font-size: 1.38rem;
+  }
+
+  .toggle-panel h2 {
+    font-size: 1.32rem;
+  }
+}
+
+@media screen and (max-height: 650px) and (max-width: 650px) {
+  .auth-card {
+    min-height: 540px;
+  }
+
+  .auth-card .form-box {
+    padding-top: 10px;
+    padding-bottom: 8px;
+  }
+
+  .auth-card .form-box h1 {
+    font-size: 1.3rem;
+  }
+
+  .auth-card .pin-keypad button {
+    height: 29px;
+  }
+}
