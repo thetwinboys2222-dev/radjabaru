@@ -131,9 +131,23 @@
     padding-bottom: 8px;
   }
 
+  .auth-card #register-form .custom-field {
+    height: 54px;
+    min-height: 54px;
+  }
+
   .auth-card .pin-input-box {
     height: 46px;
     margin-top: 10px;
+  }
+
+  .auth-card .pin-dots {
+    gap: 12px;
+  }
+
+  .auth-card .pin-dot {
+    width: 22px;
+    height: 22px;
   }
 
   .auth-card .pin-helper {
@@ -161,7 +175,7 @@
   }
 
   .auth-card .btn-submit {
-    min-height: 40px;
+    min-height: 54px;
   }
 
   .auth-card .form-note {
@@ -233,8 +247,22 @@
     padding-bottom: 8px;
   }
 
+  .auth-card #register-form .custom-field {
+    height: 54px;
+    min-height: 54px;
+  }
+
   .auth-card .pin-input-box {
     height: 46px;
+  }
+
+  .auth-card .pin-dots {
+    gap: 10px;
+  }
+
+  .auth-card .pin-dot {
+    width: 20px;
+    height: 20px;
   }
 
   .auth-card .pin-keypad button {

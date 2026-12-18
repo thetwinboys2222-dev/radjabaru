@@ -17,8 +17,8 @@
   <link rel="preload" href="./assets/fonts/space-grotesk-700.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="./assets/fonts/fonts.css">
   <!-- Legacy cache contract: ./login.css?v=91 -->
-  <link rel="stylesheet" href="./login.css?v=99">
-  <link rel="stylesheet" href="./login-mobile.css?v=162">
+  <link rel="stylesheet" href="./login.css?v=100">
+  <link rel="stylesheet" href="./login-mobile.css?v=165">
   <link rel="stylesheet" href="./shared/auth-transition.css?v=122">
   <link rel="modulepreload" href="./shared/radja-access.js">
   <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm" crossorigin>
@@ -34,7 +34,6 @@
         <form id="register-form" autocomplete="off">
           <div class="form-kicker">AKSES WORKSHOP</div>
           <h1>Daftar karyawan</h1>
-          <p class="form-lead">Ajukan akses untuk bergabung ke ruang kerja Radja Production.</p>
           <div class="input-box"><input class="custom-field" id="name" name="name" autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false" placeholder="Nama lengkap" required><span class="field-icon" aria-hidden="true">✦</span></div>
           <div class="input-box"><select class="custom-field" id="bagian" name="bagian" autocomplete="off" required disabled><option value="" selected disabled>Memuat daftar Bagian…</option></select><span class="field-icon select-icon" aria-hidden="true">⌄</span></div>
           <p id="bagian-status" class="hint" role="status" aria-live="polite" hidden></p>
@@ -50,8 +49,7 @@
         <form id="login-form" autocomplete="off">
           <div class="form-kicker">RADJABARU / ACCESS</div>
           <h1>Masuk ke ruang kerja</h1>
-          <p class="form-lead">Gunakan PIN pribadi untuk melanjutkan ke bagian Anda.</p>
-          <div class="input-box pin-input-box"><input id="login-password" name="password" type="password" inputmode="numeric" pattern="[0-9]{6}" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="done" minlength="6" maxlength="6" aria-label="PIN akses 6 digit" placeholder="PIN akses · 6 digit" required><span class="field-icon" aria-hidden="true">•</span></div>
+          <div class="input-box pin-input-box"><div class="pin-dots" aria-hidden="true"><span class="pin-dot"></span><span class="pin-dot"></span><span class="pin-dot"></span><span class="pin-dot"></span><span class="pin-dot"></span><span class="pin-dot"></span></div><input id="login-password" name="password" type="password" inputmode="numeric" pattern="[0-9]{6}" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="done" minlength="6" maxlength="6" aria-label="PIN akses 6 digit" required></div>
           <p class="pin-helper" id="pin-helper" role="status" aria-live="polite">0/6 angka</p>
           <div class="pin-keypad" aria-label="Keypad PIN">
             <button type="button" data-pin-key="1">1</button><button type="button" data-pin-key="2">2</button><button type="button" data-pin-key="3">3</button>
@@ -76,7 +74,7 @@
     import { loginRadja, listEmployeeSections, registerEmployee, radjaHomeForRole, RADJA_BASE_PATH } from './shared/radja-access.js';
     sessionStorage.removeItem('radja_login_complete');
     const container=document.getElementById('container'), loginForm=document.querySelector('#login-form'), registerForm=document.querySelector('#register-form'), notice=document.querySelector('#notice');
-    const pinInput=document.querySelector('#login-password'), pinHelper=document.querySelector('#pin-helper'), pinChecking=document.querySelector('.pin-checking'), pinError=document.querySelector('.pin-error'), pinErrorCopy=document.querySelector('.pin-error-copy'), pinLockout=document.querySelector('.pin-lockout'), lockoutCount=document.querySelector('.lockout-count'), bagianSelect=document.querySelector('#bagian'), bagianStatus=document.querySelector('#bagian-status'), registerPassword=document.querySelector('#register-password'), registerButton=registerForm.querySelector('button[type="submit"]');
+    const pinInput=document.querySelector('#login-password'), pinDots=document.querySelectorAll('.pin-dot'), pinHelper=document.querySelector('#pin-helper'), pinChecking=document.querySelector('.pin-checking'), pinError=document.querySelector('.pin-error'), pinErrorCopy=document.querySelector('.pin-error-copy'), pinLockout=document.querySelector('.pin-lockout'), lockoutCount=document.querySelector('.lockout-count'), bagianSelect=document.querySelector('#bagian'), bagianStatus=document.querySelector('#bagian-status'), registerPassword=document.querySelector('#register-password'), registerButton=registerForm.querySelector('button[type="submit"]');
     let loginInFlight=false, loginLockoutTimer=null, loginSubmitFrame=0, noticeTimer=null;
     const LOGIN_MAX_ATTEMPTS=3, LOGIN_LOCKOUT_MS=100000, LOGIN_ATTEMPTS_KEY='radja_login_failed_attempts', LOGIN_LOCKOUT_KEY='radja_login_lockout_until';
     let failedLoginAttempts=Number(sessionStorage.getItem(LOGIN_ATTEMPTS_KEY))||0, loginLockoutUntil=Number(sessionStorage.getItem(LOGIN_LOCKOUT_KEY))||0;
@@ -88,7 +86,7 @@
     const startLoginLockout=()=>{sessionStorage.removeItem(LOGIN_ATTEMPTS_KEY);sessionStorage.removeItem(LOGIN_LOCKOUT_KEY);pinLockout.hidden=true;pinInput.disabled=false};
     const showLoginError=text=>{pinChecking.hidden=true;pinError.hidden=false;pinErrorCopy.textContent=text;pinInput.classList.add('is-error')};
     const clearValidationFeedback=()=>{pinInput.classList.remove('is-error');pinError.hidden=true;pinChecking.hidden=true;registerPassword.classList.remove('is-invalid');if(notice.dataset.kind==='error'){notice.removeAttribute('data-kind');notice.textContent=''}};
-    function renderPin(){pinHelper.textContent=`${pinInput.value.length}/6 angka`};
+    function renderPin(){pinHelper.textContent=`${pinInput.value.length}/6 angka`;pinDots.forEach((dot,index)=>dot.classList.toggle('is-filled',index<pinInput.value.length))};
     function maybeSubmitLogin(){if(!loginInFlight&&/^\d{6}$/.test(pinInput.value)){cancelAnimationFrame(loginSubmitFrame);loginSubmitFrame=requestAnimationFrame(()=>{if(!loginInFlight)loginForm.requestSubmit()})}}
     function cancelScheduledLogin(){if(loginSubmitFrame)cancelAnimationFrame(loginSubmitFrame)}
     pinInput.addEventListener('input',()=>{pinInput.value=pinInput.value.replace(/\D/g,'').slice(0,6);clearValidationFeedback();renderPin();maybeSubmitLogin()});
