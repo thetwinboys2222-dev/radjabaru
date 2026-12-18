@@ -77,7 +77,7 @@ body::before {
   overflow: hidden;
   border: 1px solid rgba(255, 255, 255, .18);
   border-radius: 30px;
-  background: var(--paper);
+  background: rgba(255, 255, 255, .9);
   box-shadow: 0 0 30px rgba(0, 0, 0, .2);
   isolation: isolate;
 }
@@ -556,10 +556,10 @@ html body #radja-auth-transition .auth-transition-logo {
 
 .toggle-panel .panel-mark {
   display: grid;
-  width: 34px;
-  height: 34px;
-  margin-bottom: 18px;
-  padding: 5px;
+  width: 42px;
+  height: 42px;
+  margin-bottom: 10px;
+  padding: 6px;
   place-items: center;
   border: 1px solid rgba(255, 255, 255, .55);
   border-radius: 10px;
