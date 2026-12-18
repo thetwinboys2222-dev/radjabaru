@@ -1466,9 +1466,17 @@ html, body { background: #ffffff !important; }}</style>
                 pelunasan: 'pelunasan',
                 bayar_sebagian: 'bayarSebagian',
                 beban_operasional: 'bebanOperasional',
+                produksi_batch: 'packingStock',
             };
 
-            global.RPRealtimeConfig = { tables, groups };
+            const packingStockSubscription = {
+                event: 'UPDATE',
+                schema: 'public',
+                table: 'produksi_batch',
+                filter: 'status=eq.packing',
+            };
+
+            global.RPRealtimeConfig = { tables, groups, packingStockSubscription };
         })(window);
     </script>
     <!-- Inline module: js/integrations/external-repository.js -->
@@ -5200,6 +5208,7 @@ async function fetchBayarSebagianData() {
         ukuran:       { fetch: fetchUkuranData,       render: () => { if (_activeTab === 'master') renderUkuranList(); } },
         pengaturan:   { fetch: fetchPengaturanData,   render: () => {} }, // tema/nama brand sudah langsung diterapkan di dalam fetch-nya
         riwayatInput: { fetch: fetchRiwayatInputData, render: () => { renderStokDashboard(); if (typeof _renderRiwayatInputOri === 'function') _renderRiwayatInputOri(); if (typeof renderRiwayatInputTab === 'function') renderRiwayatInputTab(); if (typeof renderRiwayatReturTab === 'function') renderRiwayatReturTab(); } },
+        packingStock: { fetch: fetchRiwayatInputData, render: () => { renderStokDashboard(); } },
         transaksi:    { fetch: fetchTransaksiData,    render: () => { renderStokDashboard(); if (typeof _renderRiwayatTransaksiOri === 'function') _renderRiwayatTransaksiOri(); if (typeof _renderPelunasanViewOri === 'function') _renderPelunasanViewOri(); if (_activeTab === 'laba' && _labaUiLoaded && typeof renderLabaKotor === 'function') renderLabaKotor(); } },
         pelunasan:    { fetch: fetchPelunasanData,    render: () => { if (typeof _renderPelunasanViewOri === 'function') _renderPelunasanViewOri(); } },
     bayarSebagian:{ fetch: fetchBayarSebagianData,render: () => { if (typeof _renderBayarSebagianViewOri === 'function') _renderBayarSebagianViewOri(); } },
@@ -6341,6 +6350,9 @@ async function fetchBayarSebagianData() {
         REALTIME_TABLES.forEach(t => {
             ch = ch.on('postgres_changes', { event: '*', schema: 'public', table: t }, onRealtimeChange);
         });
+        if (RPRealtimeConfig.packingStockSubscription) {
+            ch = ch.on('postgres_changes', RPRealtimeConfig.packingStockSubscription, onRealtimeChange);
+        }
         // Dengar tabel pesanan dari app Pesanan juga, di channel yang sama — khusus untuk notifikasi
         // (lihat onPesananRealtimeChange), bukan untuk fetch/render data seperti tabel-tabel di atas.
         ch = ch.on('postgres_changes', { event: '*', schema: 'public', table: PESANAN_TABLE }, onPesananRealtimeChange);
@@ -6673,6 +6685,11 @@ async function fetchBayarSebagianData() {
                     const groupPayloads = payloads.filter(p => REALTIME_TABLE_GROUP[p.table] === g);
                     return groupPayloads.length === 0 || !groupPayloads.every(p => p._isOwnEcho);
                 });
+                // Jika penyimpanan Packing juga membuat riwayat stok, grup riwayatInput
+                // sudah memuat ulang stok. Hindari fetch/render stok khusus kedua kalinya.
+                if (groupsToProcess.includes('riwayatInput') && groupsToProcess.includes('packingStock')) {
+                    groupsToProcess.splice(groupsToProcess.indexOf('packingStock'), 1);
+                }
 
                 // 1) Grup yang bisa ditambal langsung dari payload (tanpa network fetch)
                 const patchedOk = new Set();

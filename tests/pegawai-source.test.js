@@ -191,6 +191,19 @@ test('batch Packing ditampilkan sebagai hasil QC Secondary dari batch asal yang 
   );
 });
 
+test('riwayat hasil bagian sebelumnya tampil di batch picker dan form Packing', () => {
+  const app = fs.readFileSync(path.join(root, 'pegawai/js/app.js'), 'utf8');
+  const picker = app.match(/function _renderProductionBatchPicker\(\) \{([\s\S]*?)\n\}/)?.[1];
+  const packing = app.match(/function _renderPackingRows\(\) \{([\s\S]*?)\n\}/)?.[1];
+
+  assert.ok(picker, 'renderer pemilih batch ditemukan');
+  assert.ok(packing, 'renderer form Packing ditemukan');
+  assert.match(picker, /mode === 'packing'[\s\S]*?_renderBatchPriorHistory\(b, 'packing'\)/);
+  assert.match(packing, /_renderBatchPriorHistory\(b, 'packing'\)/);
+  assert.match(app, /RIWAYAT HASIL BAGIAN SEBELUMNYA/);
+  assert.match(app, /_batchPriorStageResults\(batch, targetStage\)/);
+});
+
 test('retur otomatis dibatasi agar hasil baik + retur tidak melebihi sisa batch', () => {
   const app = fs.readFileSync(path.join(root, 'pegawai/js/app.js'), 'utf8');
   const html = fs.readFileSync(path.join(root, 'pegawai/index.html'), 'utf8');
@@ -392,9 +405,9 @@ test('detail batch lanjutan memisahkan QTY, retur, dan hasil baik dari bagian se
   );
   assert.match(
     app,
-    /HASIL BAGIAN SEBELUMNYA[\s\S]*?BAGIAN<\/th><th>QTY<\/th><th>RTR<\/th><th>HBK<\/th>/,
+    /RIWAYAT HASIL BAGIAN SEBELUMNYA[\s\S]*?BAGIAN<\/th><th>QTY<\/th><th>RETUR<\/th><th>BAIK<\/th>/,
   );
-  assert.match(app, /_batchPriorStageResults\(b, _currentLinkedStage\(\)\)/);
+  assert.match(app, /_renderBatchPriorHistory\(b, _currentLinkedStage\(\)\)/);
   assert.match(
     app,
     /QTY hasil baik sebelumnya \(\$\{_escProd\(_productionStageLabel\(previous\.stage\)\)\}\)/,

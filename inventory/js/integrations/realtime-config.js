@@ -31,7 +31,15 @@
         pelunasan: 'pelunasan',
         bayar_sebagian: 'bayarSebagian',
         beban_operasional: 'bebanOperasional',
+        produksi_batch: 'packingStock',
     };
 
-    global.RPRealtimeConfig = { tables, groups };
+    const packingStockSubscription = {
+        event: 'UPDATE',
+        schema: 'public',
+        table: 'produksi_batch',
+        filter: 'status=eq.packing',
+    };
+
+    global.RPRealtimeConfig = { tables, groups, packingStockSubscription };
 })(window);

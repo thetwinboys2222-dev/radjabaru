@@ -865,4 +865,22 @@ test('realtime config keeps tables and data groups aligned', () => {
   assert.equal(RPRealtimeConfig.tables.includes('transaksi_item'), true);
   assert.equal(RPRealtimeConfig.groups.transaksi_item, 'transaksi');
   assert.equal(RPRealtimeConfig.groups.riwayat_input_item, 'riwayatInput');
+  assert.equal(RPRealtimeConfig.tables.includes('produksi_batch'), false);
+  assert.equal(RPRealtimeConfig.groups.produksi_batch, 'packingStock');
+  assert.deepEqual(JSON.parse(JSON.stringify(RPRealtimeConfig.packingStockSubscription)), {
+    event: 'UPDATE',
+    schema: 'public',
+    table: 'produksi_batch',
+    filter: 'status=eq.packing',
+  });
+
+  const inventoryHtml = fs.readFileSync(path.join(__dirname, '../index.html'), 'utf8');
+  assert.match(
+    inventoryHtml,
+    /packingStock:\s*\{ fetch: fetchRiwayatInputData, render: \(\) => \{ renderStokDashboard\(\); \} \}/,
+  );
+  assert.match(
+    inventoryHtml,
+    /if \(groupsToProcess\.includes\('riwayatInput'\) && groupsToProcess\.includes\('packingStock'\)\)/,
+  );
 });
