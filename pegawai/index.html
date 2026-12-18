@@ -2279,12 +2279,23 @@ window.addProductionSizeRow = _addProductionSizeRow;
 async function _loadProductionMasters() {
   if (!$('produksiFormCard')) return;
   try {
-    const [models, colors, sizes, brands] = await Promise.all([
+    // Jangan biarkan satu master yang gagal dibaca menghentikan batch produksi.
+    // Batch Packing tetap harus dimuat walaupun katalog warna/ukuran/model
+    // mengalami error RLS atau belum tersedia.
+    const masterResults = await Promise.allSettled([
       invSb.from('radja_model_catalog').select('id,nama,brand_nama,brand_id').order('nama'),
       invSb.from('warna').select('nama').order('nama'),
       invSb.from('ukuran').select('nama').order('id'),
       invSb.from('brand').select('nama').order('nama'),
     ]);
+    const [models, colors, sizes, brands] = masterResults.map((result, index) => {
+      if (result.status === 'fulfilled') {
+        if (result.value?.error) console.warn('Master produksi gagal dibaca:', index, result.value.error);
+        return result.value || { data: [] };
+      }
+      console.warn('Master produksi gagal dimuat:', index, result.reason);
+      return { data: [] };
+    });
     _prodModels = (models.data || []).map((x) => ({
       ...x,
       brand_nama: x.brand?.nama || x.brand_nama || '',
