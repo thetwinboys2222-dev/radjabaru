@@ -342,6 +342,15 @@ test('Packing memakai total hasil baik QC (580), bukan total Cutting (600)', asy
   assert.match(app, /total <= _packingQcAvailable\(linkedBatch\)/);
 });
 
+test('Packing RPC mengkualifikasi batch_id agar tidak ambigu dengan kolom output', () => {
+  const migration = fs.readFileSync(
+    path.join(root, 'supabase/migrations/20261218134500_fix_packing_rpc_batch_id_ambiguity.sql'),
+    'utf8',
+  );
+  assert.equal((migration.match(/where item\.batch_id = p_batch_id/g) || []).length, 2);
+  assert.doesNotMatch(migration, /where batch_id\s*=\s*p_batch_id/);
+});
+
 test('form Packing menampilkan warna otomatis dan input QTY kosong tanpa angka Cutting', () => {
   const app = fs.readFileSync(path.join(root, 'pegawai/js/app.js'), 'utf8');
   const render = app.match(/function _renderPackingRows\(\) \{([\s\S]*?)\n\}/)?.[1];
