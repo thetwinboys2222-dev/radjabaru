@@ -208,6 +208,7 @@ test('Brand tetap terkunci pada alur batch tanpa batch tersedia dan aktif untuk 
 
   assert.ok(lockFunction, 'fungsi penguncian Brand ditemukan');
   assert.match(lockFunction, /\['linked', 'jahit', 'packing'\]\.includes\(role\) && !_isMaklunMode\(\)/);
+  assert.match(lockFunction, /trigger\?\.style\.setProperty\('background', '#10243d', 'important'\)/);
   assert.doesNotMatch(lockFunction, /_selectedProductionBatchId/);
   assert.ok(jobSync, 'fungsi sinkronisasi pekerjaan dari batch ditemukan');
   assert.match(jobSync, /selectedBatch\?\.model/);
@@ -219,6 +220,7 @@ test('Brand tetap terkunci pada alur batch tanpa batch tersedia dan aktif untuk 
   assert.match(app, /_syncProductionBatchJob\(batch, true\)/);
   assert.match(app, /batch-driven/);
   const html = fs.readFileSync(path.join(root, 'pegawai/index.html'), 'utf8');
+  assert.match(html, /batch-driven #p_brandPickerTrigger\{background:#10243d!important;color:#aebed2/);
   assert.match(html, /batch-driven #p_jenisPickerTrigger\{background:#10243d!important;color:#aebed2/);
 });
 

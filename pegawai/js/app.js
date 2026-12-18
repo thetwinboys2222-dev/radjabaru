@@ -1214,11 +1214,37 @@ function _syncProductionBatchBrandLock() {
   if (!brand) return;
   const role = _prodRole();
   const locked = ['linked', 'jahit', 'packing'].includes(role) && !_isMaklunMode();
+  const trigger = $('p_brandPickerTrigger');
   brand.disabled = locked;
   brand.style.pointerEvents = locked ? 'none' : '';
   brand.style.opacity = locked ? '0.78' : '';
   brand.setAttribute('aria-readonly', locked ? 'true' : 'false');
   _renderChoicePickerTrigger('brand');
+  if (locked) {
+    trigger?.style.setProperty('background', '#10243d', 'important');
+    trigger?.style.setProperty('color', '#aebed2', 'important');
+    trigger?.style.setProperty('-webkit-text-fill-color', '#aebed2', 'important');
+    trigger?.style.setProperty('border-color', 'rgba(214,231,255,.14)', 'important');
+    trigger?.style.setProperty('opacity', '1', 'important');
+    trigger?.style.setProperty('filter', 'none', 'important');
+    trigger?.style.setProperty('box-shadow', 'inset 0 1px 2px rgba(0,0,0,.16)', 'important');
+    trigger?.style.setProperty('cursor', 'not-allowed', 'important');
+    trigger?.querySelector('.employee-picker-trigger-value')?.style.setProperty('color', '#aebed2', 'important');
+    trigger?.querySelector('.employee-picker-trigger-chevron')?.style.setProperty('color', '#8b9eb3', 'important');
+  } else {
+    [
+      'background',
+      'color',
+      '-webkit-text-fill-color',
+      'border-color',
+      'opacity',
+      'filter',
+      'box-shadow',
+      'cursor',
+    ].forEach((property) => trigger?.style.removeProperty(property));
+    trigger?.querySelector('.employee-picker-trigger-value')?.style.removeProperty('color');
+    trigger?.querySelector('.employee-picker-trigger-chevron')?.style.removeProperty('color');
+  }
 }
 function _syncProductionBatchBrand(batch, clearWhenMissing = false) {
   const brand = $('p_brand');
