@@ -42,6 +42,7 @@ test('login memberi instruksi pemasangan manual untuk browser tanpa prompt PWA',
 });
 
 test('login tanpa PIN menampilkan validasi sendiri tanpa fokus otomatis ke kolom PIN', () => {
+  assert.match(loginHtml, /<div class="form-kicker">RADJA PRODUCTION<\/div>/);
   assert.match(loginHtml, /<form id="login-form" autocomplete="off" novalidate>/);
   assert.match(loginHtml, /if\(!\/\^\\d\{6\}\$\/\.test\(pinInput\.value\)\)\{showLoginError\(/);
 });
