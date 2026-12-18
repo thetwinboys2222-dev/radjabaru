@@ -464,4 +464,15 @@
     width: min(720px, 100vw);
     max-height: 29vh;
   }
+
+  /* Turunkan identitas brand dan headline agar komposisinya lebih seimbang. */
+  .auth-shell > .intro {
+    transform: translateY(clamp(18px, 4vh, 38px));
+  }
+}
+
+@media screen and (max-height: 700px) and (max-width: 760px), screen and (hover: none) and (pointer: coarse) and (max-height: 700px) {
+  .auth-shell > .intro {
+    transform: translateY(8px);
+  }
 }
