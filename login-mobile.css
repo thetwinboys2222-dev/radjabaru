@@ -480,6 +480,10 @@
   .auth-shell > .form-surface {
     transform: translateY(-12px);
   }
+
+  #login-heading {
+    transform: translateY(-4px);
+  }
 }
 
 @media screen and (max-height: 700px) and (max-width: 760px), screen and (hover: none) and (pointer: coarse) and (max-height: 700px) {
@@ -490,5 +494,9 @@
 
   .auth-shell > .form-surface {
     transform: translateY(-10px);
+  }
+
+  #login-heading {
+    transform: translateY(-3px);
   }
 }
