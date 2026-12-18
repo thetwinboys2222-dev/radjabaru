@@ -1427,16 +1427,20 @@ const SECONDARY_PRODUCTION_STAGES = [
   'bordir',
   'finishing',
 ];
+function _normalizeProductionStage(value) {
+  return String(value || '')
+    .toLowerCase()
+    .replace(/\bover\s*deck\b/g, 'overdek')
+    .replace(/\bover\s*dek\b/g, 'overdek')
+    .replace(/\btim\s+/g, '')
+    .replace(/\bbagian\s+/g, '')
+    .trim();
+}
 function _prodStageKey(value) {
   const parts = String(value || '')
     .toLowerCase()
-    .split('+')
-    .map((x) =>
-      x
-        .replace(/\btim\s+/g, '')
-        .replace(/\bbagian\s+/g, '')
-        .trim(),
-    );
+    .split(/[+,/&]/)
+    .map((x) => _normalizeProductionStage(x));
   return LINKED_PRODUCTION_SECTIONS.find((stage) => parts.includes(stage)) || '';
 }
 function _currentLinkedStage() {
@@ -2420,30 +2424,51 @@ async function _loadProductionBatches() {
   _prodBatches = data || [];
   try {
     const payrollRows = await sbGetAllRows(COL.input);
+    const linkedResultsResponse = await sb.rpc('rp_get_linked_batch_results');
+    const linkedResults = linkedResultsResponse.error ? null : linkedResultsResponse.data;
     _prodBatchUsage = new Map();
     _prodBatchGood = new Map();
     _prodBatchRetur = new Map();
-    (payrollRows || []).forEach((row) => {
+    const batchIdByCode = new Map(
+      (_prodBatches || [])
+        .filter((batch) => batch?.id && batch?.batch_code)
+        .map((batch) => [String(batch.batch_code).trim().toLowerCase(), String(batch.id)]),
+    );
+    const sourceRows = Array.isArray(linkedResults)
+      ? linkedResults.map((result) => ({
+          data: {
+            production_batch_id: result.production_batch_id,
+            production_batch_code: result.production_batch_code,
+            production_stage: result.production_stage,
+            bagian: result.production_stage,
+            production_good_qty: result.good_qty,
+            production_reject_qty: result.reject_qty,
+          },
+        }))
+      : payrollRows || [];
+    sourceRows.forEach((row) => {
       const d = row.data || {};
-      if (String(d.production_stage || '').toLowerCase() !== 'linked') return;
-      const id = String(d.production_batch_id || '');
-      const rawStage = String(d.bagian || '')
-        .toLowerCase()
-        .replace(/\btim\s+/g, '')
-        .replace(/\bbagian\s+/g, '')
-        .trim();
-      const stage = _prodStageKey(d.bagian || '') || (rawStage === 'jahit' ? 'jahit' : '');
-      const usedQty =
-        d.production_good_qty !== undefined || d.production_reject_qty !== undefined
-          ? Math.max(0, Number(d.production_good_qty || 0)) +
-            Math.max(0, Number(d.production_reject_qty || 0))
-          : Math.max(0, Number(d.qty || 0));
+      const rawStage = _normalizeProductionStage(d.production_stage);
+      const stageFromSection = _prodStageKey(d.bagian || '');
+      const stageFromField = LINKED_PRODUCTION_SECTIONS.includes(rawStage) ? rawStage : '';
+      const stage = stageFromSection || stageFromField || (rawStage === 'jahit' ? 'jahit' : '');
+      const isLinkedRow = rawStage === 'linked' || !!stageFromSection || !!stageFromField;
+      if (!isLinkedRow) return;
+      const rawBatchId = String(d.production_batch_id || '').trim();
+      const rawBatchCode = String(d.production_batch_code || '').trim().toLowerCase();
+      const id = rawBatchId || batchIdByCode.get(rawBatchCode) || '';
+      const hasProductionQty =
+        (d.production_good_qty !== undefined && d.production_good_qty !== null && d.production_good_qty !== '') ||
+        (d.production_reject_qty !== undefined && d.production_reject_qty !== null && d.production_reject_qty !== '');
+      const goodQty = hasProductionQty
+        ? Math.max(0, Number(d.production_good_qty || 0))
+        : Math.max(0, Number(d.qty || 0));
+      const returQty = hasProductionQty ? Math.max(0, Number(d.production_reject_qty || 0)) : 0;
+      const usedQty = goodQty + returQty;
       if (id && stage) {
         const key = `${id}|${stage}`;
         _prodBatchUsage.set(key, (_prodBatchUsage.get(key) || 0) + usedQty);
-        const goodQty = Math.max(0, Number(d.production_good_qty || 0));
         _prodBatchGood.set(key, (_prodBatchGood.get(key) || 0) + goodQty);
-        const returQty = Math.max(0, Number(d.production_reject_qty || 0));
         _prodBatchRetur.set(key, (_prodBatchRetur.get(key) || 0) + returQty);
       }
     });

@@ -39,6 +39,18 @@ test('ikon Riwayat tetap berfungsi tanpa badge', () => {
   assert.doesNotMatch(html, /inpRiwayatBadge/);
 });
 
+test('loader hasil batch kompatibel dengan variasi Overdek dan format Payroll lama', () => {
+  const app = fs.readFileSync(path.join(root, 'pegawai/js/app.js'), 'utf8');
+
+  assert.match(app, /function _normalizeProductionStage\(value\)/);
+  assert.match(app, /over\\s\*deck/);
+  assert.match(app, /over\\s\*dek/);
+  assert.ok(app.includes('.split(/[+,/&]/)'));
+  assert.match(app, /rawStage === 'linked' \|\| !!stageFromSection \|\| !!stageFromField/);
+  assert.match(app, /d\.production_batch_code/);
+  assert.match(app, /Number\(d\.qty \|\| 0\)/);
+});
+
 test('pekerjaan ADMIN memakai tarif ADMINISTRASI sesuai nama akun pegawai yang login', () => {
   const app = fs.readFileSync(path.join(root, 'pegawai/js/app.js'), 'utf8');
   assert.match(
