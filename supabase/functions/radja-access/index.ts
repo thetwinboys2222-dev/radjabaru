@@ -88,6 +88,41 @@ async function ensureAuthUser(admin: SupabaseClient, account: Account, pin: stri
   return updated.user;
 }
 
+async function syncAuthUserById(admin: SupabaseClient, userId: string, account: Account, pin: string) {
+  const { data, error } = await admin.auth.admin.updateUserById(userId, {
+    password: pin,
+    app_metadata: { role: account.role, employee_id: account.employee_id, access_account_id: account.id },
+    user_metadata: { name: account.name, bagian: account.bagian, kelompok_form: account.kelompok_form },
+    email_confirm: true,
+  });
+  if (error || !data.user) throw new Error("Could not synchronize account");
+  return data.user;
+}
+
+function authMetadataMatches(
+  user: { app_metadata?: Record<string, unknown>; user_metadata?: Record<string, unknown> } | null | undefined,
+  account: Account,
+): boolean {
+  const app = user?.app_metadata;
+  const profile = user?.user_metadata;
+  const matchesNullable = (actual: unknown, expected: unknown) =>
+    expected === null || expected === undefined ? actual === null || actual === undefined : actual === expected;
+  return app?.role === account.role &&
+    matchesNullable(app?.employee_id, account.employee_id) &&
+    app?.access_account_id === account.id &&
+    profile?.name === account.name &&
+    matchesNullable(profile?.bagian, account.bagian) &&
+    matchesNullable(profile?.kelompok_form, account.kelompok_form);
+}
+
+function isInvalidAuthCredentials(error: unknown): boolean {
+  const authError = error as { status?: number; code?: string; message?: string } | null;
+  return (
+    authError?.code === "invalid_credentials" ||
+    (authError?.status === 400 && /invalid login credentials/i.test(String(authError.message ?? "")))
+  );
+}
+
 async function readAccount(admin: SupabaseClient, id: string) {
   return await admin.from(TABLE).select("id,name,bagian,kelompok_form,role,status,employee_id,auth_email,created_at,updated_at").eq("id", id).maybeSingle();
 }
@@ -521,14 +556,58 @@ Deno.serve(async (req) => {
       if (!validPin(pin)) return fail("Invalid PIN", 401);
       if (!await rateLimit(admin, "login", req.headers.get("x-forwarded-for") ?? "unknown")) return fail("Too many attempts. Try again later.", 429);
       const { data: matches, error } = await admin.rpc("radja_access_account_by_pin", { p_pin: pin });
-      if (error || !Array.isArray(matches) || matches.length !== 1) return fail("Invalid PIN or account", 401);
+      if (error) {
+        console.error("radja-access login account lookup failed", error instanceof Error ? error.name : "unknown error");
+        return fail("Authentication service temporarily unavailable", 503);
+      }
+      if (!Array.isArray(matches)) return fail("Authentication service temporarily unavailable", 503);
+      if (matches.length === 0) return fail("Invalid PIN or account", 401);
+      if (matches.length !== 1) {
+        console.error("radja-access login returned an unexpected account count");
+        return fail("Authentication service temporarily unavailable", 503);
+      }
       const account = matches[0];
       if (account.status === "pending") return response({ ok: false, status: "pending", message: "akun sedang diproses Admin" }, 403);
       if (account.status !== "active") return fail("Invalid PIN or account", 401);
       if (account.role === "buyer" && project !== "inventory") return fail("Invalid PIN or account", 401);
-      const user = await ensureAuthUser(admin, account as Account, pin);
-      const { data: session, error: signInError } = await anon.auth.signInWithPassword({ email: account.auth_email, password: pin });
-      if (signInError || !session.session) return fail("Invalid PIN or account", 401);
+      const credentials = { email: account.auth_email, password: pin };
+      let { data: session, error: signInError } = await anon.auth.signInWithPassword(credentials);
+      // PIN registry di atas sudah memastikan PIN valid. Login normal melewati
+      // operasi admin; repair hanya berjalan jika password atau metadata Auth drift.
+      const sessionEmailMismatch = !signInError && Boolean(session.session) &&
+        session.user?.email !== account.auth_email;
+      if (sessionEmailMismatch) {
+        console.error("radja-access login Auth identity did not match registry");
+        return fail("Authentication service temporarily unavailable", 503);
+      }
+      const metadataSyncNeeded = !signInError && Boolean(session.session) &&
+        !authMetadataMatches(session.user, account as Account);
+      let repairedAuthUser = false;
+      if ((signInError && isInvalidAuthCredentials(signInError)) || metadataSyncNeeded) {
+        repairedAuthUser = true;
+        try {
+          if (metadataSyncNeeded && session.user?.id) {
+            await syncAuthUserById(admin, session.user.id, account as Account, pin);
+          } else {
+            await ensureAuthUser(admin, account as Account, pin);
+          }
+        } catch (error) {
+          console.error("radja-access login auth repair failed", error instanceof Error ? error.name : "unknown error");
+          return fail("Authentication service temporarily unavailable", 503);
+        }
+        ({ data: session, error: signInError } = await anon.auth.signInWithPassword(credentials));
+      }
+      if (signInError || !session.session) {
+        if (!signInError || !isInvalidAuthCredentials(signInError) || repairedAuthUser) {
+          console.error("radja-access login auth provider failed", signInError instanceof Error ? signInError.name : "missing session");
+          return fail("Authentication service temporarily unavailable", 503);
+        }
+        return fail("Invalid PIN or account", 401);
+      }
+      if (session.user?.email !== account.auth_email || !authMetadataMatches(session.user, account as Account)) {
+        console.error("radja-access login Auth identity or metadata did not synchronize");
+        return fail("Authentication service temporarily unavailable", 503);
+      }
       return response({ ok: true, project, role: account.role, session: { access_token: session.session.access_token, refresh_token: session.session.refresh_token }, account: { id: account.id, name: account.name, bagian: account.bagian, kelompok_form: account.kelompok_form } });
     }
 

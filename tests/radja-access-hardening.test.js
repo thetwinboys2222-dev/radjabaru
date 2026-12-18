@@ -6,6 +6,7 @@ const path = require('node:path');
 const { test } = require('node:test');
 
 const source = fs.readFileSync(path.join(__dirname, '..', 'shared', 'radja-access.js'), 'utf8');
+const edgeSource = fs.readFileSync(path.join(__dirname, '..', 'supabase', 'functions', 'radja-access', 'index.ts'), 'utf8');
 const fixturePath = path.join('/tmp', `radja-access-hardening-${process.pid}.mjs`);
 fs.writeFileSync(fixturePath, source);
 const moduleUrl = `file://${fixturePath}`;
@@ -206,4 +207,11 @@ test('route guard dan submit utama memiliki pencegahan operasi ganda', () => {
   assert.match(pegawai, /if \(_saveInFlight\) return/);
   assert.match(pegawai, /_saveInFlight = false/);
   assert.doesNotMatch(pegawai, /new Promise\(\(\) => \{\}\)/);
+});
+
+test('validator metadata Auth menyamakan null registry dengan field yang dihilangkan Auth', () => {
+  assert.match(edgeSource, /const matchesNullable = \(actual: unknown, expected: unknown\)/);
+  assert.match(edgeSource, /matchesNullable\(app\?\.employee_id, account\.employee_id\)/);
+  assert.match(edgeSource, /matchesNullable\(profile\?\.bagian, account\.bagian\)/);
+  assert.match(edgeSource, /matchesNullable\(profile\?\.kelompok_form, account\.kelompok_form\)/);
 });
