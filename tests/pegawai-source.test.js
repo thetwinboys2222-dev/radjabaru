@@ -299,6 +299,25 @@ test('Overdek memakai kalkulator batch terpusat dan memperhitungkan retur upstre
   assert.equal(availableQty(batch, 'obras'), 580);
 });
 
+test('Packing memakai total hasil baik QC (580), bukan total Cutting (600)', async () => {
+  const app = fs.readFileSync(path.join(root, 'pegawai/js/app.js'), 'utf8');
+  const { calculateForwardQuantity } = await import('../pegawai/js/batch-calculator.mjs');
+  const batch = { id: 3, cutting_total: 600, jahit_baik: 590, jahit_retur: 10 };
+  const results = { overdek: 585, bb: 580, steam: 580 };
+  const packingAvailable = calculateForwardQuantity({
+    batch,
+    targetStage: 'packing',
+    primaryStages: ['jahit', 'overdek', 'obras'],
+    secondaryStages: ['bb', 'buang benang', 'steam', 'aksesoris', 'aksesori', 'sablon', 'bordir', 'finishing', 'qc'],
+    linkedGood: (_id, stage) => results[stage] || 0,
+  });
+
+  assert.equal(packingAvailable, 580);
+  assert.match(app, /function _packingQcAvailable\(batch\) \{\s*return batch \? Math\.max\(0, _batchForwardQty\(batch, 'packing'\)\) : 0;/);
+  assert.match(app, /totalFinal > qcAvailable/);
+  assert.match(app, /total <= _packingQcAvailable\(linkedBatch\)/);
+});
+
 test('detail batch lanjutan memisahkan QTY, retur, dan hasil baik dari bagian sebelumnya', async () => {
   const app = fs.readFileSync(path.join(root, 'pegawai/js/app.js'), 'utf8');
   const { calculatePriorStageResults } = await import('../pegawai/js/batch-calculator.mjs');

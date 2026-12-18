@@ -317,6 +317,9 @@ function _batchForwardQty(batch, targetStage = '') {
     linkedGood: (id, stage) => _linkedBatchGood(id, stage),
   });
 }
+function _packingQcAvailable(batch) {
+  return batch ? Math.max(0, _batchForwardQty(batch, 'packing')) : 0;
+}
 function _linkedBatchAvailable(batch, stage) {
   if (!batch) return 0;
   return String(stage || '').toLowerCase() === 'jahit'
@@ -427,7 +430,7 @@ function _renderPackingBatchTrigger() {
     if (title)
       title.innerHTML = `<span class="batch-picker-trigger-color" style="background:${_prodColorHex(selected.warna)}"></span><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${_escProd(selected.brand)} - ${_escProd(selected.model)}${_escProd(warna)}</span>`;
     if (sub)
-      sub.textContent = `${fmt(Math.max(0, Number(selected.cutting_total || 0)))} pcs · hasil QC siap dipacking`;
+      sub.textContent = `${fmt(_packingQcAvailable(selected))} pcs hasil baik QC · siap dipacking`;
   } else {
     if (title) title.textContent = 'Pilih pekerjaan nya disini';
     if (sub)
@@ -506,7 +509,7 @@ function _renderProductionBatchPicker() {
         b.warna && String(b.warna).toUpperCase() !== 'SEMUA WARNA' ? b.warna : 'Semua warna';
       const sisa =
         mode === 'packing'
-          ? Math.max(0, Number(b.cutting_total || 0))
+          ? _packingQcAvailable(b)
           : mode === 'jahit'
             ? Math.max(
                 0,
@@ -861,7 +864,9 @@ function _updateProductionTotal() {
             ? !!(batch && total > 0 && total <= linkedAvailable)
             : role === 'jahit'
               ? !!(batch && resultTotal > 0 && resultTotal <= jahitAvailable)
-              : !!(batch && total > 0);
+              : role === 'packing'
+                ? !!(batch && total > 0 && total <= _packingQcAvailable(linkedBatch))
+                : !!(batch && total > 0);
     const btn = $('btnSimpan');
     if (btn) {
       btn.disabled = !ready;
@@ -1522,6 +1527,7 @@ function _renderPackingRows() {
     el.innerHTML = '';
     return;
   }
+  const qcAvailable = _packingQcAvailable(b);
   invSb
     .from('produksi_batch_item')
     .select(
@@ -1536,7 +1542,8 @@ function _renderPackingRows() {
         return;
       }
       el.innerHTML =
-        '<div class="packing-grid-head"><span>Cutting (pcs)</span><span>Final baik</span><span>Retur</span></div>' +
+        `<div class="production-stage-note" id="prod_packing_qc_hint">Hasil baik QC (Secondary): ${fmt(qcAvailable)} pcs tersedia untuk Packing.</div>` +
+        '<div class="packing-grid-head"><span>Asal Cutting per ukuran</span><span>Final baik</span><span>Retur</span></div>' +
         (data || [])
           .map(
             (x) =>
@@ -1548,10 +1555,19 @@ function _renderPackingRows() {
         const syncRetur = () => {
           const cut = Math.max(0, Number(input.dataset.cut || 0)),
             jahitRetur = Math.max(0, Number(input.dataset.jahitRetur || 0)),
-            maxBaik = Math.max(0, cut - jahitRetur);
+            otherGood = [...el.querySelectorAll('.prod-final-qty')]
+              .filter((other) => other !== input)
+              .reduce((sum, other) => sum + Math.max(0, Number(other.value || 0)), 0),
+            maxBaik = Math.min(
+              Math.max(0, cut - jahitRetur),
+              Math.max(0, qcAvailable - otherGood),
+            );
+          input.max = String(maxBaik);
           const retur = input.closest('.packing-size-row')?.querySelector('.prod-pack-retur');
           if (String(input.value || '').trim() === '') {
             if (retur && !input.disabled) retur.value = '';
+            _updatePackingQcHint(b);
+            _updateProductionTotal();
             return;
           }
           let baik = Math.max(0, Number(input.value || 0));
@@ -1560,12 +1576,24 @@ function _renderPackingRows() {
             input.value = String(maxBaik);
           }
           if (retur) retur.value = String(Math.max(0, cut - jahitRetur - baik));
+          _updatePackingQcHint(b);
+          _updateProductionTotal();
         };
         input.addEventListener('input', syncRetur);
         if (!input.disabled) syncRetur();
       });
       _updateProductionTotal();
     });
+}
+function _updatePackingQcHint(batch) {
+  const hint = $('prod_packing_qc_hint');
+  if (!hint || !batch) return;
+  const allocated = [...document.querySelectorAll('.prod-final-qty')].reduce(
+    (sum, input) => sum + Math.max(0, Number(input.value || 0)),
+    0,
+  );
+  const available = _packingQcAvailable(batch);
+  hint.textContent = `Hasil baik QC (Secondary): ${fmt(available)} pcs · sisa untuk Packing ${fmt(Math.max(0, available - allocated))} pcs.`;
 }
 window.onProductionBatchChange = () => {
   const batchId = Number($('prod_batch_packing')?.value || 0);
@@ -1758,6 +1786,10 @@ async function _saveProductionData(nama, bagian) {
     );
     totalKoreksiStok += Math.max(0, Number(f.dataset.cut || 0) - baik);
   }
+  const qcBatch = _prodBatches.find((item) => Number(item.id) === batchId);
+  const qcAvailable = _packingQcAvailable(qcBatch);
+  if (totalFinal > qcAvailable)
+    throw new Error(`Total hasil Packing ${totalFinal} pcs melebihi hasil baik QC ${qcAvailable} pcs.`);
   if (totalFinal + totalRetur !== selectedUpstreamTotal)
     throw new Error(`Total ukuran yang dipilih harus ${selectedUpstreamTotal} pcs (baik + retur).`);
   if (!_isPackingStockSection())
