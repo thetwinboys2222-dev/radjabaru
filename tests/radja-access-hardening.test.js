@@ -6,6 +6,10 @@ const path = require('node:path');
 const { test } = require('node:test');
 
 const source = fs.readFileSync(path.join(__dirname, '..', 'shared', 'radja-access.js'), 'utf8');
+const edgeSource = fs.readFileSync(
+  path.join(__dirname, '..', 'supabase', 'functions', 'radja-access', 'index.ts'),
+  'utf8',
+);
 const fixturePath = path.join('/tmp', `radja-access-hardening-${process.pid}.mjs`);
 fs.writeFileSync(fixturePath, source);
 const moduleUrl = `file://${fixturePath}`;
@@ -80,6 +84,44 @@ test('login akun pending menampilkan status sedang dalam pengecekan', async () =
   } finally {
     global.fetch = originalFetch;
   }
+});
+
+test('login mencoba sign-in Auth biasa sebelum melakukan perbaikan/provision akun', () => {
+  const loginStart = edgeSource.indexOf('if (action === "login")');
+  const registerStart = edgeSource.indexOf('if (action === "register")', loginStart);
+  assert.ok(loginStart >= 0 && registerStart > loginStart, 'blok login Edge Function ditemukan');
+  const loginBlock = edgeSource.slice(loginStart, registerStart);
+  const pinCheckIndex = loginBlock.indexOf('admin.rpc("radja_access_account_by_pin"');
+  const signInIndex = loginBlock.indexOf('anon.auth.signInWithPassword(credentials)');
+  const repairIndex = loginBlock.indexOf('ensureAuthUser(admin, account as Account, pin)');
+  assert.ok(
+    pinCheckIndex >= 0 && pinCheckIndex < signInIndex,
+    'PIN registry diperiksa sebelum sign-in',
+  );
+  assert.ok(signInIndex >= 0 && repairIndex > signInIndex, 'sign-in didahulukan dari repair Auth');
+  assert.match(
+    loginBlock,
+    /if \(\(signInError && isInvalidAuthCredentials\(signInError\)\) \|\| metadataSyncNeeded\)\s*\{[\s\S]*?else\s*\{\s*await ensureAuthUser/,
+  );
+  assert.match(edgeSource, /function isInvalidAuthCredentials\(error: unknown\): boolean/);
+  assert.match(edgeSource, /function authMetadataMatches\(/);
+  assert.match(loginBlock, /!authMetadataMatches\(session\.user, account as Account\)/);
+  assert.match(loginBlock, /syncAuthUserById\(admin, session\.user\.id, account as Account, pin\)/);
+  assert.match(loginBlock, /session\.user\?\.email !== account\.auth_email/);
+  assert.match(
+    loginBlock,
+    /if \(session\.user\?\.email !== account\.auth_email \|\| !authMetadataMatches/,
+  );
+  assert.match(
+    loginBlock,
+    /catch \(error\) \{\s*console\.error\("radja-access login auth repair failed"[\s\S]*?return fail\("Authentication service temporarily unavailable", 503\)/,
+  );
+  assert.match(loginBlock, /if \(error\) \{[\s\S]*?Authentication service temporarily unavailable/);
+  assert.match(
+    loginBlock,
+    /if \(!signInError \|\| !isInvalidAuthCredentials\(signInError\) \|\| repairedAuthUser\)/,
+  );
+  assert.match(loginBlock, /Authentication service temporarily unavailable/);
 });
 
 test('login membedakan PIN salah dari gangguan sementara pada salah satu project', async () => {
