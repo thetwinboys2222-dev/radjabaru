@@ -437,8 +437,8 @@ function _renderPackingBatchTrigger() {
     if (title) title.textContent = 'Pilih pekerjaan nya disini';
     if (sub)
       sub.textContent = _prodBatches.length
-        ? 'Pilih batch QC (Secondary) untuk proses Packing'
-        : 'Batch QC (Secondary) belum tersedia';
+        ? 'Pilih batch untuk proses Packing'
+        : 'Batch belum tersedia';
   }
 }
 function _renderJahitBatchTrigger() {
@@ -538,7 +538,7 @@ function _renderProductionBatchPicker() {
             : '';
       return `<button type="button" class="batch-option${String(b.id) === selected ? ' selected' : ''}" data-inline-click="chooseProductionBatch(${Number(b.id)})">
       <span class="batch-option-mark"></span>
-      <span class="batch-option-copy"><span class="batch-option-title"><span class="batch-option-name">${_escProd(b.brand)} - ${_escProd(b.model)}</span><span class="batch-option-color-name"><span class="batch-option-color" style="background:${_prodColorHex(warna)}"></span><span class="batch-option-color-label">${_escProd(warna)}</span></span></span><span class="batch-option-meta">${mode === 'packing' ? 'Batch QC (Secondary) · siap dipacking' : mode === 'jahit' ? 'Batch Cutting · siap dijahit' : 'Sumber Cutting · siap dikerjakan'}</span>${priorDetails}</span>
+      <span class="batch-option-copy"><span class="batch-option-title"><span class="batch-option-name">${_escProd(b.brand)} - ${_escProd(b.model)}</span><span class="batch-option-color-name"><span class="batch-option-color" style="background:${_prodColorHex(warna)}"></span><span class="batch-option-color-label">${_escProd(warna)}</span></span></span><span class="batch-option-meta">${mode === 'packing' ? 'Batch · siap dipacking' : mode === 'jahit' ? 'Batch Cutting · siap dijahit' : 'Sumber Cutting · siap dikerjakan'}</span>${priorDetails}</span>
       <span class="batch-option-qty"><span class="batch-option-qty-num">${fmt(sisa)}</span><span class="batch-option-qty-label">pcs tersedia</span></span>
     </button>`;
     })

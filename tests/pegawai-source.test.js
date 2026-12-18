@@ -182,9 +182,9 @@ test('batch Packing ditampilkan sebagai hasil QC Secondary dari batch asal yang 
   const html = fs.readFileSync(path.join(root, 'pegawai/index.html'), 'utf8');
   assert.match(
     html,
-    /id="prod_packing_batch_field"><label class="card-label">Batch QC \(Secondary\)<\/label>/,
+    /id="prod_packing_batch_field"><label class="card-label">Batch<\/label>/,
   );
-  assert.match(app, /Batch QC \(Secondary\) · siap dipacking/);
+  assert.match(app, /Batch · siap dipacking/);
   assert.match(
     app,
     /_prodBatches = _prodBatches\.filter\(\(batch\) => _prodBatchQcInput\.has\(String\(batch\.id\)\)\)/,
