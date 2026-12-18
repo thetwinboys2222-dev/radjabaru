@@ -214,13 +214,23 @@ test('retur otomatis dibatasi agar hasil baik + retur tidak melebihi sisa batch'
 
 test('Brand tetap terkunci pada alur batch tanpa batch tersedia dan aktif untuk Maklun', () => {
   const app = fs.readFileSync(path.join(root, 'pegawai/js/app.js'), 'utf8');
-  const lockFunction = app.match(/function _syncProductionBatchBrandLock\(\) \{([\s\S]*?)\n\}/)?.[1];
-  const jobSync = app.match(/function _syncProductionBatchJob\(batch = null, clearWhenMissing = false\) \{([\s\S]*?)\n\}/)?.[1];
+  const lockFunction = app.match(
+    /function _syncProductionBatchBrandLock\(\) \{([\s\S]*?)\n\}/,
+  )?.[1];
+  const jobSync = app.match(
+    /function _syncProductionBatchJob\(batch = null, clearWhenMissing = false\) \{([\s\S]*?)\n\}/,
+  )?.[1];
   const modelRenderer = app.match(/function _renderProductionModels\(\) \{([\s\S]*?)\n\}/)?.[1];
 
   assert.ok(lockFunction, 'fungsi penguncian Brand ditemukan');
-  assert.match(lockFunction, /\['linked', 'jahit', 'packing'\]\.includes\(role\) && !_isMaklunMode\(\)/);
-  assert.match(lockFunction, /trigger\?\.style\.setProperty\('background', '#10243d', 'important'\)/);
+  assert.match(
+    lockFunction,
+    /\['linked', 'jahit', 'packing'\]\.includes\(role\) && !_isMaklunMode\(\)/,
+  );
+  assert.match(
+    lockFunction,
+    /trigger\?\.style\.setProperty\('background', '#10243d', 'important'\)/,
+  );
   assert.doesNotMatch(lockFunction, /_selectedProductionBatchId/);
   assert.ok(jobSync, 'fungsi sinkronisasi pekerjaan dari batch ditemukan');
   assert.match(jobSync, /selectedBatch\?\.model/);
@@ -228,12 +238,21 @@ test('Brand tetap terkunci pada alur batch tanpa batch tersedia dan aktif untuk 
   assert.match(jobSync, /job\.disabled = true/);
   assert.match(jobSync, /trigger\?\.style\.setProperty\('background', '#10243d', 'important'\)/);
   assert.ok(modelRenderer, 'fungsi render ulang model ditemukan');
-  assert.match(modelRenderer, /_syncProductionJobList\(rows\);[\s\S]*?_syncProductionBatchJob\(null, false\)/);
+  assert.match(
+    modelRenderer,
+    /_syncProductionJobList\(rows\);[\s\S]*?_syncProductionBatchJob\(null, false\)/,
+  );
   assert.match(app, /_syncProductionBatchJob\(batch, true\)/);
   assert.match(app, /batch-driven/);
   const html = fs.readFileSync(path.join(root, 'pegawai/index.html'), 'utf8');
-  assert.match(html, /batch-driven #p_brandPickerTrigger\{background:#10243d!important;color:#aebed2/);
-  assert.match(html, /batch-driven #p_jenisPickerTrigger\{background:#10243d!important;color:#aebed2/);
+  assert.match(
+    html,
+    /batch-driven #p_brandPickerTrigger\{background:#10243d!important;color:#aebed2/,
+  );
+  assert.match(
+    html,
+    /batch-driven #p_jenisPickerTrigger\{background:#10243d!important;color:#aebed2/,
+  );
 });
 
 test('Overdek memakai kalkulator batch terpusat dan memperhitungkan retur upstream', async () => {
@@ -286,11 +305,23 @@ test('detail batch lanjutan memisahkan QTY, retur, dan hasil baik dari bagian se
       bordir: { good: 550 },
     },
   });
-  assert.deepEqual(downstreamRows.map((row) => row.stage), ['jahit', 'overdek', 'bb']);
-  assert.match(app, /HASIL BAGIAN SEBELUMNYA[\s\S]*?BAGIAN<\/th><th>QTY<\/th><th>RTR<\/th><th>HBK<\/th>/);
+  assert.deepEqual(
+    downstreamRows.map((row) => row.stage),
+    ['jahit', 'overdek', 'bb'],
+  );
+  assert.match(
+    app,
+    /HASIL BAGIAN SEBELUMNYA[\s\S]*?BAGIAN<\/th><th>QTY<\/th><th>RTR<\/th><th>HBK<\/th>/,
+  );
   assert.match(app, /_batchPriorStageResults\(b, _currentLinkedStage\(\)\)/);
-  assert.match(app, /QTY hasil baik sebelumnya \(\$\{_escProd\(_productionStageLabel\(previous\.stage\)\)\}\)/);
-  assert.match(app, /hargaMaster \|\| \(role === 'linked' && !_isMaklunMode\(\) \? 0 : hargaDariTampilan\)/);
+  assert.match(
+    app,
+    /QTY hasil baik sebelumnya \(\$\{_escProd\(_productionStageLabel\(previous\.stage\)\)\}\)/,
+  );
+  assert.match(
+    app,
+    /hargaMaster \|\| \(role === 'linked' && !_isMaklunMode\(\) \? 0 : hargaDariTampilan\)/,
+  );
 });
 
 test('retur linked mengurangi alokasi batch tetapi tidak menambah Qty upah', () => {
@@ -312,13 +343,18 @@ test('tombol hapus riwayat dinamis memakai delegated click handler dan area sent
   assert.match(app, /data-history-delete="\$\{_escProd\(row\.id\)\}"[^>]*width:40px;height:40px/);
   assert.match(app, /fa-solid fa-trash-can/);
   assert.doesNotMatch(app, /fa-regular fa-trash-can/);
-  assert.doesNotMatch(app, /button data-inline-click="event\.stopPropagation\(\);hapusRiwayatPegawai/);
+  assert.doesNotMatch(
+    app,
+    /button data-inline-click="event\.stopPropagation\(\);hapusRiwayatPegawai/,
+  );
 });
 
 test('konfirmasi hapus riwayat memakai native modal agar tampil di atas history dialog', () => {
   const app = fs.readFileSync(path.join(root, 'pegawai/js/app.js'), 'utf8');
   const html = fs.readFileSync(path.join(root, 'pegawai/index.html'), 'utf8');
-  const deleteHandler = app.match(/window\.hapusRiwayatPegawai = async \(rowId\) => \{([\s\S]*?)\n\};/)?.[1];
+  const deleteHandler = app.match(
+    /window\.hapusRiwayatPegawai = async \(rowId\) => \{([\s\S]*?)\n\};/,
+  )?.[1];
   assert.ok(deleteHandler, 'handler hapus riwayat ditemukan');
   assert.match(deleteHandler, /document\.createElement\('dialog'\)/);
   assert.match(deleteHandler, /overlay\.showModal\(\)/);

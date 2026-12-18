@@ -34,16 +34,16 @@ as $$
     )) as production_stage,
     sum(
       case
-        when coalesce(data->>'production_good_qty', '') ~ '^\\d+$'
+        when coalesce(data->>'production_good_qty', '') ~ '^[0-9]+$'
           then (data->>'production_good_qty')::integer
-        when coalesce(data->>'qty', '') ~ '^\\d+$'
+        when coalesce(data->>'qty', '') ~ '^[0-9]+$'
           then (data->>'qty')::integer
         else 0
       end
     )::integer as good_qty,
     sum(
       case
-        when coalesce(data->>'production_reject_qty', '') ~ '^\\d+$'
+        when coalesce(data->>'production_reject_qty', '') ~ '^[0-9]+$'
           then (data->>'production_reject_qty')::integer
         else 0
       end
