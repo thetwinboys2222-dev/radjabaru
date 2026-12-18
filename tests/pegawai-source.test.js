@@ -180,10 +180,7 @@ test('kolom batch memakai teks placeholder yang diminta pada Jahit, lanjutan, da
 test('batch Packing ditampilkan sebagai hasil QC Secondary dari batch asal yang sama', () => {
   const app = fs.readFileSync(path.join(root, 'pegawai/js/app.js'), 'utf8');
   const html = fs.readFileSync(path.join(root, 'pegawai/index.html'), 'utf8');
-  assert.match(
-    html,
-    /id="prod_packing_batch_field"><label class="card-label">Batch<\/label>/,
-  );
+  assert.match(html, /id="prod_packing_batch_field"><label class="card-label">Batch<\/label>/);
   assert.match(app, /Batch · siap dipacking/);
   assert.match(
     app,
@@ -198,7 +195,10 @@ test('opsi batch Packing tetap sederhana dan riwayat bagian tampil setelah batch
 
   assert.ok(picker, 'renderer pemilih batch ditemukan');
   assert.ok(packing, 'renderer form Packing ditemukan');
-  assert.match(picker, /mode === 'linked'[\s\S]*_renderBatchPriorHistory\(b, _currentLinkedStage\(\)\)/);
+  assert.match(
+    picker,
+    /mode === 'linked'[\s\S]*_renderBatchPriorHistory\(b, _currentLinkedStage\(\)\)/,
+  );
   assert.match(picker, /mode === 'packing'[\s\S]*_renderBatchPriorHistory\(b, 'packing'\)/);
   assert.match(packing, /_renderBatchPriorHistory\(b, 'packing'\)/);
   assert.match(app, /RIWAYAT HASIL BAGIAN SEBELUMNYA/);
