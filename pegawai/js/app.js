@@ -1542,12 +1542,12 @@ function _renderPackingRows() {
         return;
       }
       el.innerHTML =
-        `<div class="production-stage-note" id="prod_packing_qc_hint">Hasil baik QC (Secondary): ${fmt(qcAvailable)} pcs tersedia untuk Packing.</div>` +
-        '<div class="packing-grid-head"><span>Asal Cutting per ukuran</span><span>Final baik</span><span>Retur</span></div>' +
+        `<div class="production-stage-note" id="prod_packing_qc_hint">Hasil baik QC (Secondary): ${fmt(qcAvailable)} pcs tersedia. Isi QTY Packing per ukuran; warna otomatis dari batch.</div>` +
+        '<div class="packing-grid-head"><span>Warna / Size</span><span>QTY Packing</span><span>Retur</span></div>' +
         (data || [])
           .map(
             (x) =>
-              `<div class="packing-size-row${x.packing_locked_at ? ' packing-size-locked' : ''}"><div class="packing-cut-cell"><div class="packing-cut-main"><strong>${x.qty_cutting || 0}</strong><em>pcs</em><span class="packing-size-name">${_escProd(x.ukuran)}</span></div><small>Retur jahit ${x.retur_jahit || 0}</small>${x.packing_locked_at ? '<small class="packing-locked-note">Sudah diklaim pegawai lain</small>' : '<small class="packing-locked-note">Pilih ukuran ini untuk dikerjakan</small>'}</div><label>Final baik<input class="f-input prod-final-qty" data-size="${_escProd(x.ukuran)}" data-cut="${x.qty_cutting}" data-jahit-retur="${x.retur_jahit || 0}" type="number" min="0" max="${Math.max(0, Number(x.qty_cutting || 0) - Number(x.retur_jahit || 0))}" placeholder="0" value="${x.qty_final == null ? '' : x.qty_final}"${x.packing_locked_at ? ' disabled' : ''}></label><label>Retur<input class="f-input prod-pack-retur" data-size="${_escProd(x.ukuran)}" type="number" min="0" placeholder="0" readonly value="${x.retur_packing || ''}"${x.packing_locked_at ? ' disabled' : ''}></label></div>`,
+              `<div class="packing-size-row${x.packing_locked_at ? ' packing-size-locked' : ''}"><div class="packing-cut-cell"><div class="packing-auto-color"><span class="prod-size-swatch" style="background:${_prodColorHex(b.warna)}"></span><span>${_escProd(b.warna || 'Warna batch')}</span></div><strong class="packing-size-name">${_escProd(x.ukuran)}</strong>${x.packing_locked_at ? '<small class="packing-locked-note">Sudah diklaim pegawai lain</small>' : ''}</div><label>QTY<input class="f-input prod-final-qty" data-size="${_escProd(x.ukuran)}" data-cut="${x.qty_cutting}" data-jahit-retur="${x.retur_jahit || 0}" type="number" min="0" max="${Math.max(0, Number(x.qty_cutting || 0) - Number(x.retur_jahit || 0))}" placeholder="Qty" value="${x.qty_final == null ? '' : x.qty_final}"${x.packing_locked_at ? ' disabled' : ''}></label><label>Retur<input class="f-input prod-pack-retur" data-size="${_escProd(x.ukuran)}" type="number" min="0" placeholder="0" readonly value="${x.retur_packing || ''}"${x.packing_locked_at ? ' disabled' : ''}></label></div>`,
           )
           .join('');
       el.querySelectorAll('.prod-final-qty').forEach((input) => {

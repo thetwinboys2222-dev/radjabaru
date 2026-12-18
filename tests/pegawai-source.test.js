@@ -318,6 +318,18 @@ test('Packing memakai total hasil baik QC (580), bukan total Cutting (600)', asy
   assert.match(app, /total <= _packingQcAvailable\(linkedBatch\)/);
 });
 
+test('form Packing menampilkan warna otomatis dan input QTY kosong tanpa angka Cutting', () => {
+  const app = fs.readFileSync(path.join(root, 'pegawai/js/app.js'), 'utf8');
+  const render = app.match(/function _renderPackingRows\(\) \{([\s\S]*?)\n\}/)?.[1];
+  assert.ok(render, 'renderer Packing ditemukan');
+  assert.match(render, /Warna \/ Size/);
+  assert.match(render, /packing-auto-color/);
+  assert.match(render, /class="f-input prod-final-qty"[\s\S]*?placeholder="Qty"/);
+  assert.doesNotMatch(render, /<strong>\$\{x\.qty_cutting \|\| 0\}<\/strong>/);
+  assert.doesNotMatch(render, /Asal Cutting per ukuran/);
+  assert.match(render, /data-cut="\$\{x\.qty_cutting\}"/);
+});
+
 test('detail batch lanjutan memisahkan QTY, retur, dan hasil baik dari bagian sebelumnya', async () => {
   const app = fs.readFileSync(path.join(root, 'pegawai/js/app.js'), 'utf8');
   const { calculatePriorStageResults } = await import('../pegawai/js/batch-calculator.mjs');
