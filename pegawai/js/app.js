@@ -1238,6 +1238,42 @@ function _syncProductionBatchBrand(batch, clearWhenMissing = false) {
   }
   _syncProductionBatchBrandLock();
 }
+function _syncProductionBatchJob(batch = null, clearWhenMissing = false) {
+  const job = $('p_jenis');
+  if (!job) return;
+  const role = _prodRole();
+  const batchDriven = ['linked', 'jahit', 'packing'].includes(role) && !_isMaklunMode();
+  if (!batchDriven) {
+    job.disabled = job.options.length <= 1;
+    _renderChoicePickerTrigger('jenis');
+    return;
+  }
+
+  const batchId = Number(_selectedProductionBatchId(role) || 0);
+  const selectedBatch =
+    batch || _prodBatches.find((item) => Number(item.id) === batchId) || null;
+  const model = String(selectedBatch?.model || '').trim();
+  const modelOption = [...job.options].find(
+    (option) => option.value && option.value.trim().toLowerCase() === model.toLowerCase(),
+  );
+  const previous = job.value;
+  if (modelOption) {
+    job.value = modelOption.value;
+    const productionModel = $('prod_model');
+    if (productionModel && [...productionModel.options].some((option) => option.value === modelOption.value))
+      productionModel.value = modelOption.value;
+  } else if (clearWhenMissing || !selectedBatch) {
+    job.value = '';
+  }
+  job.disabled = true;
+  _renderChoicePickerTrigger('jenis');
+  if (job.value && (job.value !== previous || modelOption)) window.onGantiJenis();
+  else if (!job.value) {
+    _resetQty();
+    _updateProductionPrerequisiteState();
+    _updateBtnSimpan();
+  }
+}
 function _syncLinkedStageFields() {
   const secondary = _stageIsSecondary(_currentLinkedStage());
   const retur = $('prod_linked_retur');
@@ -1300,6 +1336,7 @@ window.onProductionBatchLinkedChange = () => {
   _renderLinkedBatchTrigger();
   window._syncLinkedReturnFromGood();
   _syncProductionBatchBrand(batch, true);
+  _syncProductionBatchJob(batch, true);
   _setQtyLimitHint('');
   _updateProductionTotal();
 };
@@ -1366,11 +1403,13 @@ window.onProductionBatchChange = () => {
     const grid = $('prod_packing_grid');
     if (grid) grid.innerHTML = '';
     _syncProductionBatchBrand(null, true);
+    _syncProductionBatchJob(null, true);
     _renderPackingBatchTrigger();
     _updateProductionTotal();
     return;
   }
   _syncProductionBatchBrand(batch);
+  _syncProductionBatchJob(batch, true);
   _renderPackingRows();
   _updateProductionTotal();
   _renderPackingBatchTrigger();
@@ -1379,6 +1418,7 @@ window.onProductionJahitBatchChange = () => {
   const batchId = Number($('prod_batch_jahit')?.value || 0);
   const batch = _prodBatches.find((x) => Number(x.id) === batchId);
   _syncProductionBatchBrand(batch, true);
+  _syncProductionBatchJob(batch, true);
   window._syncJahitRemainingFromGood();
   _updateProductionTotal();
   _renderJahitBatchTrigger();
@@ -1405,6 +1445,7 @@ window.onProductionSourceChange = () => {
       : 'Pekerjaan dari Cutting; hasil baik dan retur dicatat, stok belum berkurang.';
   _renderProductionModels();
   _syncProductionBatchBrandLock();
+  _syncProductionBatchJob(null, true);
   _updateProductionTotal();
 };
 function _bindProductionNumber(input) {
@@ -1578,6 +1619,10 @@ function _refreshProductionForm() {
   const brandCard = document.querySelector('.card-brand');
   if (brandCard) {
     brandCard.classList.toggle('batch-linked', role === 'linked');
+    brandCard.classList.toggle(
+      'batch-driven',
+      ['linked', 'jahit', 'packing'].includes(role) && !_isMaklunMode(),
+    );
     brandCard.classList.toggle('packing-section', role === 'packing');
   }
   const brandJobRow = $('p_brand_job_row'),
