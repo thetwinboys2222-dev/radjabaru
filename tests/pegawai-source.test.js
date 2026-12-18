@@ -198,11 +198,8 @@ test('opsi batch Packing tetap sederhana dan riwayat bagian tampil setelah batch
 
   assert.ok(picker, 'renderer pemilih batch ditemukan');
   assert.ok(packing, 'renderer form Packing ditemukan');
-  assert.match(
-    picker,
-    /mode === 'linked' \? _renderBatchPriorHistory\(b, _currentLinkedStage\(\)\) : ''/,
-  );
-  assert.doesNotMatch(picker, /_renderBatchPriorHistory\(b, 'packing'\)/);
+  assert.match(picker, /mode === 'linked'[\s\S]*_renderBatchPriorHistory\(b, _currentLinkedStage\(\)\)/);
+  assert.match(picker, /mode === 'packing'[\s\S]*_renderBatchPriorHistory\(b, 'packing'\)/);
   assert.match(packing, /_renderBatchPriorHistory\(b, 'packing'\)/);
   assert.match(app, /RIWAYAT HASIL BAGIAN SEBELUMNYA/);
   assert.match(app, /_batchPriorStageResults\(batch, targetStage\)/);
