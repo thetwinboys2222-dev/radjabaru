@@ -123,7 +123,7 @@ body::after {
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
-  transform: translateX(-50%) translateY(100%);
+  transform: translateX(-50%) scale(.985);
   animation: none;
   will-change: transform, opacity, visibility;
   user-select: none;
@@ -1008,8 +1008,8 @@ button.signup-open-button {
   to { opacity: 1; translate: 0 0; scale: 1; }
 }
 @keyframes login-team-in {
-  from { opacity: 0; visibility: hidden; transform: translateX(-50%) translateY(100%); }
-  to { opacity: 1; visibility: visible; transform: translateX(-50%) translateY(0); }
+  from { opacity: 0; visibility: hidden; transform: translateX(-50%) scale(.985); }
+  to { opacity: 1; visibility: visible; transform: translateX(-50%) scale(1); }
 }
 @keyframes login-card-in {
   from { opacity: 0; translate: 0 18px; scale: .985; }
@@ -1026,10 +1026,10 @@ html:not(.auth-ready) .signup-open-button {
 html.auth-ready .auth-shell { opacity: 1; animation: none; }
 html.auth-ready .form-surface { opacity: 1; animation: none; }
 html.auth-ready .signup-open-button {
-  animation: login-screen-in 520ms 1540ms cubic-bezier(.22,.61,.36,1) both;
+  animation: login-screen-in 620ms 420ms cubic-bezier(.22,.61,.36,1) both;
 }
 html.auth-ready .login-team-decor {
-  animation: login-team-in 1500ms 900ms cubic-bezier(.25,.46,.45,.94) both;
+  animation: login-team-in 720ms 180ms cubic-bezier(.22,.8,.25,1) both;
 }
 
 @media (max-width: 920px) {
