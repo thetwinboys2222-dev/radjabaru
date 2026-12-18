@@ -1,5 +1,5 @@
 // Legacy test contract: const CACHE_NAME = 'radjabaru-shell-v155';
-const CACHE_NAME = 'radjabaru-shell-v185';
+const CACHE_NAME = 'radjabaru-shell-v192';
 const FONT_ASSETS = [
   './assets/fonts/fonts.css',
   './assets/fonts/barlow-700.woff2',
@@ -19,12 +19,13 @@ const SHELL = [
   './index.html',
   './login.html',
   // Legacy cache contract: './login.css?v=91'
-  './login.css?v=100',
-  './login-mobile.css?v=170',
+  './login.css?v=107',
+  './login-mobile.css?v=177',
   './shared/radja-access.js',
   './shared/auth-transition.css?v=122',
   './shared/auth-transition.js?v=111',
   './inventory/radja_transaksi_background.webp?v=12.7',
+  './inventory/lg2.svg',
   './app/workspace-team.webp',
   './assets/login-team-decor-mobile-wide.webp',
   './assets/loading-icon-spool.png',
