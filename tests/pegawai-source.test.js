@@ -172,6 +172,14 @@ test('kolom batch memakai teks placeholder yang diminta pada Jahit, lanjutan, da
   assert.equal((app.match(/title\.textContent = 'Pilih pekerjaan nya disini';/g) || []).length, 3);
 });
 
+test('batch Packing ditampilkan sebagai hasil QC Secondary dari batch asal yang sama', () => {
+  const app = fs.readFileSync(path.join(root, 'pegawai/js/app.js'), 'utf8');
+  const html = fs.readFileSync(path.join(root, 'pegawai/index.html'), 'utf8');
+  assert.match(html, /id="prod_packing_batch_field"><label class="card-label">Batch QC \(Secondary\)<\/label>/);
+  assert.match(app, /Batch QC \(Secondary\) · siap dipacking/);
+  assert.match(app, /_prodBatches = _prodBatches\.filter\(\(batch\) => _prodBatchQcInput\.has\(String\(batch\.id\)\)\)/);
+});
+
 test('retur otomatis dibatasi agar hasil baik + retur tidak melebihi sisa batch', () => {
   const app = fs.readFileSync(path.join(root, 'pegawai/js/app.js'), 'utf8');
   const html = fs.readFileSync(path.join(root, 'pegawai/index.html'), 'utf8');
