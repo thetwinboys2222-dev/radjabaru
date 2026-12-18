@@ -473,22 +473,22 @@
 
   /* Turunkan identitas brand dan headline agar komposisinya lebih seimbang. */
   .auth-shell > .intro {
-    transform: translateY(clamp(8px, 2.2vh, 22px));
+    transform: translateY(clamp(4px, 1.8vh, 18px));
     padding-bottom: clamp(8px, 2vh, 16px);
   }
 
   .auth-shell > .form-surface {
-    transform: translateY(-8px);
+    transform: translateY(-12px);
   }
 }
 
 @media screen and (max-height: 700px) and (max-width: 760px), screen and (hover: none) and (pointer: coarse) and (max-height: 700px) {
   .auth-shell > .intro {
-    transform: translateY(6px);
+    transform: translateY(4px);
     padding-bottom: 5px;
   }
 
   .auth-shell > .form-surface {
-    transform: translateY(-6px);
+    transform: translateY(-10px);
   }
 }
