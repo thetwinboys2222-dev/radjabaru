@@ -191,14 +191,18 @@ test('batch Packing ditampilkan sebagai hasil QC Secondary dari batch asal yang 
   );
 });
 
-test('riwayat hasil bagian sebelumnya tampil di batch picker dan form Packing', () => {
+test('opsi batch Packing tetap sederhana dan riwayat bagian tampil setelah batch dipilih', () => {
   const app = fs.readFileSync(path.join(root, 'pegawai/js/app.js'), 'utf8');
   const picker = app.match(/function _renderProductionBatchPicker\(\) \{([\s\S]*?)\n\}/)?.[1];
   const packing = app.match(/function _renderPackingRows\(\) \{([\s\S]*?)\n\}/)?.[1];
 
   assert.ok(picker, 'renderer pemilih batch ditemukan');
   assert.ok(packing, 'renderer form Packing ditemukan');
-  assert.match(picker, /mode === 'packing'[\s\S]*?_renderBatchPriorHistory\(b, 'packing'\)/);
+  assert.match(
+    picker,
+    /mode === 'linked' \? _renderBatchPriorHistory\(b, _currentLinkedStage\(\)\) : ''/,
+  );
+  assert.doesNotMatch(picker, /_renderBatchPriorHistory\(b, 'packing'\)/);
   assert.match(packing, /_renderBatchPriorHistory\(b, 'packing'\)/);
   assert.match(app, /RIWAYAT HASIL BAGIAN SEBELUMNYA/);
   assert.match(app, /_batchPriorStageResults\(batch, targetStage\)/);

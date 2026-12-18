@@ -529,11 +529,7 @@ function _renderProductionBatchPicker() {
               )
             : _linkedBatchRemaining(b);
       const priorDetails =
-        mode === 'linked'
-          ? _renderBatchPriorHistory(b, _currentLinkedStage())
-          : mode === 'packing'
-            ? _renderBatchPriorHistory(b, 'packing')
-            : '';
+        mode === 'linked' ? _renderBatchPriorHistory(b, _currentLinkedStage()) : '';
       return `<button type="button" class="batch-option${String(b.id) === selected ? ' selected' : ''}" data-inline-click="chooseProductionBatch(${Number(b.id)})">
       <span class="batch-option-mark"></span>
       <span class="batch-option-copy"><span class="batch-option-title"><span class="batch-option-name">${_escProd(b.brand)} - ${_escProd(b.model)}</span><span class="batch-option-color-name"><span class="batch-option-color" style="background:${_prodColorHex(warna)}"></span><span class="batch-option-color-label">${_escProd(warna)}</span></span></span><span class="batch-option-meta">${mode === 'packing' ? 'Batch QC (Secondary) · siap dipacking' : mode === 'jahit' ? 'Batch Cutting · siap dijahit' : 'Sumber Cutting · siap dikerjakan'}</span>${priorDetails}</span>
