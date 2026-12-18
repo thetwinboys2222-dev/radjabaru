@@ -368,10 +368,10 @@ begin
  v_account:=public.rls_access_account_id();
  if public.rls_employee_stage('LINKED') is not true or v_account is null then raise exception 'ACTIVE_LINKED_EMPLOYEE_REQUIRED'; end if;
  v_stage:=upper(trim(coalesce(p_production_stage,'')));
- if coalesce(p_request_id,'')='' or p_qty is null or p_qty<=0 or v_stage not in ('JAHIT','OVERDEK','OBRAS','SABLON','BORDIR','FINISHING','BB','BUANG BENANG','STEAM','AKSESORIS','AKSESORI') then raise exception 'INVALID_STAGE_OR_REQUEST'; end if;
+ if coalesce(p_request_id,'')='' or p_qty is null or p_qty<=0 or v_stage not in ('JAHIT','OVERDEK','OBRAS','SABLON','BORDIR','FINISHING','BB','BUANG BENANG','STEAM','AKSESORIS','AKSESORI','QC') then raise exception 'INVALID_STAGE_OR_REQUEST'; end if;
  if not (lower(v_stage)=any(regexp_split_to_array(regexp_replace(lower(coalesce(public.rls_employee_profile()->>'bagian','')),'^(bagian|tim)\s+','','i'),'\s*\+\s*'))) then raise exception 'EMPLOYEE_STAGE_MISMATCH'; end if;
  if v_stage in ('JAHIT','OVERDEK','OBRAS') and lower(public.rls_employee_profile()->>'kelompok_form')<>'primary' then raise exception 'PRIMARY_STAGE_REQUIRED'; end if;
- if v_stage in ('SABLON','BORDIR','FINISHING','BB','BUANG BENANG','STEAM','AKSESORIS','AKSESORI') and lower(public.rls_employee_profile()->>'kelompok_form')<>'secondary' then raise exception 'SECONDARY_STAGE_REQUIRED'; end if;
+ if v_stage in ('SABLON','BORDIR','FINISHING','BB','BUANG BENANG','STEAM','AKSESORIS','AKSESORI','QC') and lower(public.rls_employee_profile()->>'kelompok_form')<>'secondary' then raise exception 'SECONDARY_STAGE_REQUIRED'; end if;
  select * into v_batch from public.produksi_batch where id=p_batch_id for update;
  if not found then raise exception 'BATCH_NOT_FOUND'; end if;
  select * into v_claim from public.produksi_batch_linked_claim where request_id=p_request_id for update;

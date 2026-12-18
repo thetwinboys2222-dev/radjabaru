@@ -12,10 +12,10 @@ test('Pesanan shows buyer logout only on home and syncs visibility during naviga
     html,
     /updatePesananOwnerHomeButton = function \(view\)[\s\S]*?button\.classList\.toggle\('show', view === 'home'\)/,
   );
+  assert.match(html, /data-inline-click'\) !== 'logoutPesanan\(\)'[\s\S]*?return/);
+  assert.match(app, /window\.updatePesananOwnerHomeButton\?\.\(v\)/);
   assert.match(
     html,
-    /data-inline-click'\) !== 'logoutPesanan\(\)'[\s\S]*?return/,
+    /window\.updatePesananOwnerHomeButton\(document\.querySelector\('\.view\.on'\)/,
   );
-  assert.match(app, /window\.updatePesananOwnerHomeButton\?\.\(v\)/);
-  assert.match(html, /window\.updatePesananOwnerHomeButton\(document\.querySelector\('\.view\.on'\)/);
 });

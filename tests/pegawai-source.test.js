@@ -335,6 +335,81 @@ test('retur linked mengurangi alokasi batch tetapi tidak menambah Qty upah', () 
   assert.match(app, /_reserveLinkedBatchAtomic\([\s\S]*?productionBatchId,[\s\S]*?qty,/);
 });
 
+test('QC secondary mencatat Retur manual, membatasi batch, dan hanya meneruskan hasil baik', async () => {
+  const app = fs.readFileSync(path.join(root, 'pegawai/js/app.js'), 'utf8');
+  const html = fs.readFileSync(path.join(root, 'pegawai/index.html'), 'utf8');
+  const inventorySql = fs.readFileSync(
+    path.join(root, 'supabase/access/rls_inventory.sql'),
+    'utf8',
+  );
+  const migration = fs.readFileSync(
+    path.join(root, 'supabase/migrations/20261218090000_allow_qc_linked_batch_stage.sql'),
+    'utf8',
+  );
+  const helperBlock = app
+    .match(/function _stageIsSecondary\(stage\) \{[\s\S]*?function _stageIsPrimary/)?.[0]
+    .replace(/function _stageIsPrimary[\s\S]*$/, '');
+  assert.ok(helperBlock, 'helper kebijakan tahap ditemukan');
+
+  const allowsRetur = (group, stage) => {
+    const sandbox = {};
+    vm.runInNewContext(
+      `function _currentFormGroup(){return ${JSON.stringify(group)};}
+       function _currentLinkedStage(){return ${JSON.stringify(stage)};}
+       function _normalizeProductionStage(value){return String(value||'').toLowerCase().trim();}
+       const SECONDARY_PRODUCTION_STAGES=['qc','sablon'];
+       ${helperBlock}
+       globalThis.allowed=_linkedStageAllowsRetur();`,
+      sandbox,
+    );
+    return sandbox.allowed;
+  };
+
+  assert.equal(allowsRetur('secondary', 'QC'), true);
+  assert.equal(allowsRetur('secondary', 'Sablon'), false);
+  assert.equal(allowsRetur('primary', 'Jahit'), true);
+  assert.match(app, /const LINKED_PRODUCTION_SECTIONS = \[[\s\S]*?'qc'/);
+  assert.match(app, /const SECONDARY_PRODUCTION_STAGES = \[[\s\S]*?'qc'/);
+  assert.match(app, /retur\.readOnly = !qcStage;/);
+  assert.match(app, /if \(batch && good > 0 && allowRetur && !qcStage/);
+  assert.match(app, /stageFromSection = _prodStageKey\(d\.bagian \|\| ''\)/);
+  assert.match(app, /const usedQty = goodQty \+ returQty;/);
+  assert.match(app, /productionRejectQty = _isMaklunMode\(\)[\s\S]*?_linkedStageAllowsRetur\(\)/);
+  assert.match(
+    app,
+    /productionRejectReason = _isMaklunMode\(\)[\s\S]*?_linkedStageAllowsRetur\(\)/,
+  );
+  assert.match(
+    app,
+    /const payrollQty =\s*role === 'linked' \? Number\(\$\('prod_linked_baik'\)\?\.value \|\| 0\) : qty;/,
+  );
+  assert.match(
+    html,
+    /id="prod_linked_retur"[^>]*data-inline-input="[^"]*_syncLinkedReturnFromGood\(\);_updateProductionTotal\(\)"/,
+  );
+
+  const { calculateForwardQuantity } = await import('../pegawai/js/batch-calculator.mjs');
+  const downstreamQty = calculateForwardQuantity({
+    batch: { id: 7, cutting_total: 100 },
+    targetStage: 'packing',
+    primaryStages: ['jahit', 'overdek', 'obras'],
+    secondaryStages: ['finishing', 'qc'],
+    linkedGood: (_id, stage) => ({ finishing: 70, qc: 62 })[stage] || 0,
+  });
+  assert.equal(downstreamQty, 62, 'hanya hasil baik QC yang menjadi kuantitas lanjutan');
+
+  for (const sql of [inventorySql, migration]) {
+    assert.match(
+      sql,
+      /v_stage not in \([\s\S]*?'QC'[\s\S]*?\)\s*then\s+raise exception 'INVALID_STAGE_OR_REQUEST'/,
+    );
+    assert.match(
+      sql,
+      /v_stage in \([\s\S]*?'QC'[\s\S]*?\)\s*and\s+lower\(public\.rls_employee_profile\(\)->>'kelompok_form'\)\s*<>\s*'secondary'\s+then\s+raise exception 'SECONDARY_STAGE_REQUIRED'/,
+    );
+  }
+});
+
 test('tombol hapus riwayat dinamis memakai delegated click handler dan area sentuh memadai', () => {
   const app = fs.readFileSync(path.join(root, 'pegawai/js/app.js'), 'utf8');
   assert.match(app, /rwList\.addEventListener\('click', \(event\) =>/);

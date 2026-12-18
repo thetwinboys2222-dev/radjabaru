@@ -123,6 +123,7 @@ const LINKED_PRODUCTION_SECTIONS = [
   'steam',
   'aksesoris',
   'aksesori',
+  'qc',
 ];
 const PRIMARY_PRODUCTION_STAGES = ['jahit', 'overdek', 'obras'];
 // QC memakai form Packing, tetapi tidak memiliki hak koreksi stok.
@@ -137,6 +138,7 @@ const SECONDARY_PRODUCTION_STAGES = [
   'sablon',
   'bordir',
   'finishing',
+  'qc',
 ];
 function _normalizeProductionStage(value) {
   return String(value || '')
@@ -166,6 +168,12 @@ function _stageIsSecondary(stage) {
     _currentFormGroup() === 'secondary' ||
     SECONDARY_PRODUCTION_STAGES.includes(String(stage || '').toLowerCase())
   );
+}
+function _isQcProductionStage(stage = _currentLinkedStage()) {
+  return _currentFormGroup() === 'secondary' && _normalizeProductionStage(stage) === 'qc';
+}
+function _linkedStageAllowsRetur(stage = _currentLinkedStage()) {
+  return !_stageIsSecondary(stage) || _isQcProductionStage(stage);
 }
 function _stageIsPrimary(stage = _currentLinkedStage()) {
   return (
@@ -709,9 +717,9 @@ window._updateFilledFieldStates = _updateFilledFieldStates;
 document.addEventListener('input', _updateFilledFieldStates, true);
 document.addEventListener('change', _updateFilledFieldStates, true);
 document.addEventListener('focusin', (event) => {
-  if (event.target.matches('.auto-return-input')) event.target.blur();
+  if (event.target.matches('.auto-return-input') && !_isQcProductionStage()) event.target.blur();
 });
-// Retur otomatis mengisi kapasitas tersisa setelah hasil baik; nilai retur tetap bisa dikoreksi.
+// Retur linked non-QC mengisi sisa kapasitas; retur QC dicatat secara manual.
 function _autoProductionReturnFromGood(good, available) {
   const limit = Math.max(0, Number(available || 0));
   const baik = Math.min(limit, Math.max(0, Number(good || 0)));
@@ -783,9 +791,9 @@ function _updateProductionTotal() {
   else if (role === 'linked')
     total =
       Math.max(0, Number($('prod_linked_baik')?.value || 0)) +
-      (_stageIsSecondary(_currentLinkedStage())
-        ? 0
-        : Math.max(0, Number($('prod_linked_retur')?.value || 0)));
+      (_linkedStageAllowsRetur()
+        ? Math.max(0, Number($('prod_linked_retur')?.value || 0))
+        : 0);
   const el = $('prod_total_qty'),
     maklunTotal = $('prod_total_qty_maklun');
   if (el) el.textContent = 'QTY: ' + fmt(total) + ' PCS';
@@ -1387,16 +1395,27 @@ function _syncProductionBatchJob(batch = null, clearWhenMissing = false) {
 }
 function _syncLinkedStageFields() {
   const secondary = _stageIsSecondary(_currentLinkedStage());
+  const qcStage = _isQcProductionStage();
+  const allowRetur = !secondary || qcStage;
   const retur = $('prod_linked_retur');
   const reason = $('prod_linked_retur_reason');
   const returWrap = retur?.parentElement;
   const reasonWrap = reason?.closest('.field-group');
   const maklun = _isMaklunMode();
-  const showRetur = !secondary && !maklun;
+  const showRetur = allowRetur && !maklun;
   const showReason = showRetur && Number(retur?.value || 0) > 0;
   if (returWrap) returWrap.style.display = showRetur ? '' : 'none';
   if (reasonWrap) reasonWrap.style.display = showReason ? '' : 'none';
-  if (secondary || maklun) {
+  if (retur) {
+    retur.readOnly = !qcStage;
+    retur.tabIndex = qcStage ? 0 : -1;
+    retur.setAttribute('aria-readonly', String(!qcStage));
+  }
+  const returLabel = returWrap?.querySelector('label');
+  if (returLabel) returLabel.textContent = qcStage ? 'Retur' : 'Retur / cacat';
+  const reasonLabel = reasonWrap?.querySelector('label');
+  if (reasonLabel) reasonLabel.textContent = qcStage ? 'Alasan retur QC' : 'Alasan retur / cacat';
+  if (!allowRetur || maklun) {
     if (retur) retur.value = '';
   }
   if (reason) {
@@ -1409,16 +1428,18 @@ window._toggleLinkedReturReason = () => {
 };
 window._syncLinkedReturnFromGood = () => {
   if (_prodRole() !== 'linked') return;
+  _enforceProductionBatchResultLimit('linked');
   const batchId = Number($('prod_batch_linked')?.value || 0);
   const batch = _prodBatches.find((b) => Number(b.id) === batchId);
   const good = Math.max(0, Number($('prod_linked_baik')?.value || 0));
-  const secondary = _stageIsSecondary(_currentLinkedStage());
+  const allowRetur = _linkedStageAllowsRetur();
+  const qcStage = _isQcProductionStage();
   const returInput = $('prod_linked_retur');
   const reason = $('prod_linked_retur_reason');
   const available = batch ? _linkedBatchRemaining(batch) : 0;
-  if (batch && good > 0 && !secondary && !_isMaklunMode() && returInput)
+  if (batch && good > 0 && allowRetur && !qcStage && !_isMaklunMode() && returInput)
     returInput.value = String(_autoProductionReturnFromGood(good, available));
-  const retur = secondary ? 0 : Math.max(0, Number(returInput?.value || 0));
+  const retur = allowRetur ? Math.max(0, Number(returInput?.value || 0)) : 0;
   const total = good + retur;
   const hint = $('prod_linked_total_hint');
   if (hint)
@@ -1615,9 +1636,9 @@ async function _saveProductionData(nama, bagian) {
   if (role === 'linked') {
     const batchId = Number($('prod_batch_linked')?.value || 0);
     const baik = Math.max(0, Number($('prod_linked_baik')?.value || 0));
-    const retur = _stageIsSecondary(_currentLinkedStage())
-      ? 0
-      : Math.max(0, Number($('prod_linked_retur')?.value || 0));
+    const retur = _linkedStageAllowsRetur()
+      ? Math.max(0, Number($('prod_linked_retur')?.value || 0))
+      : 0;
     const qty = baik + retur;
     const returReason = String($('prod_linked_retur_reason')?.value || '').trim();
     if (!batchId) throw new Error('Pilih batch Cutting terlebih dahulu.');
@@ -2797,9 +2818,9 @@ window.simpanData = async () => {
                     .reduce((s, x) => s + Number(x.value || 0), 0)
                 : role === 'linked'
                   ? Number($('prod_linked_baik')?.value || 0) +
-                    (_stageIsSecondary(_currentLinkedStage())
-                      ? 0
-                      : Number($('prod_linked_retur')?.value || 0))
+                    (_linkedStageAllowsRetur()
+                      ? Number($('prod_linked_retur')?.value || 0)
+                      : 0)
                   : Number($('p_qty')?.value || 0);
         // Retur tetap termasuk alokasi kerja batch, tetapi upah hanya untuk hasil baik.
         const payrollQty =
@@ -2862,18 +2883,18 @@ window.simpanData = async () => {
         const productionRejectQty = _isMaklunMode()
           ? 0
           : role === 'linked'
-            ? _stageIsSecondary(_currentLinkedStage())
-              ? 0
-              : Number($('prod_linked_retur')?.value || 0)
+            ? _linkedStageAllowsRetur()
+              ? Number($('prod_linked_retur')?.value || 0)
+              : 0
             : role === 'jahit'
               ? Number($('prod_jahit_retur')?.value || 0)
               : 0;
         const productionRejectReason = _isMaklunMode()
           ? ''
           : role === 'linked'
-            ? _stageIsSecondary(_currentLinkedStage())
-              ? ''
-              : String($('prod_linked_retur_reason')?.value || '').trim()
+            ? _linkedStageAllowsRetur()
+              ? String($('prod_linked_retur_reason')?.value || '').trim()
+              : ''
             : role === 'jahit'
               ? String($('prod_jahit_ket')?.value || '').trim()
               : '';
