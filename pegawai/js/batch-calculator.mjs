@@ -46,3 +46,27 @@ export function calculateForwardQuantity({
 
   return source.length ? Math.min(...source) : nonNegative(batch.cutting_total);
 }
+
+export function calculatePriorStageResults({
+  targetStage = '',
+  primaryStages = [],
+  secondaryStages = [],
+  stageResults = {},
+}) {
+  const target = String(targetStage || '').toLowerCase();
+  const primaryIndex = primaryStages.indexOf(target);
+  const stages =
+    primaryIndex >= 0
+      ? primaryStages.slice(0, primaryIndex)
+      : [...primaryStages, ...secondaryStages.filter((stage) => stage !== target)];
+
+  return stages
+    .map((stage) => {
+      const result = stageResults[stage] || {};
+      const good = nonNegative(result.good);
+      const reject = nonNegative(result.reject);
+      const qty = good + reject;
+      return qty > 0 ? { stage, qty, reject, good } : null;
+    })
+    .filter(Boolean);
+}

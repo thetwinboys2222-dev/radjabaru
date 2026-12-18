@@ -1,4 +1,4 @@
-import { calculateForwardQuantity } from './js/batch-calculator.mjs';
+import { calculateForwardQuantity, calculatePriorStageResults } from './js/batch-calculator.mjs';
 
 const { createClient } = await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');
 
@@ -225,6 +225,29 @@ function _linkedBatchUsed(batchId, stage) {
 function _linkedBatchGood(batchId, stage) {
   return Number(_prodBatchGood.get(`${String(batchId)}|${stage}`) || 0);
 }
+function _linkedBatchRetur(batchId, stage) {
+  return Number(_prodBatchRetur.get(`${String(batchId)}|${stage}`) || 0);
+}
+function _batchPriorStageResults(batch, targetStage) {
+  const stages = [...new Set([...PRIMARY_PRODUCTION_STAGES, ...SECONDARY_PRODUCTION_STAGES])];
+  const stageResults = Object.fromEntries(
+    stages.map((stage) => {
+      let good = _linkedBatchGood(batch?.id, stage);
+      let reject = _linkedBatchRetur(batch?.id, stage);
+      if (stage === 'jahit') {
+        good = Math.max(good, Number(batch?.jahit_baik || 0));
+        reject = Math.max(reject, Number(batch?.jahit_retur || 0));
+      }
+      return [stage, { good, reject }];
+    }),
+  );
+  return calculatePriorStageResults({
+    targetStage,
+    primaryStages: PRIMARY_PRODUCTION_STAGES,
+    secondaryStages: SECONDARY_PRODUCTION_STAGES,
+    stageResults,
+  });
+}
 function _batchForwardQty(batch, targetStage = '') {
   const jahitKey = `${String(batch?.id)}|jahit`;
   const effectiveBatch = batch
@@ -397,6 +420,13 @@ function _renderJahitBatchTrigger() {
     if (sub) sub.textContent = 'Tentukan batch untuk proses Jahit';
   }
 }
+function _productionStageLabel(stage) {
+  if (stage === 'bb') return 'BB';
+  return String(stage || '')
+    .split(' ')
+    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+    .join(' ');
+}
 function _renderProductionBatchPicker() {
   const list = $('batchPickerList'),
     subtitle = $('batchPickerSubtitle');
@@ -441,9 +471,19 @@ function _renderProductionBatchPicker() {
                   Number(b.jahit_retur || 0),
               )
             : _linkedBatchRemaining(b);
+      const priorResults =
+        mode === 'linked' ? _batchPriorStageResults(b, _currentLinkedStage()) : [];
+      const priorDetails = priorResults.length
+        ? `<div class="batch-option-history"><div class="batch-option-history-title">HASIL BAGIAN SEBELUMNYA</div><table class="batch-option-history-table"><thead><tr><th>BAGIAN</th><th>QTY</th><th>RTR</th><th>HBK</th></tr></thead><tbody>${priorResults
+            .map(
+              (result) =>
+                `<tr><td>${_productionStageLabel(result.stage)}</td><td>${fmt(result.qty)}</td><td>${fmt(result.reject)}</td><td>${fmt(result.good)}</td></tr>`,
+            )
+            .join('')}</tbody></table></div>`
+        : '';
       return `<button type="button" class="batch-option${String(b.id) === selected ? ' selected' : ''}" data-inline-click="chooseProductionBatch(${Number(b.id)})">
       <span class="batch-option-mark"></span>
-      <span class="batch-option-copy"><span class="batch-option-title"><span class="batch-option-name">${_escProd(b.brand)} - ${_escProd(b.model)}</span><span class="batch-option-color-name"><span class="batch-option-color" style="background:${_prodColorHex(warna)}"></span><span class="batch-option-color-label">${_escProd(warna)}</span></span></span><span class="batch-option-meta">${mode === 'packing' ? 'Batch Cutting · siap dipacking' : mode === 'jahit' ? 'Batch Cutting · siap dijahit' : 'Sumber Cutting · siap dikerjakan'}</span></span>
+      <span class="batch-option-copy"><span class="batch-option-title"><span class="batch-option-name">${_escProd(b.brand)} - ${_escProd(b.model)}</span><span class="batch-option-color-name"><span class="batch-option-color" style="background:${_prodColorHex(warna)}"></span><span class="batch-option-color-label">${_escProd(warna)}</span></span></span><span class="batch-option-meta">${mode === 'packing' ? 'Batch Cutting · siap dipacking' : mode === 'jahit' ? 'Batch Cutting · siap dijahit' : 'Sumber Cutting · siap dikerjakan'}</span>${priorDetails}</span>
       <span class="batch-option-qty"><span class="batch-option-qty-num">${fmt(sisa)}</span><span class="batch-option-qty-label">pcs tersedia</span></span>
     </button>`;
     })

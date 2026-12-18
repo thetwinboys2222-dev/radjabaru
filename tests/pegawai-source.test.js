@@ -212,7 +212,10 @@ test('Brand tetap terkunci pada alur batch tanpa batch tersedia dan aktif untuk 
 test('Overdek memakai kalkulator batch terpusat dan memperhitungkan retur upstream', async () => {
   const app = fs.readFileSync(path.join(root, 'pegawai/js/app.js'), 'utf8');
   const calculator = await import('../pegawai/js/batch-calculator.mjs');
-  assert.match(app, /import \{ calculateForwardQuantity \} from '\.\/js\/batch-calculator\.mjs';/);
+  assert.match(
+    app,
+    /import \{ calculateForwardQuantity, calculatePriorStageResults \} from '\.\/js\/batch-calculator\.mjs';/,
+  );
 
   const goodByStage = new Map();
   const availableQty = (batch, stage) =>
@@ -232,6 +235,21 @@ test('Overdek memakai kalkulator batch terpusat dan memperhitungkan retur upstre
   goodByStage.set('42|overdek', 580);
   assert.equal(availableQty(batch, 'overdek'), 590);
   assert.equal(availableQty(batch, 'obras'), 580);
+});
+
+test('detail batch lanjutan memisahkan QTY, retur, dan hasil baik dari bagian sebelumnya', async () => {
+  const app = fs.readFileSync(path.join(root, 'pegawai/js/app.js'), 'utf8');
+  const { calculatePriorStageResults } = await import('../pegawai/js/batch-calculator.mjs');
+  const rows = calculatePriorStageResults({
+    targetStage: 'overdek',
+    primaryStages: ['jahit', 'overdek', 'obras'],
+    secondaryStages: ['bb', 'sablon', 'bordir', 'finishing'],
+    stageResults: { jahit: { good: 590, reject: 10 } },
+  });
+
+  assert.deepEqual(rows, [{ stage: 'jahit', qty: 600, reject: 10, good: 590 }]);
+  assert.match(app, /HASIL BAGIAN SEBELUMNYA[\s\S]*?BAGIAN<\/th><th>QTY<\/th><th>RTR<\/th><th>HBK<\/th>/);
+  assert.match(app, /_batchPriorStageResults\(b, _currentLinkedStage\(\)\)/);
 });
 
 test('retur linked mengurangi alokasi batch tetapi tidak menambah Qty upah', () => {
