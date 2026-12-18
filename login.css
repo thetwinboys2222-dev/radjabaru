@@ -556,10 +556,10 @@ html body #radja-auth-transition .auth-transition-logo {
 
 .toggle-panel .panel-mark {
   display: grid;
-  width: 42px;
-  height: 42px;
-  margin-bottom: 10px;
-  padding: 6px;
+  width: 48px;
+  height: 48px;
+  margin-bottom: 8px;
+  padding: 3px;
   place-items: center;
   border: 1px solid rgba(255, 255, 255, .55);
   border-radius: 10px;
@@ -576,6 +576,14 @@ html body #radja-auth-transition .auth-transition-logo {
   margin: 0 0 20px;
   color: #e0e5ed;
   font-size: .82rem;
+}
+
+.toggle-panel h2 {
+  margin: 0 0 8px;
+  color: #fff;
+  font: 700 1.9rem/1.08 'Radja Login Display', 'Radja Login Sans', Arial, sans-serif;
+  letter-spacing: -.045em;
+  text-wrap: balance;
 }
 
 .toggle-panel .panel-btn {
