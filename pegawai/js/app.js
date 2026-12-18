@@ -1253,9 +1253,13 @@ function _syncProductionBatchJob(batch = null, clearWhenMissing = false) {
   const selectedBatch =
     batch || _prodBatches.find((item) => Number(item.id) === batchId) || null;
   const model = String(selectedBatch?.model || '').trim();
-  const modelOption = [...job.options].find(
+  let modelOption = [...job.options].find(
     (option) => option.value && option.value.trim().toLowerCase() === model.toLowerCase(),
   );
+  if (model && !modelOption) {
+    modelOption = new Option(model, model);
+    job.add(modelOption);
+  }
   const previous = job.value;
   if (modelOption) {
     job.value = modelOption.value;

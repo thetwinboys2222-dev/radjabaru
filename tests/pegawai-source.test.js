@@ -210,9 +210,12 @@ test('Brand tetap terkunci pada alur batch tanpa batch tersedia dan aktif untuk 
   assert.doesNotMatch(lockFunction, /_selectedProductionBatchId/);
   assert.ok(jobSync, 'fungsi sinkronisasi pekerjaan dari batch ditemukan');
   assert.match(jobSync, /selectedBatch\?\.model/);
+  assert.match(jobSync, /job\.add\(modelOption\)/);
   assert.match(jobSync, /job\.disabled = true/);
   assert.match(app, /_syncProductionBatchJob\(batch, true\)/);
   assert.match(app, /batch-driven/);
+  const html = fs.readFileSync(path.join(root, 'pegawai/index.html'), 'utf8');
+  assert.match(html, /batch-driven #p_jenisPickerTrigger\{background:rgba\(38,82,116,\.96\)!important;color:#f8fbff/);
 });
 
 test('Overdek memakai kalkulator batch terpusat dan memperhitungkan retur upstream', async () => {
