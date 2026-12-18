@@ -148,8 +148,8 @@ body {
 .auth-card .custom-field,
 .auth-card .input-box input {
   width: 100%;
-  min-height: 36px;
-  padding: 6px 44px 6px 17px;
+  min-height: 30px;
+  padding: 4px 44px 4px 17px;
   border: 1px solid var(--line);
   border-radius: 8px;
   outline: 0;
@@ -188,7 +188,7 @@ body {
 }
 
 .auth-card .pin-input-box {
-  height: 36px;
+  height: 30px;
   margin: 16px 0 0;
 }
 

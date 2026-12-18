@@ -126,13 +126,14 @@
 
   .auth-card .custom-field,
   .auth-card .input-box input {
-    min-height: 36px;
-    padding-top: 9px;
-    padding-bottom: 9px;
+    height: 30px;
+    min-height: 30px;
+    padding-top: 4px;
+    padding-bottom: 4px;
   }
 
   .auth-card .pin-input-box {
-    height: 36px;
+    height: 30px;
     margin-top: 10px;
   }
 
@@ -229,11 +230,14 @@
 
   .auth-card .custom-field,
   .auth-card .input-box input {
-    min-height: 36px;
+    height: 30px;
+    min-height: 30px;
+    padding-top: 4px;
+    padding-bottom: 4px;
   }
 
   .auth-card .pin-input-box {
-    height: 36px;
+    height: 30px;
   }
 
   .auth-card .pin-keypad button {
