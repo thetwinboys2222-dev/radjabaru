@@ -3330,19 +3330,14 @@ async function _syncProductionHistoryToInventory(data, action) {
     if (headerError) throw headerError;
     if (action === 'delete') {
       if (headers?.[0]) {
-        const { error } = await invSb.from('riwayat_input').delete().eq('id', headers[0].id);
-        if (error) throw error;
+        const { error: deletePackingError } = await invSb.rpc('rp_delete_packing_history', {
+          p_batch_id: batchId,
+          p_history_id: headers[0].id,
+        });
+        if (deletePackingError) throw deletePackingError;
+      } else {
+        throw new Error('Riwayat Inventory Packing tidak ditemukan untuk batch ini.');
       }
-      const { error } = await invSb
-        .from('produksi_batch')
-        .update({ status: 'jahit', packing_total: null, updated_at: new Date().toISOString() })
-        .eq('id', batchId);
-      if (error) throw error;
-      const { error: itemError } = await invSb
-        .from('produksi_batch_item')
-        .update({ qty_final: null, retur_packing: 0 })
-        .eq('batch_id', batchId);
-      if (itemError) throw itemError;
     }
   }
 }
