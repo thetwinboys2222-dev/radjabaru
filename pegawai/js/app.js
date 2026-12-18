@@ -3275,9 +3275,12 @@ async function _syncProductionHistoryToInventory(data, action) {
     }
     const targetLog = logs[0];
     if (action === 'delete') {
-      const { error: e } = await invSb.from('produksi_jahit_log').delete().eq('id', targetLog.id);
-      if (e) throw e;
-      const { error: e } = await invSb
+      const { error: deleteLogError } = await invSb
+        .from('produksi_jahit_log')
+        .delete()
+        .eq('id', targetLog.id);
+      if (deleteLogError) throw deleteLogError;
+      const { error: resetBatchError } = await invSb
         .from('produksi_batch')
         .update({
           status: 'cutting',
@@ -3286,7 +3289,7 @@ async function _syncProductionHistoryToInventory(data, action) {
           updated_at: new Date().toISOString(),
         })
         .eq('id', batchId);
-      if (e) throw e;
+      if (resetBatchError) throw resetBatchError;
     } else {
       const { error: e } = await invSb
         .from('produksi_jahit_log')
