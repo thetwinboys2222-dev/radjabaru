@@ -188,7 +188,7 @@ test('batch Packing ditampilkan sebagai hasil QC Secondary dari batch asal yang 
   );
 });
 
-test('opsi batch Packing tetap sederhana dan riwayat bagian tampil setelah batch dipilih', () => {
+test('riwayat bagian hanya tampil di popup pemilihan batch Packing', () => {
   const app = fs.readFileSync(path.join(root, 'pegawai/js/app.js'), 'utf8');
   const picker = app.match(/function _renderProductionBatchPicker\(\) \{([\s\S]*?)\n\}/)?.[1];
   const packing = app.match(/function _renderPackingRows\(\) \{([\s\S]*?)\n\}/)?.[1];
@@ -200,7 +200,7 @@ test('opsi batch Packing tetap sederhana dan riwayat bagian tampil setelah batch
     /mode === 'linked'[\s\S]*_renderBatchPriorHistory\(b, _currentLinkedStage\(\)\)/,
   );
   assert.match(picker, /mode === 'packing'[\s\S]*_renderBatchPriorHistory\(b, 'packing'\)/);
-  assert.match(packing, /_renderBatchPriorHistory\(b, 'packing'\)/);
+  assert.doesNotMatch(packing, /_renderBatchPriorHistory\(b, 'packing'\)/);
   assert.match(app, /RIWAYAT HASIL BAGIAN SEBELUMNYA/);
   assert.match(app, /_batchPriorStageResults\(batch, targetStage\)/);
 });
