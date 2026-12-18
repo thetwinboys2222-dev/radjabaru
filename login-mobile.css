@@ -125,9 +125,8 @@
     line-height: 1.35;
   }
 
-  .auth-card .install-app-button {
+  .install-app-button {
     min-height: 32px;
-    margin-bottom: 5px;
   }
 
   .auth-card .input-box {

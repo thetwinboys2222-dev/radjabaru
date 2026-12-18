@@ -17,7 +17,7 @@
   <link rel="preload" href="./assets/fonts/space-grotesk-700.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="./assets/fonts/fonts.css">
   <!-- Legacy cache contract: ./login.css?v=91 -->
-  <link rel="stylesheet" href="./login.css?v=110">
+  <link rel="stylesheet" href="./login.css?v=112">
   <link rel="stylesheet" href="./login-mobile.css?v=177">
   <link rel="stylesheet" href="./shared/auth-transition.css?v=122">
   <link rel="modulepreload" href="./shared/radja-access.js">
@@ -43,9 +43,8 @@
           <div id="notice" class="notice" role="status" aria-live="polite"></div>
         </form>
       </section>
-
       <section class="form-box login" aria-label="Masuk ke ruang kerja">
-        <button id="installAppBtn" class="install-app-button" type="button">Pasang aplikasi</button>
+      <section class="form-box login" aria-label="Masuk ke ruang kerja">
         <form id="login-form" autocomplete="off">
           <div class="form-kicker">RADJABARU / ACCESS</div>
           <h1>Masuk ke ruang kerja</h1>
@@ -60,7 +59,6 @@
           <div class="pin-status" aria-live="assertive"><span class="pin-checking" hidden><span class="loading-orbit" aria-hidden="true"></span><strong>Memeriksa PIN</strong></span><span class="pin-error" hidden><span class="pin-error-icon" aria-hidden="true">!</span><strong class="pin-error-copy"></strong></span><span class="pin-lockout" hidden><strong class="lockout-count">100</strong><span><b>AKSES DIJEDA</b><small>detik sebelum mencoba lagi</small></span></span></div>
           <button class="btn btn-submit" type="submit">Masuk <b>↗</b></button>
           <p class="form-note">Akses terenkripsi dan hanya untuk tim Radja Production.</p>
-          <p id="installAppMessage" class="install-app-message" role="status" aria-live="polite" hidden></p>
         </form>
       </section>
 
@@ -68,6 +66,10 @@
         <section class="toggle-panel toggle-right"><div class="panel-mark"><img src="./inventory/lg2.svg" alt="Radja"></div><h2>Selamat datang<br>kembali.</h2><p>Sudah memiliki akses?</p><button class="btn panel-btn login-btn" type="button">Masuk</button></section>
         <section class="toggle-panel toggle-left"><div class="panel-mark"><img src="./inventory/lg2.svg" alt="Radja"></div><h2>Halo, selamat<br>bergabung.</h2><p>Belum memiliki akun?</p><button class="btn panel-btn register-btn" type="button">Daftar sekarang</button></section>
       </div>
+    </div>
+    <div class="install-app-controls">
+      <button id="installAppBtn" class="install-app-button" type="button">Pasang aplikasi</button>
+      <p id="installAppMessage" class="install-app-message" role="status" aria-live="polite" hidden></p>
     </div>
   </main>
   <script type="module">
