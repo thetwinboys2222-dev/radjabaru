@@ -1537,6 +1537,35 @@ function _batchPriorStageResults(batch, targetStage) {
     stageResults,
   });
 }
+function _syncLinkedPriorGoodHint() {
+  if (_prodRole() !== 'linked') return;
+  const hint = $('p_hargaHint');
+  if (!hint) return;
+  if (_isMaklunMode()) {
+    const price = hargaProduksiFor(
+      $('p_brand')?.value || '',
+      (MASTER.pegawaiData[$('p_nama')?.value] || {}).bagian,
+      $('p_jenis')?.value || '',
+    );
+    hint.className = price > 0 ? 'harga-hint show' : 'harga-hint show warn';
+    hint.innerHTML = price > 0
+      ? `Harga satuan: <b>Rp ${fmt(price)}</b>`
+      : '<i class="fa-solid fa-triangle-exclamation"></i> Harga belum diset admin untuk pekerjaan ini';
+    return;
+  }
+
+  const batchId = Number($('prod_batch_linked')?.value || 0);
+  const batch = _prodBatches.find((item) => Number(item.id) === batchId);
+  const previous = batch
+    ? _batchPriorStageResults(batch, _currentLinkedStage()).at(-1)
+    : null;
+  hint.className = 'harga-hint show';
+  hint.innerHTML = previous
+    ? `QTY hasil baik sebelumnya (${_escProd(_productionStageLabel(previous.stage))}): <b>${fmt(previous.good)} PCS</b>`
+    : batch
+      ? 'QTY hasil baik sebelumnya: <b>0 PCS</b>'
+      : 'Pilih batch untuk melihat QTY hasil baik sebelumnya.';
+}
 function _batchForwardQty(batch, targetStage = '') {
   const jahitKey = `${String(batch?.id)}|jahit`;
   const effectiveBatch = batch
@@ -2576,6 +2605,7 @@ function _syncProductionBatchJob(batch = null, clearWhenMissing = false) {
     trigger?.querySelector('.employee-picker-trigger-value')?.style.removeProperty('color');
     trigger?.querySelector('.employee-picker-trigger-chevron')?.style.removeProperty('color');
     _renderChoicePickerTrigger('jenis');
+    if (role === 'linked') _syncLinkedPriorGoodHint();
     return;
   }
 
@@ -2617,6 +2647,7 @@ function _syncProductionBatchJob(batch = null, clearWhenMissing = false) {
     _updateProductionPrerequisiteState();
     _updateBtnSimpan();
   }
+  if (role === 'linked') _syncLinkedPriorGoodHint();
 }
 function _syncLinkedStageFields() {
   const secondary = _stageIsSecondary(_currentLinkedStage());
@@ -4050,7 +4081,8 @@ window.simpanData = async () => {
         const hargaHintText = $('p_hargaHint')?.textContent || '';
         const hargaDariTampilan =
           Number((hargaHintText.match(/[0-9][0-9.]*/) || ['0'])[0].replace(/\./g, '')) || 0;
-        const hargaProduksi = hargaMaster || hargaDariTampilan;
+        const hargaProduksi =
+          hargaMaster || (role === 'linked' && !_isMaklunMode() ? 0 : hargaDariTampilan);
         const productionStage = _isMaklunMode() ? _currentLinkedStage() || role : role;
         const productionItems =
           role === 'cutting'

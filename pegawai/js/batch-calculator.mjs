@@ -54,11 +54,12 @@ export function calculatePriorStageResults({
   stageResults = {},
 }) {
   const target = String(targetStage || '').toLowerCase();
-  const primaryIndex = primaryStages.indexOf(target);
-  const stages =
-    primaryIndex >= 0
-      ? primaryStages.slice(0, primaryIndex)
-      : [...primaryStages, ...secondaryStages.filter((stage) => stage !== target)];
+  const orderedStages = [
+    ...primaryStages,
+    ...secondaryStages.filter((stage) => !primaryStages.includes(stage)),
+  ];
+  const targetIndex = orderedStages.indexOf(target);
+  const stages = targetIndex >= 0 ? orderedStages.slice(0, targetIndex) : orderedStages;
 
   return stages
     .map((stage) => {

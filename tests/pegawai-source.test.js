@@ -263,8 +263,22 @@ test('detail batch lanjutan memisahkan QTY, retur, dan hasil baik dari bagian se
   });
 
   assert.deepEqual(rows, [{ stage: 'jahit', qty: 600, reject: 10, good: 590 }]);
+  const downstreamRows = calculatePriorStageResults({
+    targetStage: 'sablon',
+    primaryStages: ['jahit', 'overdek', 'obras'],
+    secondaryStages: ['bb', 'buang benang', 'steam', 'sablon', 'bordir', 'finishing'],
+    stageResults: {
+      jahit: { good: 590 },
+      overdek: { good: 580 },
+      bb: { good: 570 },
+      bordir: { good: 550 },
+    },
+  });
+  assert.deepEqual(downstreamRows.map((row) => row.stage), ['jahit', 'overdek', 'bb']);
   assert.match(app, /HASIL BAGIAN SEBELUMNYA[\s\S]*?BAGIAN<\/th><th>QTY<\/th><th>RTR<\/th><th>HBK<\/th>/);
   assert.match(app, /_batchPriorStageResults\(b, _currentLinkedStage\(\)\)/);
+  assert.match(app, /QTY hasil baik sebelumnya \(\$\{_escProd\(_productionStageLabel\(previous\.stage\)\)\}\)/);
+  assert.match(app, /hargaMaster \|\| \(role === 'linked' && !_isMaklunMode\(\) \? 0 : hargaDariTampilan\)/);
 });
 
 test('retur linked mengurangi alokasi batch tetapi tidak menambah Qty upah', () => {
