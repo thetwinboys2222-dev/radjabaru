@@ -1,6 +1,6 @@
 @media screen and (max-width: 650px) {
   body {
-    padding: 20px;
+    padding: 24px 16px;
   }
 
   .auth-stage {
@@ -8,8 +8,8 @@
   }
 
   .auth-card {
-    height: calc(100vh - 40px);
-    height: calc(100dvh - 40px);
+    height: calc(100vh - 48px);
+    height: calc(100dvh - 48px);
     min-height: 580px;
     border-radius: 24px;
   }
@@ -126,13 +126,13 @@
 
   .auth-card .custom-field,
   .auth-card .input-box input {
-    min-height: 42px;
+    min-height: 50px;
     padding-top: 9px;
     padding-bottom: 9px;
   }
 
   .auth-card .pin-input-box {
-    height: 42px;
+    height: 50px;
     margin-top: 10px;
   }
 
@@ -147,7 +147,7 @@
   }
 
   .auth-card .pin-keypad button {
-    height: 44px;
+    height: 48px;
   }
 
   .auth-card .pin-status {
@@ -179,12 +179,12 @@
 
 @media screen and (max-width: 420px) {
   body {
-    padding: 12px 8px;
+    padding: 24px 16px;
   }
 
   .auth-card {
-    height: calc(100vh - 24px);
-    height: calc(100dvh - 24px);
+    height: calc(100vh - 48px);
+    height: calc(100dvh - 48px);
     min-height: 580px;
     border-radius: 20px;
   }
@@ -204,7 +204,13 @@
 }
 
 @media screen and (max-height: 650px) and (max-width: 650px) {
+  body {
+    padding: 12px 16px;
+  }
+
   .auth-card {
+    height: calc(100vh - 24px);
+    height: calc(100dvh - 24px);
     min-height: 540px;
   }
 
@@ -215,6 +221,19 @@
 
   .auth-card .form-box h1 {
     font-size: 1.3rem;
+  }
+
+  .auth-card .install-app-button {
+    min-height: 28px;
+  }
+
+  .auth-card .custom-field,
+  .auth-card .input-box input {
+    min-height: 46px;
+  }
+
+  .auth-card .pin-input-box {
+    height: 46px;
   }
 
   .auth-card .pin-keypad button {
