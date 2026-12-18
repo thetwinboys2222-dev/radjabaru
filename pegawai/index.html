@@ -1440,7 +1440,9 @@ function _prodStageKey(value) {
     .toLowerCase()
     .split(/[+,/&]/)
     .map((x) => _normalizeProductionStage(x));
-  return LINKED_PRODUCTION_SECTIONS.find((stage) => parts.includes(stage)) || '';
+  return [...PRIMARY_PRODUCTION_STAGES, ...LINKED_PRODUCTION_SECTIONS].find((stage) =>
+    parts.includes(stage),
+  ) || '';
 }
 function _currentLinkedStage() {
   const section = _currentEmployeeSection();
