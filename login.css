@@ -65,11 +65,7 @@ body::before {
 .auth-stage {
   position: relative;
   z-index: 1;
-  display: flex;
   width: min(100%, 800px);
-  flex-direction: column;
-  align-items: center;
-  gap: 8px;
   margin: 0 auto;
 }
 
@@ -476,6 +472,9 @@ body::before {
 }
 
 .install-app-controls {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
   display: flex;
   width: 100%;
   flex-direction: column;
