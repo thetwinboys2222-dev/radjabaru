@@ -1051,6 +1051,8 @@ html.auth-ready .login-team-decor {
     min-height: 100dvh;
     place-items: center;
     padding: max(18px, env(safe-area-inset-top)) max(18px, env(safe-area-inset-right)) max(18px, env(safe-area-inset-bottom)) max(18px, env(safe-area-inset-left));
+    background-image: linear-gradient(145deg, #0c2345, #06142b 78%);
+    background-attachment: scroll;
   }
   .auth-shell {
     display: flex;

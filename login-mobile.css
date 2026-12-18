@@ -377,3 +377,62 @@
     font-size: clamp(1rem, 4.8vw, 1.15rem);
   }
 }
+
+/* Final mobile layout: one predictable scale across compact Android and iPhone widths. */
+@media screen and (max-width: 760px), screen and (hover: none) and (pointer: coarse) {
+  body {
+    min-height: 100svh;
+    padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+    background-image: linear-gradient(145deg, #0c2345, #06142b 78%);
+  }
+
+  .auth-shell {
+    width: min(100%, 560px);
+    min-height: 0;
+    gap: clamp(14px, 3.5svh, 28px);
+    margin: 0 auto;
+    padding: clamp(22px, 5svh, 42px) clamp(14px, 5vw, 34px) clamp(16px, 3svh, 28px);
+    border: 1px solid rgba(255, 255, 255, .18);
+    border-radius: clamp(24px, 10vw, 44px) clamp(24px, 24vw, 120px) clamp(24px, 10vw, 44px) clamp(24px, 24vw, 120px);
+    background: radial-gradient(ellipse at 5% 0%, rgba(51, 103, 177, .22), transparent 40%), linear-gradient(145deg, #0c2345, #06142b 75%);
+  }
+
+  .auth-shell > .intro,
+  .auth-shell > .form-surface { transform: none; }
+  .auth-shell > .intro { margin-left: 0; }
+  .intro { min-width: 0; }
+  .brand { width: min(182px, 66%); margin-bottom: clamp(18px, 4svh, 31px); }
+  #login-heading { max-width: 100%; font-size: clamp(1.65rem, 7.8vw, 2.35rem); line-height: 1.04; }
+  .yellow-orb { right: 0; bottom: 0; width: clamp(56px, 16vw, 86px); }
+
+  .form-surface {
+    width: 100%;
+    max-width: 430px;
+    padding: clamp(17px, 3.5vw, 28px) clamp(16px, 5vw, 27px) clamp(14px, 3vw, 21px);
+    border-radius: 22px 22px 22px clamp(58px, 18vw, 90px);
+  }
+  .form-title { font-size: clamp(1.38rem, 6.2vw, 1.72rem); }
+  .pin-display { height: clamp(48px, 12vw, 57px); gap: clamp(9px, 3.8vw, 18px); }
+  .pin-slot { flex-basis: clamp(20px, 6.2vw, 25px); width: clamp(20px, 6.2vw, 25px); height: clamp(20px, 6.2vw, 25px); }
+  .keypad { gap: clamp(6px, 2vw, 9px); margin: clamp(12px, 3vw, 20px) auto 10px; }
+  .key { height: clamp(48px, 13vw, 60px); border-radius: clamp(10px, 3vw, 14px); font-size: clamp(1.05rem, 5vw, 1.26rem); }
+  .login-trust { margin-top: 10px; }
+
+  button.signup-open-button {
+    width: min(100%, 560px);
+    min-height: 56px;
+    margin: 0 auto;
+    border-radius: 20px 20px 0 0;
+  }
+}
+
+@media screen and (max-height: 700px) and (max-width: 760px), screen and (hover: none) and (pointer: coarse) and (max-height: 700px) {
+  .auth-shell { gap: 10px; padding-top: 14px; padding-bottom: 14px; }
+  .brand { width: min(150px, 58%); margin-bottom: 12px; }
+  #login-heading { font-size: clamp(1.45rem, 6.8vw, 1.9rem); }
+  .form-surface { padding-top: 13px; padding-bottom: 12px; }
+  .pin-display { height: 42px; }
+  .pin-slot { flex-basis: clamp(18px, 6vw, 22px); width: clamp(18px, 6vw, 22px); height: clamp(18px, 6vw, 22px); }
+  .keypad { gap: 5px; margin-top: 8px; margin-bottom: 6px; }
+  .key { height: clamp(40px, 9.5vh, 50px); }
+}
