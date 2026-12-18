@@ -218,7 +218,7 @@ test('Brand tetap terkunci pada alur batch tanpa batch tersedia dan aktif untuk 
   assert.match(app, /_syncProductionBatchJob\(batch, true\)/);
   assert.match(app, /batch-driven/);
   const html = fs.readFileSync(path.join(root, 'pegawai/index.html'), 'utf8');
-  assert.match(html, /batch-driven #p_jenisPickerTrigger\{background:rgba\(38,82,116,\.96\)!important;color:#f8fbff/);
+  assert.match(html, /batch-driven #p_jenisPickerTrigger\{background:#e5e0d7!important;color:#8b8b84/);
 });
 
 test('Overdek memakai kalkulator batch terpusat dan memperhitungkan retur upstream', async () => {
