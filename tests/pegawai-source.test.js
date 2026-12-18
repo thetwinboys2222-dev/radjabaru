@@ -200,6 +200,15 @@ test('retur otomatis dibatasi agar hasil baik + retur tidak melebihi sisa batch'
   assert.match(html, /\.auto-return-input\{[^}]*pointer-events:none/);
 });
 
+test('Brand tetap terkunci pada alur batch tanpa batch tersedia dan aktif untuk Maklun', () => {
+  const app = fs.readFileSync(path.join(root, 'pegawai/js/app.js'), 'utf8');
+  const lockFunction = app.match(/function _syncProductionBatchBrandLock\(\) \{([\s\S]*?)\n\}/)?.[1];
+
+  assert.ok(lockFunction, 'fungsi penguncian Brand ditemukan');
+  assert.match(lockFunction, /\['linked', 'jahit', 'packing'\]\.includes\(role\) && !_isMaklunMode\(\)/);
+  assert.doesNotMatch(lockFunction, /_selectedProductionBatchId/);
+});
+
 test('Overdek memakai kalkulator batch terpusat dan memperhitungkan retur upstream', async () => {
   const app = fs.readFileSync(path.join(root, 'pegawai/js/app.js'), 'utf8');
   const calculator = await import('../pegawai/js/batch-calculator.mjs');

@@ -1171,10 +1171,7 @@ function _syncProductionBatchBrandLock() {
   const brand = $('p_brand');
   if (!brand) return;
   const role = _prodRole();
-  const locked =
-    ['linked', 'jahit', 'packing'].includes(role) &&
-    !!_selectedProductionBatchId(role) &&
-    !_isMaklunMode();
+  const locked = ['linked', 'jahit', 'packing'].includes(role) && !_isMaklunMode();
   brand.disabled = locked;
   brand.style.pointerEvents = locked ? 'none' : '';
   brand.style.opacity = locked ? '0.78' : '';
