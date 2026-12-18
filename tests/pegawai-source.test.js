@@ -357,7 +357,7 @@ test('QC secondary mencatat Retur manual, membatasi batch, dan hanya meneruskan 
       `function _currentFormGroup(){return ${JSON.stringify(group)};}
        function _currentLinkedStage(){return ${JSON.stringify(stage)};}
        function _normalizeProductionStage(value){return String(value||'').toLowerCase().trim();}
-       const SECONDARY_PRODUCTION_STAGES=['qc','sablon'];
+       const SECONDARY_PRODUCTION_STAGES=['bb','qc','sablon'];
        ${helperBlock}
        globalThis.allowed=_linkedStageAllowsRetur();`,
       sandbox,
@@ -366,7 +366,8 @@ test('QC secondary mencatat Retur manual, membatasi batch, dan hanya meneruskan 
   };
 
   assert.equal(allowsRetur('secondary', 'QC'), true);
-  assert.equal(allowsRetur('secondary', 'Sablon'), false);
+  assert.equal(allowsRetur('secondary', 'BB'), true);
+  assert.equal(allowsRetur('secondary', 'Sablon'), true);
   assert.equal(allowsRetur('primary', 'Jahit'), true);
   assert.match(app, /const LINKED_PRODUCTION_SECTIONS = \[[\s\S]*?'qc'/);
   assert.match(app, /const SECONDARY_PRODUCTION_STAGES = \[[\s\S]*?'qc'/);

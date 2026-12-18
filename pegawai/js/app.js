@@ -170,7 +170,10 @@ function _stageIsSecondary(stage) {
   );
 }
 function _isQcProductionStage(stage = _currentLinkedStage()) {
-  return _currentFormGroup() === 'secondary' && _normalizeProductionStage(stage) === 'qc';
+  return (
+    _currentFormGroup() === 'secondary' &&
+    SECONDARY_PRODUCTION_STAGES.includes(_normalizeProductionStage(stage))
+  );
 }
 function _linkedStageAllowsRetur(stage = _currentLinkedStage()) {
   return !_stageIsSecondary(stage) || _isQcProductionStage(stage);
