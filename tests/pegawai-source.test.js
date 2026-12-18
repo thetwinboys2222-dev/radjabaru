@@ -204,6 +204,7 @@ test('Brand tetap terkunci pada alur batch tanpa batch tersedia dan aktif untuk 
   const app = fs.readFileSync(path.join(root, 'pegawai/js/app.js'), 'utf8');
   const lockFunction = app.match(/function _syncProductionBatchBrandLock\(\) \{([\s\S]*?)\n\}/)?.[1];
   const jobSync = app.match(/function _syncProductionBatchJob\(batch = null, clearWhenMissing = false\) \{([\s\S]*?)\n\}/)?.[1];
+  const modelRenderer = app.match(/function _renderProductionModels\(\) \{([\s\S]*?)\n\}/)?.[1];
 
   assert.ok(lockFunction, 'fungsi penguncian Brand ditemukan');
   assert.match(lockFunction, /\['linked', 'jahit', 'packing'\]\.includes\(role\) && !_isMaklunMode\(\)/);
@@ -212,6 +213,8 @@ test('Brand tetap terkunci pada alur batch tanpa batch tersedia dan aktif untuk 
   assert.match(jobSync, /selectedBatch\?\.model/);
   assert.match(jobSync, /job\.add\(modelOption\)/);
   assert.match(jobSync, /job\.disabled = true/);
+  assert.ok(modelRenderer, 'fungsi render ulang model ditemukan');
+  assert.match(modelRenderer, /_syncProductionJobList\(rows\);[\s\S]*?_syncProductionBatchJob\(null, false\)/);
   assert.match(app, /_syncProductionBatchJob\(batch, true\)/);
   assert.match(app, /batch-driven/);
   const html = fs.readFileSync(path.join(root, 'pegawai/index.html'), 'utf8');

@@ -1053,6 +1053,8 @@ function _renderProductionModels() {
     if (current && rows.some((m) => m.nama === current)) el.value = current;
   }
   _syncProductionJobList(rows);
+  if (['linked', 'jahit', 'packing'].includes(role) && !_isMaklunMode())
+    _syncProductionBatchJob(null, false);
 }
 function _syncProductionJobList(rows) {
   const names = [
