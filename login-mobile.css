@@ -436,3 +436,32 @@
   .keypad { gap: 5px; margin-top: 8px; margin-bottom: 6px; }
   .key { height: clamp(40px, 9.5vh, 50px); }
 }
+
+/* Mobile viewport anchoring: the secondary CTA owns the bottom safe area. */
+@media screen and (max-width: 760px), screen and (hover: none) and (pointer: coarse) {
+  body {
+    padding-bottom: max(76px, calc(64px + env(safe-area-inset-bottom)));
+  }
+
+  button.signup-open-button {
+    position: fixed;
+    z-index: 10;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    max-width: none;
+    min-height: 64px;
+    margin: 0;
+    padding: 10px 18px max(10px, env(safe-area-inset-bottom));
+    border-radius: 20px 20px 0 0;
+    box-shadow: 0 -8px 24px rgba(2, 18, 42, .28), inset 0 1px 0 rgba(255,255,255,.18);
+  }
+
+  .login-team-decor {
+    z-index: 0;
+    bottom: max(58px, calc(58px + env(safe-area-inset-bottom)));
+    width: min(720px, 100vw);
+    max-height: 29vh;
+  }
+}
