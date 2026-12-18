@@ -151,10 +151,15 @@ test('pilihan batch menampilkan brand-model dan mengunci brand pada semua alur l
 
 test('Packing batch picker stays usable before its batch supplies Brand and Model', () => {
   const app = fs.readFileSync(path.join(root, 'pegawai/js/app.js'), 'utf8');
-  const prerequisite = app.match(/function _updateProductionPrerequisiteState\(\) \{([\s\S]*?)\n\}/)?.[1];
+  const prerequisite = app.match(
+    /function _updateProductionPrerequisiteState\(\) \{([\s\S]*?)\n\}/,
+  )?.[1];
   assert.ok(prerequisite, 'helper prasyarat produksi ditemukan');
   assert.match(prerequisite, /id !== 'produksiPackingFields'/);
-  assert.match(app, /_syncProductionBatchJob\(batch, true\);\s*_updateProductionPrerequisiteState\(\);/);
+  assert.match(
+    app,
+    /_syncProductionBatchJob\(batch, true\);\s*_updateProductionPrerequisiteState\(\);/,
+  );
 });
 
 test('kolom batch memakai teks placeholder yang diminta pada Jahit, lanjutan, dan Packing', () => {
@@ -175,9 +180,15 @@ test('kolom batch memakai teks placeholder yang diminta pada Jahit, lanjutan, da
 test('batch Packing ditampilkan sebagai hasil QC Secondary dari batch asal yang sama', () => {
   const app = fs.readFileSync(path.join(root, 'pegawai/js/app.js'), 'utf8');
   const html = fs.readFileSync(path.join(root, 'pegawai/index.html'), 'utf8');
-  assert.match(html, /id="prod_packing_batch_field"><label class="card-label">Batch QC \(Secondary\)<\/label>/);
+  assert.match(
+    html,
+    /id="prod_packing_batch_field"><label class="card-label">Batch QC \(Secondary\)<\/label>/,
+  );
   assert.match(app, /Batch QC \(Secondary\) · siap dipacking/);
-  assert.match(app, /_prodBatches = _prodBatches\.filter\(\(batch\) => _prodBatchQcInput\.has\(String\(batch\.id\)\)\)/);
+  assert.match(
+    app,
+    /_prodBatches = _prodBatches\.filter\(\(batch\) => _prodBatchQcInput\.has\(String\(batch\.id\)\)\)/,
+  );
 });
 
 test('retur otomatis dibatasi agar hasil baik + retur tidak melebihi sisa batch', () => {
@@ -308,12 +319,25 @@ test('Packing memakai total hasil baik QC (580), bukan total Cutting (600)', asy
     batch,
     targetStage: 'packing',
     primaryStages: ['jahit', 'overdek', 'obras'],
-    secondaryStages: ['bb', 'buang benang', 'steam', 'aksesoris', 'aksesori', 'sablon', 'bordir', 'finishing', 'qc'],
+    secondaryStages: [
+      'bb',
+      'buang benang',
+      'steam',
+      'aksesoris',
+      'aksesori',
+      'sablon',
+      'bordir',
+      'finishing',
+      'qc',
+    ],
     linkedGood: (_id, stage) => results[stage] || 0,
   });
 
   assert.equal(packingAvailable, 580);
-  assert.match(app, /function _packingQcAvailable\(batch\) \{\s*return batch \? Math\.max\(0, _batchForwardQty\(batch, 'packing'\)\) : 0;/);
+  assert.match(
+    app,
+    /function _packingQcAvailable\(batch\) \{\s*return batch \? Math\.max\(0, _batchForwardQty\(batch, 'packing'\)\) : 0;/,
+  );
   assert.match(app, /totalFinal > qcAvailable/);
   assert.match(app, /total <= _packingQcAvailable\(linkedBatch\)/);
 });

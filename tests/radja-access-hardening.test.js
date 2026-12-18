@@ -6,7 +6,10 @@ const path = require('node:path');
 const { test } = require('node:test');
 
 const source = fs.readFileSync(path.join(__dirname, '..', 'shared', 'radja-access.js'), 'utf8');
-const edgeSource = fs.readFileSync(path.join(__dirname, '..', 'supabase', 'functions', 'radja-access', 'index.ts'), 'utf8');
+const edgeSource = fs.readFileSync(
+  path.join(__dirname, '..', 'supabase', 'functions', 'radja-access', 'index.ts'),
+  'utf8',
+);
 const fixturePath = path.join('/tmp', `radja-access-hardening-${process.pid}.mjs`);
 fs.writeFileSync(fixturePath, source);
 const moduleUrl = `file://${fixturePath}`;
