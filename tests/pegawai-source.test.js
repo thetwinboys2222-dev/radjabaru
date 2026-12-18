@@ -369,7 +369,7 @@ test('form Packing menampilkan warna otomatis dan input QTY kosong tanpa angka C
   const app = fs.readFileSync(path.join(root, 'pegawai/js/app.js'), 'utf8');
   const render = app.match(/function _renderPackingRows\(\) \{([\s\S]*?)\n\}/)?.[1];
   assert.ok(render, 'renderer Packing ditemukan');
-  assert.match(render, /Warna \/ Size/);
+  assert.match(render, /Size \/ Warna/);
   assert.match(render, /packing-auto-color/);
   assert.match(render, /class="f-input prod-final-qty"[\s\S]*?placeholder="Qty"/);
   assert.match(render, /Number\(x\.qty_final \|\| 0\) > 0 \? x\.qty_final : ''/);

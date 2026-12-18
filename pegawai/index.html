@@ -698,6 +698,13 @@
   .packing-auto-color .prod-size-swatch{width:18px;height:18px;flex-basis:18px}
   .packing-cut-cell .packing-size-name{display:inline-block;font-size:20px;line-height:1.1;letter-spacing:.02em;color:#ffffff;font-weight:950}
   .packing-cut-cell small{display:block;margin-top:4px;color:#c0d2e2;font-size:10px;font-weight:650;line-height:1.35}
+  /* Layout ukuran Packing: SIZE di kiri, warna di kanan agar tidak bertumpuk. */
+  .packing-cut-cell{display:grid;grid-template-columns:44px minmax(0,1fr);grid-template-areas:"size color" "size note";column-gap:8px;align-items:center;min-height:52px;padding:6px 0}
+  .packing-cut-cell .packing-size-name{grid-area:size;align-self:center;margin:0;font-size:22px;line-height:1;letter-spacing:.02em}
+  .packing-cut-cell .packing-auto-color{grid-area:color;margin:0;min-width:0}
+  .packing-cut-cell small{grid-area:note;margin:3px 0 0;min-width:0}
+  .packing-grid-head{grid-template-columns:minmax(132px,1fr) minmax(0,1fr) minmax(0,.8fr)!important}
+  @media(max-width:420px){.packing-grid-head,.packing-size-row{grid-template-columns:minmax(124px,1fr) minmax(0,1fr) minmax(0,.82fr)!important}.packing-cut-cell{grid-template-columns:40px minmax(0,1fr);column-gap:7px}.packing-cut-cell .packing-size-name{font-size:21px}}
   .packing-size-row label{min-width:0;color:#c6d7e8;font-size:9px;font-weight:800;line-height:1.2}
   .packing-size-row .f-input{margin-top:4px!important;width:100%}
   .packing-size-row .prod-pack-retur{background:rgba(104,230,163,.12)!important;border-color:rgba(104,230,163,.4)!important;color:#68e6a3!important;-webkit-text-fill-color:#68e6a3!important}
@@ -2862,7 +2869,7 @@ function _renderPackingRows() {
       }
       el.innerHTML =
         `<div class="production-stage-note" id="prod_packing_qc_hint">Hasil baik QC (Secondary): ${fmt(qcAvailable)} pcs tersedia. Isi QTY Packing per ukuran; warna otomatis dari batch.</div>` +
-        '<div class="packing-grid-head"><span>Warna / Size</span><span>QTY Packing</span><span>Retur</span></div>' +
+        '<div class="packing-grid-head"><span>Size / Warna</span><span>QTY Packing</span><span>Retur</span></div>' +
         (data || [])
           .map(
             (x) =>

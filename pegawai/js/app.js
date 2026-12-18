@@ -1547,7 +1547,7 @@ function _renderPackingRows() {
       }
       el.innerHTML =
         `<div class="production-stage-note" id="prod_packing_qc_hint">Hasil baik QC (Secondary): ${fmt(qcAvailable)} pcs tersedia. Isi QTY Packing per ukuran; warna otomatis dari batch.</div>` +
-        '<div class="packing-grid-head"><span>Warna / Size</span><span>QTY Packing</span><span>Retur</span></div>' +
+        '<div class="packing-grid-head"><span>Size / Warna</span><span>QTY Packing</span><span>Retur</span></div>' +
         (data || [])
           .map(
             (x) =>
