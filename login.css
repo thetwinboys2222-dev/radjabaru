@@ -23,3 +23,9 @@ html,body{background:var(--navy)}body{display:flex;align-items:center;justify-co
 /* Reference alignment pass: the auth card is the only centered object. */
 .auth-stage{display:block;width:min(100%,850px);margin:0 auto}.auth-card{margin:0 auto}
 @media (max-width:700px){.auth-stage{width:100%;margin:0}.auth-card{width:100%;margin:0 auto}}
+
+/* Login PIN keypad and immediate first-render visibility. */
+.auth-card.active .form-box.login{visibility:visible;transition-delay:0s}.pin-keypad{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:12px 0 10px}.pin-keypad button{height:38px;border:1px solid #d6e2ee;border-radius:8px;background:#fff;color:var(--navy-2);box-shadow:0 2px 0 #c8d6e4;cursor:pointer;font-weight:700;transition:transform .15s,background .15s,border-color .15s}.pin-keypad button:hover{border-color:#78acd5;background:#f0f7fd;transform:translateY(-1px)}.pin-keypad button:active{transform:translateY(1px);box-shadow:0 1px 0 #c8d6e4}.pin-keypad .pin-delete{border-color:#cbd9e8;background:#eef4f9;color:#526d89;font-size:1rem}.pin-keypad button:focus-visible{outline:3px solid rgba(63,131,202,.3);outline-offset:2px}@media(max-width:700px){.pin-keypad{gap:6px;margin:9px 0 8px}.pin-keypad button{height:38px}}
+
+/* The reference has no lockout banner in the login panel. */
+.pin-lockout{display:none!important}
