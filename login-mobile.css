@@ -1,6 +1,6 @@
 @media screen and (max-width: 650px) {
   body {
-    padding: 24px 16px;
+    padding: 32px 24px;
   }
 
   .auth-stage {
@@ -8,8 +8,8 @@
   }
 
   .auth-card {
-    height: calc(100vh - 48px);
-    height: calc(100dvh - 48px);
+    height: calc(100vh - 64px);
+    height: calc(100dvh - 64px);
     min-height: 580px;
     border-radius: 24px;
   }
@@ -126,14 +126,14 @@
 
   .auth-card .custom-field,
   .auth-card .input-box input {
-    height: 30px;
-    min-height: 30px;
-    padding-top: 4px;
-    padding-bottom: 4px;
+    height: 46px;
+    min-height: 46px;
+    padding-top: 8px;
+    padding-bottom: 8px;
   }
 
   .auth-card .pin-input-box {
-    height: 30px;
+    height: 46px;
     margin-top: 10px;
   }
 
@@ -180,12 +180,12 @@
 
 @media screen and (max-width: 420px) {
   body {
-    padding: 24px 16px;
+    padding: 32px 24px;
   }
 
   .auth-card {
-    height: calc(100vh - 48px);
-    height: calc(100dvh - 48px);
+    height: calc(100vh - 64px);
+    height: calc(100dvh - 64px);
     min-height: 580px;
     border-radius: 20px;
   }
@@ -230,14 +230,14 @@
 
   .auth-card .custom-field,
   .auth-card .input-box input {
-    height: 30px;
-    min-height: 30px;
-    padding-top: 4px;
-    padding-bottom: 4px;
+    height: 46px;
+    min-height: 46px;
+    padding-top: 8px;
+    padding-bottom: 8px;
   }
 
   .auth-card .pin-input-box {
-    height: 30px;
+    height: 46px;
   }
 
   .auth-card .pin-keypad button {
