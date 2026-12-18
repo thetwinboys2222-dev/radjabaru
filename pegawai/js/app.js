@@ -903,8 +903,12 @@ function _updateProductionPrerequisiteState() {
   ['produksiCuttingFields', 'produksiJahitFields', 'produksiPackingFields'].forEach((id) => {
     const section = $(id);
     if (!section) return;
-    section.inert = !ready;
-    section.classList.toggle('production-prereq-locked', !ready);
+    // Packing batch selection fills Brand/Model automatically. Locking this
+    // whole section until Brand/Model exist creates a deadlock: the user cannot
+    // pick the batch that supplies those values.
+    const locked = !ready && id !== 'produksiPackingFields';
+    section.inert = locked;
+    section.classList.toggle('production-prereq-locked', locked);
   });
   const hint = $('prod_prereq_hint');
   if (hint) hint.hidden = ready;
@@ -1156,9 +1160,21 @@ async function _loadProductionBatches() {
   if (error) throw error;
   _prodBatches = data || [];
   try {
-    const payrollRows = await sbGetAllRows(COL.input);
     const linkedResultsResponse = await sb.rpc('rp_get_linked_batch_results');
-    const linkedResults = linkedResultsResponse.error ? null : linkedResultsResponse.data;
+    let linkedResults = linkedResultsResponse.data;
+    let payrollRows = [];
+    if (linkedResultsResponse.error) {
+      console.warn('Hasil linked lintas pegawai belum tersedia:', linkedResultsResponse.error);
+      // payroll_input hanya dapat dibaca pegawai untuk akun miliknya sendiri.
+      // Data itu bukan pengganti hasil lintas pegawai yang dibutuhkan Packing.
+      payrollRows = await sbGetAllRows(COL.input);
+      if (role === 'packing') {
+        throw new Error(
+          'Hasil QC lintas pegawai belum tersedia. Terapkan migrasi Payroll rp_get_linked_batch_results pada proyek Supabase Payroll.'
+        );
+      }
+      linkedResults = null;
+    }
   _prodBatchUsage = new Map();
   _prodBatchGood = new Map();
   _prodBatchRetur = new Map();
@@ -1216,7 +1232,10 @@ async function _loadProductionBatches() {
     _prodBatchGood = new Map();
     _prodBatchRetur = new Map();
     _prodBatchQcInput = new Set();
-    if (role === 'packing') _prodBatches = [];
+    if (role === 'packing') {
+      _prodBatches = [];
+      showToast(`⚠ ${e.message || 'Hasil QC belum tersedia untuk Packing.'}`, 6000);
+    }
   }
   ['prod_batch_jahit', 'prod_batch_packing', 'prod_batch_linked'].forEach((id) => {
     const el = $(id);
@@ -1564,6 +1583,7 @@ window.onProductionBatchChange = () => {
   }
   _syncProductionBatchBrand(batch);
   _syncProductionBatchJob(batch, true);
+  _updateProductionPrerequisiteState();
   _renderPackingRows();
   _updateProductionTotal();
   _renderPackingBatchTrigger();

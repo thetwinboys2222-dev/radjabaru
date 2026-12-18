@@ -149,6 +149,14 @@ test('pilihan batch menampilkan brand-model dan mengunci brand pada semua alur l
   assert.doesNotMatch(app, /if \(jenis\) jenis\.value/);
 });
 
+test('Packing batch picker stays usable before its batch supplies Brand and Model', () => {
+  const app = fs.readFileSync(path.join(root, 'pegawai/js/app.js'), 'utf8');
+  const prerequisite = app.match(/function _updateProductionPrerequisiteState\(\) \{([\s\S]*?)\n\}/)?.[1];
+  assert.ok(prerequisite, 'helper prasyarat produksi ditemukan');
+  assert.match(prerequisite, /id !== 'produksiPackingFields'/);
+  assert.match(app, /_syncProductionBatchJob\(batch, true\);\s*_updateProductionPrerequisiteState\(\);/);
+});
+
 test('kolom batch memakai teks placeholder yang diminta pada Jahit, lanjutan, dan Packing', () => {
   const app = fs.readFileSync(path.join(root, 'pegawai/js/app.js'), 'utf8');
   const html = fs.readFileSync(path.join(root, 'pegawai/index.html'), 'utf8');
