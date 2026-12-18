@@ -4,13 +4,12 @@
   }
 
   .auth-stage {
-    width: 100%;
+    width: 80%;
   }
 
   .auth-card {
-    height: 100vh;
-    height: 100dvh;
-    min-height: 580px;
+    height: 80vh;
+    height: 80dvh;
     border-radius: 24px;
   }
 
@@ -184,9 +183,8 @@
   }
 
   .auth-card {
-    height: 100vh;
-    height: 100dvh;
-    min-height: 580px;
+    height: 80vh;
+    height: 80dvh;
     border-radius: 20px;
   }
 
@@ -210,9 +208,8 @@
   }
 
   .auth-card {
-    height: 100vh;
-    height: 100dvh;
-    min-height: 540px;
+    height: 80vh;
+    height: 80dvh;
   }
 
   .auth-card .form-box {
