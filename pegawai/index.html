@@ -1289,11 +1289,14 @@
 // Inline module: js/app.js
 import { calculateForwardQuantity, calculatePriorStageResults } from './js/batch-calculator.mjs';
 
-const { getRadjaClient, getRadjaIdentity, logoutRadja } = await import('../shared/radja-access.js');
+const { getRadjaClient, getRadjaIdentity, logoutRadja } = await import(
+  '../shared/radja-access.js?v=202612181203',
+);
 // Gunakan client yang sama dengan sesi login Radja sehingga query produksi
 // membawa access token authenticated, bukan berjalan sebagai anon.
 const sb = await getRadjaClient('payroll');
 const invSb = await getRadjaClient('inventory');
+await Promise.all([sb.auth.getSession(), invSb.auth.getSession()]);
 const RADJA_IDENTITY = await getRadjaIdentity().catch(() => null);
 if (!RADJA_IDENTITY || RADJA_IDENTITY.role === 'buyer') {
   location.replace(RADJA_IDENTITY?.role === 'buyer' ? '../Pesanan/' : '../login.html');
