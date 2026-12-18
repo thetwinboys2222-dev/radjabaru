@@ -213,13 +213,13 @@ test('Brand tetap terkunci pada alur batch tanpa batch tersedia dan aktif untuk 
   assert.match(jobSync, /selectedBatch\?\.model/);
   assert.match(jobSync, /job\.add\(modelOption\)/);
   assert.match(jobSync, /job\.disabled = true/);
-  assert.match(jobSync, /trigger\?\.style\.setProperty\('background', '#e5e0d7', 'important'\)/);
+  assert.match(jobSync, /trigger\?\.style\.setProperty\('background', '#10243d', 'important'\)/);
   assert.ok(modelRenderer, 'fungsi render ulang model ditemukan');
   assert.match(modelRenderer, /_syncProductionJobList\(rows\);[\s\S]*?_syncProductionBatchJob\(null, false\)/);
   assert.match(app, /_syncProductionBatchJob\(batch, true\)/);
   assert.match(app, /batch-driven/);
   const html = fs.readFileSync(path.join(root, 'pegawai/index.html'), 'utf8');
-  assert.match(html, /batch-driven #p_jenisPickerTrigger\{background:#e5e0d7!important;color:#8b8b84/);
+  assert.match(html, /batch-driven #p_jenisPickerTrigger\{background:#10243d!important;color:#aebed2/);
 });
 
 test('Overdek memakai kalkulator batch terpusat dan memperhitungkan retur upstream', async () => {

@@ -1286,16 +1286,16 @@ function _syncProductionBatchJob(batch = null, clearWhenMissing = false) {
   }
   job.disabled = true;
   _renderChoicePickerTrigger('jenis');
-  trigger?.style.setProperty('background', '#e5e0d7', 'important');
-  trigger?.style.setProperty('color', '#8b8b84', 'important');
-  trigger?.style.setProperty('-webkit-text-fill-color', '#8b8b84', 'important');
-  trigger?.style.setProperty('border-color', '#d1c9bd', 'important');
+  trigger?.style.setProperty('background', '#10243d', 'important');
+  trigger?.style.setProperty('color', '#aebed2', 'important');
+  trigger?.style.setProperty('-webkit-text-fill-color', '#aebed2', 'important');
+  trigger?.style.setProperty('border-color', 'rgba(214,231,255,.14)', 'important');
   trigger?.style.setProperty('opacity', '1', 'important');
-  trigger?.style.setProperty('filter', 'saturate(.25)', 'important');
-  trigger?.style.setProperty('box-shadow', 'inset 0 1px 2px rgba(73,62,49,.06)', 'important');
+  trigger?.style.setProperty('filter', 'none', 'important');
+  trigger?.style.setProperty('box-shadow', 'inset 0 1px 2px rgba(0,0,0,.16)', 'important');
   trigger?.style.setProperty('cursor', 'not-allowed', 'important');
-  trigger?.querySelector('.employee-picker-trigger-value')?.style.setProperty('color', '#6f716d', 'important');
-  trigger?.querySelector('.employee-picker-trigger-chevron')?.style.setProperty('color', '#8b8b84', 'important');
+  trigger?.querySelector('.employee-picker-trigger-value')?.style.setProperty('color', '#aebed2', 'important');
+  trigger?.querySelector('.employee-picker-trigger-chevron')?.style.setProperty('color', '#8b9eb3', 'important');
   if (job.value && (job.value !== previous || modelOption)) window.onGantiJenis();
   else if (!job.value) {
     _resetQty();
