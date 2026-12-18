@@ -443,6 +443,11 @@
     padding-bottom: max(76px, calc(64px + env(safe-area-inset-bottom)));
   }
 
+  .auth-shell {
+    gap: clamp(12px, 2.5svh, 22px);
+    padding-bottom: clamp(8px, 1.5svh, 14px);
+  }
+
   button.signup-open-button {
     position: fixed;
     z-index: 10;
