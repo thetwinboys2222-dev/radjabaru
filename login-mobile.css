@@ -466,9 +466,10 @@
 
   .login-team-decor {
     z-index: 0;
-    bottom: max(64px, calc(64px + env(safe-area-inset-bottom)));
-    width: min(720px, 100vw);
-    max-height: 32vh;
+    bottom: max(48px, calc(48px + env(safe-area-inset-bottom)));
+    width: min(840px, 118vw);
+    max-width: none;
+    max-height: 36vh;
   }
 
   /* Turunkan identitas brand dan headline agar komposisinya lebih seimbang. */
