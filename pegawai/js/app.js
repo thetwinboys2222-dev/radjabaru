@@ -106,6 +106,7 @@ let _prodBatches = [];
 let _prodBatchUsage = new Map();
 let _prodBatchGood = new Map();
 let _prodBatchRetur = new Map();
+let _prodBatchQcInput = new Set();
 const LINKED_PRODUCTION_SECTIONS = [
   'overdek',
   'obras',
@@ -134,6 +135,8 @@ const SECONDARY_PRODUCTION_STAGES = [
   'finishing',
   'qc',
 ];
+// Satu input dari salah satu bagian QC sudah cukup untuk membuka batch di Packing.
+const QC_RELEASE_STAGES = ['bb', 'buang benang', 'steam', 'aksesoris', 'aksesori', 'qc'];
 function _normalizeProductionStage(value) {
   return String(value || '')
     .toLowerCase()
@@ -1156,10 +1159,11 @@ async function _loadProductionBatches() {
     const payrollRows = await sbGetAllRows(COL.input);
     const linkedResultsResponse = await sb.rpc('rp_get_linked_batch_results');
     const linkedResults = linkedResultsResponse.error ? null : linkedResultsResponse.data;
-    _prodBatchUsage = new Map();
-    _prodBatchGood = new Map();
-    _prodBatchRetur = new Map();
-    const batchIdByCode = new Map(
+  _prodBatchUsage = new Map();
+  _prodBatchGood = new Map();
+  _prodBatchRetur = new Map();
+  _prodBatchQcInput = new Set();
+  const batchIdByCode = new Map(
       (_prodBatches || [])
         .filter((batch) => batch?.id && batch?.batch_code)
         .map((batch) => [String(batch.batch_code).trim().toLowerCase(), String(batch.id)]),
@@ -1196,17 +1200,23 @@ async function _loadProductionBatches() {
       const returQty = hasProductionQty ? Math.max(0, Number(d.production_reject_qty || 0)) : 0;
       const usedQty = goodQty + returQty;
       if (id && stage) {
+        if (QC_RELEASE_STAGES.includes(stage)) _prodBatchQcInput.add(String(id));
         const key = `${id}|${stage}`;
         _prodBatchUsage.set(key, (_prodBatchUsage.get(key) || 0) + usedQty);
         _prodBatchGood.set(key, (_prodBatchGood.get(key) || 0) + goodQty);
         _prodBatchRetur.set(key, (_prodBatchRetur.get(key) || 0) + returQty);
       }
     });
+    if (role === 'packing') {
+      _prodBatches = _prodBatches.filter((batch) => _prodBatchQcInput.has(String(batch.id)));
+    }
   } catch (e) {
     console.warn('Pemakaian batch belum termuat:', e);
     _prodBatchUsage = new Map();
     _prodBatchGood = new Map();
     _prodBatchRetur = new Map();
+    _prodBatchQcInput = new Set();
+    if (role === 'packing') _prodBatches = [];
   }
   ['prod_batch_jahit', 'prod_batch_packing', 'prod_batch_linked'].forEach((id) => {
     const el = $(id);
