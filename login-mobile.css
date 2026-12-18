@@ -468,11 +468,13 @@
   /* Turunkan identitas brand dan headline agar komposisinya lebih seimbang. */
   .auth-shell > .intro {
     transform: translateY(clamp(18px, 4vh, 38px));
+    padding-bottom: clamp(12px, 3vh, 24px);
   }
 }
 
 @media screen and (max-height: 700px) and (max-width: 760px), screen and (hover: none) and (pointer: coarse) and (max-height: 700px) {
   .auth-shell > .intro {
     transform: translateY(8px);
+    padding-bottom: 7px;
   }
 }
