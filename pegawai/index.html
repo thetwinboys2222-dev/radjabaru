@@ -2462,13 +2462,9 @@ async function _loadProductionBatches() {
     if (linkedResultsResponse.error) {
       console.warn('Hasil linked lintas pegawai belum tersedia:', linkedResultsResponse.error);
       // payroll_input hanya dapat dibaca pegawai untuk akun miliknya sendiri.
-      // Data itu bukan pengganti hasil lintas pegawai yang dibutuhkan Packing.
+      // Gunakan data lokal sebagai fallback agar batch milik akun aktif tetap
+      // dapat dipakai ketika RPC lintas pegawai belum tersedia atau gagal.
       payrollRows = await sbGetAllRows(COL.input);
-      if (role === 'packing') {
-        throw new Error(
-          'Hasil QC lintas pegawai belum tersedia. Terapkan migrasi Payroll rp_get_linked_batch_results pada proyek Supabase Payroll.'
-        );
-      }
       linkedResults = null;
     }
   _prodBatchUsage = new Map();
