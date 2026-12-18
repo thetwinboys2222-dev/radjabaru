@@ -213,6 +213,7 @@ test('Brand tetap terkunci pada alur batch tanpa batch tersedia dan aktif untuk 
   assert.match(jobSync, /selectedBatch\?\.model/);
   assert.match(jobSync, /job\.add\(modelOption\)/);
   assert.match(jobSync, /job\.disabled = true/);
+  assert.match(jobSync, /trigger\?\.style\.setProperty\('background', '#e5e0d7', 'important'\)/);
   assert.ok(modelRenderer, 'fungsi render ulang model ditemukan');
   assert.match(modelRenderer, /_syncProductionJobList\(rows\);[\s\S]*?_syncProductionBatchJob\(null, false\)/);
   assert.match(app, /_syncProductionBatchJob\(batch, true\)/);
