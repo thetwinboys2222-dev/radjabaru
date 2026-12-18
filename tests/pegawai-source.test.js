@@ -325,6 +325,7 @@ test('form Packing menampilkan warna otomatis dan input QTY kosong tanpa angka C
   assert.match(render, /Warna \/ Size/);
   assert.match(render, /packing-auto-color/);
   assert.match(render, /class="f-input prod-final-qty"[\s\S]*?placeholder="Qty"/);
+  assert.match(render, /Number\(x\.qty_final \|\| 0\) > 0 \? x\.qty_final : ''/);
   assert.doesNotMatch(render, /<strong>\$\{x\.qty_cutting \|\| 0\}<\/strong>/);
   assert.doesNotMatch(render, /Asal Cutting per ukuran/);
   assert.match(render, /data-cut="\$\{x\.qty_cutting\}"/);
