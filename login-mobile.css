@@ -1,15 +1,15 @@
 @media screen and (max-width: 650px) {
   body {
-    padding: 60px 24px;
+    padding: 0 10px;
   }
 
   .auth-stage {
-    width: min(100%, 325px);
+    width: min(100%, 370px);
   }
 
   .auth-card {
-    height: min(700px, calc(100vh - 40px));
-    height: min(700px, calc(100dvh - 40px));
+    height: min(800px, calc(100vh - 40px));
+    height: min(800px, calc(100dvh - 40px));
     min-height: 580px;
     border-radius: 24px;
   }
@@ -180,12 +180,12 @@
 
 @media screen and (max-width: 420px) {
   body {
-    padding: 60px 24px;
+    padding: 0 10px;
   }
 
   .auth-card {
-    height: min(700px, calc(100vh - 40px));
-    height: min(700px, calc(100dvh - 40px));
+    height: min(800px, calc(100vh - 40px));
+    height: min(800px, calc(100dvh - 40px));
     min-height: 580px;
     border-radius: 20px;
   }
