@@ -371,8 +371,9 @@ test('QC secondary mencatat Retur manual, membatasi batch, dan hanya meneruskan 
   assert.equal(allowsRetur('primary', 'Jahit'), true);
   assert.match(app, /const LINKED_PRODUCTION_SECTIONS = \[[\s\S]*?'qc'/);
   assert.match(app, /const SECONDARY_PRODUCTION_STAGES = \[[\s\S]*?'qc'/);
-  assert.match(app, /retur\.readOnly = !qcStage;/);
-  assert.match(app, /if \(batch && good > 0 && allowRetur && !qcStage/);
+  assert.match(app, /function _isManualQcStage\(stage = _currentLinkedStage\(\)/);
+  assert.match(app, /retur\.readOnly = !manualQcStage;/);
+  assert.match(app, /if \(batch && good > 0 && allowRetur && !manualQcStage/);
   assert.match(app, /stageFromSection = _prodStageKey\(d\.bagian \|\| ''\)/);
   assert.match(app, /const usedQty = goodQty \+ returQty;/);
   assert.match(app, /productionRejectQty = _isMaklunMode\(\)[\s\S]*?_linkedStageAllowsRetur\(\)/);

@@ -1464,6 +1464,9 @@ function _isQcProductionStage(stage = _currentLinkedStage()) {
     SECONDARY_PRODUCTION_STAGES.includes(_normalizeProductionStage(stage))
   );
 }
+function _isManualQcStage(stage = _currentLinkedStage()) {
+  return _isQcProductionStage(stage) && _normalizeProductionStage(stage) === 'qc';
+}
 function _linkedStageAllowsRetur(stage = _currentLinkedStage()) {
   return !_stageIsSecondary(stage) || _isQcProductionStage(stage);
 }
@@ -2009,7 +2012,7 @@ window._updateFilledFieldStates = _updateFilledFieldStates;
 document.addEventListener('input', _updateFilledFieldStates, true);
 document.addEventListener('change', _updateFilledFieldStates, true);
 document.addEventListener('focusin', (event) => {
-  if (event.target.matches('.auto-return-input') && !_isQcProductionStage()) event.target.blur();
+  if (event.target.matches('.auto-return-input') && !_isManualQcStage()) event.target.blur();
 });
 // Retur linked non-QC mengisi sisa kapasitas; retur QC dicatat secara manual.
 function _autoProductionReturnFromGood(good, available) {
@@ -2688,6 +2691,7 @@ function _syncProductionBatchJob(batch = null, clearWhenMissing = false) {
 function _syncLinkedStageFields() {
   const secondary = _stageIsSecondary(_currentLinkedStage());
   const qcStage = _isQcProductionStage();
+  const manualQcStage = _isManualQcStage();
   const allowRetur = !secondary || qcStage;
   const retur = $('prod_linked_retur');
   const reason = $('prod_linked_retur_reason');
@@ -2699,14 +2703,14 @@ function _syncLinkedStageFields() {
   if (returWrap) returWrap.style.display = showRetur ? '' : 'none';
   if (reasonWrap) reasonWrap.style.display = showReason ? '' : 'none';
   if (retur) {
-    retur.readOnly = !qcStage;
-    retur.tabIndex = qcStage ? 0 : -1;
-    retur.setAttribute('aria-readonly', String(!qcStage));
+    retur.readOnly = !manualQcStage;
+    retur.tabIndex = manualQcStage ? 0 : -1;
+    retur.setAttribute('aria-readonly', String(!manualQcStage));
   }
   const returLabel = returWrap?.querySelector('label');
-  if (returLabel) returLabel.textContent = qcStage ? 'Retur' : 'Retur / cacat';
+  if (returLabel) returLabel.textContent = manualQcStage ? 'Retur' : 'Retur / cacat';
   const reasonLabel = reasonWrap?.querySelector('label');
-  if (reasonLabel) reasonLabel.textContent = qcStage ? 'Alasan retur QC' : 'Alasan retur / cacat';
+  if (reasonLabel) reasonLabel.textContent = manualQcStage ? 'Alasan retur QC' : 'Alasan retur / cacat';
   if (!allowRetur || maklun) {
     if (retur) retur.value = '';
   }
@@ -2725,11 +2729,11 @@ window._syncLinkedReturnFromGood = () => {
   const batch = _prodBatches.find((b) => Number(b.id) === batchId);
   const good = Math.max(0, Number($('prod_linked_baik')?.value || 0));
   const allowRetur = _linkedStageAllowsRetur();
-  const qcStage = _isQcProductionStage();
+  const manualQcStage = _isManualQcStage();
   const returInput = $('prod_linked_retur');
   const reason = $('prod_linked_retur_reason');
   const available = batch ? _linkedBatchRemaining(batch) : 0;
-  if (batch && good > 0 && allowRetur && !qcStage && !_isMaklunMode() && returInput)
+  if (batch && good > 0 && allowRetur && !manualQcStage && !_isMaklunMode() && returInput)
     returInput.value = String(_autoProductionReturnFromGood(good, available));
   const retur = allowRetur ? Math.max(0, Number(returInput?.value || 0)) : 0;
   const total = good + retur;
