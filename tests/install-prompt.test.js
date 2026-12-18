@@ -41,6 +41,11 @@ test('login memberi instruksi pemasangan manual untuk browser tanpa prompt PWA',
   assert.match(loginHtml, /window\.addEventListener\('appinstalled'/);
 });
 
+test('login tanpa PIN menampilkan validasi sendiri tanpa fokus otomatis ke kolom PIN', () => {
+  assert.match(loginHtml, /<form id="login-form" autocomplete="off" novalidate>/);
+  assert.match(loginHtml, /if\(!\/\^\\d\{6\}\$\/\.test\(pinInput\.value\)\)\{showLoginError\(/);
+});
+
 test('handler dashboard menggunakan tombol pada cakupan yang benar', () => {
   assert.match(dashboardHtml, /const installBtn = document\.getElementById\('installBtn'\);/);
   assert.match(dashboardHtml, /installBtn\?\.addEventListener\('click'/);

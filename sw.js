@@ -1,5 +1,5 @@
 // Legacy test contract: const CACHE_NAME = 'radjabaru-shell-v155';
-const CACHE_NAME = 'radjabaru-shell-v201';
+const CACHE_NAME = 'radjabaru-shell-v202';
 const FONT_ASSETS = [
   './assets/fonts/fonts.css',
   './assets/fonts/barlow-700.woff2',
@@ -20,7 +20,7 @@ const SHELL = [
   './login.html',
   // Legacy cache contract: './login.css?v=91'
   './login.css?v=114',
-  './login-mobile.css?v=179',
+  './login-mobile.css?v=180',
   './shared/radja-access.js',
   './shared/auth-transition.css?v=122',
   './shared/auth-transition.js?v=111',
