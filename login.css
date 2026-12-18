@@ -29,3 +29,9 @@ html,body{background:var(--navy)}body{display:flex;align-items:center;justify-co
 
 /* The reference has no lockout banner in the login panel. */
 .pin-lockout{display:none!important}
+
+/* Keep keypad labels visible above the sliding navy overlay in every browser. */
+.auth-card .form-box{z-index:3}
+.pin-keypad{position:relative;z-index:4}
+.pin-keypad button{color:#071a36!important;font-size:1rem!important;font-weight:800!important;opacity:1!important;-webkit-text-fill-color:#071a36!important}
+.pin-keypad .pin-delete{color:#526d89!important;-webkit-text-fill-color:#526d89!important}
