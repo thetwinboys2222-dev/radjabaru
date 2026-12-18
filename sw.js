@@ -1,4 +1,4 @@
-const CACHE_NAME = 'radjabaru-shell-v143';
+const CACHE_NAME = 'radjabaru-shell-v144';
 const FONT_ASSETS = [
   './assets/fonts/fonts.css',
   './assets/fonts/barlow-700.woff2',
@@ -18,7 +18,7 @@ const SHELL = [
   './index.html',
   './login.html',
   './login.css?v=90',
-  './login-mobile.css?v=78',
+  './login-mobile.css?v=79',
   './shared/radja-access.js',
   './shared/auth-transition.css?v=122',
   './shared/auth-transition.js?v=111',
