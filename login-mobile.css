@@ -447,6 +447,7 @@
     gap: clamp(8px, 1.8svh, 16px);
     padding-top: clamp(12px, 2svh, 20px);
     padding-bottom: clamp(4px, 1svh, 10px);
+    transform: translateY(8px);
   }
 
   button.signup-open-button {
