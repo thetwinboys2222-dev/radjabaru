@@ -2,13 +2,13 @@
 <html lang="id">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#071a36">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="RadjaBaru">
-  <meta name="description" content="Masuk ke portal operasional Radja Production">
+  <meta name="description" content="Masuk atau ajukan akses ke portal operasional Radja Production">
   <link rel="manifest" href="./manifest.json">
   <title>Masuk · RadjaBaru</title>
   <style>html,body{background:#071a36}</style>
@@ -17,7 +17,7 @@
   <link rel="preload" href="./assets/fonts/space-grotesk-700.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="./assets/fonts/fonts.css">
   <link rel="stylesheet" href="./login.css?v=91">
-  <link rel="stylesheet" href="./login-mobile.css?v=120">
+  <link rel="stylesheet" href="./login-mobile.css?v=140">
   <link rel="stylesheet" href="./shared/auth-transition.css?v=122">
   <link rel="modulepreload" href="./shared/radja-access.js">
   <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm" crossorigin>
@@ -27,125 +27,76 @@
 <body>
   <div class="ambient ambient-one" aria-hidden="true"></div>
   <div class="ambient ambient-two" aria-hidden="true"></div>
-  <main class="auth-shell" aria-labelledby="login-heading">
-    <section class="intro" aria-label="Pengenalan portal">
-      <div class="intro-header">
-        <div class="brand"><img class="brand-logo" src="./payroll/LOGORD2.png" alt="Radja Production"></div>
-        <span class="status-pill"><i aria-hidden="true"></i> Sistem aktif</span>
-      </div>
-      <div class="intro-copy-block">
-        <p class="eyebrow">PORTAL OPERASIONAL · RADJA PRODUCTION</p>
-        <h1 id="login-heading">Dari pola,<br><em>jadi karya.</em></h1>
-        <p id="hero-description" class="intro-copy">Satu ruang kerja untuk menyatukan proses produksi, stok, pesanan, dan payroll.</p>
-      </div>
-      <div class="workshop-visual" aria-hidden="true">
-        <div class="visual-label label-top">WORKSHOP / 01</div>
-        <div class="thread-orbit orbit-large"></div>
-        <div class="thread-orbit orbit-small"></div>
-        <div class="spool"><span></span></div>
-        <div class="needle"><b></b></div>
-        <div class="visual-label label-bottom">PRECISION · FLOW · QUALITY</div>
-      </div>
-      <div class="intro-points" aria-label="Fitur portal">
-        <span><b>01</b> Produksi</span><span><b>02</b> Persediaan</span><span><b>03</b> Payroll</span>
-      </div>
-    </section>
-    <div class="form-surface">
-      <div class="card-topline"><span>RADJABARU / ACCESS</span><span><i aria-hidden="true"></i> PRIVATE</span></div>
-      <section id="login-panel" aria-label="Masuk">
-        <div class="form-heading"><span class="section-index">01</span><div><h2 class="form-title login-title">Masuk ke ruang kerja</h2><p class="form-subtitle">Gunakan PIN pribadi untuk melanjutkan.</p></div></div>
-        <button id="installAppBtn" class="install-app-button" type="button">Pasang aplikasi</button>
-        <p id="installAppMessage" class="install-app-message" role="status" aria-live="polite" hidden></p>
-        <form id="login-form" autocomplete="off">
-          <label class="pin-label" for="login-password"><span>PIN AKSES</span><span>6 DIGIT</span></label>
-          <div class="pin-entry">
-            <div class="pin-display" id="pin-display" aria-hidden="true">
-              <span class="pin-slot"></span><span class="pin-slot"></span><span class="pin-slot"></span><span class="pin-slot"></span><span class="pin-slot"></span><span class="pin-slot"></span>
-              <span class="pin-checking" aria-live="polite" hidden><span class="loading-orbit" aria-hidden="true"></span><span class="checking-copy"><strong>Memeriksa PIN</strong><small>Mencocokkan akses Anda…</small></span></span>
-              <span class="pin-error" aria-live="assertive" hidden><span class="pin-error-icon" aria-hidden="true">!</span><strong class="pin-error-copy"></strong></span>
-              <span class="pin-lockout" aria-live="assertive" hidden><strong class="lockout-count">100</strong><span class="lockout-copy"><strong class="lockout-label">AKSES DIJEDA</strong><small>detik sebelum mencoba lagi</small></span></span>
-            </div>
-            <input id="login-password" name="password" type="tel" inputmode="none" pattern="[0-9]{6}" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="done" minlength="6" maxlength="6" aria-label="PIN akses 6 digit" required>
-          </div>
-          <p class="pin-helper" id="pin-helper" role="status" aria-live="polite"></p>
-          <div class="keypad" aria-label="Keypad angka">
-            <button class="key" type="button" data-key="1">1</button><button class="key" type="button" data-key="2">2</button><button class="key" type="button" data-key="3">3</button>
-            <button class="key" type="button" data-key="4">4</button><button class="key" type="button" data-key="5">5</button><button class="key" type="button" data-key="6">6</button>
-            <button class="key" type="button" data-key="7">7</button><button class="key" type="button" data-key="8">8</button><button class="key" type="button" data-key="9">9</button>
-            <span aria-hidden="true"></span><button class="key" type="button" data-key="0">0</button><button class="key action" type="button" data-key="delete" aria-label="Hapus angka terakhir">⌫</button>
-          </div>
-          <p class="keypad-hint">Akses akan diverifikasi otomatis setelah PIN lengkap.</p>
+  <main class="auth-stage" aria-label="Akses Radja Production">
+    <div class="brand-lockup"><img src="./payroll/LOGORD2.png" alt="Radja Production"><span><i aria-hidden="true"></i> Sistem aktif</span></div>
+    <div class="auth-card active" id="container">
+      <section class="form-box register" aria-label="Daftar karyawan">
+        <form id="register-form" autocomplete="off">
+          <div class="form-kicker">AKSES WORKSHOP</div>
+          <h1>Daftar karyawan</h1>
+          <p class="form-lead">Ajukan akses untuk bergabung ke ruang kerja Radja Production.</p>
+          <div class="input-box"><input class="custom-field" id="name" name="name" autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false" placeholder="Nama lengkap" required><span class="field-icon" aria-hidden="true">✦</span></div>
+          <div class="input-box"><select class="custom-field" id="bagian" name="bagian" autocomplete="off" required disabled><option value="" selected disabled>Memuat daftar Bagian…</option></select><span class="field-icon select-icon" aria-hidden="true">⌄</span></div>
+          <p id="bagian-status" class="hint" role="status" aria-live="polite" hidden></p>
+          <div class="input-box"><select class="custom-field" id="kelompok_form" name="kelompok_form" autocomplete="off" required><option value="" selected disabled>Pilih kelompok form</option><option value="cutting">CUTTING</option><option value="primary">SEWING</option><option value="secondary">QC</option><option value="packing">PACKING</option><option value="admin">ADMIN</option></select><span class="field-icon select-icon" aria-hidden="true">⌄</span></div>
+          <div class="input-box"><input class="custom-field" id="register-password" name="password" type="password" inputmode="numeric" pattern="[0-9]{6}" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" minlength="6" maxlength="6" placeholder="PIN baru · 6 digit" required><span class="field-icon" aria-hidden="true">•</span></div>
+          <button class="btn btn-submit" type="submit">Kirim pendaftaran <b>↗</b></button>
+          <div id="notice" class="notice" role="status" aria-live="polite"></div>
         </form>
       </section>
-      <p class="login-trust"><span aria-hidden="true">✦</span> Akses terenkripsi dan hanya untuk tim Radja Production.</p>
+
+      <section class="form-box login" aria-label="Masuk ke ruang kerja">
+        <button id="installAppBtn" class="install-app-button" type="button">Pasang aplikasi</button>
+        <form id="login-form" autocomplete="off">
+          <div class="form-kicker">RADJABARU / ACCESS</div>
+          <h1>Masuk ke ruang kerja</h1>
+          <p class="form-lead">Gunakan PIN pribadi untuk melanjutkan ke bagian Anda.</p>
+          <div class="input-box pin-input-box"><input id="login-password" name="password" type="password" inputmode="numeric" pattern="[0-9]{6}" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="done" minlength="6" maxlength="6" aria-label="PIN akses 6 digit" placeholder="PIN akses · 6 digit" required><span class="field-icon" aria-hidden="true">•</span></div>
+          <p class="pin-helper" id="pin-helper" role="status" aria-live="polite">0/6 angka</p>
+          <div class="pin-status" aria-live="assertive"><span class="pin-checking" hidden><span class="loading-orbit" aria-hidden="true"></span><strong>Memeriksa PIN</strong></span><span class="pin-error" hidden><span class="pin-error-icon" aria-hidden="true">!</span><strong class="pin-error-copy"></strong></span><span class="pin-lockout" hidden><strong class="lockout-count">100</strong><span><b>AKSES DIJEDA</b><small>detik sebelum mencoba lagi</small></span></span></div>
+          <button class="btn btn-submit" type="submit">Masuk <b>↗</b></button>
+          <p class="form-note">Akses terenkripsi dan hanya untuk tim Radja Production.</p>
+          <p id="installAppMessage" class="install-app-message" role="status" aria-live="polite" hidden></p>
+        </form>
+      </section>
+
+      <div class="toggle-layer" aria-hidden="false">
+        <section class="toggle-panel toggle-right"><div class="panel-mark">01</div><h2>Selamat datang<br>kembali.</h2><p>Sudah memiliki akses?</p><button class="btn panel-btn login-btn" type="button">Masuk</button></section>
+        <section class="toggle-panel toggle-left"><div class="panel-mark">02</div><h2>Halo, selamat<br>bergabung.</h2><p>Belum memiliki akun?</p><button class="btn panel-btn register-btn" type="button">Daftar sekarang</button></section>
+      </div>
     </div>
   </main>
-  <button id="signup-open-button" class="signup-open-button primary" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="register-dialog"><span>Anggota baru di workshop?</span><strong>Ajukan akses karyawan <b>↗</b></strong></button>
-  <dialog id="register-dialog" class="signup-dialog" aria-labelledby="signup-heading">
-    <div class="signup-dialog-sheet">
-      <div class="signup-dialog-header" tabindex="-1"><span class="signup-sheet-grabber" aria-hidden="true"></span><div class="register-heading"><p class="register-kicker">AKSES WORKSHOP</p><h2 id="signup-heading">Daftar karyawan</h2></div></div>
-      <div class="signup-dialog-content"><section id="register-panel" aria-label="Daftar karyawan"><form id="register-form" autocomplete="off">
-        <div class="field-group"><label for="name">Nama lengkap</label><input class="custom-field" id="name" name="name" autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false" placeholder="Nama lengkap" required></div>
-        <div class="field-group"><label for="bagian">Bagian</label><select class="custom-field" id="bagian" name="bagian" autocomplete="off" required disabled><option value="" selected disabled>Memuat daftar Bagian…</option></select><p id="bagian-status" class="hint" role="status" aria-live="polite" hidden></p></div>
-        <div class="field-group"><label for="kelompok_form">Kelompok form</label><select class="custom-field" id="kelompok_form" name="kelompok_form" autocomplete="off" required><option value="" selected disabled>Pilih kelompok</option><option value="cutting">CUTTING</option><option value="primary">SEWING</option><option value="secondary">QC</option><option value="packing">PACKING</option><option value="admin">ADMIN</option></select></div>
-        <div class="field-group"><label for="register-password">PIN baru</label><input class="custom-field" id="register-password" name="password" type="tel" inputmode="numeric" pattern="[0-9]{6}" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="done" minlength="6" maxlength="6" placeholder="Masukkan 6 digit angka" required></div>
-        <button class="primary" type="submit">Kirim pendaftaran <b>↗</b></button>
-      </form></section><div id="notice" class="notice" role="status" aria-live="polite"></div></div>
-    </div>
-  </dialog>
   <script type="module">
     import { loginRadja, listEmployeeSections, registerEmployee, radjaHomeForRole, RADJA_BASE_PATH } from './shared/radja-access.js';
     sessionStorage.removeItem('radja_login_complete');
-    const notice = document.querySelector('#notice'), loginForm = document.querySelector('#login-form'), registerForm = document.querySelector('#register-form'), keypad = document.querySelector('.keypad');
-    const pinInput = document.querySelector('#login-password'), pinSlots = [...document.querySelectorAll('.pin-slot')], pinHelper = document.querySelector('#pin-helper'), pinDisplay = document.querySelector('#pin-display'), pinChecking = document.querySelector('.pin-checking'), pinError = document.querySelector('.pin-error'), pinErrorCopy = document.querySelector('.pin-error-copy'), pinLockout = document.querySelector('.pin-lockout'), lockoutCount = document.querySelector('.lockout-count');
-    const bagianSelect = document.querySelector('#bagian'), bagianStatus = document.querySelector('#bagian-status'), registerPassword = document.querySelector('#register-password'), registerButton = registerForm.querySelector('button[type="submit"]');
-    const registerDialog = document.querySelector('#register-dialog'), signupOpenButton = document.querySelector('#signup-open-button'), signupDialogSheet = document.querySelector('.signup-dialog-sheet'), signupDialogHeader = document.querySelector('.signup-dialog-header');
-    let loginInFlight = false, loginLockoutTimer = null, loginSubmitFrame = 0;
-    const LOGIN_MAX_ATTEMPTS = 3, LOGIN_LOCKOUT_MS = 100000, LOGIN_ATTEMPTS_KEY = 'radja_login_failed_attempts', LOGIN_LOCKOUT_KEY = 'radja_login_lockout_until';
-    let failedLoginAttempts = Number(sessionStorage.getItem(LOGIN_ATTEMPTS_KEY)) || 0, loginLockoutUntil = Number(sessionStorage.getItem(LOGIN_LOCKOUT_KEY)) || 0;
-    let noticeTimer = null;
-    const showMessage = (text, kind) => { window.clearTimeout(noticeTimer); notice.textContent = text; notice.dataset.kind = kind; noticeTimer = window.setTimeout(() => { notice.removeAttribute('data-kind'); notice.textContent = ''; }, 5000); };
-    const isLoginLocked = () => loginLockoutUntil > Date.now();
-    const setKeypadDisabled = disabled => { pinInput.readOnly=disabled; keypad.querySelectorAll('button').forEach(button=>{button.disabled=disabled||loginInFlight;}); };
-    const renderLockout = () => { const remaining=Math.max(0,loginLockoutUntil-Date.now()), seconds=Math.ceil(remaining/1000), progress=Math.min(100,(remaining/LOGIN_LOCKOUT_MS)*100); lockoutCount.textContent=String(seconds); lockoutCount.style.setProperty('--lockout-progress',`${progress}%`); pinDisplay.classList.add('is-lockout'); pinError.hidden=true; pinChecking.hidden=true; pinLockout.hidden=false; };
-    const clearLoginLockout = () => { window.clearInterval(loginLockoutTimer); loginLockoutTimer=null; loginLockoutUntil=0; failedLoginAttempts=0; sessionStorage.removeItem(LOGIN_ATTEMPTS_KEY); sessionStorage.removeItem(LOGIN_LOCKOUT_KEY); pinDisplay.classList.remove('is-lockout'); pinLockout.hidden=true; lockoutCount.style.setProperty('--lockout-progress','100%'); setKeypadDisabled(loginInFlight); renderPin(); };
-    const startLoginLockout = (until=Date.now()+LOGIN_LOCKOUT_MS) => { loginLockoutUntil=until; pinInput.value=''; pinDisplay.classList.remove('is-error','is-invalid','is-checking'); pinError.hidden=true; pinChecking.hidden=true; renderPin(); sessionStorage.setItem(LOGIN_LOCKOUT_KEY,String(until)); sessionStorage.setItem(LOGIN_ATTEMPTS_KEY,String(LOGIN_MAX_ATTEMPTS)); renderLockout(); setKeypadDisabled(true); window.clearInterval(loginLockoutTimer); loginLockoutTimer=window.setInterval(()=>{ if(isLoginLocked()){renderLockout();}else{clearLoginLockout();} },250); };
-    function highlightInvalid(field, visualField=field) { field.setAttribute('aria-invalid','true'); visualField.classList.remove('is-invalid'); void visualField.offsetWidth; visualField.classList.add('is-invalid'); }
-    function clearValidationFeedback() { pinInput.removeAttribute('aria-invalid'); registerPassword.removeAttribute('aria-invalid'); pinDisplay.classList.remove('is-invalid','is-error','is-checking'); pinError.hidden=true; pinErrorCopy.textContent=''; pinChecking.hidden=true; registerPassword.classList.remove('is-invalid'); if(notice.dataset.kind==='error'){notice.removeAttribute('data-kind');notice.textContent='';} }
-    const showLoginError = text => { pinDisplay.classList.remove('is-checking'); pinDisplay.classList.add('is-error'); pinErrorCopy.textContent=text; pinError.hidden=false; pinChecking.hidden=true; notice.removeAttribute('data-kind'); notice.textContent=''; };
-    const showAccessLoading = () => { pinDisplay.classList.add('is-checking'); pinChecking.hidden=false; notice.removeAttribute('data-kind'); notice.textContent=''; };
-    const hideAccessLoading = () => { pinDisplay.classList.remove('is-checking'); pinChecking.hidden=true; window.RadjaAuthTransition?.finish(); };
-    const setBusy = (form, busy, label) => { const button=form.querySelector('button[type="submit"]'); if(!button)return; button.disabled=busy; if(busy){button.dataset.label=button.textContent;button.textContent=label;} else if(button.dataset.label){button.textContent=button.dataset.label;delete button.dataset.label;} };
-    const setLoginBusy = busy => { loginInFlight=busy; loginForm.setAttribute('aria-busy',String(busy)); const locked=isLoginLocked(); pinInput.readOnly=busy||locked; pinDisplay.classList.remove('is-checking'); pinChecking.hidden=true; keypad.querySelectorAll('button').forEach(button=>{button.disabled=busy||locked;}); };
-    function renderPin() { const value=pinInput.value; pinSlots.forEach((slot,index)=>{slot.textContent=value[index]?'•':'';slot.classList.toggle('filled',index<value.length);slot.classList.toggle('active',index===value.length&&value.length<6)}); pinHelper.textContent=value.length===6?'PIN siap digunakan':`${value.length}/6 angka`; }
-    function closeNativeKeyboard() { pinInput.blur(); if(document.activeElement instanceof HTMLElement) document.activeElement.blur(); }
-    function cancelScheduledLogin() { if(loginSubmitFrame){window.cancelAnimationFrame(loginSubmitFrame);loginSubmitFrame=0;} }
-    function maybeSubmitLogin() { cancelScheduledLogin(); if(!loginInFlight && /^\d{6}$/.test(pinInput.value)){ loginSubmitFrame=window.requestAnimationFrame(()=>{loginSubmitFrame=0;if(!loginInFlight && /^\d{6}$/.test(pinInput.value)) loginForm.requestSubmit();}); } }
-    function addDigit(digit) { if(isLoginLocked())return; if(pinDisplay.classList.contains('is-error')) pinInput.value=''; if(pinInput.value.length<6){clearValidationFeedback();pinInput.value+=digit;renderPin();maybeSubmitLogin();} closeNativeKeyboard(); }
-    function deleteDigit() { if(isLoginLocked())return; cancelScheduledLogin(); clearValidationFeedback();pinInput.value=pinInput.value.slice(0,-1);renderPin();closeNativeKeyboard(); }
-    function handleKey(button) { button.dataset.key==='delete'?deleteDigit():addDigit(button.dataset.key); button.blur(); }
-    document.querySelectorAll('[data-key]').forEach(button=>{ button.addEventListener('pointerdown',event=>{if(button.disabled)return;event.preventDefault();button.dataset.pointerHandled='true';handleKey(button);}); button.addEventListener('click',()=>{if(button.disabled)return;if(button.dataset.pointerHandled==='true'){delete button.dataset.pointerHandled;return;}handleKey(button);}); });
-    pinInput.addEventListener('input',()=>{pinInput.value=pinInput.value.replace(/\D/g,'').slice(0,6);clearValidationFeedback();renderPin();maybeSubmitLogin();});
-    pinInput.addEventListener('invalid',event=>{event.preventDefault();showLoginError('PIN harus terdiri dari tepat 6 digit angka.');highlightInvalid(pinInput,pinDisplay);});
-    pinDisplay.addEventListener('click',()=>{if(!isLoginLocked())pinInput.focus();}); renderPin(); if(isLoginLocked())startLoginLockout(loginLockoutUntil);else if(loginLockoutUntil)clearLoginLockout();
-    registerPassword.addEventListener('input',()=>{registerPassword.value=registerPassword.value.replace(/\D/g,'').slice(0,6);clearValidationFeedback();});
-    registerPassword.addEventListener('invalid',event=>{event.preventDefault();showMessage('PIN pendaftaran harus terdiri dari tepat 6 digit angka.','error');highlightInvalid(registerPassword);});
-    async function loadBagianOptions() { try { const sections=await listEmployeeSections(); bagianSelect.replaceChildren(new Option('Pilih Bagian','',true,true)); for(const section of sections) bagianSelect.add(new Option(section,section)); bagianSelect.disabled=sections.length===0; registerButton.disabled=sections.length===0; bagianStatus.hidden=sections.length>0; bagianStatus.textContent=sections.length?'':'Belum ada Bagian di master Payroll.'; } catch { bagianSelect.replaceChildren(new Option('Daftar Bagian gagal dimuat','',true,true)); bagianSelect.disabled=true; registerButton.disabled=true; bagianStatus.hidden=false; bagianStatus.textContent='Tidak dapat memuat master Bagian. Muat ulang halaman untuk mencoba lagi.'; } }
-    let bagianOptionsLoaded = false, bagianOptionsLoading = false;
-    const ensureBagianOptions = () => { if (bagianOptionsLoaded || bagianOptionsLoading) return; bagianOptionsLoading = true; loadBagianOptions().finally(() => { bagianOptionsLoaded = true; bagianOptionsLoading = false; }); };
-    let signupCloseTimer = null;
-    const openSignupDialog = () => { if (registerDialog.open || registerDialog.classList.contains('is-closing')) return; signupOpenButton.classList.add('is-open'); registerDialog.showModal(); window.requestAnimationFrame(() => signupDialogHeader.focus({ preventScroll: true })); signupOpenButton.setAttribute('aria-expanded','true'); ensureBagianOptions(); };
-    const closeSignupDialog = () => { if (!registerDialog.open || registerDialog.classList.contains('is-closing')) return; registerDialog.classList.add('is-closing'); signupOpenButton.setAttribute('aria-expanded','false'); window.clearTimeout(signupCloseTimer); signupCloseTimer = window.setTimeout(() => { registerDialog.classList.remove('is-closing'); registerDialog.close(); signupOpenButton.classList.remove('is-open'); signupOpenButton.focus({ preventScroll: true }); }, 620); };
-    signupOpenButton.addEventListener('click',openSignupDialog); signupDialogHeader.addEventListener('click',closeSignupDialog); registerDialog.addEventListener('cancel',event=>{event.preventDefault();closeSignupDialog();}); registerDialog.addEventListener('click',event=>{if(event.target===registerDialog)closeSignupDialog();}); registerDialog.addEventListener('close',()=>{signupOpenButton.classList.remove('is-open');signupOpenButton.setAttribute('aria-expanded','false');});
-    loginForm.addEventListener('submit',async event=>{ event.preventDefault(); if(loginInFlight||isLoginLocked())return; if(!/^\d{6}$/.test(pinInput.value)){showLoginError('PIN harus terdiri dari tepat 6 digit angka.');highlightInvalid(pinInput,pinDisplay);pinInput.focus();return;} setLoginBusy(true); showAccessLoading(); let redirected=false; try { const profile=await loginRadja(pinInput.value); sessionStorage.removeItem(LOGIN_ATTEMPTS_KEY); sessionStorage.removeItem(LOGIN_LOCKOUT_KEY); sessionStorage.setItem('radja_login_complete','1'); const next=new URLSearchParams(location.search).get('next'); const allowNext=next&&next.startsWith(RADJA_BASE_PATH)&&!next.startsWith('//')?next:null; redirected=true; location.replace(allowNext?new URL(allowNext,location.origin).href:radjaHomeForRole(profile.role)); } catch(error) { hideAccessLoading(); if(error?.kind==='auth'){failedLoginAttempts+=1;sessionStorage.setItem(LOGIN_ATTEMPTS_KEY,String(failedLoginAttempts));} if(error?.kind==='auth'&&failedLoginAttempts>=LOGIN_MAX_ATTEMPTS){startLoginLockout();}else{showLoginError(error?.kind==='auth'?'PIN salah. Sesi Anda berakhir.':error.message||'Tidak dapat masuk. Coba lagi.');highlightInvalid(pinInput,pinDisplay);} } finally { if(!redirected){setLoginBusy(false);} } });
-    registerForm.addEventListener('submit',async event=>{event.preventDefault();if(!/^\d{6}$/.test(registerPassword.value)){showMessage('PIN pendaftaran harus terdiri dari tepat 6 digit angka. Gunakan PIN yang berbeda.','error');highlightInvalid(registerPassword);return;}setBusy(registerForm,true,'Mengirim…');try{await registerEmployee(Object.fromEntries(new FormData(registerForm)));registerForm.reset();showMessage('Pendaftaran berhasil dikirim dan menunggu persetujuan Owner di Payroll Settings.','success');closeSignupDialog();}catch(error){const duplicate=error?.kind==='duplicate_pin'||/PIN_ALREADY_EXISTS|PIN already exists|PIN.*sudah digunakan/i.test(error.message||'');showMessage(duplicate?'PIN ini sudah digunakan pegawai lain. Gunakan PIN 6 digit yang berbeda.':error.message||'Pendaftaran gagal. Coba lagi.','error');if(duplicate)highlightInvalid(registerPassword);}finally{setBusy(registerForm,false);}});
+    const container=document.getElementById('container'), loginForm=document.querySelector('#login-form'), registerForm=document.querySelector('#register-form'), notice=document.querySelector('#notice');
+    const pinInput=document.querySelector('#login-password'), pinHelper=document.querySelector('#pin-helper'), pinChecking=document.querySelector('.pin-checking'), pinError=document.querySelector('.pin-error'), pinErrorCopy=document.querySelector('.pin-error-copy'), pinLockout=document.querySelector('.pin-lockout'), lockoutCount=document.querySelector('.lockout-count'), bagianSelect=document.querySelector('#bagian'), bagianStatus=document.querySelector('#bagian-status'), registerPassword=document.querySelector('#register-password'), registerButton=registerForm.querySelector('button[type="submit"]');
+    let loginInFlight=false, loginLockoutTimer=null, loginSubmitFrame=0, noticeTimer=null;
+    const LOGIN_MAX_ATTEMPTS=3, LOGIN_LOCKOUT_MS=100000, LOGIN_ATTEMPTS_KEY='radja_login_failed_attempts', LOGIN_LOCKOUT_KEY='radja_login_lockout_until';
+    let failedLoginAttempts=Number(sessionStorage.getItem(LOGIN_ATTEMPTS_KEY))||0, loginLockoutUntil=Number(sessionStorage.getItem(LOGIN_LOCKOUT_KEY))||0;
+    const showMessage=(text,kind)=>{window.clearTimeout(noticeTimer);notice.textContent=text;notice.dataset.kind=kind;noticeTimer=window.setTimeout(()=>{notice.removeAttribute('data-kind');notice.textContent=''},6000)};
+    const isLoginLocked=()=>loginLockoutUntil>Date.now();
+    const setBusy=(form,busy,label)=>{const button=form.querySelector('button[type="submit"]');if(!button)return;button.disabled=busy;if(busy){button.dataset.label=button.innerHTML;button.textContent=label}else if(button.dataset.label){button.innerHTML=button.dataset.label;delete button.dataset.label}};
+    const renderLockout=()=>{const seconds=Math.ceil(Math.max(0,loginLockoutUntil-Date.now())/1000);lockoutCount.textContent=String(seconds);pinLockout.hidden=false;pinChecking.hidden=true;pinError.hidden=true;pinInput.classList.add('is-lockout')};
+    const clearLoginLockout=()=>{clearInterval(loginLockoutTimer);loginLockoutTimer=null;loginLockoutUntil=0;failedLoginAttempts=0;sessionStorage.removeItem(LOGIN_ATTEMPTS_KEY);sessionStorage.removeItem(LOGIN_LOCKOUT_KEY);pinLockout.hidden=true;pinInput.classList.remove('is-lockout');renderPin()};
+    const startLoginLockout=(until=Date.now()+LOGIN_LOCKOUT_MS)=>{loginLockoutUntil=until;pinInput.value='';sessionStorage.setItem(LOGIN_LOCKOUT_KEY,String(until));sessionStorage.setItem(LOGIN_ATTEMPTS_KEY,String(LOGIN_MAX_ATTEMPTS));renderLockout();pinInput.disabled=true;loginLockoutTimer=setInterval(()=>isLoginLocked()?renderLockout(): (pinInput.disabled=false,clearLoginLockout()),250)};
+    const showLoginError=text=>{pinChecking.hidden=true;pinError.hidden=false;pinErrorCopy.textContent=text;pinInput.classList.add('is-error')};
+    const clearValidationFeedback=()=>{pinInput.classList.remove('is-error');pinError.hidden=true;pinChecking.hidden=true;registerPassword.classList.remove('is-invalid');if(notice.dataset.kind==='error'){notice.removeAttribute('data-kind');notice.textContent=''}};
+    function renderPin(){pinHelper.textContent=`${pinInput.value.length}/6 angka`};
+    function maybeSubmitLogin(){if(!loginInFlight&&/^\d{6}$/.test(pinInput.value)){cancelAnimationFrame(loginSubmitFrame);loginSubmitFrame=requestAnimationFrame(()=>{if(!loginInFlight)loginForm.requestSubmit()})}}
+    function cancelScheduledLogin(){if(loginSubmitFrame)cancelAnimationFrame(loginSubmitFrame)}
+    pinInput.addEventListener('input',()=>{pinInput.value=pinInput.value.replace(/\D/g,'').slice(0,6);clearValidationFeedback();renderPin();maybeSubmitLogin()});
+    registerPassword.addEventListener('input',()=>{registerPassword.value=registerPassword.value.replace(/\D/g,'').slice(0,6);registerPassword.classList.remove('is-invalid')});
+    loginForm.addEventListener('submit',async event=>{event.preventDefault();cancelScheduledLogin();if(loginInFlight||isLoginLocked())return;if(!/^\d{6}$/.test(pinInput.value)){showLoginError('PIN harus terdiri dari tepat 6 digit angka.');return}loginInFlight=true;loginForm.setAttribute('aria-busy','true');pinChecking.hidden=false;pinError.hidden=true;try{const profile=await loginRadja(pinInput.value);sessionStorage.removeItem(LOGIN_ATTEMPTS_KEY);sessionStorage.removeItem(LOGIN_LOCKOUT_KEY);sessionStorage.setItem('radja_login_complete','1');const next=new URLSearchParams(location.search).get('next');const allowNext=next&&next.startsWith(RADJA_BASE_PATH)&&!next.startsWith('//')?next:null;location.replace(allowNext?new URL(allowNext,location.origin).href:radjaHomeForRole(profile.role))}catch(error){pinChecking.hidden=true;if(error?.kind==='auth'){failedLoginAttempts++;sessionStorage.setItem(LOGIN_ATTEMPTS_KEY,String(failedLoginAttempts))}if(error?.kind==='auth'&&failedLoginAttempts>=LOGIN_MAX_ATTEMPTS)startLoginLockout();else showLoginError(error?.kind==='auth'?'PIN salah. Sesi Anda berakhir.':error.message||'Tidak dapat masuk. Coba lagi.')}finally{loginInFlight=false;loginForm.setAttribute('aria-busy','false')}});
+    async function loadBagianOptions(){try{const sections=await listEmployeeSections();bagianSelect.replaceChildren(new Option('Pilih Bagian','',true,true));for(const section of sections)bagianSelect.add(new Option(section,section));bagianSelect.disabled=sections.length===0;registerButton.disabled=sections.length===0;bagianStatus.hidden=sections.length>0;bagianStatus.textContent=sections.length?'':'Belum ada Bagian di master Payroll.'}catch{bagianSelect.replaceChildren(new Option('Daftar Bagian gagal dimuat','',true,true));bagianSelect.disabled=true;registerButton.disabled=true;bagianStatus.hidden=false;bagianStatus.textContent='Tidak dapat memuat master Bagian. Muat ulang halaman untuk mencoba lagi.'}}
+    let bagianOptionsLoaded=false,bagianOptionsLoading=false;const ensureBagianOptions=()=>{if(bagianOptionsLoaded||bagianOptionsLoading)return;bagianOptionsLoading=true;loadBagianOptions().finally(()=>{bagianOptionsLoaded=true;bagianOptionsLoading=false})};
+    document.querySelector('.login-btn').addEventListener('click',()=>{container.classList.add('active');ensureBagianOptions()});document.querySelector('.register-btn').addEventListener('click',()=>{container.classList.remove('active');ensureBagianOptions()});
+    registerForm.addEventListener('submit',async event=>{event.preventDefault();if(!/^\d{6}$/.test(registerPassword.value)){showMessage('PIN pendaftaran harus terdiri dari tepat 6 digit angka.','error');registerPassword.classList.add('is-invalid');return}setBusy(registerForm,true,'Mengirim…');try{await registerEmployee(Object.fromEntries(new FormData(registerForm)));registerForm.reset();showMessage('Pendaftaran berhasil dikirim dan menunggu persetujuan Owner di Payroll Settings.','success')}catch(error){const duplicate=error?.kind==='duplicate_pin'||/PIN_ALREADY_EXISTS|PIN already exists|PIN.*sudah digunakan/i.test(error.message||'');showMessage(duplicate?'PIN ini sudah digunakan pegawai lain. Gunakan PIN 6 digit yang berbeda.':error.message||'Pendaftaran gagal. Coba lagi.','error');if(duplicate)registerPassword.classList.add('is-invalid')}finally{setBusy(registerForm,false)}});
+    renderPin();if(isLoginLocked())startLoginLockout(loginLockoutUntil);else if(loginLockoutUntil)clearLoginLockout();ensureBagianOptions();
   </script>
   <script>
-    (() => { const waitForFrame = () => new Promise(resolve => window.requestAnimationFrame(resolve)); const markReady = async () => { await Promise.race([document.fonts?.ready || Promise.resolve(), new Promise(resolve => window.setTimeout(resolve, 350))]); await waitForFrame(); await waitForFrame(); document.documentElement.classList.add('auth-ready'); }; markReady(); })();
-  </script>
-  <script>
-    (() => { const installButton = document.getElementById('installAppBtn'); const installMessage = document.getElementById('installAppMessage'); if (!installButton || !installMessage) return; let deferredInstallPrompt = null; const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true; const isIOS = /iPad|iPhone|iPod/.test(window.navigator.userAgent) || (window.navigator.platform === 'MacIntel' && window.navigator.maxTouchPoints > 1); const showInstallMessage = message => { installMessage.textContent = message; installMessage.hidden = false; }; if (isStandalone) installButton.hidden = true; window.addEventListener('beforeinstallprompt', event => { event.preventDefault(); deferredInstallPrompt = event; }); installButton.addEventListener('click', async () => { if (!deferredInstallPrompt) { showInstallMessage(isIOS ? 'Di Safari, ketuk Bagikan lalu pilih Tambahkan ke Layar Utama.' : 'Buka menu browser (⋮), lalu pilih Pasang aplikasi atau Tambahkan ke layar utama.'); return; } const installPrompt = deferredInstallPrompt; deferredInstallPrompt = null; try { await installPrompt.prompt(); const choice = await installPrompt.userChoice; if (choice.outcome === 'accepted') installButton.hidden = true; else showInstallMessage('Pemasangan belum dilakukan. Anda bisa mencoba lagi nanti.'); } catch { showInstallMessage('Buka menu browser untuk memasang aplikasi ke layar utama.'); } }); window.addEventListener('appinstalled', () => { installButton.hidden = true; showInstallMessage('Aplikasi berhasil dipasang.'); }); })();
-    if ('serviceWorker' in navigator) window.addEventListener('load', () => { window.setTimeout(() => { navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then(registration => registration.update().catch(() => {})).catch(() => {}); }, 800); }, { once: true });
+    (()=>{const installButton=document.getElementById('installAppBtn'),installMessage=document.getElementById('installAppMessage');if(!installButton||!installMessage)return;let deferredInstallPrompt=null;const isStandalone=window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;const isIOS=/iPad|iPhone|iPod/.test(window.navigator.userAgent)||(/MacIntel/.test(window.navigator.platform)&&window.navigator.maxTouchPoints>1);if(isStandalone)installButton.hidden=true;const showInstallMessage=message=>{installMessage.textContent=message;installMessage.hidden=false};window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();deferredInstallPrompt=event});installButton.addEventListener('click',async()=>{if(!deferredInstallPrompt){showInstallMessage(isIOS?'Di Safari, ketuk Bagikan lalu pilih Tambahkan ke Layar Utama.':'Buka menu browser (⋮), lalu pilih Pasang aplikasi atau Tambahkan ke layar utama.');return}const installPrompt=deferredInstallPrompt;deferredInstallPrompt=null;try{await installPrompt.prompt();const choice=await installPrompt.userChoice;if(choice.outcome==='accepted')installButton.hidden=true;else showInstallMessage('Pemasangan belum dilakukan. Anda bisa mencoba lagi nanti.')}catch{showInstallMessage('Buka menu browser untuk memasang aplikasi ke layar utama.')}});window.addEventListener('appinstalled',()=>{installButton.hidden=true;showInstallMessage('Aplikasi berhasil dipasang.')})})();
+    if('serviceWorker' in navigator)window.addEventListener('load',()=>setTimeout(()=>navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(reg=>reg.update().catch(()=>{})).catch(()=>{}),800),{once:true});
   </script>
 </body>
 </html>
