@@ -3516,6 +3516,7 @@ window.hapusRiwayatPegawai = async (rowId) => {
       window.tutupEditRiwayat();
       showToast('✅ Riwayat pekerjaan dihapus');
       await window.muatRiwayat(true);
+      if (data.production_stage === 'packing') await _loadProductionBatches();
     } catch (e) {
       console.error(e);
       showToast('❌ Gagal menghapus riwayat: ' + (e.message || 'unknown error'));
