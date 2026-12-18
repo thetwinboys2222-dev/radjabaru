@@ -111,6 +111,11 @@ async function getClient(project) {
   }
   return clients.get(project);
 }
+// Reuse client yang sama dengan sesi login Radja pada halaman aplikasi lain.
+// Ini mencegah client baru berjalan sebagai anon dan gagal melewati RLS.
+export async function getRadjaClient(project) {
+  return getClient(project);
+}
 function accessUrl(project) {
   return `${PROJECTS[project].url}/functions/v1/radja-access`;
 }

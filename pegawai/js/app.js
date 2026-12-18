@@ -1,19 +1,10 @@
 import { calculateForwardQuantity, calculatePriorStageResults } from './js/batch-calculator.mjs';
 
-const { createClient } = await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');
-
-// ===== KONEKSI — sama persis dengan aplikasi utama Payroll Radja =====
-// (tabel & kredensial dipakai bersama supaya data yang diinput di sini
-// langsung sinkron ke aplikasi admin, tanpa perlu proses import manual)
-const SUPABASE_URL = 'https://zekapkummftbpgyfcemr.supabase.co';
-const SUPABASE_ANON_KEY = 'sb_publishable_uhI2424t32ar_rVLkAfZ5w_FnsTU_YL';
-const sb = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-// Database Inventory dibaca/tulis khusus untuk alur produksi. Payroll tetap
-// memakai koneksi di atas agar laporan upah lama tidak berubah.
-const INVENTORY_URL = 'https://lkguasmeqbucsserqujd.supabase.co';
-const INVENTORY_ANON_KEY = 'sb_publishable_3sXr47QVZJgN26MDELyc5A_99WcLLOt';
-const invSb = createClient(INVENTORY_URL, INVENTORY_ANON_KEY);
-const { getRadjaIdentity, logoutRadja } = await import('../shared/radja-access.js');
+const { getRadjaClient, getRadjaIdentity, logoutRadja } = await import('../shared/radja-access.js');
+// Gunakan client yang sama dengan sesi login Radja sehingga query produksi
+// membawa access token authenticated, bukan berjalan sebagai anon.
+const sb = await getRadjaClient('payroll');
+const invSb = await getRadjaClient('inventory');
 const RADJA_IDENTITY = await getRadjaIdentity().catch(() => null);
 if (!RADJA_IDENTITY || RADJA_IDENTITY.role === 'buyer') {
   location.replace(RADJA_IDENTITY?.role === 'buyer' ? '../Pesanan/' : '../login.html');
