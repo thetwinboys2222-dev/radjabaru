@@ -1,5 +1,5 @@
 // Legacy test contract: const CACHE_NAME = 'radjabaru-shell-v155';
-const CACHE_NAME = 'radjabaru-shell-v202';
+const CACHE_NAME = 'radjabaru-shell-v203';
 const FONT_ASSETS = [
   './assets/fonts/fonts.css',
   './assets/fonts/barlow-700.woff2',

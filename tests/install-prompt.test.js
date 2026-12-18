@@ -46,6 +46,21 @@ test('login tanpa PIN menampilkan validasi sendiri tanpa fokus otomatis ke kolom
   assert.match(loginHtml, /if\(!\/\^\\d\{6\}\$\/\.test\(pinInput\.value\)\)\{showLoginError\(/);
 });
 
+test('perpindahan Login/Daftar menghapus PIN parsial dan notifikasi merah', () => {
+  assert.match(
+    loginHtml,
+    /function resetLoginEntry\(\)\{cancelScheduledLogin\(\);pinInput\.value='';pinErrorCopy\.textContent='';clearValidationFeedback\(\);renderPin\(\)\}/,
+  );
+  assert.match(
+    loginHtml,
+    /document\.querySelector\('\.login-btn'\)\.addEventListener\('click',\(\)=>\{resetLoginEntry\(\);/,
+  );
+  assert.match(
+    loginHtml,
+    /document\.querySelector\('\.register-btn'\)\.addEventListener\('click',\(\)=>\{resetLoginEntry\(\);/,
+  );
+});
+
 test('handler dashboard menggunakan tombol pada cakupan yang benar', () => {
   assert.match(dashboardHtml, /const installBtn = document\.getElementById\('installBtn'\);/);
   assert.match(dashboardHtml, /installBtn\?\.addEventListener\('click'/);
