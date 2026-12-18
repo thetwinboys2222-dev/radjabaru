@@ -468,7 +468,7 @@
     z-index: 0;
     bottom: max(58px, calc(58px + env(safe-area-inset-bottom)));
     width: min(720px, 100vw);
-    max-height: 29vh;
+    max-height: 23vh;
   }
 
   /* Turunkan identitas brand dan headline agar komposisinya lebih seimbang. */
