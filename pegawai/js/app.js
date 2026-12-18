@@ -1629,7 +1629,20 @@ window.onProductionJahitBatchChange = () => {
   _updateProductionTotal();
   _renderJahitBatchTrigger();
 };
+window._syncProductionSourceOptions = () => {
+  document.querySelectorAll('.production-source-option').forEach((button) => {
+    const select = $(button.dataset.sourceSelect);
+    button.classList.toggle('active', Boolean(select && select.value === button.dataset.sourceValue));
+  });
+};
+window._chooseProductionSource = (selectId, value) => {
+  const select = $(selectId);
+  if (!select) return;
+  select.value = value;
+  window.onProductionSourceChange();
+};
 window.onProductionSourceChange = () => {
+  window._syncProductionSourceOptions();
   const maklun = _isMaklunMode();
   _prodSetVisible('prodJahitCuttingFields', !maklun);
   _prodSetVisible('prodMaklunFields', maklun);
