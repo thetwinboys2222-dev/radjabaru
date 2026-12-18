@@ -3264,16 +3264,19 @@ async function _syncProductionHistoryToInventory(data, action) {
   if (stage === 'jahit') {
     const { data: logs, error } = await invSb
       .from('produksi_jahit_log')
-      .select('id')
+      .select('id,qty_baik,qty_retur')
       .eq('batch_id', batchId)
-      .order('created_at', { ascending: false })
-      .limit(1);
+      .order('created_at', { ascending: true });
     if (error) throw error;
+    if ((logs || []).length !== 1) {
+      throw new Error(
+        'Koreksi Jahit dibatalkan: batch memiliki beberapa log. Minta Owner melakukan koreksi batch agar semua log tetap konsisten.',
+      );
+    }
+    const targetLog = logs[0];
     if (action === 'delete') {
-      if (logs?.[0]) {
-        const { error: e } = await invSb.from('produksi_jahit_log').delete().eq('id', logs[0].id);
-        if (e) throw e;
-      }
+      const { error: e } = await invSb.from('produksi_jahit_log').delete().eq('id', targetLog.id);
+      if (e) throw e;
       const { error: e } = await invSb
         .from('produksi_batch')
         .update({
@@ -3284,14 +3287,14 @@ async function _syncProductionHistoryToInventory(data, action) {
         })
         .eq('id', batchId);
       if (e) throw e;
-    } else if (logs?.[0]) {
+    } else {
       const { error: e } = await invSb
         .from('produksi_jahit_log')
         .update({
           qty_baik: Number(data.production_good_qty || 0),
           qty_retur: Number(data.production_reject_qty || 0),
         })
-        .eq('id', logs[0].id);
+        .eq('id', targetLog.id);
       if (e) throw e;
       const { error: e2 } = await invSb
         .from('produksi_batch')
@@ -3303,17 +3306,14 @@ async function _syncProductionHistoryToInventory(data, action) {
         })
         .eq('id', batchId);
       if (e2) throw e2;
-    } else {
-      const { error: e } = await invSb.rpc('rp_record_jahit_production', {
-        p_batch_id: batchId,
-        p_qty_baik: Number(data.production_good_qty || 0),
-        p_qty_retur: Number(data.production_reject_qty || 0),
-        p_keterangan: data.production_reject_reason || 'Koreksi hasil Jahit',
-      });
-      if (e) throw e;
     }
   }
   if (stage === 'packing') {
+    if (action !== 'delete') {
+      throw new Error(
+        'Koreksi Packing setelah stok disimpan memerlukan pembalikan stok atomic dan belum dapat dilakukan dari form ini.',
+      );
+    }
     const { data: batch, error: batchReadError } = await invSb
       .from('produksi_batch')
       .select('batch_code')
