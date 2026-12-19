@@ -13507,7 +13507,6 @@ document.getElementById('pwaSkipBtn')?.addEventListener('click', () => {
             // 'installed' + sudah ada controller aktif = ini update, bukan install pertama kali
             if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
               showUpdateBanner();
-              activateWaitingUpdate(newWorker);
             }
           });
         });
@@ -13520,7 +13519,7 @@ document.getElementById('pwaSkipBtn')?.addEventListener('click', () => {
         // menganggap sw.js "tidak berubah" padahal di server sudah beda,
         // sehingga updatefound tidak pernah terpicu.
         if (!('serviceWorker' in navigator)) return;
-        navigator.serviceWorker.register('./sw.js?v=9327dca76e4d', { updateViaCache: 'none' })
+        navigator.serviceWorker.register('./sw.js?v=ebff6653f43e', { updateViaCache: 'none' })
           .then(reg => {
             swReg = reg;
             window.__radjaDebugLog('SW registered:', reg.scope);
