@@ -1017,7 +1017,7 @@ async function _loadProductionMasters() {
       invSb.from('radja_model_catalog').select('id,nama,brand_nama,brand_id').order('nama'),
       invSb.from('warna').select('nama').order('nama'),
       invSb.from('ukuran').select('nama').order('id'),
-      invSb.from('brand').select('nama').order('nama'),
+      invSb.from('brand').select('id,nama').order('nama'),
     ]);
     const [models, colors, sizes, brands] = masterResults.map((result, index) => {
       if (result.status === 'fulfilled') {
@@ -1027,9 +1027,16 @@ async function _loadProductionMasters() {
       console.warn('Master produksi gagal dimuat:', index, result.reason);
       return { data: [] };
     });
+    const brandNameById = new Map(
+      (brands.data || [])
+        .filter((brand) => brand.id != null && brand.nama)
+        .map((brand) => [String(brand.id), String(brand.nama).trim()]),
+    );
     _prodModels = (models.data || []).map((x) => ({
       ...x,
-      brand_nama: x.brand?.nama || x.brand_nama || '',
+      brand_nama: String(
+        x.brand?.nama || x.brand_nama || brandNameById.get(String(x.brand_id)) || '',
+      ).trim(),
     }));
     const invBrands = (brands.data || []).map((x) => x.nama).filter(Boolean);
     if (invBrands.length) {
@@ -1089,10 +1096,11 @@ function _escProd(v) {
   );
 }
 function _renderProductionModels() {
-  const brand = $('p_brand')?.value || '';
+  const brand = String($('p_brand')?.value || '')
+    .trim()
+    .toLowerCase();
   let rows = _prodModels.filter(
-    (m) =>
-      !brand || !m.brand_nama || String(m.brand_nama).toLowerCase() === String(brand).toLowerCase(),
+    (m) => !brand || String(m.brand_nama || '').trim().toLowerCase() === brand,
   );
   const role = _prodRole();
   const needsCuttingBatch =

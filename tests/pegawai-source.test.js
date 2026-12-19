@@ -296,6 +296,29 @@ test('Brand tetap terkunci pada alur batch tanpa batch tersedia dan aktif untuk 
   );
 });
 
+test('model produksi memetakan brand kosong lewat brand_id dan tidak mencampur brand', () => {
+  const app = fs.readFileSync(path.join(root, 'pegawai/js/app.js'), 'utf8');
+  const loader = app.match(/async function _loadProductionMasters\(\) \{([\s\S]*?)\n\}/)?.[1];
+  const renderer = app.match(/function _renderProductionModels\(\) \{([\s\S]*?)\n\}/)?.[1];
+
+  assert.ok(loader, 'loader master produksi ditemukan');
+  assert.ok(renderer, 'renderer model produksi ditemukan');
+  assert.match(loader, /invSb\.from\('brand'\)\.select\('id,nama'\)/);
+  assert.match(
+    loader,
+    /new Map\([\s\S]*?String\(brand\.id\)[\s\S]*?String\(brand\.nama\)\.trim\(\)/,
+  );
+  assert.match(
+    loader,
+    /brandNameById\.get\(String\(x\.brand_id\)\)/,
+  );
+  assert.match(
+    renderer,
+    /String\(m\.brand_nama \|\| ''\)\.trim\(\)\.toLowerCase\(\) === brand/,
+  );
+  assert.doesNotMatch(renderer, /!m\.brand_nama/);
+});
+
 test('Overdek memakai kalkulator batch terpusat dan memperhitungkan retur upstream', async () => {
   const app = fs.readFileSync(path.join(root, 'pegawai/js/app.js'), 'utf8');
   const calculator = await import('../pegawai/js/batch-calculator.mjs');
