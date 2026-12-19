@@ -477,6 +477,13 @@ html, body { background: #ffffff !important; }}</style>
                     }
                 }
 
+                function replaceLegacyInventoryAndPesanan(payload, apply = false) {
+                    return repository.rpc('rp_replace_legacy_inventory_pesanan', {
+                        p_payload: payload,
+                        p_apply: Boolean(apply),
+                    });
+                }
+
                 function restoreLegacyInventory(payload, migrateCatalog = false) {
                     return repository.rpc('rp_restore_legacy_inventory', {
                         p_payload: payload,
@@ -487,6 +494,7 @@ html, body { background: #ffffff !important; }}</style>
                 return {
                     clearForRestore,
                     insertBatch,
+                    replaceLegacyInventoryAndPesanan,
                     restoreLegacyInventory,
                     upsertSettings: (rows) =>
                         repository.writes.upsert('pengaturan', rows, { onConflict: 'key' }),
@@ -3810,8 +3818,8 @@ END $$;</textarea>
             <div class="rp-input-variasi-card">
                 <div class="rp-input-variasi-head" style="cursor:pointer;user-select:none;" data-rp-collapse-body="backup-collapse" data-rp-collapse-chevron="backup-chevron">
                     <div>
-                        <div class="rp-input-variasi-title">BACKUP & RESTORE DATA</div>
-                        <div class="rp-input-variasi-sub">Ekspor atau pulihkan seluruh data</div>
+                        <div class="rp-input-variasi-title">BACKUP & PEMULIHAN DATA</div>
+                        <div class="rp-input-variasi-sub">Cadangkan atau pulihkan Inventory dan Pesanan</div>
                     </div>
                     <i id="backup-chevron" class="fa-solid fa-chevron-down collapse-chevron" style="color:var(--input-accent);"></i>
                 </div>
@@ -3822,14 +3830,14 @@ END $$;</textarea>
                         <i class="fa-solid fa-circle-info brand-text text-sm mt-0.5 flex-shrink-0"></i>
                         <div>
                             <div class="text-[11px] font-black text-black mb-0.5">TENTANG BACKUP</div>
-                            <p class="text-[9px] text-black leading-relaxed">Backup mengekspor <span class="brand-text font-bold">SEMUA data</span> (master, transaksi, stok, pelunasan) ke file JSON. File ini dapat disimpan di HP dan digunakan untuk restore kapan saja.</p>
+                            <p class="text-[9px] text-black leading-relaxed">Backup mencakup data Inventory dan Pesanan aktif beserta katalog, pengaturan tampilan, dan gambar produk. Payroll dan data pegawai tidak disertakan.</p>
                         </div>
                     </div>
 
                     <!-- BACKUP -->
                     <div class="bg-darkBg rounded-xl p-3 border-2 border-borderDark flex flex-col gap-3">
                         <div class="text-[11px] font-black text-black flex items-center gap-1.5"><i class="fa-solid fa-download brand-text text-[10px]"></i> DOWNLOAD BACKUP</div>
-                        <p class="text-[9px] text-black leading-relaxed">Ekspor semua data ke file <span class="text-black font-bold">.json</span>. Simpan di HP Anda sebagai cadangan.</p>
+                        <p class="text-[9px] text-black leading-relaxed">Ekspor Inventory dan Pesanan aktif/katalog/gambar ke file <span class="text-black font-bold">.json</span>. Data Payroll dan pegawai tidak disertakan.</p>
                         <div id="backup-info-box" class="hidden bg-green-500/10 border-2 border-green-500/25 rounded-lg px-3 py-2">
                             <div id="backup-info-text" class="text-[9px] text-green-400 font-bold"></div>
                         </div>
@@ -3838,23 +3846,23 @@ END $$;</textarea>
                         </button>
                     </div>
 
-                    <!-- RESTORE -->
-                    <div class="bg-darkBg rounded-xl p-3 border-2 border-red-500/25 flex flex-col gap-3">
-                        <div class="text-[11px] font-black text-black flex items-center gap-1.5"><i class="fa-solid fa-upload text-red-400 text-[10px]"></i> RESTORE DARI BACKUP</div>
-                        <div class="bg-red-500/10 border-2 border-red-500/20 rounded-lg px-3 py-2 flex items-start gap-2">
-                            <i class="fa-solid fa-triangle-exclamation text-red-400 text-xs mt-0.5 flex-shrink-0"></i>
-                            <p class="text-[9px] text-red-300 leading-relaxed">Restore akan <span class="font-black">MENGHAPUS semua data saat ini</span> dan menggantinya dengan data dari file backup. Proses ini tidak bisa dibatalkan.</p>
+                    <!-- SCOPED RESTORE -->
+                    <div class="bg-darkBg rounded-xl p-3 border-2 border-blue-500/25 flex flex-col gap-3">
+                        <div class="text-[11px] font-black text-black flex items-center gap-1.5"><i class="fa-solid fa-file-import text-blue-400 text-[10px]"></i> PULIHKAN INVENTORY + PESANAN</div>
+                        <div class="bg-blue-500/10 border-2 border-blue-500/20 rounded-lg px-3 py-2 flex items-start gap-2">
+                            <i class="fa-solid fa-circle-info text-blue-400 text-xs mt-0.5 flex-shrink-0"></i>
+                            <p class="text-[9px] text-blue-200 leading-relaxed">Pemulihan akan mengganti hanya data Inventory dan Pesanan aktif/katalog/gambar. Payroll, akun pegawai, data produksi, dan pengaturan aplikasi tidak disentuh. Unduh backup terbaru terlebih dahulu.</p>
                         </div>
-                        <label for="input-restore-file" class="w-full py-3 bg-darkBg border-2 border-dashed border-red-500/50 text-red-400 font-black text-[11px] rounded-xl flex justify-center items-center gap-2 cursor-pointer hover:bg-red-500/10 transition-colors">
-                            <i class="fa-solid fa-folder-open"></i> <span id="restore-file-label">PILIH FILE BACKUP (.json)</span>
+                        <label for="input-restore-file" class="w-full py-3 bg-darkBg border-2 border-dashed border-blue-500/50 text-blue-300 font-black text-[11px] rounded-xl flex justify-center items-center gap-2 cursor-pointer hover:bg-blue-500/10 transition-colors">
+                            <i class="fa-solid fa-folder-open"></i> <span id="restore-file-label">PILIH BACKUP (.json)</span>
                         </label>
                         <input type="file" id="input-restore-file" accept=".json" class="hidden" data-rp-restore-file>
                         <div id="restore-preview-box" class="hidden bg-darkBg border-2 border-borderDark rounded-xl p-3 flex flex-col gap-1">
-                            <div class="text-[10px] font-black text-black mb-1">📋 ISI FILE BACKUP:</div>
+                            <div class="text-[10px] font-black text-black mb-1">📋 PRATINJAU DATA YANG AKAN DIGANTI:</div>
                             <div id="restore-preview-content" class="flex flex-col gap-1"></div>
                         </div>
-                        <button data-rp-restore id="btn-restore" class="hidden w-full py-3 bg-red-600 text-black font-black text-[11px] rounded-xl flex justify-center items-center gap-2 hover:bg-red-700 transition-colors">
-                            <i class="fa-solid fa-rotate-right"></i> RESTORE SEKARANG
+                        <button data-rp-restore id="btn-restore" class="hidden w-full py-3 bg-blue-600 text-white font-black text-[11px] rounded-xl flex justify-center items-center gap-2 hover:bg-blue-700 transition-colors">
+                            <i class="fa-solid fa-file-import"></i> PULIHKAN INVENTORY + PESANAN
                         </button>
                     </div>
 
@@ -15739,27 +15747,36 @@ function updateSSK(tab, rowId) {
             btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> MENGAMBIL DATA...';
             showToast('⏳ Menyiapkan backup...');
 
-            const _sbFetchAll = async (table) => { try { return await fetchAllRows(table, '*'); } catch(e) { return []; } };
-    const [vData, bData, mData, wData, uData, riData, riItemsData, trxData, trxItemsData, pelData, pengaturanData] = await Promise.all([
-    _sbFetchAll('vendor'),
-    _sbFetchAll('brand'),
-    _sbFetchAll('model'),
-    _sbFetchAll('warna'),
-    _sbFetchAll('ukuran'),
-    _sbFetchAll('riwayat_input'),
-    _sbFetchAll('riwayat_input_item'),
-    _sbFetchAll('transaksi'),
-    _sbFetchAll('transaksi_item'),
-    _sbFetchAll('pelunasan'),
-    dataRepository.rows('pengaturan', '*'),
-]);
+            const [
+                vData, bData, mData, wData, uData, riData, riItemsData,
+                trxData, trxItemsData, pelData, orderData, productMetaData, brandMetaData,
+            ] = await Promise.all([
+                fetchAllRows('vendor', '*'),
+                fetchAllRows('brand', '*'),
+                fetchAllRows('model', '*'),
+                fetchAllRows('warna', '*'),
+                fetchAllRows('ukuran', '*'),
+                fetchAllRows('riwayat_input', '*'),
+                fetchAllRows('riwayat_input_item', '*'),
+                fetchAllRows('transaksi', '*'),
+                fetchAllRows('transaksi_item', '*'),
+                fetchAllRows('pelunasan', '*'),
+                fetchAllRows('produksi_orders', '*'),
+                fetchAllRows('pesanan_produk_meta', '*'),
+                fetchAllRows('pesanan_brand_meta', '*'),
+            ]);
+            const activeOrders = (orderData || []).filter(order =>
+                Number.isInteger(Number(order.stage)) && Number(order.stage) >= 0 && Number(order.stage) <= 1,
+            );
+            const pesananStorage = await _collectPesananBackupImages(productMetaData || []);
 
             const backupData = {
                 _meta: {
                     app: 'Radja Production',
-                    versi: '1.0.0',
+                    versi: '2.0.0',
                     tanggal_backup: new Date().toISOString(),
-                    label: new Date().toLocaleString('id-ID', { dateStyle: 'full', timeStyle: 'medium' })
+                    label: new Date().toLocaleString('id-ID', { dateStyle: 'full', timeStyle: 'medium' }),
+                    cakupan: ['inventory', 'pesanan'],
                 },
                 vendor:             vData || [],
                 brand:              bData || [],
@@ -15771,7 +15788,10 @@ function updateSSK(tab, rowId) {
                 transaksi:          trxData || [],
                 transaksi_item:     trxItemsData || [],
                 pelunasan:          pelData || [],
-                pengaturan:         pengaturanData || [],
+                produksi_orders:    activeOrders,
+                pesanan_produk_meta: productMetaData || [],
+                pesanan_brand_meta: brandMetaData || [],
+                _pesanan_storage:   pesananStorage,
             };
 
             const totalRec =
@@ -15779,7 +15799,8 @@ function updateSSK(tab, rowId) {
                 backupData.warna.length + backupData.ukuran.length +
                 backupData.riwayat_input.length + backupData.riwayat_input_item.length +
                 backupData.transaksi.length + backupData.transaksi_item.length +
-                backupData.pelunasan.length + backupData.pengaturan.length;
+                backupData.pelunasan.length + backupData.produksi_orders.length +
+                backupData.pesanan_produk_meta.length + backupData.pesanan_brand_meta.length;
 
             const jsonStr = JSON.stringify(backupData, null, 2);
             const blob = new Blob([jsonStr], { type: 'application/json' });
@@ -15801,7 +15822,7 @@ function updateSSK(tab, rowId) {
             infoText.innerHTML =
                 `✅ Backup berhasil! ${totalRec} record • ` +
                 `${(jsonStr.length / 1024).toFixed(1)} KB • ${tgl} ${jam.slice(0,2)}:${jam.slice(2)}`;
-            showToast('✅ Backup berhasil didownload!');
+            showToast(`✅ Backup Inventory + Pesanan berhasil (${pesananStorage.objects.length} gambar)!`);
         } catch(e) {
             showToast('❌ Gagal backup: ' + e.message);
         } finally {
@@ -15810,134 +15831,442 @@ function updateSSK(tab, rowId) {
         }
     }
 
-    let _restoreData = null;
+    async function _blobToDataUrl(blob) {
+        const bytes = new Uint8Array(await blob.arrayBuffer());
+        let binary = '';
+        const chunkSize = 0x8000;
+        for (let offset = 0; offset < bytes.length; offset += chunkSize) {
+            binary += String.fromCharCode(...bytes.subarray(offset, offset + chunkSize));
+        }
+        return `data:${blob.type || 'application/octet-stream'};base64,${btoa(binary)}`;
+    }
 
-    function piliFileRestore(event) {
+    function _pesananStoragePathFromUrl(url) {
+        try {
+            const pathname = new URL(url).pathname;
+            const marker = '/storage/v1/object/public/gambar-pesanan/';
+            const index = pathname.indexOf(marker);
+            return index < 0 ? null : decodeURIComponent(pathname.slice(index + marker.length));
+        } catch {
+            return null;
+        }
+    }
+
+    function _pesananMetaImageUrls(metaRows) {
+        const urls = new Set();
+        (metaRows || []).forEach(meta => {
+            [meta.gambar_url, meta.overlay_url].forEach(url => {
+                if (typeof url === 'string' && /^(https?:|data:image\/)/i.test(url)) urls.add(url);
+            });
+            ['gambar_warna', 'gambar_varian'].forEach(field => {
+                const images = meta[field];
+                if (images && typeof images === 'object') {
+                    Object.values(images).forEach(url => {
+                        if (typeof url === 'string' && /^(https?:|data:image\/)/i.test(url)) urls.add(url);
+                    });
+                }
+            });
+        });
+        return [...urls];
+    }
+
+    async function _downloadPesananImage(url) {
+        const path = _pesananStoragePathFromUrl(url);
+        if (path && typeof SUPABASE_URL === 'string') {
+            try {
+                if (new URL(url).origin === new URL(SUPABASE_URL).origin) {
+                    const { data, error } = await sbClient.storage.from('gambar-pesanan').download(path);
+                    if (!error && data) return data;
+                }
+            } catch (error) {
+                console.warn('Gagal mengunduh gambar lewat Supabase Storage SDK; mencoba URL publik.', error);
+            }
+        }
+        const response = await fetch(url);
+        if (!response.ok) throw new Error(`Gagal mengambil gambar katalog Pesanan (${response.status}).`);
+        return response.blob();
+    }
+
+    async function _collectPesananBackupImages(metaRows) {
+        const objects = [];
+        for (const url of _pesananMetaImageUrls(metaRows)) {
+            const blob = await _downloadPesananImage(url);
+            if (!blob.size) throw new Error('Ditemukan gambar katalog Pesanan yang kosong. Backup tidak dibuat.');
+            objects.push({
+                path: _pesananStoragePathFromUrl(url) || `external/${objects.length}`,
+                sourceUrls: [url],
+                contentType: blob.type || 'application/octet-stream',
+                dataUrl: await _blobToDataUrl(blob),
+            });
+        }
+        return { bucket: 'gambar-pesanan', objects, missingPaths: [] };
+    }
+
+    let _restoreData = null;
+    let _restorePreviewRequest = 0;
+    let _restorePreviewPlan = null;
+    let _scopedRestoreInProgress = false;
+
+    const _restoreTableLabels = {
+        vendor: 'Vendor',
+        brand: 'Brand',
+        model: 'Model',
+        warna: 'Warna',
+        ukuran: 'Ukuran',
+        riwayat_input: 'Input stok',
+        riwayat_input_item: 'Detail input stok',
+        transaksi: 'Transaksi',
+        transaksi_item: 'Detail transaksi',
+        pelunasan: 'Pelunasan',
+        pesanan_brand_meta: 'Pengaturan brand Pesanan',
+        pesanan_produk_meta: 'Katalog dan gambar produk',
+        produksi_orders: 'Pesanan aktif',
+    };
+    const _inventoryRestoreTables = [
+        'vendor', 'brand', 'model', 'warna', 'ukuran', 'riwayat_input',
+        'riwayat_input_item', 'transaksi', 'transaksi_item', 'pelunasan',
+    ];
+    const _pesananHiddenBrands = new Set([
+        'BM', 'DAP KIDS', 'DUPLEK', 'DUPLEX', 'PESANAN', 'POLOSAN ANAK', 'ZOLAQU',
+    ]);
+
+    function _buildScopedRestorePayload(data) {
+        if (!data?._meta || _inventoryRestoreTables.some(table => !Array.isArray(data[table]))) {
+            throw new Error('Backup tidak memiliki format Inventory Radja Production yang lengkap.');
+        }
+        const missingInputColor = data.riwayat_input_item.findIndex(item => !_isValidStockColor(item?.warna));
+        const missingTransactionColor = data.transaksi_item.findIndex(item => !_isValidStockColor(item?.warna));
+        if (missingInputColor !== -1 || missingTransactionColor !== -1) {
+            const source = missingInputColor !== -1 ? 'input stok' : 'transaksi';
+            const row = missingInputColor !== -1 ? missingInputColor + 1 : missingTransactionColor + 1;
+            throw new Error(`Warna pada detail ${source} nomor ${row} kosong atau belum dipilih.`);
+        }
+
+        const brands = Array.isArray(data.brand) ? data.brand : [];
+        const brandById = new Map(brands.map(brand => [String(brand.id), brand.nama]));
+        const models = (data.model || []).map(model => ({
+            ...model,
+            brand_nama: String(model.brand_nama || '').trim() ||
+                brandById.get(String(model.brand_id)) || model.brand_nama || null,
+        }));
+        const productMeta = Array.isArray(data.pesanan_produk_meta) ? data.pesanan_produk_meta : [];
+        const orders = Array.isArray(data.produksi_orders)
+            ? data.produksi_orders.filter(order => Number(order.stage) === 0 || Number(order.stage) === 1)
+            : [];
+        const brandMeta = Array.isArray(data.pesanan_brand_meta)
+            ? data.pesanan_brand_meta
+            : brands
+                .filter(brand => !_pesananHiddenBrands.has(String(brand.nama || '').trim().toUpperCase()))
+                .map(brand => ({ brand_id: brand.id, aktif: true }));
+
+        return {
+            payload: {
+                _meta: data._meta,
+                vendor: data.vendor,
+                brand: brands,
+                model: models,
+                warna: data.warna,
+                ukuran: data.ukuran,
+                riwayat_input: data.riwayat_input,
+                riwayat_input_item: data.riwayat_input_item,
+                transaksi: data.transaksi,
+                transaksi_item: data.transaksi_item,
+                pelunasan: data.pelunasan,
+                pesanan_brand_meta: brandMeta,
+                pesanan_produk_meta: productMeta,
+                produksi_orders: orders,
+            },
+            storage: data._pesanan_storage || { bucket: 'gambar-pesanan', objects: [], missingPaths: [] },
+        };
+    }
+
+    async function _prepareScopedRestoreData(rawData) {
+        const restoreData = _buildScopedRestorePayload(rawData);
+        const storage = restoreData.storage;
+        if (!Array.isArray(storage.objects)) storage.objects = [];
+        for (const imageUrl of _pesananMetaImageUrls(restoreData.payload.pesanan_produk_meta)) {
+            const imagePath = _pesananStoragePathFromUrl(imageUrl);
+            const present = storage.objects.some(object =>
+                (object.sourceUrls || []).includes(imageUrl) ||
+                (imagePath && object.path === imagePath),
+            );
+            if (present) continue;
+
+            let blob;
+            try {
+                blob = await _downloadPesananImage(imageUrl);
+            } catch(error) {
+                throw new Error(`Gambar katalog pada backup tidak tersedia: ${error.message}`);
+            }
+            if (!blob.size) throw new Error('Ditemukan gambar katalog yang kosong pada backup.');
+            storage.objects.push({
+                path: imagePath || `external/${storage.objects.length}`,
+                sourceUrls: [imageUrl],
+                contentType: blob.type || 'application/octet-stream',
+                dataUrl: await _blobToDataUrl(blob),
+            });
+        }
+        return restoreData;
+    }
+
+    function _renderScopedRestorePreview(data, plan) {
+        const preview = document.getElementById('restore-preview-content');
+        const button = document.getElementById('btn-restore');
+        const rows = [
+            { label: 'Tanggal backup', value: data.payload._meta.label || data.payload._meta.tanggal_backup || '-' },
+            ...plan.tables.map(table => ({
+                label: _restoreTableLabels[table.table] || table.table,
+                value: `${Number(table.replaced || 0).toLocaleString('id-ID')} saat ini → ${Number(table.incoming || 0).toLocaleString('id-ID')} dari backup`,
+            })),
+            { label: 'Gambar katalog', value: `${(data.storage.objects || []).length.toLocaleString('id-ID')} file` },
+        ];
+        preview.replaceChildren();
+        rows.forEach(item => {
+            const row = document.createElement('div');
+            row.className = 'flex justify-between items-center gap-2 py-1 border-b-2 border-borderDark/30';
+            const label = document.createElement('span');
+            label.className = 'text-[9px] text-black';
+            label.textContent = item.label;
+            const value = document.createElement('span');
+            value.className = 'text-[9px] font-black text-black text-right';
+            value.textContent = item.value;
+            row.append(label, value);
+            preview.appendChild(row);
+        });
+
+        const notice = document.createElement('div');
+        notice.className = 'mt-2 text-[9px] font-bold text-red-300';
+        notice.textContent = 'Semua data Inventory dan seluruh pesanan yang ada saat ini akan diganti. Backup hanya membawa pesanan aktif (Menunggu/Diterima); data Payroll, akun pegawai, produksi operasional di luar Pesanan aktif, dan pengaturan aplikasi tetap.';
+        preview.appendChild(notice);
+        button.disabled = false;
+        button.innerHTML = '<i class="fa-solid fa-file-import"></i> PULIHKAN INVENTORY + PESANAN';
+        document.getElementById('restore-preview-box').classList.remove('hidden');
+        button.classList.remove('hidden');
+        _restorePreviewPlan = plan;
+    }
+
+    function _clearScopedRestorePreview() {
+        _restoreData = null;
+        _restorePreviewPlan = null;
+        document.getElementById('restore-preview-box').classList.add('hidden');
+        document.getElementById('restore-preview-content').replaceChildren();
+        const button = document.getElementById('btn-restore');
+        button.disabled = false;
+        button.classList.add('hidden');
+    }
+
+    async function piliFileRestore(event) {
         const file = event.target.files[0];
         if (!file) return;
-        const label = document.getElementById('restore-file-label');
-        label.textContent = file.name;
+        const requestId = ++_restorePreviewRequest;
+        document.getElementById('restore-file-label').textContent = file.name;
+        _clearScopedRestorePreview();
+
         const reader = new FileReader();
-        reader.onload = function(e) {
+        reader.onload = async function(e) {
             try {
-                const data = JSON.parse(e.target.result);
-                if (!data._meta || !data.vendor || !data.transaksi) {
-                    showAlert('File tidak valid! Pastikan file adalah backup dari Radja Production.', { title: 'FORMAT TIDAK VALID', type: 'danger', icon: '❌' });
-                    _restoreData = null;
-                    document.getElementById('restore-preview-box').classList.add('hidden');
-                    document.getElementById('btn-restore').classList.add('hidden');
-                    return;
-                }
+                const data = await _prepareScopedRestoreData(JSON.parse(e.target.result));
+                const plan = await maintenanceRepository.replaceLegacyInventoryAndPesanan(data.payload, false);
+                if (requestId !== _restorePreviewRequest) return;
                 _restoreData = data;
-                const preview = document.getElementById('restore-preview-content');
-                const meta = data._meta;
-                const rows = [
-                    { label: '📅 Tanggal Backup', val: meta.label || meta.tanggal_backup },
-                    { label: '🏪 Vendor',          val: (data.vendor||[]).length + ' data' },
-                    { label: '🏷️ Brand',           val: (data.brand||[]).length + ' data' },
-                    { label: '👕 Model',            val: (data.model||[]).length + ' data' },
-                    { label: '🎨 Warna',            val: (data.warna||[]).length + ' data' },
-                    { label: '📐 Ukuran',           val: (data.ukuran||[]).length + ' data' },
-                    { label: '📦 Input Stok',       val: (data.riwayat_input||[]).length + ' transaksi' },
-                    { label: '🤝 Penjualan',        val: (data.transaksi||[]).length + ' transaksi' },
-                    { label: '💳 Pelunasan',        val: (data.pelunasan||[]).length + ' data' },
-                ];
-                preview.innerHTML = rows.map(r =>
-                    `<div class="flex justify-between items-center py-1 border-b-2 border-borderDark/30">
-                        <span class="text-[9px] text-black">${r.label}</span>
-                        <span class="text-[9px] font-black text-black">${r.val}</span>
-                    </div>`
-                ).join('');
-                document.getElementById('restore-preview-box').classList.remove('hidden');
-                document.getElementById('btn-restore').classList.remove('hidden');
+                _renderScopedRestorePreview(data, plan);
             } catch(err) {
-                showAlert('File tidak dapat dibaca. Pastikan file tidak rusak.', { title: 'FILE RUSAK', type: 'danger', icon: '❌' });
-                _restoreData = null;
+                if (requestId !== _restorePreviewRequest) return;
+                _clearScopedRestorePreview();
+                showAlert(`Pratinjau gagal: ${err.message || 'file tidak dapat dibaca atau tidak valid.'}`, {
+                    title: 'BACKUP TIDAK DAPAT DIPERIKSA',
+                    type: 'danger',
+                    icon: '⚠️',
+                });
             }
+        };
+        reader.onerror = function() {
+            if (requestId !== _restorePreviewRequest) return;
+            _clearScopedRestorePreview();
+            showAlert('File tidak dapat dibaca. Pastikan file backup tidak rusak.', {
+                title: 'FILE TIDAK DAPAT DIBACA',
+                type: 'danger',
+                icon: '❌',
+            });
         };
         reader.readAsText(file);
     }
 
+    async function _uploadScopedRestoreImages(restoreData) {
+        const bucket = 'gambar-pesanan';
+        const objects = restoreData.storage.objects || [];
+        const urlBySource = new Map();
+        const urlByPath = new Map();
+        const uploadedPaths = [];
+        try {
+            for (let index = 0; index < objects.length; index++) {
+                const object = objects[index];
+                if (!object.dataUrl || !object.dataUrl.startsWith('data:')) {
+                    throw new Error(`Data gambar nomor ${index + 1} tidak lengkap.`);
+                }
+                const blob = await fetch(object.dataUrl).then(response => response.blob());
+                if (!blob.size) throw new Error(`Gambar nomor ${index + 1} kosong.`);
+                const extension = (blob.type.split('/')[1] || 'jpg').replace('jpeg', 'jpg').replace(/[^a-z0-9]/gi, '');
+                const path = `restore_${Date.now()}_${index}_${Math.random().toString(36).slice(2)}.${extension}`;
+                const { error } = await sbClient.storage.from(bucket).upload(path, blob, {
+                    contentType: object.contentType || blob.type || 'image/jpeg',
+                    upsert: false,
+                });
+                if (error) throw new Error(`Gagal mengunggah gambar katalog: ${error.message}`);
+                uploadedPaths.push(path);
+                const { data } = sbClient.storage.from(bucket).getPublicUrl(path);
+                if (!data?.publicUrl) throw new Error('URL publik gambar katalog tidak tersedia.');
+                (object.sourceUrls || []).forEach(url => urlBySource.set(url, data.publicUrl));
+                if (object.path) urlByPath.set(object.path, data.publicUrl);
+            }
+
+            const resolveUrl = url => {
+                if (!url || typeof url !== 'string') return url;
+                if (urlBySource.has(url)) return urlBySource.get(url);
+                const path = _pesananStoragePathFromUrl(url);
+                if (path && urlByPath.has(path)) return urlByPath.get(path);
+                throw new Error('Ada gambar katalog yang tidak tersedia di dalam file backup.');
+            };
+            const payload = JSON.parse(JSON.stringify(restoreData.payload));
+            payload.pesanan_produk_meta = payload.pesanan_produk_meta.map(meta => {
+                const next = { ...meta };
+                ['gambar_url', 'overlay_url'].forEach(field => {
+                    if (next[field]) next[field] = resolveUrl(next[field]);
+                });
+                ['gambar_warna', 'gambar_varian'].forEach(field => {
+                    if (next[field] && typeof next[field] === 'object') {
+                        next[field] = Object.fromEntries(
+                            Object.entries(next[field]).map(([key, url]) => [key, resolveUrl(url)]),
+                        );
+                    }
+                });
+                return next;
+            });
+            return { payload, uploadedPaths, bucket };
+        } catch(error) {
+            if (uploadedPaths.length) {
+                const { error: cleanupError } = await sbClient.storage.from(bucket).remove(uploadedPaths);
+                if (cleanupError) {
+                    throw new Error(`${error.message} Gagal membersihkan sebagian gambar sementara: ${cleanupError.message}`);
+                }
+            }
+            throw error;
+        }
+    }
+
     async function jalankanRestore() {
-        if (!_restoreData) { showAlert('Pilih file backup terlebih dahulu.'); return; }
-        const requiredRestoreTables = [
-            'vendor', 'brand', 'model', 'warna', 'ukuran', 'riwayat_input',
-            'riwayat_input_item', 'transaksi', 'transaksi_item', 'pelunasan',
-        ];
-        const missingRestoreTable = requiredRestoreTables.find(
-            table => !Array.isArray(_restoreData[table]),
-        );
-        if (missingRestoreTable) {
-            showAlert(
-                `Restore dibatalkan: file backup tidak memiliki daftar data ${missingRestoreTable} yang valid. Data lama tidak diubah.`,
-                { title: 'BACKUP TIDAK LENGKAP', type: 'danger', icon: '⚠️' },
-            );
+        if (_scopedRestoreInProgress) return;
+        if (!_restoreData) {
+            showAlert('Pilih file backup dan tunggu pratinjau selesai terlebih dahulu.');
             return;
         }
-        const missingInputColor = (_restoreData.riwayat_input_item || [])
-            .findIndex(item => !_isValidStockColor(item?.warna));
-        const missingTransactionColor = (_restoreData.transaksi_item || [])
-            .findIndex(item => !_isValidStockColor(item?.warna));
-        if (missingInputColor !== -1 || missingTransactionColor !== -1) {
-            const source = missingInputColor !== -1 ? 'input stok' : 'transaksi';
-            const row = missingInputColor !== -1 ? missingInputColor + 1 : missingTransactionColor + 1;
-            showAlert(
-                `Restore dibatalkan: warna pada detail ${source} nomor ${row} masih kosong atau belum dipilih. Data lama tidak dihapus. Lengkapi warna pada file backup lalu coba lagi.`,
-                { title: 'WARNA BELUM DIISI', type: 'danger', icon: '⚠️' }
-            );
-            return;
-        }
-        showConfirm(
-            '⚠️ RESTORE DATABASE ⚠️\n\nSEMUA data saat ini akan DIHAPUS dan diganti dengan data dari file backup.\n\nAksi ini TIDAK BISA dibatalkan!',
-            function() {
-                showConfirm(
-                    'Konfirmasi terakhir:\nYakin ingin RESTORE dari backup ini?',
-                    async function() {
-                        const btn = document.getElementById('btn-restore');
-                        try {
+
+        _scopedRestoreInProgress = true;
+        const btn = document.getElementById('btn-restore');
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> MEMERIKSA ULANG...';
+        try {
+            const latestPlan = await maintenanceRepository.replaceLegacyInventoryAndPesanan(_restoreData.payload, false);
+            _renderScopedRestorePreview(_restoreData, latestPlan);
+            const totalIncoming = latestPlan.tables.reduce((sum, table) => sum + Number(table.incoming || 0), 0);
+            const restoreData = _restoreData;
+            showConfirm(
+                `Backup ini akan mengganti ${totalIncoming.toLocaleString('id-ID')} record Inventory dan Pesanan aktif/katalog.\n\nData Payroll, akun pegawai, produksi operasional di luar Pesanan aktif, dan pengaturan aplikasi tidak disentuh. Unduh backup terbaru sebelum melanjutkan.`,
+                function() {
+                    showConfirm(
+                        'Konfirmasi terakhir: lanjutkan penggantian data Inventory dan Pesanan saja?',
+                        async function() {
                             btn.disabled = true;
-                            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> MEMPROSES...';
-                            showToast('⏳ Memulihkan backup secara atomik...');
+                            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> MEMULIHKAN...';
+                            let uploadedPaths = [];
+                            let databaseApplied = false;
+                            const bucket = 'gambar-pesanan';
+                            try {
+                                const prepared = await _uploadScopedRestoreImages(restoreData);
+                                uploadedPaths = prepared.uploadedPaths;
+                                const result = await maintenanceRepository.replaceLegacyInventoryAndPesanan(
+                                    prepared.payload,
+                                    true,
+                                );
+                                if (!result?.applied) throw new Error('Server tidak menyelesaikan pemulihan.');
+                                databaseApplied = true;
 
-                            const d = _restoreData;
-                            const payload = {
-                                ...d,
-                                pengaturan: Array.isArray(d.pengaturan) ? d.pengaturan : [],
-                            };
-                            const restoreResult = await maintenanceRepository.restoreLegacyInventory(
-                                payload,
-                                false,
-                            );
-                            window.__radjaDebugLog('✓ Restore Inventory atomik selesai', restoreResult);
-
-                            showToast('✅ Restore selesai! Memuat ulang data...');
-
-                            _restoreData = null;
-                            document.getElementById('input-restore-file').value = '';
-                            document.getElementById('restore-file-label').textContent = 'PILIH FILE BACKUP (.json)';
-                            document.getElementById('restore-preview-box').classList.add('hidden');
-                            document.getElementById('btn-restore').classList.add('hidden');
-
-                            await muatSemuaData();
-                            renderVendorList(); renderBrandList(); renderModelList();
-                            renderWarnaList(); renderUkuranList(); renderBrandOptions();
-                            renderRiwayatInput(); renderRiwayatTransaksi();
-                            renderStokDashboard();
-
-                            showToast('🎉 Restore berhasil! Semua data telah dipulihkan.');
-
-                        } catch(e) {
-                            showToast('❌ Restore gagal: ' + e.message);
-                        } finally {
-                            btn.disabled = false;
-                            btn.innerHTML = '<i class="fa-solid fa-rotate-right"></i> RESTORE SEKARANG';
-                        }
+                                window.__radjaDebugLog('✓ Restore Inventory + Pesanan selesai', result);
+                                if (_restoreData === restoreData) {
+                                    _clearScopedRestorePreview();
+                                    document.getElementById('input-restore-file').value = '';
+                                    document.getElementById('restore-file-label').textContent = 'PILIH BACKUP (.json)';
+                                }
+                                await muatSemuaData();
+                                renderVendorList(); renderBrandList(); renderModelList();
+                                renderWarnaList(); renderUkuranList(); renderBrandOptions();
+                                renderRiwayatInput(); renderRiwayatTransaksi();
+                                renderStokDashboard();
+                                showToast(`✅ Inventory dan Pesanan dipulihkan (${uploadedPaths.length} gambar).`);
+                            } catch(err) {
+                                let cleanupWarning = '';
+                                if (uploadedPaths.length && !databaseApplied) {
+                                    const { error: cleanupError } = await sbClient.storage.from(bucket).remove(uploadedPaths);
+                                    if (cleanupError) {
+                                        console.error('Gagal membersihkan gambar backup yang belum terpakai:', cleanupError);
+                                        cleanupWarning = ` Sebagian gambar sementara mungkin tertinggal di Storage: ${cleanupError.message}`;
+                                    }
+                                }
+                                if (databaseApplied) {
+                                    showAlert(
+                                        `Data Inventory dan Pesanan sudah dipulihkan, tetapi tampilan gagal dimuat ulang. Muat ulang halaman untuk melihat data terbaru. ${err.message || ''}`,
+                                        { title: 'PEMULIHAN BERHASIL, REFRESH GAGAL', type: 'warning', icon: '⚠️' },
+                                    );
+                                } else {
+                                    showAlert(
+                                        `Pemulihan gagal. Database tidak berubah secara parsial. ${err.message || ''}${cleanupWarning}`,
+                                        { title: 'PEMULIHAN GAGAL', type: 'danger', icon: '❌' },
+                                    );
+                                }
+                            } finally {
+                                _scopedRestoreInProgress = false;
+                                btn.disabled = false;
+                                btn.innerHTML = '<i class="fa-solid fa-file-import"></i> PULIHKAN INVENTORY + PESANAN';
+                            }
+                        },
+                        {
+                            title: 'KONFIRMASI AKHIR',
+                            type: 'danger',
+                            icon: '💣',
+                            ok: 'YA, PULIHKAN',
+                            cancel: 'BATAL',
+                            onCancel: () => {
+                                _scopedRestoreInProgress = false;
+                                btn.disabled = false;
+                            },
+                        },
+                    );
+                },
+                {
+                    title: 'GANTI INVENTORY + PESANAN',
+                    type: 'warning',
+                    icon: '📥',
+                    ok: 'LANJUTKAN',
+                    cancel: 'BATAL',
+                    onCancel: () => {
+                        _scopedRestoreInProgress = false;
+                        btn.disabled = false;
                     },
-                    { title: 'KONFIRMASI AKHIR', type: 'danger', icon: '💣', ok: 'YA, RESTORE SEKARANG', cancel: 'BATAL' }
-                );
-            },
-            { title: 'RESTORE DATABASE', type: 'danger', icon: '⚠️', ok: 'LANJUTKAN', cancel: 'BATAL' }
-        );
+                },
+            );
+        } catch(err) {
+            _scopedRestoreInProgress = false;
+            showAlert(`Pemeriksaan ulang gagal: ${err.message || 'database tidak dapat memeriksa backup.'}`, {
+                title: 'PRATINJAU GAGAL',
+                type: 'danger',
+                icon: '❌',
+            });
+        } finally {
+            if (_restoreData && !_scopedRestoreInProgress) {
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fa-solid fa-file-import"></i> PULIHKAN INVENTORY + PESANAN';
+            }
+        }
     }
 
     function _debounce(fn, delay) {

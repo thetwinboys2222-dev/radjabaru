@@ -740,6 +740,34 @@ test('maintenance repository sends legacy restore as one atomic RPC call', async
   assert.deepEqual(JSON.parse(JSON.stringify(result)), { riwayat_input_item: 4 });
 });
 
+test('maintenance repository previews and replaces scoped Inventory and Pesanan data', async () => {
+  const calls = [];
+  const repository = {
+    writes: {},
+    rpc: async (name, params) => {
+      calls.push({ name, params });
+      return { applied: params.p_apply, conflicts: false, tables: [] };
+    },
+  };
+  const context = loadBrowserModule('js/data/maintenance-repository.js');
+  const maintenance = context.RPMaintenanceRepository.create(repository);
+  const payload = { brand: [{ id: 1 }] };
+
+  await maintenance.replaceLegacyInventoryAndPesanan(payload);
+  await maintenance.replaceLegacyInventoryAndPesanan(payload, true);
+
+  assert.deepEqual(JSON.parse(JSON.stringify(calls)), [
+    {
+      name: 'rp_replace_legacy_inventory_pesanan',
+      params: { p_payload: payload, p_apply: false },
+    },
+    {
+      name: 'rp_replace_legacy_inventory_pesanan',
+      params: { p_payload: payload, p_apply: true },
+    },
+  ]);
+});
+
 test('inventory repository removes corrupt input details before headers', async () => {
   const calls = [];
   const repository = {

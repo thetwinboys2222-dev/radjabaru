@@ -53,6 +53,13 @@
             }
         }
 
+        function replaceLegacyInventoryAndPesanan(payload, apply = false) {
+            return repository.rpc('rp_replace_legacy_inventory_pesanan', {
+                p_payload: payload,
+                p_apply: Boolean(apply),
+            });
+        }
+
         function restoreLegacyInventory(payload, migrateCatalog = false) {
             return repository.rpc('rp_restore_legacy_inventory', {
                 p_payload: payload,
@@ -63,6 +70,7 @@
         return {
             clearForRestore,
             insertBatch,
+            replaceLegacyInventoryAndPesanan,
             restoreLegacyInventory,
             upsertSettings: (rows) =>
                 repository.writes.upsert('pengaturan', rows, { onConflict: 'key' }),
