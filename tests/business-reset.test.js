@@ -79,7 +79,12 @@ test('reset UI requires owner visibility, exact text confirmation, and a second 
     settings,
     /class="page-body" style="padding-bottom:calc\(180px \+ var\(--safe-bottom\)\)/,
   );
-  assert.match(settings, /id="businessResetPanel" hidden/);
+  assert.match(settings, /<details id="businessResetPanel" hidden/);
+  assert.doesNotMatch(
+    settings.match(/<details id="businessResetPanel"[^>]*>/)?.[0] || '',
+    /\bopen\b/,
+  );
+  assert.match(settings, /<summary[^>]*>[\s\S]*?Reset Seluruh Data Bisnis/);
   assert.match(settings, /id="businessResetConfirmation"/);
   assert.match(settings, /id="btnBusinessReset" disabled/);
   assert.match(payrollApp, /\$\('businessResetPanel'\)\.hidden = !isRadjaOwner\(\)/);
