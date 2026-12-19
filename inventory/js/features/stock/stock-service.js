@@ -41,10 +41,12 @@
         serverMap.forEach((quantity, key) => {
             const parts = key.split('||');
             const brand = parts[0];
+            const model = parts[1];
+            const stockQuantity = Number(quantity) || 0;
             totals.set(brand, (totals.get(brand) || 0) + (Number(quantity) || 0));
-            if ((Number(quantity) || 0) > 0 && parts[1]) {
+            if (stockQuantity > 0 && model) {
                 if (!models.has(brand)) models.set(brand, new Set());
-                models.get(brand).add(parts[1]);
+                models.get(brand).add(model);
             }
         });
         return (brands || []).map((brand) => {
@@ -60,36 +62,64 @@
     }
 
     function dashboardTotals(snapshot, serverTotals) {
+        const appData = snapshot?.appData || {};
+        const inputs = appData.riwayatInput || [];
+        const transactions = appData.riwayatTransaksi || [];
+        const stockByVariant = new Map();
+        let masuk = 0;
+        let retur = 0;
+        let keluar = 0;
+
+        inputs.forEach((record) => {
+            const model = String(record.model || '')
+                .trim()
+                .toUpperCase();
+            const isReturn = record.mode === 'retur' || record.mode === 'packing';
+            const sign = isReturn ? -1 : 1;
+            (record.items || []).forEach((item) => {
+                const quantity = Number(item.qty) || 0;
+                const variant = [
+                    model,
+                    String(item.warna || '').trim().toUpperCase(),
+                    String(item.ukuran || '').trim().toUpperCase(),
+                ].join('||');
+                if (model) stockByVariant.set(variant, (stockByVariant.get(variant) || 0) + sign * quantity);
+                if (isReturn) retur += quantity;
+                else masuk += quantity;
+            });
+        });
+        transactions.forEach((record) => {
+            const model = String(record.model || '')
+                .trim()
+                .toUpperCase();
+            (record.items || []).forEach((item) => {
+                const quantity = Number(item.qty) || 0;
+                const variant = [
+                    model,
+                    String(item.warna || '').trim().toUpperCase(),
+                    String(item.ukuran || '').trim().toUpperCase(),
+                ].join('||');
+                if (model) stockByVariant.set(variant, (stockByVariant.get(variant) || 0) - quantity);
+                keluar += quantity;
+            });
+        });
+        const modelsInStock = new Set();
+        stockByVariant.forEach((quantity, variant) => {
+            const model = variant.split('||')[0];
+            if (model && quantity > 0) modelsInStock.add(model);
+        });
+        const modelCount = modelsInStock.size;
+
         if (serverTotals) {
             return {
                 masuk: Number(serverTotals.masuk) || 0,
                 retur: Number(serverTotals.retur) || 0,
                 keluar: Number(serverTotals.keluar) || 0,
-                modelCount: Number(serverTotals.totalModel) || 0,
+                modelCount,
             };
         }
 
-        const appData = snapshot?.appData || {};
-        const inputs = appData.riwayatInput || [];
-        const transactions = appData.riwayatTransaksi || [];
-        let masuk = 0;
-        let retur = 0;
-        let keluar = 0;
-        const models = new Set();
-
-        inputs.forEach((record) => {
-            if (record.model) models.add(String(record.model).trim().toUpperCase());
-            const quantity = (record.items || []).reduce(
-                (sum, item) => sum + (Number(item.qty) || 0),
-                0,
-            );
-            if (record.mode === 'retur' || record.mode === 'packing') retur += quantity;
-            else masuk += quantity;
-        });
-        transactions.forEach((record) => {
-            keluar += (record.items || []).reduce((sum, item) => sum + (Number(item.qty) || 0), 0);
-        });
-        return { masuk, retur, keluar, modelCount: models.size };
+        return { masuk, retur, keluar, modelCount };
     }
 
     global.RPStockService = {

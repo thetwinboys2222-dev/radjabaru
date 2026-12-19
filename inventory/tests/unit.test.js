@@ -365,6 +365,31 @@ test('stock calculator applies input, return, packing, and transaction signs', (
   assert.equal(calculator.allBrands()[0].total, 5);
 });
 
+test('stock calculator counts models that have any positive-stock variant', () => {
+  const { RPStockCalculator } = loadBrowserModule('js/domain/stock-calculator.js');
+  const calculator = RPStockCalculator.create({
+    masterData: { brand: [{ id: 7, nama: 'Radja' }] },
+    appData: {
+      riwayatInput: [
+        { brand: 'Radja', model: 'Stok Ada', mode: 'masuk', items: [{ warna: 'Hitam', ukuran: 'M', qty: 6 }] },
+        { brand: 'Radja', model: 'Retur Saja', mode: 'retur', items: [{ warna: 'Hitam', ukuran: 'M', qty: 2 }] },
+        { brand: 'Radja', model: 'Packing Saja', mode: 'packing', items: [{ warna: 'Hitam', ukuran: 'M', qty: 1 }] },
+        { brand: 'Radja', model: 'Habis', mode: 'masuk', items: [{ warna: 'Hitam', ukuran: 'M', qty: 4 }] },
+        { brand: 'Radja', model: 'Habis', mode: 'masuk', items: [{ warna: 'Hitam', ukuran: 'L', qty: 3 }] },
+        { brand: 'Radja', model: 'Sebagian', mode: 'masuk', items: [{ warna: 'Hitam', ukuran: 'M', qty: 5 }] },
+        { brand: 'Radja', model: 'Sebagian', mode: 'masuk', items: [{ warna: 'Hitam', ukuran: 'L', qty: 1 }] },
+      ],
+      riwayatTransaksi: [
+        { brand: 'Radja', model: 'Habis', items: [{ warna: 'Hitam', ukuran: 'M', qty: 4 }] },
+        { brand: 'Radja', model: 'Habis', items: [{ warna: 'Hitam', ukuran: 'L', qty: 3 }] },
+        { brand: 'Radja', model: 'Sebagian', items: [{ warna: 'Hitam', ukuran: 'L', qty: 4 }] },
+      ],
+    },
+  });
+
+  assert.equal(calculator.allBrands()[0].modelCount, 2);
+});
+
 test('storage adapter falls back safely and serializes JSON values', () => {
   const values = new Map();
   const context = {
@@ -467,6 +492,27 @@ test('stock service maps server aggregates by brand', () => {
   assert.equal(totals[0].modelCount, 1);
 });
 
+test('stock service counts server models with any positive-stock variant', () => {
+  const context = loadBrowserModule('js/domain/stock-calculator.js');
+  vm.runInNewContext(
+    fs.readFileSync(path.join(__dirname, '..', 'js/features/stock/stock-service.js'), 'utf8'),
+    { window: context },
+    { filename: 'js/features/stock/stock-service.js' },
+  );
+  const serverMap = new Map([
+    ['RADJA||STOK ADA||HITAM||M', 5],
+    ['RADJA||HABIS||HITAM||M', 0],
+    ['RADJA||SEBAGIAN||HITAM||M', 5],
+    ['RADJA||SEBAGIAN||HITAM||L', -3],
+    ['RADJA||RETUR SAJA||HITAM||M', -2],
+  ]);
+  const totals = context.RPStockService.allBrandsFromServerMap(serverMap, [
+    { id: 1, nama: 'Radja' },
+  ]);
+
+  assert.equal(totals[0].modelCount, 2);
+});
+
 test('stock service calculates dashboard totals locally and from RPC data', () => {
   const context = loadBrowserModule('js/domain/stock-calculator.js');
   vm.runInNewContext(
@@ -479,14 +525,19 @@ test('stock service calculates dashboard totals locally and from RPC data', () =
       riwayatInput: [
         { model: 'Kaos', mode: 'masuk', items: [{ qty: 5 }] },
         { model: 'Kaos', mode: 'retur', items: [{ qty: 1 }] },
+        { model: 'Habis', mode: 'masuk', items: [{ qty: 2 }] },
+        { model: 'Retur Saja', mode: 'retur', items: [{ qty: 1 }] },
       ],
-      riwayatTransaksi: [{ items: [{ qty: 2 }] }],
+      riwayatTransaksi: [
+        { model: 'Kaos', items: [{ qty: 2 }] },
+        { model: 'Habis', items: [{ qty: 2 }] },
+      ],
     },
   };
   assert.deepEqual(JSON.parse(JSON.stringify(context.RPStockService.dashboardTotals(snapshot))), {
-    masuk: 5,
-    retur: 1,
-    keluar: 2,
+    masuk: 7,
+    retur: 2,
+    keluar: 4,
     modelCount: 1,
   });
   assert.deepEqual(
@@ -500,7 +551,7 @@ test('stock service calculates dashboard totals locally and from RPC data', () =
         }),
       ),
     ),
-    { masuk: 10, retur: 2, keluar: 4, modelCount: 3 },
+    { masuk: 10, retur: 2, keluar: 4, modelCount: 1 },
   );
 });
 

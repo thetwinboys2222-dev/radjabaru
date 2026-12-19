@@ -76,16 +76,11 @@
 
         function allBrands() {
             const stockByBrand = new Map();
-            const modelsByBrand = new Map();
 
-            function addRecord(record, amount, countModel) {
+            function addRecord(record, amount) {
                 const brandId = brandNameToId.get(normalize(record.brand));
                 if (brandId == null) return;
                 if (!stockByBrand.has(brandId)) stockByBrand.set(brandId, {});
-                if (countModel) {
-                    if (!modelsByBrand.has(brandId)) modelsByBrand.set(brandId, new Set());
-                    if (record.model) modelsByBrand.get(brandId).add(normalize(record.model));
-                }
 
                 const map = stockByBrand.get(brandId);
                 (record.items || []).forEach((row) => {
@@ -101,19 +96,23 @@
                         record.mode === 'retur' || record.mode === 'packing'
                             ? -Number(row.qty || 0)
                             : Number(row.qty || 0),
-                    true,
                 ),
             );
             transactions.forEach((record) =>
-                addRecord(record, (row) => -Number(row.qty || 0), false),
+                addRecord(record, (row) => -Number(row.qty || 0)),
             );
 
             return brands.map((currentBrand) => {
                 const stock = stockByBrand.get(currentBrand.id) || {};
+                const modelsInStock = new Set();
+                Object.entries(stock).forEach(([key, quantity]) => {
+                    const model = key.split('||')[0];
+                    if (model && quantity > 0) modelsInStock.add(model);
+                });
                 return {
                     ...currentBrand,
                     total: Object.values(stock).reduce((sum, value) => sum + value, 0),
-                    modelCount: (modelsByBrand.get(currentBrand.id) || new Set()).size,
+                    modelCount: modelsInStock.size,
                 };
             });
         }
