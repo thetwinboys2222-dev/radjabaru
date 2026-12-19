@@ -34,14 +34,20 @@ test('update hanya reload setelah aktivasi diminta, bukan saat kontrol awal berp
   assert.match(index, /updateViaCache: 'none'/);
   assert.match(index, /function isSafeToApplyUpdate\(\)/);
   assert.match(index, /reloadAfterUpdate = true/);
-  assert.match(index, /controllerchange'[\s\S]{0,250}if \(!reloadAfterUpdate\) return;[\s\S]{0,100}window\.location\.reload/);
+  assert.match(
+    index,
+    /controllerchange'[\s\S]{0,250}if \(!reloadAfterUpdate\) return;[\s\S]{0,100}window\.location\.reload/,
+  );
 });
 
 test('update tertunda ditampilkan melalui banner dan tombol Update', () => {
   assert.match(index, /if \(reg\.waiting\) \{/);
   assert.match(index, /showUpdateBanner\(\)/);
   assert.match(index, /id="appUpdateBtn"/);
-  assert.match(index, /function activateUpdate\(\)[\s\S]{0,400}swReg\.waiting\.postMessage\(\{ type: 'SKIP_WAITING' \}\)/);
+  assert.match(
+    index,
+    /function activateUpdate\(\)[\s\S]{0,400}swReg\.waiting\.postMessage\(\{ type: 'SKIP_WAITING' \}\)/,
+  );
 });
 
 test('respons Supabase dan manifest tidak masuk cache aplikasi', () => {
