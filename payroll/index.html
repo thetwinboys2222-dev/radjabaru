@@ -8591,7 +8591,7 @@ window.runBusinessReset = async () => {
   }
   if (
     !window.confirm(
-      'Reset permanen seluruh data bisnis pada Payroll dan Inventory? Akun Owner dan KELOMPOK FORM akan dipertahankan.',
+      'Reset permanen seluruh data dan pengaturan Payroll serta Inventory? Hanya akun Owner dan pilihan KELOMPOK FORM bawaan yang dipertahankan. Akun pegawai/Buyer dan konfigurasi akan dihapus.',
     )
   ) {
     return;
@@ -8603,14 +8603,14 @@ window.runBusinessReset = async () => {
   try {
     await resetBusinessData();
     window.alert(
-      'Reset Payroll dan Inventory berhasil. Akun Owner, konfigurasi aplikasi, dan KELOMPOK FORM tetap tersedia.',
+      'Reset Payroll dan Inventory berhasil. Hanya akun Owner dan pilihan KELOMPOK FORM bawaan yang dipertahankan.',
     );
     window.location.reload();
   } catch (error) {
     console.error('Business data reset failed:', error);
     window.alert(
       error.message ||
-        'Reset mungkin sudah berjalan pada salah satu proyek atau akun pegawai sudah terhapus. Periksa status Payroll dan Inventory sebelum mencoba lagi.',
+        'Reset mungkin sudah berjalan pada salah satu proyek dan akun non-Owner mungkin sudah terhapus. Periksa Payroll serta Inventory sebelum mencoba lagi.',
     );
     button.textContent = 'Reset seluruh data';
     window.updateBusinessResetConfirmation();
@@ -13523,7 +13523,7 @@ document.getElementById('pwaSkipBtn')?.addEventListener('click', () => {
         // Jangan memasang worker kedua untuk scope /payroll pada kunjungan yang
         // sama karena pergantian controller dapat mengulang loading halaman.
         if (navigator.serviceWorker.controller) return;
-        navigator.serviceWorker.register('./sw.js?v=8782594c7272', { updateViaCache: 'none' })
+        navigator.serviceWorker.register('./sw.js?v=c66cb4eb8ccc', { updateViaCache: 'none' })
           .then(reg => {
             swReg = reg;
             window.__radjaDebugLog('SW registered:', reg.scope);
