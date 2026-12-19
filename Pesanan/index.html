@@ -6,37 +6,29 @@
 <link rel="preload" as="image" href="../inventory/radja_transaksi_background.webp?v=12.7" type="image/webp" fetchpriority="high">
 <script type="module">
   import { guardRadjaRoute } from '../shared/route-guard.js';
-  import { getRadjaProfile, logoutRadja, radjaUrls } from '../shared/radja-access.js';
+  import { getRadjaProfile, logoutRadja } from '../shared/radja-access.js';
   window.logoutPesanan = async function () {
     try { await logoutRadja(); } finally { window.location.replace('../login.html'); }
   };
-  window.goPesananOwnerHome = function () {
-    const homeUrl = new URL(radjaUrls().home);
-    homeUrl.searchParams.set('return', 'pesanan');
-    homeUrl.searchParams.set('v', String(Date.now()));
-    window.location.href = homeUrl.href;
-  };
-  window.updatePesananOwnerHomeButton = function (view) {
-    const button = document.getElementById('pesanan-owner-home');
+  window.updatePesananAccountAction = function (view) {
+    const button = document.getElementById('pesanan-account-action');
     if (!button || button.getAttribute('data-inline-click') !== 'logoutPesanan()') return;
     button.classList.toggle('show', view === 'home');
   };
-  window.initPesananOwnerHome = function () {
-    const button = document.getElementById('pesanan-owner-home');
+  window.initPesananAccountAction = function () {
+    const button = document.getElementById('pesanan-account-action');
     const role = getRadjaProfile()?.role;
-    if (!button || !['owner', 'buyer'].includes(role)) return;
+    if (!button || role !== 'buyer') return;
     button.classList.add('show');
-    if (role === 'buyer') {
-      button.setAttribute('aria-label', 'Keluar dari akun');
-      button.setAttribute('title', 'LOGOUT');
-      button.setAttribute('data-inline-click', 'logoutPesanan()');
-      button.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 17l5-5-5-5M15 12H3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>LOGOUT</span>';
-    }
-    window.updatePesananOwnerHomeButton(document.querySelector('.view.on')?.id?.replace('view-', '') || 'home');
+    button.setAttribute('aria-label', 'Keluar dari akun');
+    button.setAttribute('title', 'LOGOUT');
+    button.setAttribute('data-inline-click', 'logoutPesanan()');
+    button.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 17l5-5-5-5M15 12H3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>LOGOUT</span>';
+    window.updatePesananAccountAction(document.querySelector('.view.on')?.id?.replace('view-', '') || 'home');
   };
   guardRadjaRoute();
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', window.initPesananOwnerHome);
-  else window.initPesananOwnerHome();
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', window.initPesananAccountAction);
+  else window.initPesananAccountAction();
 </script>
 
 <script id="inline-handler-runtime">
@@ -627,12 +619,12 @@ body.hide-footer footer{display:none}
 
 #toast{position:fixed;bottom:26px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--navy-900);color:#fff;padding:13px 24px;border-radius:12px;font-size:13px;font-weight:700;box-shadow:var(--shadow-lg);border-left:4px solid var(--accent);transition:.35s;opacity:0;z-index:999;max-width:90vw;text-align:center}
 #toast.show{transform:translateX(-50%);opacity:1}
-#pesanan-owner-home{position:fixed;right:21px;bottom:84px;width:70px;height:70px;padding:0;border:0;border-radius:50%;display:none;flex-direction:column;align-items:center;justify-content:center;gap:3px;background:linear-gradient(145deg,#ffb11a,#ff7300);color:#111;font-weight:900;letter-spacing:.03em;box-shadow:0 12px 28px rgba(255,115,0,.35);z-index:155;cursor:pointer;transition:transform .15s ease,box-shadow .15s ease}
-#pesanan-owner-home.show{display:flex}
-#pesanan-owner-home:hover{transform:translateY(-2px);box-shadow:0 15px 30px rgba(255,115,0,.45)}
-#pesanan-owner-home:active{transform:scale(.92)}
-#pesanan-owner-home svg{width:23px;height:23px;fill:currentColor}
-#pesanan-owner-home span{font-size:8px;line-height:1}
+#pesanan-account-action{position:fixed;right:21px;bottom:84px;width:70px;height:70px;padding:0;border:0;border-radius:50%;display:none;flex-direction:column;align-items:center;justify-content:center;gap:3px;background:linear-gradient(145deg,#ffb11a,#ff7300);color:#111;font-weight:900;letter-spacing:.03em;box-shadow:0 12px 28px rgba(255,115,0,.35);z-index:155;cursor:pointer;transition:transform .15s ease,box-shadow .15s ease}
+#pesanan-account-action.show{display:flex}
+#pesanan-account-action:hover{transform:translateY(-2px);box-shadow:0 15px 30px rgba(255,115,0,.45)}
+#pesanan-account-action:active{transform:scale(.92)}
+#pesanan-account-action svg{width:23px;height:23px;fill:currentColor}
+#pesanan-account-action span{font-size:8px;line-height:1}
 
 #orderModal{position:fixed;inset:0;background:rgba(8,15,38,.55);display:none;align-items:center;justify-content:center;z-index:1000;padding:20px}
 #orderModal.show{display:flex}
@@ -971,7 +963,7 @@ body.boot-lock{overflow:hidden}
   </div>
 </footer>
 
-<button type="button" id="pesanan-owner-home" aria-label="Kembali ke halaman utama" title="HOME" data-inline-click="goPesananOwnerHome()">
+<button type="button" id="pesanan-account-action" aria-label="Keluar dari akun" title="LOGOUT" data-inline-click="logoutPesanan()">
   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.8 12 3l9 7.8v8.1a2.1 2.1 0 0 1-2.1 2.1H5.1A2.1 2.1 0 0 1 3 18.9v-8.1Zm5.2 8.2h2.6v-4.8h2.4V19h2.6v-6.8h-7.6V19Z"/></svg>
   <span>HOME</span>
 </button>

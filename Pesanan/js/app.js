@@ -348,7 +348,7 @@ function go(v, fromBack) {
   }
   document.querySelectorAll('.view').forEach((s) => s.classList.remove('on'));
   $('view-' + v).classList.add('on');
-  window.updatePesananOwnerHomeButton?.(v);
+  window.updatePesananAccountAction?.(v);
   window.scrollTo({ top: 0, behavior: 'auto' });
   $('backBar').classList.toggle('show', v !== 'home');
   document.body.classList.toggle('bg-catalog', v === 'catalog');
@@ -1262,6 +1262,10 @@ function setModelFilter(v) {
   state.model = v;
   renderCatalog();
 }
+function compareProductsByAvailability(a, b) {
+  const availabilityOrder = Number(a.totalStok <= 0) - Number(b.totalStok <= 0);
+  return availabilityOrder || b.sold - a.sold;
+}
 function renderCatalog() {
   populateBrandFilter();
   const searchEl = $('searchInput');
@@ -1277,7 +1281,7 @@ function renderCatalog() {
         .includes(q),
     );
   }
-  list.sort((a, b) => b.sold - a.sold);
+  list.sort(compareProductsByAvailability);
   // Kalau query pencarian cocok dengan nama salah satu warna varian produk, tampilkan
   // foto & jadikan warna itu sebagai warna aktif kartu — bukan warna stok-terbanyak (bestColor)
   // seperti biasa — supaya user yang cari warna langsung lihat warna yang dia cari.
@@ -1322,7 +1326,7 @@ function renderHome() {
     return;
   }
   const list = PRODUCTS.filter((p) => p.aktif)
-    .sort((a, b) => b.sold - a.sold)
+    .sort(compareProductsByAvailability)
     .slice(0, 4);
   $('homeGrid').innerHTML = list.length
     ? list.map(cardHTML).join('')
