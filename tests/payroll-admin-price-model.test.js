@@ -85,3 +85,14 @@ test('Harga mendukung pekerjaan manual di luar daftar model Inventory', () => {
   assert.match(payrollHtml, /data-inline-click="tambahHrgManualRow\(\)"/);
   assert.match(payrollHtml, /\+ Tambah Pekerjaan Lain/);
 });
+
+test('daftar Harga mengurutkan nama pekerjaan secara alfabetis di tiap bagian', () => {
+  assert.match(
+    payroll,
+    /grouped\[bag\]\s*\.sort\(\(a, b\) =>\s*String\(a\.pekerjaan \|\| ''\)\.localeCompare\(String\(b\.pekerjaan \|\| ''\), 'id',\s*\{\s*sensitivity: 'base',\s*\}\),\s*\)\s*\.forEach\(\(h\) => \{/,
+  );
+  assert.match(
+    payrollHtml,
+    /grouped\[bag\]\s*\.sort\(\(a, b\) =>\s*String\(a\.pekerjaan \|\| ''\)\.localeCompare\(String\(b\.pekerjaan \|\| ''\), 'id',\s*\{\s*sensitivity: 'base',\s*\}\),\s*\)\s*\.forEach\(\(h\) => \{/,
+  );
+});

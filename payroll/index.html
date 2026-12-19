@@ -9577,11 +9577,17 @@ function renderDaftarHarga() {
   let html = `<div style="font-size:10px;font-weight:700;color:var(--muted);letter-spacing:.06em;text-transform:uppercase;margin-bottom:10px;padding:0 2px;">${brand}${bagian ? ' — ' + bagian : ''} &mdash; ${list.length} data</div>`;
   bagianKeys.forEach((bag) => {
     html += `<div style="margin-bottom:14px;"><div style="font-size:10px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--primary3);padding:6px 10px;background:var(--primaryDim);border-radius:8px;margin-bottom:6px;">${bag}</div>`;
-    grouped[bag].forEach((h) => {
-      const hid = h.id,
-        hpek = (h.pekerjaan || '-').replace(/`/g, "'"),
-        hhrg = h.harga || 0;
-      html += `<div id="hrgItem_${hid}" style="background:var(--card2);border-radius:12px;padding:8px 10px;margin-bottom:6px;border:1px solid var(--muted);">
+    grouped[bag]
+      .sort((a, b) =>
+        String(a.pekerjaan || '').localeCompare(String(b.pekerjaan || ''), 'id', {
+          sensitivity: 'base',
+        }),
+      )
+      .forEach((h) => {
+        const hid = h.id,
+          hpek = (h.pekerjaan || '-').replace(/`/g, "'"),
+          hhrg = h.harga || 0;
+        html += `<div id="hrgItem_${hid}" style="background:var(--card2);border-radius:12px;padding:8px 10px;margin-bottom:6px;border:1px solid var(--muted);">
             <div style="display:flex;align-items:center;gap:6px;">
               <div class="hrgView_${hid}" style="flex:1;display:flex;justify-content:space-between;align-items:center;gap:6px;">
                 <div style="font-size:13px;font-weight:700;color:var(--text);flex:1;">${hpek}</div>
@@ -9598,7 +9604,7 @@ function renderDaftarHarga() {
               </div>
             </div>
           </div>`;
-    });
+      });
     html += `</div>`;
   });
   body.innerHTML = html;
@@ -13451,7 +13457,7 @@ document.getElementById('pwaSkipBtn')?.addEventListener('click', () => {
         // menganggap sw.js "tidak berubah" padahal di server sudah beda,
         // sehingga updatefound tidak pernah terpicu.
         if (!('serviceWorker' in navigator)) return;
-        navigator.serviceWorker.register('./sw.js?v=f702f64210d7', { updateViaCache: 'none' })
+        navigator.serviceWorker.register('./sw.js?v=28af1689ac5f', { updateViaCache: 'none' })
           .then(reg => {
             swReg = reg;
             window.__radjaDebugLog('SW registered:', reg.scope);
