@@ -493,7 +493,7 @@ export async function resetBusinessData() {
         ? `${done} sudah berhasil direset, tetapi ${name} gagal direset.`
         : `${name} gagal direset.`;
       throw new Error(
-        `${prefix} Reset dua database tidak atomik; database atau akun non-Owner mungkin sudah terhapus. Muat ulang dan periksa Payroll serta Inventory sebelum mencoba lagi.`,
+        `${prefix} Reset dua database tidak atomik. Muat ulang dan periksa Payroll serta Inventory sebelum mencoba lagi.`,
         { cause: error },
       );
     }
