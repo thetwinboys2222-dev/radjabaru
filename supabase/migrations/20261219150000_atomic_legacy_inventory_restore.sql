@@ -48,16 +48,16 @@ begin
   execute 'alter table public.riwayat_input_item disable trigger user';
   execute 'alter table public.transaksi_item disable trigger user';
 
-  delete from public.pelunasan;
-  delete from public.transaksi_item;
-  delete from public.transaksi;
-  delete from public.riwayat_input_item;
-  delete from public.riwayat_input;
-  delete from public.model;
-  delete from public.brand;
-  delete from public.vendor;
-  delete from public.warna;
-  delete from public.ukuran;
+  delete from public.pelunasan where true;
+  delete from public.transaksi_item where true;
+  delete from public.transaksi where true;
+  delete from public.riwayat_input_item where true;
+  delete from public.riwayat_input where true;
+  delete from public.model where true;
+  delete from public.brand where true;
+  delete from public.vendor where true;
+  delete from public.warna where true;
+  delete from public.ukuran where true;
 
   insert into public.vendor (id, nama, telp, created_at)
   select id, nama, telp, created_at
