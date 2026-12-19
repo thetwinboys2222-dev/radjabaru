@@ -2683,12 +2683,7 @@ function trxRowToOrder(t) {
 async function loadVendorTrxHistory(existingOrderCodes = new Set()) {
   if (!sb) return [];
   try {
-    const { data, error } = await sb
-      .from('transaksi')
-      .select('*, transaksi_item(*)')
-      .eq('vendor', VENDOR_APP)
-      .order('created_at', { ascending: false })
-      .limit(2000);
+    const { data, error } = await sb.rpc('rp_list_pesanan_vendor_history');
     if (error) throw error;
     return (data || [])
       .filter((row) => !row.order_code || !existingOrderCodes.has(row.order_code))
