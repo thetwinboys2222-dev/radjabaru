@@ -80,6 +80,10 @@ test('reset UI requires owner visibility, exact text confirmation, and a second 
     /class="page-body" style="padding-bottom:calc\(180px \+ var\(--safe-bottom\)\)/,
   );
   assert.match(settings, /<details id="businessResetPanel" hidden/);
+  assert.match(
+    settings,
+    /max-height:calc\(100dvh - 220px - var\(--safe-top\) - var\(--safe-bottom\)\);overflow-y:auto/,
+  );
   assert.doesNotMatch(
     settings.match(/<details id="businessResetPanel"[^>]*>/)?.[0] || '',
     /\bopen\b/,

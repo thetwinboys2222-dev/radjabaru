@@ -3236,6 +3236,7 @@
     #settingPage .page-title{color:#f8fbff!important}
     #settingPage .page-body{background:transparent!important}
     #settingPage #businessResetPanel>summary::-webkit-details-marker{display:none}
+    #settingPage #businessResetPanel[open]>summary{position:sticky;top:0;z-index:1;padding:8px 0;background:rgba(16,38,60,.98)}
     #settingPage #businessResetPanel[open]>summary>i:last-child{transform:rotate(180deg)}
     #settingPage .setting-section{color:#68e6a3!important;font-size:11px;letter-spacing:.12em;margin-top:20px}
     #settingPage .setting-form-box{background:rgba(25,57,83,.94)!important;border:1px solid rgba(151,190,219,.38)!important;box-shadow:0 18px 46px rgba(0,0,0,.24)!important}
@@ -4301,7 +4302,7 @@
       </div>
       </details>
     </div>
-    <details id="businessResetPanel" hidden style="margin-top:20px;padding:16px;border:1px solid rgba(239,68,68,.55);border-radius:14px;background:rgba(127,29,29,.12);">
+    <details id="businessResetPanel" hidden style="margin-top:20px;padding:16px;max-height:calc(100dvh - 220px - var(--safe-top) - var(--safe-bottom));overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;border:1px solid rgba(239,68,68,.55);border-radius:14px;background:rgba(127,29,29,.12);">
       <summary style="display:flex;align-items:center;justify-content:space-between;gap:12px;list-style:none;cursor:pointer;font-size:12px;font-weight:900;color:#ef4444;letter-spacing:.06em;text-transform:uppercase;">
         <span><i class="fa-solid fa-triangle-exclamation" aria-hidden="true" style="margin-right:6px;"></i>Reset Seluruh Data Bisnis</span>
         <i class="fa-solid fa-chevron-down" aria-hidden="true" style="transition:transform .2s ease;"></i>
@@ -13516,7 +13517,7 @@ document.getElementById('pwaSkipBtn')?.addEventListener('click', () => {
         // menganggap sw.js "tidak berubah" padahal di server sudah beda,
         // sehingga updatefound tidak pernah terpicu.
         if (!('serviceWorker' in navigator)) return;
-        navigator.serviceWorker.register('./sw.js?v=caccefd2a69c', { updateViaCache: 'none' })
+        navigator.serviceWorker.register('./sw.js?v=c97821816d38', { updateViaCache: 'none' })
           .then(reg => {
             swReg = reg;
             window.__radjaDebugLog('SW registered:', reg.scope);
