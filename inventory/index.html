@@ -576,10 +576,18 @@ html, body { background: #ffffff !important; }}</style>
                     }
                 }
 
+                function restoreLegacyInventory(payload, migrateCatalog = false) {
+                    return repository.rpc('rp_restore_legacy_inventory', {
+                        p_payload: payload,
+                        p_migrate_catalog: Boolean(migrateCatalog),
+                    });
+                }
+
                 return {
                     clearForRestore,
                     resetAllApplicationData,
                     insertBatch,
+                    restoreLegacyInventory,
                     upsertSettings: (rows) =>
                         repository.writes.upsert('pengaturan', rows, { onConflict: 'key' }),
                     syncSequences: () => maintenanceOperation('sync-sequences'),
@@ -1617,7 +1625,7 @@ html, body { background: #ffffff !important; }}</style>
 
         if ('serviceWorker' in navigator) {
             window.addEventListener('load', () => {
-                navigator.serviceWorker.register('./service-worker.js?v=14.4', { updateViaCache: 'none' })
+                navigator.serviceWorker.register('./service-worker.js?v=14.5', { updateViaCache: 'none' })
                     .then(reg => {
                         window.__radjaDebugLog('✅ SW registered:', reg.scope);
                         _swRegistrationGlobal = reg;
@@ -15933,6 +15941,20 @@ function updateSSK(tab, rowId) {
 
     async function jalankanRestore() {
         if (!_restoreData) { showAlert('Pilih file backup terlebih dahulu.'); return; }
+        const requiredRestoreTables = [
+            'vendor', 'brand', 'model', 'warna', 'ukuran', 'riwayat_input',
+            'riwayat_input_item', 'transaksi', 'transaksi_item', 'pelunasan',
+        ];
+        const missingRestoreTable = requiredRestoreTables.find(
+            table => !Array.isArray(_restoreData[table]),
+        );
+        if (missingRestoreTable) {
+            showAlert(
+                `Restore dibatalkan: file backup tidak memiliki daftar data ${missingRestoreTable} yang valid. Data lama tidak diubah.`,
+                { title: 'BACKUP TIDAK LENGKAP', type: 'danger', icon: '⚠️' },
+            );
+            return;
+        }
         const missingInputColor = (_restoreData.riwayat_input_item || [])
             .findIndex(item => !_isValidStockColor(item?.warna));
         const missingTransactionColor = (_restoreData.transaksi_item || [])
@@ -15956,50 +15978,18 @@ function updateSSK(tab, rowId) {
                         try {
                             btn.disabled = true;
                             btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> MEMPROSES...';
-                            showToast('⏳ Menghapus data lama...');
-
-                            await maintenanceRepository.clearForRestore();
-
-                            showToast('⏳ Mengisi data backup...');
+                            showToast('⏳ Memulihkan backup secara atomik...');
 
                             const d = _restoreData;
-
-                            await maintenanceRepository.insertBatch('vendor', d.vendor);
-                            await maintenanceRepository.insertBatch('brand', d.brand);
-                            await maintenanceRepository.insertBatch('warna', d.warna);
-                            await maintenanceRepository.insertBatch('ukuran', d.ukuran);
-                            await maintenanceRepository.insertBatch('model', d.model);
-                            await maintenanceRepository.insertBatch('riwayat_input', d.riwayat_input);
-                            await maintenanceRepository.insertBatch('riwayat_input_item', d.riwayat_input_item);
-                            await maintenanceRepository.insertBatch('transaksi', d.transaksi);
-                            await maintenanceRepository.insertBatch('transaksi_item', d.transaksi_item);
-                            await maintenanceRepository.insertBatch('pelunasan', d.pelunasan);
-
-                            if (d.pengaturan && d.pengaturan.length > 0) {
-                                const safePengaturan = d.pengaturan.filter(p => p.key !== 'pin_login' && p.key !== 'pin_master');
-                                if (safePengaturan.length > 0) {
-                                    const { error: pengaturanErr } = await maintenanceRepository.upsertSettings(safePengaturan);
-                                    if (pengaturanErr) throw new Error(`Gagal restore pengaturan: ${pengaturanErr.message}`);
-                                }
-                            }
-
-                            // PERBAIKAN: baris di atas di-insert dengan `id` ASLI dari file backup (wajib,
-                            // supaya relasi transaksi_item.transaksi_id dst tetap benar) — tapi sequence
-                            // auto-increment Postgres untuk kolom id tidak otomatis ikut naik ke id
-                            // tertinggi yang baru saja dimasukkan manual ini. Tanpa baris ini, transaksi
-                            // BARU yang diinput lewat form setelah restore bisa nabrak id lama yang sudah
-                            // dipakai backup -> error "duplicate key value violates unique constraint
-                            // transaksi_pkey" (atau tabel lain). Panggil fungsi SQL fix_id_sequences()
-                            // (lihat file fix_sequences.sql) untuk menyamakan sequence ke MAX(id) tiap tabel.
-                            try {
-                                await maintenanceRepository.syncSequences();
-                                window.__radjaDebugLog('✓ Sequence id berhasil disinkronkan setelah restore');
-                            } catch (seqEx) {
-                                console.error('❌ CRITICAL: Gagal sinkronkan sequence id setelah restore:', seqEx.message);
-                                console.error('Stack trace:', seqEx.stack);
-                                // PENTING: Tunjukkan error ke user, jangan silent!
-                                showToast('⚠️ PERHATIAN: Sinkronisasi sequence ID gagal!\n\nData baru yang diinput nanti mungkin error.\nHubungi admin atau coba restore ulang.');
-                            }
+                            const payload = {
+                                ...d,
+                                pengaturan: Array.isArray(d.pengaturan) ? d.pengaturan : [],
+                            };
+                            const restoreResult = await maintenanceRepository.restoreLegacyInventory(
+                                payload,
+                                false,
+                            );
+                            window.__radjaDebugLog('✓ Restore Inventory atomik selesai', restoreResult);
 
                             showToast('✅ Restore selesai! Memuat ulang data...');
 

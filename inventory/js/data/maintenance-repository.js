@@ -156,10 +156,18 @@
             }
         }
 
+        function restoreLegacyInventory(payload, migrateCatalog = false) {
+            return repository.rpc('rp_restore_legacy_inventory', {
+                p_payload: payload,
+                p_migrate_catalog: Boolean(migrateCatalog),
+            });
+        }
+
         return {
             clearForRestore,
             resetAllApplicationData,
             insertBatch,
+            restoreLegacyInventory,
             upsertSettings: (rows) =>
                 repository.writes.upsert('pengaturan', rows, { onConflict: 'key' }),
             syncSequences: () => maintenanceOperation('sync-sequences'),

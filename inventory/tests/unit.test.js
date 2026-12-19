@@ -860,6 +860,30 @@ test('maintenance repository batches restore data and delegates cleanup', async 
   assert.equal(calls.includes('fix_id_sequences'), true);
 });
 
+test('maintenance repository sends legacy restore as one atomic RPC call', async () => {
+  const calls = [];
+  const repository = {
+    writes: {},
+    rpc: async (name, params) => {
+      calls.push({ name, params });
+      return { riwayat_input_item: 4 };
+    },
+  };
+  const context = loadBrowserModule('js/data/maintenance-repository.js');
+  const maintenance = context.RPMaintenanceRepository.create(repository);
+  const payload = { riwayat_input_item: [{ id: 1 }, { id: 2 }] };
+
+  const result = await maintenance.restoreLegacyInventory(payload, true);
+
+  assert.deepEqual(JSON.parse(JSON.stringify(calls)), [
+    {
+      name: 'rp_restore_legacy_inventory',
+      params: { p_payload: payload, p_migrate_catalog: true },
+    },
+  ]);
+  assert.deepEqual(JSON.parse(JSON.stringify(result)), { riwayat_input_item: 4 });
+});
+
 test('inventory repository removes corrupt input details before headers', async () => {
   const calls = [];
   const repository = {
