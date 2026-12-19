@@ -61,7 +61,7 @@
         });
     }
 
-    function dashboardTotals(snapshot, serverTotals) {
+    function dashboardTotals(snapshot, serverTotals, serverStockMap) {
         const appData = snapshot?.appData || {};
         const inputs = appData.riwayatInput || [];
         const transactions = appData.riwayatTransaksi || [];
@@ -121,7 +121,17 @@
             const model = variant.split('||')[0];
             if (model && quantity > 0) modelsInStock.add(model);
         });
-        const modelCount = modelsInStock.size;
+        let modelCount = modelsInStock.size;
+        if (serverStockMap && typeof serverStockMap.forEach === 'function') {
+            const serverModelsInStock = new Set();
+            serverStockMap.forEach((quantity, key) => {
+                const [brand, model] = key.split('||');
+                if (brand && model && Number(quantity) > 0) {
+                    serverModelsInStock.add(`${brand}||${model}`);
+                }
+            });
+            modelCount = serverModelsInStock.size;
+        }
 
         if (serverTotals) {
             return {

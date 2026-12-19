@@ -1256,7 +1256,7 @@ html, body { background: #ffffff !important; }}</style>
                 });
             }
 
-            function dashboardTotals(snapshot, serverTotals) {
+            function dashboardTotals(snapshot, serverTotals, serverStockMap) {
                 const appData = snapshot?.appData || {};
                 const inputs = appData.riwayatInput || [];
                 const transactions = appData.riwayatTransaksi || [];
@@ -1316,7 +1316,17 @@ html, body { background: #ffffff !important; }}</style>
                     const model = variant.split('||')[0];
                     if (model && quantity > 0) modelsInStock.add(model);
                 });
-                const modelCount = modelsInStock.size;
+                let modelCount = modelsInStock.size;
+                if (serverStockMap && typeof serverStockMap.forEach === 'function') {
+                    const serverModelsInStock = new Set();
+                    serverStockMap.forEach((quantity, key) => {
+                        const [brand, model] = key.split('||');
+                        if (brand && model && Number(quantity) > 0) {
+                            serverModelsInStock.add(`${brand}||${model}`);
+                        }
+                    });
+                    modelCount = serverModelsInStock.size;
+                }
 
                 if (serverTotals) {
                     return {
@@ -2770,7 +2780,7 @@ grid-template-columns: repeat(4, 1fr);}
                 <div class="rp-stock-kpis">
                     <div class="rp-stock-kpi rp-kpi-orange">
                         <div class="rp-kpi-top"><div class="rp-kpi-icon"><i class="fa-solid fa-cube"></i></div><div class="rp-kpi-label">Total Produk</div></div>
-                        <div><div id="kpi-total-produk" class="rp-kpi-value kpi-skel">0</div><div class="rp-kpi-sub">Model Terdaftar</div></div>
+                        <div><div id="kpi-total-produk" class="rp-kpi-value kpi-skel">0</div><div class="rp-kpi-sub">Model dengan Stok Tersedia</div></div>
                     </div>
                     <div class="rp-stock-kpi rp-kpi-blue">
                         <div class="rp-kpi-top"><div class="rp-kpi-icon"><i class="fa-solid fa-shirt"></i></div><div class="rp-kpi-label">Total Stok</div></div>
@@ -7182,6 +7192,7 @@ function updateSSK(tab, rowId) {
         const dashboardTotals = RPStockService.dashboardTotals(
             { appData },
             _dashboardTotalsServer,
+            _stockVariantServer,
         );
         const totalMasuk = dashboardTotals.masuk;
         const totalRetur = dashboardTotals.retur;

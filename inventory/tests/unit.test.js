@@ -427,6 +427,23 @@ test('stock service calculates dashboard totals locally and from RPC data', () =
     ),
     { masuk: 10, retur: 2, keluar: 4, modelCount: 1 },
   );
+  assert.deepEqual(
+    JSON.parse(
+      JSON.stringify(
+        context.RPStockService.dashboardTotals(
+          snapshot,
+          { masuk: 10, retur: 2, keluar: 4, totalModel: 3 },
+          new Map([
+            ['RADJA||KAOS||HITAM||M', 5],
+            ['RADJA||KAOS||PUTIH||M', 2],
+            ['RADJA||TOPI||HITAM||M', 0],
+            ['LAIN||KAOS||HITAM||M', 1],
+          ]),
+        ),
+      ),
+    ),
+    { masuk: 10, retur: 2, keluar: 4, modelCount: 2 },
+  );
 });
 
 test('stock view builds stable brand and vendor view models', () => {
