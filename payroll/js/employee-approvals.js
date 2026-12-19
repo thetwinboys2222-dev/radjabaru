@@ -12,6 +12,7 @@ const groups = [
   ['primary', 'SEWING'],
   ['secondary', 'QC'],
   ['packing', 'PACKING'],
+  ['admin', 'ADMIN'],
 ];
 const el = (tag, text, className) => {
   const node = document.createElement(tag);
