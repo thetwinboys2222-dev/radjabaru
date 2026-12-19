@@ -4970,7 +4970,7 @@ window.tambahListItem = async () => {
     showToast('⚠ Isi nama terlebih dahulu!');
     return;
   }
-  const toastLoading = listType === 'bagian';
+  const toastLoading = ['bagian', 'jenisPinjaman'].includes(listType);
   if (toastLoading) showToast('⏳ Menyimpan...', 0);
   else showLoading('Menyimpan...');
   try {

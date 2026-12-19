@@ -10182,7 +10182,7 @@ window.tambahListItem = async () => {
     showToast('⚠ Isi nama terlebih dahulu!');
     return;
   }
-  const toastLoading = listType === 'bagian';
+  const toastLoading = ['bagian', 'jenisPinjaman'].includes(listType);
   if (toastLoading) showToast('⏳ Menyimpan...', 0);
   else showLoading('Menyimpan...');
   try {
@@ -13469,7 +13469,7 @@ document.getElementById('pwaSkipBtn')?.addEventListener('click', () => {
         // Jangan memasang worker kedua untuk scope /payroll pada kunjungan yang
         // sama karena pergantian controller dapat mengulang loading halaman.
         if (navigator.serviceWorker.controller) return;
-        navigator.serviceWorker.register('./sw.js?v=0ece1b5445fb', { updateViaCache: 'none' })
+        navigator.serviceWorker.register('./sw.js?v=713e7445fd61', { updateViaCache: 'none' })
           .then(reg => {
             swReg = reg;
             window.__radjaDebugLog('SW registered:', reg.scope);
