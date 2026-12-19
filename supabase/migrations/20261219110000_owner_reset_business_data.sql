@@ -10,75 +10,75 @@ declare
   deleted_counts jsonb := '{}'::jsonb;
   deleted_rows bigint;
 begin
-  delete from public.produksi_batch_linked_claim;
+  delete from public.produksi_batch_linked_claim where true;
   get diagnostics deleted_rows = row_count;
   deleted_counts := deleted_counts || jsonb_build_object('produksi_batch_linked_claim', deleted_rows);
 
-  delete from public.produksi_batch_item;
+  delete from public.produksi_batch_item where true;
   get diagnostics deleted_rows = row_count;
   deleted_counts := deleted_counts || jsonb_build_object('produksi_batch_item', deleted_rows);
 
-  delete from public.produksi_jahit_log;
+  delete from public.produksi_jahit_log where true;
   get diagnostics deleted_rows = row_count;
   deleted_counts := deleted_counts || jsonb_build_object('produksi_jahit_log', deleted_rows);
 
-  delete from public.produksi_batch;
+  delete from public.produksi_batch where true;
   get diagnostics deleted_rows = row_count;
   deleted_counts := deleted_counts || jsonb_build_object('produksi_batch', deleted_rows);
 
-  delete from public.riwayat_input_item;
+  delete from public.riwayat_input_item where true;
   get diagnostics deleted_rows = row_count;
   deleted_counts := deleted_counts || jsonb_build_object('riwayat_input_item', deleted_rows);
 
-  delete from public.riwayat_input;
+  delete from public.riwayat_input where true;
   get diagnostics deleted_rows = row_count;
   deleted_counts := deleted_counts || jsonb_build_object('riwayat_input', deleted_rows);
 
-  delete from public.transaksi_item;
+  delete from public.transaksi_item where true;
   get diagnostics deleted_rows = row_count;
   deleted_counts := deleted_counts || jsonb_build_object('transaksi_item', deleted_rows);
 
-  delete from public.pelunasan;
+  delete from public.pelunasan where true;
   get diagnostics deleted_rows = row_count;
   deleted_counts := deleted_counts || jsonb_build_object('pelunasan', deleted_rows);
 
-  delete from public.bayar_sebagian;
+  delete from public.bayar_sebagian where true;
   get diagnostics deleted_rows = row_count;
   deleted_counts := deleted_counts || jsonb_build_object('bayar_sebagian', deleted_rows);
 
-  delete from public.transaksi;
+  delete from public.transaksi where true;
   get diagnostics deleted_rows = row_count;
   deleted_counts := deleted_counts || jsonb_build_object('transaksi', deleted_rows);
 
-  delete from public.beban_operasional;
+  delete from public.beban_operasional where true;
   get diagnostics deleted_rows = row_count;
   deleted_counts := deleted_counts || jsonb_build_object('beban_operasional', deleted_rows);
 
-  delete from public.produksi_orders;
+  delete from public.produksi_orders where true;
   get diagnostics deleted_rows = row_count;
   deleted_counts := deleted_counts || jsonb_build_object('produksi_orders', deleted_rows);
 
-  delete from public.pesanan_produk_meta;
+  delete from public.pesanan_produk_meta where true;
   get diagnostics deleted_rows = row_count;
   deleted_counts := deleted_counts || jsonb_build_object('pesanan_produk_meta', deleted_rows);
 
-  delete from public.model;
+  delete from public.model where true;
   get diagnostics deleted_rows = row_count;
   deleted_counts := deleted_counts || jsonb_build_object('model', deleted_rows);
 
-  delete from public.brand;
+  delete from public.brand where true;
   get diagnostics deleted_rows = row_count;
   deleted_counts := deleted_counts || jsonb_build_object('brand', deleted_rows);
 
-  delete from public.vendor;
+  delete from public.vendor where true;
   get diagnostics deleted_rows = row_count;
   deleted_counts := deleted_counts || jsonb_build_object('vendor', deleted_rows);
 
-  delete from public.warna;
+  delete from public.warna where true;
   get diagnostics deleted_rows = row_count;
   deleted_counts := deleted_counts || jsonb_build_object('warna', deleted_rows);
 
-  delete from public.ukuran;
+  delete from public.ukuran where true;
   get diagnostics deleted_rows = row_count;
   deleted_counts := deleted_counts || jsonb_build_object('ukuran', deleted_rows);
 
