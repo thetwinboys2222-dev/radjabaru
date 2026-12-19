@@ -39,6 +39,18 @@ test('ikon Riwayat tetap berfungsi tanpa badge', () => {
   assert.doesNotMatch(html, /inpRiwayatBadge/);
 });
 
+test('pemilihan warna CUTTING memakai dua kolom dan tetap memilih satu warna', () => {
+  const html = fs.readFileSync(path.join(root, 'pegawai/index.html'), 'utf8');
+  const app = fs.readFileSync(path.join(root, 'pegawai/js/app.js'), 'utf8');
+  const picker = app.slice(
+    app.indexOf('function _renderProductionColorPicker'),
+    app.indexOf('function _renderProductionSizeRows'),
+  );
+
+  assert.match(html, /#prod_warna_menu\s*\{\s*grid-template-columns:\s*repeat\(2,\s*minmax\(0,\s*1fr\)\)\s*\}/);
+  assert.match(picker, /if \(select\) select\.value = button\.dataset\.colorValue \|\| ''/);
+});
+
 test('loader hasil batch kompatibel dengan variasi Overdek dan format Payroll lama', () => {
   const app = fs.readFileSync(path.join(root, 'pegawai/js/app.js'), 'utf8');
 
