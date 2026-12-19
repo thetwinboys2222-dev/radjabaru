@@ -45,7 +45,10 @@ test('login memberi instruksi pemasangan manual untuk browser tanpa prompt PWA',
 test('login tanpa PIN menampilkan validasi sendiri tanpa fokus otomatis ke kolom PIN', () => {
   assert.match(loginHtml, /<div class="form-kicker">RADJA PRODUCTION<\/div>/);
   assert.match(loginHtml, /<form id="login-form" autocomplete="off" novalidate>/);
-  assert.match(loginHtml, /if\(!\/\^\\d\{6\}\$\/\.test\(pinInput\.value\)\)\{showLoginError\(/);
+  assert.match(
+    loginHtml,
+    /if\s*\(!\/\^\\d\{6\}\$\/\.test\(pinInput\.value\)\)\s*\{\s*showLoginError\(/,
+  );
 });
 
 test('perpindahan Login/Daftar menghapus PIN parsial dan notifikasi merah', () => {
@@ -69,7 +72,7 @@ test('handler dashboard menggunakan tombol pada cakupan yang benar', () => {
 });
 
 test('cache PWA dinaikkan untuk menyegarkan halaman hasil perbaikan', () => {
-  assert.match(serviceWorker, /const CACHE_NAME = 'radjabaru-shell-v204';/);
+  assert.match(serviceWorker, /const CACHE_NAME = 'radjabaru-shell-v205';/);
   assert.match(serviceWorker, /'\.\/login\.css\?v=91'/);
   assert.match(loginHtml, /login-mobile\.css\?v=181/);
   assert.match(serviceWorker, /'\.\/login-mobile\.css\?v=181'/);
