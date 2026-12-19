@@ -117,19 +117,12 @@ test('login membedakan PIN salah dari gangguan sementara pada salah satu project
       text: async () => JSON.stringify({ message: 'Invalid PIN' }),
     });
     await assert.rejects(access.loginRadja('123456'), (error) => {
-      assert.equal(error.kind, 'credentials');
-      assert.match(error.message, /PIN tidak cocok atau akun belum aktif\/terdaftar/);
+      assert.equal(error.kind, 'auth');
       return true;
     });
   } finally {
     global.fetch = originalFetch;
   }
-});
-
-test('login UI memisahkan error kredensial dari error sesi', () => {
-  const login = fs.readFileSync(path.join(__dirname, '..', 'login.html'), 'utf8');
-  assert.match(login, /error\?\.kind\s*===\s*'credentials'/);
-  assert.doesNotMatch(login, /PIN salah\. Sesi Anda berakhir/);
 });
 
 test('login mengulang sekali setelah gangguan jaringan', async () => {

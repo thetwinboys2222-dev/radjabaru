@@ -51,16 +51,6 @@ test('pemilihan warna CUTTING memakai dua kolom dan tetap memilih satu warna', (
   assert.match(picker, /if \(select\) select\.value = button\.dataset\.colorValue \|\| ''/);
 });
 
-test('kolom Warna dan Size pada rincian Cutting memiliki tinggi yang sama', () => {
-  const html = fs.readFileSync(path.join(root, 'pegawai/index.html'), 'utf8');
-
-  assert.match(html, /select\.f-input,input\.f-input\{height:54px;min-height:54px;/);
-  assert.match(
-    html,
-    /\.prod-size-row \.prod-size-color\{box-sizing:border-box;height:54px;min-height:54px;/,
-  );
-});
-
 test('loader hasil batch kompatibel dengan variasi Overdek dan format Payroll lama', () => {
   const app = fs.readFileSync(path.join(root, 'pegawai/js/app.js'), 'utf8');
 

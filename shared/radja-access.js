@@ -33,8 +33,6 @@ const SAFE_MESSAGES = Object.freeze({
   network: 'Koneksi bermasalah. Periksa internet lalu coba lagi.',
   timeout: 'Koneksi terlalu lama. Periksa internet lalu coba lagi.',
   auth: 'Sesi Anda berakhir. Silakan masuk kembali.',
-  credentials:
-    'PIN tidak cocok atau akun belum aktif/terdaftar di aplikasi yang diperlukan. Jika PIN benar, hubungi Owner.',
   permission: 'Akun ini tidak memiliki akses ke halaman tersebut.',
   malformed: 'Data yang diterima tidak sesuai. Muat ulang halaman.',
   server: 'Server belum dapat memproses permintaan. Coba lagi.',
@@ -223,8 +221,8 @@ export async function loginRadja(pin) {
       ['timeout', 'network', 'server'].includes(error?.kind),
     );
     if (transient) throw transient;
-    if (failures.some((error) => error?.kind === 'auth')) throw radjaError('credentials');
-    throw failures[0] || radjaError('server');
+    if (failures.some((error) => error?.kind === 'auth')) throw radjaError('auth');
+    throw failures[0] || radjaError('auth');
   }
   const replies = [...sessions.values()];
   const roleOf = (r) => r.role || r.account?.role || r.user?.role;
