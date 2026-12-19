@@ -9,7 +9,7 @@
 
   .auth-card {
     height: 80vh;
-    height: 80dvh;
+    height: 80svh;
     border-radius: 24px;
     border-bottom-color: transparent;
   }
@@ -220,7 +220,7 @@
 
   .auth-card {
     height: 80vh;
-    height: 80dvh;
+    height: 80svh;
     border-radius: 20px;
   }
 
@@ -245,7 +245,7 @@
 
   .auth-card {
     height: 80vh;
-    height: 80dvh;
+    height: 80svh;
   }
 
   .auth-card .form-box {

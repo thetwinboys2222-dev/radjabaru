@@ -6,6 +6,7 @@ const test = require('node:test');
 const root = path.resolve(__dirname, '..');
 const loginHtml = fs.readFileSync(path.join(root, 'login.html'), 'utf8');
 const loginCss = fs.readFileSync(path.join(root, 'login.css'), 'utf8');
+const loginMobileCss = fs.readFileSync(path.join(root, 'login-mobile.css'), 'utf8');
 const dashboardHtml = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const serviceWorker = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
 
@@ -68,6 +69,14 @@ test('handler dashboard menggunakan tombol pada cakupan yang benar', () => {
 });
 
 test('cache PWA dinaikkan untuk menyegarkan halaman hasil perbaikan', () => {
-  assert.match(serviceWorker, /const CACHE_NAME = 'radjabaru-shell-v155';/);
+  assert.match(serviceWorker, /const CACHE_NAME = 'radjabaru-shell-v204';/);
   assert.match(serviceWorker, /'\.\/login\.css\?v=91'/);
+  assert.match(loginHtml, /login-mobile\.css\?v=181/);
+  assert.match(serviceWorker, /'\.\/login-mobile\.css\?v=181'/);
+});
+
+test('login mobile keeps its card size and centering stable across viewport changes', () => {
+  assert.match(loginCss, /min-height: 100vh;\s*min-height: 100svh;/);
+  assert.match(loginMobileCss, /height: 80vh;\s*height: 80svh;/);
+  assert.doesNotMatch(loginCss + loginMobileCss, /100dvh|80dvh/);
 });
