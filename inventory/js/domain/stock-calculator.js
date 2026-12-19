@@ -90,17 +90,13 @@
             }
 
             inputs.forEach((record) =>
-                addRecord(
-                    record,
-                    (row, record) =>
-                        record.mode === 'retur' || record.mode === 'packing'
-                            ? -Number(row.qty || 0)
-                            : Number(row.qty || 0),
+                addRecord(record, (row, record) =>
+                    record.mode === 'retur' || record.mode === 'packing'
+                        ? -Number(row.qty || 0)
+                        : Number(row.qty || 0),
                 ),
             );
-            transactions.forEach((record) =>
-                addRecord(record, (row) => -Number(row.qty || 0)),
-            );
+            transactions.forEach((record) => addRecord(record, (row) => -Number(row.qty || 0)));
 
             return brands.map((currentBrand) => {
                 const stock = stockByBrand.get(currentBrand.id) || {};

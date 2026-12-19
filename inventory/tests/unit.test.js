@@ -371,13 +371,48 @@ test('stock calculator counts models that have any positive-stock variant', () =
     masterData: { brand: [{ id: 7, nama: 'Radja' }] },
     appData: {
       riwayatInput: [
-        { brand: 'Radja', model: 'Stok Ada', mode: 'masuk', items: [{ warna: 'Hitam', ukuran: 'M', qty: 6 }] },
-        { brand: 'Radja', model: 'Retur Saja', mode: 'retur', items: [{ warna: 'Hitam', ukuran: 'M', qty: 2 }] },
-        { brand: 'Radja', model: 'Packing Saja', mode: 'packing', items: [{ warna: 'Hitam', ukuran: 'M', qty: 1 }] },
-        { brand: 'Radja', model: 'Habis', mode: 'masuk', items: [{ warna: 'Hitam', ukuran: 'M', qty: 4 }] },
-        { brand: 'Radja', model: 'Habis', mode: 'masuk', items: [{ warna: 'Hitam', ukuran: 'L', qty: 3 }] },
-        { brand: 'Radja', model: 'Sebagian', mode: 'masuk', items: [{ warna: 'Hitam', ukuran: 'M', qty: 5 }] },
-        { brand: 'Radja', model: 'Sebagian', mode: 'masuk', items: [{ warna: 'Hitam', ukuran: 'L', qty: 1 }] },
+        {
+          brand: 'Radja',
+          model: 'Stok Ada',
+          mode: 'masuk',
+          items: [{ warna: 'Hitam', ukuran: 'M', qty: 6 }],
+        },
+        {
+          brand: 'Radja',
+          model: 'Retur Saja',
+          mode: 'retur',
+          items: [{ warna: 'Hitam', ukuran: 'M', qty: 2 }],
+        },
+        {
+          brand: 'Radja',
+          model: 'Packing Saja',
+          mode: 'packing',
+          items: [{ warna: 'Hitam', ukuran: 'M', qty: 1 }],
+        },
+        {
+          brand: 'Radja',
+          model: 'Habis',
+          mode: 'masuk',
+          items: [{ warna: 'Hitam', ukuran: 'M', qty: 4 }],
+        },
+        {
+          brand: 'Radja',
+          model: 'Habis',
+          mode: 'masuk',
+          items: [{ warna: 'Hitam', ukuran: 'L', qty: 3 }],
+        },
+        {
+          brand: 'Radja',
+          model: 'Sebagian',
+          mode: 'masuk',
+          items: [{ warna: 'Hitam', ukuran: 'M', qty: 5 }],
+        },
+        {
+          brand: 'Radja',
+          model: 'Sebagian',
+          mode: 'masuk',
+          items: [{ warna: 'Hitam', ukuran: 'L', qty: 1 }],
+        },
       ],
       riwayatTransaksi: [
         { brand: 'Radja', model: 'Habis', items: [{ warna: 'Hitam', ukuran: 'M', qty: 4 }] },

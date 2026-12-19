@@ -80,10 +80,18 @@
                 const quantity = Number(item.qty) || 0;
                 const variant = [
                     model,
-                    String(item.warna || '').trim().toUpperCase(),
-                    String(item.ukuran || '').trim().toUpperCase(),
+                    String(item.warna || '')
+                        .trim()
+                        .toUpperCase(),
+                    String(item.ukuran || '')
+                        .trim()
+                        .toUpperCase(),
                 ].join('||');
-                if (model) stockByVariant.set(variant, (stockByVariant.get(variant) || 0) + sign * quantity);
+                if (model)
+                    stockByVariant.set(
+                        variant,
+                        (stockByVariant.get(variant) || 0) + sign * quantity,
+                    );
                 if (isReturn) retur += quantity;
                 else masuk += quantity;
             });
@@ -96,10 +104,15 @@
                 const quantity = Number(item.qty) || 0;
                 const variant = [
                     model,
-                    String(item.warna || '').trim().toUpperCase(),
-                    String(item.ukuran || '').trim().toUpperCase(),
+                    String(item.warna || '')
+                        .trim()
+                        .toUpperCase(),
+                    String(item.ukuran || '')
+                        .trim()
+                        .toUpperCase(),
                 ].join('||');
-                if (model) stockByVariant.set(variant, (stockByVariant.get(variant) || 0) - quantity);
+                if (model)
+                    stockByVariant.set(variant, (stockByVariant.get(variant) || 0) - quantity);
                 keluar += quantity;
             });
         });
