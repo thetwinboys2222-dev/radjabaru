@@ -75,6 +75,10 @@ test('reset API requires Owner authorization and the exact confirmation phrase',
 });
 
 test('reset UI requires owner visibility, exact text confirmation, and a second warning', () => {
+  assert.match(
+    settings,
+    /class="page-body" style="padding-bottom:calc\(180px \+ var\(--safe-bottom\)\)/,
+  );
   assert.match(settings, /id="businessResetPanel" hidden/);
   assert.match(settings, /id="businessResetConfirmation"/);
   assert.match(settings, /id="btnBusinessReset" disabled/);

@@ -4118,7 +4118,7 @@
             <span id="appStatusToggleLabel" style="font-size:9px; font-weight:800; letter-spacing:.03em; color:var(--primary);">AKTIF (ON)</span>
           </div>      </div>
     </div>
-    <div class="page-body">
+    <div class="page-body" style="padding-bottom:calc(180px + var(--safe-bottom));-webkit-overflow-scrolling:touch;">
       <div style="height:1px;background:var(--muted);margin:16px 0;"></div>
       <div class="setting-group setting-master-group">
         <div class="setting-section setting-section-heading"><i class="fa-solid fa-database" aria-hidden="true"></i>Master Data</div>
@@ -13509,7 +13509,7 @@ document.getElementById('pwaSkipBtn')?.addEventListener('click', () => {
         // menganggap sw.js "tidak berubah" padahal di server sudah beda,
         // sehingga updatefound tidak pernah terpicu.
         if (!('serviceWorker' in navigator)) return;
-        navigator.serviceWorker.register('./sw.js?v=a0ccbae253fe', { updateViaCache: 'none' })
+        navigator.serviceWorker.register('./sw.js?v=c88c5975e466', { updateViaCache: 'none' })
           .then(reg => {
             swReg = reg;
             window.__radjaDebugLog('SW registered:', reg.scope);
