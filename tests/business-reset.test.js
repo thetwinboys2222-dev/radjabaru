@@ -56,10 +56,7 @@ test('Payroll reset clears application data and retains only Owner access', () =
   ]) {
     assert.match(payrollReset, new RegExp(`delete from public\\.${table}\\b`));
   }
-  assert.match(
-    payrollReset,
-    /delete from public\.payroll_master where true/,
-  );
+  assert.match(payrollReset, /delete from public\.payroll_master where true/);
   assert.match(payrollReset, /delete from public\.app_access_accounts where role <> 'owner'/);
   assert.match(payrollReset, /delete from public\.radja_archive_operations where true/);
   assert.match(payrollReset, /delete from public\.radja_access_rate_limits where true/);
@@ -96,7 +93,10 @@ test('reset UI requires owner visibility, exact text confirmation, and a second 
     /\bopen\b/,
   );
   assert.match(settings, /<summary[^>]*>[\s\S]*?Reset Seluruh Data Bisnis/);
-  assert.match(settings, /Hanya akun Owner dan pilihan KELOMPOK FORM bawaan aplikasi yang dipertahankan/);
+  assert.match(
+    settings,
+    /Hanya akun Owner dan pilihan KELOMPOK FORM bawaan aplikasi yang dipertahankan/,
+  );
   assert.match(settings, /id="businessResetConfirmation"/);
   assert.match(settings, /id="btnBusinessReset" disabled/);
   assert.match(payrollApp, /\$\('businessResetPanel'\)\.hidden = !isRadjaOwner\(\)/);
