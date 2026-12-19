@@ -527,16 +527,22 @@ const hideLoading = (force = false) => {
   );
   setTimeout(() => overlay.classList.remove('active'), remaining);
 };
+let _toastTimeout = null;
 const showToast = (msg, dur = 3000) => {
   const t = $('toast');
   const isError = /^(?:❌\s*)?gagal\s*:/i.test(String(msg || '').trim());
+  if (_toastTimeout) clearTimeout(_toastTimeout);
+  _toastTimeout = null;
   t.textContent = msg;
   t.classList.toggle('toast-error', isError);
   t.classList.add('show');
-  setTimeout(() => {
-    t.classList.remove('show');
-    t.classList.remove('toast-error');
-  }, dur);
+  if (dur > 0) {
+    _toastTimeout = setTimeout(() => {
+      t.classList.remove('show');
+      t.classList.remove('toast-error');
+      _toastTimeout = null;
+    }, dur);
+  }
 };
 window.bukaPopup = (id) => {
   const el = $(id);
@@ -4964,12 +4970,13 @@ window.tambahListItem = async () => {
     showToast('⚠ Isi nama terlebih dahulu!');
     return;
   }
-  showLoading('Menyimpan...');
+  const toastLoading = listType === 'bagian';
+  if (toastLoading) showToast('⏳ Menyimpan...', 0);
+  else showLoading('Menyimpan...');
   try {
     if (listType === 'subbagian') {
       const bi = $('listSubBagianInduk').value;
       if (!bi) {
-        hideLoading();
         showToast('⚠ Pilih bagian induk!');
         return;
       }
@@ -4981,7 +4988,6 @@ window.tambahListItem = async () => {
       });
     } else {
       if (getListData().includes(val)) {
-        hideLoading();
         showToast('⚠ Data sudah ada!');
         return;
       }
@@ -5003,7 +5009,7 @@ window.tambahListItem = async () => {
   } catch (e) {
     showToast('❌ Gagal');
   } finally {
-    hideLoading();
+    if (!toastLoading) hideLoading();
   }
 };
 
