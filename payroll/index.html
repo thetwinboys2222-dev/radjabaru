@@ -13498,7 +13498,6 @@ document.getElementById('pwaSkipBtn')?.addEventListener('click', () => {
         // Kalau saat register ternyata sudah ada SW yang nunggu (dari load sebelumnya)
         if (reg.waiting) {
           showUpdateBanner();
-          activateWaitingUpdate(reg.waiting);
         }
 
         reg.addEventListener('updatefound', () => {
@@ -13521,7 +13520,7 @@ document.getElementById('pwaSkipBtn')?.addEventListener('click', () => {
         // menganggap sw.js "tidak berubah" padahal di server sudah beda,
         // sehingga updatefound tidak pernah terpicu.
         if (!('serviceWorker' in navigator)) return;
-        navigator.serviceWorker.register('./sw.js?v=e3761823e9d0', { updateViaCache: 'none' })
+        navigator.serviceWorker.register('./sw.js?v=9327dca76e4d', { updateViaCache: 'none' })
           .then(reg => {
             swReg = reg;
             window.__radjaDebugLog('SW registered:', reg.scope);
@@ -13531,17 +13530,11 @@ document.getElementById('pwaSkipBtn')?.addEventListener('click', () => {
             // visibilitychange/interval pertama), supaya kalau ada versi
             // baru, banner langsung muncul tanpa jeda.
             reg.update().catch(() => {});
-            // Jika update sudah selesai menunggu saat halaman di-refresh,
-            // aktifkan sekarang agar versi terbaru langsung dipakai.
-            if (reg.waiting && navigator.serviceWorker.controller && isSafeToApplyUpdate()) {
-              activateWaitingUpdate(reg.waiting);
-            }
-
             // Cek update setiap kali admin BUKA/BALIK ke aplikasi (tab jadi visible lagi)
             document.addEventListener('visibilitychange', () => {
               if (document.visibilityState === 'visible' && swReg) {
                 swReg.update().catch(() => {});
-                activateWaitingUpdate(swReg.waiting);
+                if (swReg.waiting) showUpdateBanner();
               }
             });
 
