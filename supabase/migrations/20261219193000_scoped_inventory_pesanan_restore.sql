@@ -175,7 +175,7 @@ begin
   insert into public.produksi_orders (
     id, order_code, items, stage, status_bayar, created_at, note,
     priority_items, disiapkan_selesai, buyer_account_id
-  )
+  ) overriding system value
   select id, order_code, coalesce(items, '[]'::jsonb), stage,
     coalesce(status_bayar, 'belum_lunas'), coalesce(created_at, now()),
     note, coalesce(priority_items, '[]'::jsonb),
