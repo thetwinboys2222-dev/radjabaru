@@ -23,7 +23,7 @@
         </summary>
         <div style="padding-top:8px;">
           <p style="font-size:11px;line-height:1.6;color:var(--muted);margin:8px 0;">
-            Menghapus transaksi dan stok Inventory, batch produksi, retur, pesanan, master data bisnis, serta seluruh catatan dan tarif Payroll. Semua akun akses (Owner, pegawai, dan Buyer), KELOMPOK FORM, konfigurasi aplikasi, serta status aplikasi tetap dipertahankan. Reset berjalan pada dua database terpisah; jika salah satunya gagal, periksa keduanya sebelum mengulang. Tindakan ini tidak dapat dibatalkan.
+            Menghapus seluruh data dan pengaturan aplikasi Payroll serta Inventory, termasuk transaksi, stok, master bisnis, akun pegawai/Buyer, dan konfigurasi. Hanya akun Owner dan pilihan KELOMPOK FORM bawaan aplikasi yang dipertahankan. Reset berjalan pada dua database terpisah; jika salah satunya gagal, periksa keduanya sebelum mengulang. Tindakan ini tidak dapat dibatalkan.
           </p>
           <label for="businessResetConfirmation" style="display:block;margin:12px 0 6px;font-size:10px;font-weight:800;letter-spacing:.05em;color:var(--muted);">KETIK RESET SEMUA DATA RADJA UNTUK MELANJUTKAN</label>
           <input id="businessResetConfirmation" type="text" autocomplete="off" spellcheck="false" style="width:100%;padding:11px;border:1px solid var(--border);border-radius:10px;background:var(--bg2);color:var(--text);font:inherit;" data-inline-input="updateBusinessResetConfirmation()">

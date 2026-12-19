@@ -3362,7 +3362,7 @@ window.runBusinessReset = async () => {
   }
   if (
     !window.confirm(
-      'Reset permanen seluruh data bisnis pada Payroll dan Inventory? Semua akun akses dan KELOMPOK FORM akan dipertahankan.',
+      'Reset permanen seluruh data dan pengaturan Payroll serta Inventory? Hanya akun Owner dan pilihan KELOMPOK FORM bawaan yang dipertahankan. Akun pegawai/Buyer dan konfigurasi akan dihapus.',
     )
   ) {
     return;
@@ -3374,14 +3374,14 @@ window.runBusinessReset = async () => {
   try {
     await resetBusinessData();
     window.alert(
-      'Reset Payroll dan Inventory berhasil. Semua akun akses dan KELOMPOK FORM tetap tersedia.',
+      'Reset Payroll dan Inventory berhasil. Hanya akun Owner dan pilihan KELOMPOK FORM bawaan yang dipertahankan.',
     );
     window.location.reload();
   } catch (error) {
     console.error('Business data reset failed:', error);
     window.alert(
       error.message ||
-        'Reset mungkin sudah berjalan pada salah satu proyek. Periksa status Payroll dan Inventory sebelum mencoba lagi.',
+        'Reset mungkin sudah berjalan pada salah satu proyek dan akun non-Owner mungkin sudah terhapus. Periksa Payroll serta Inventory sebelum mencoba lagi.',
     );
     button.textContent = 'Reset seluruh data';
     window.updateBusinessResetConfirmation();

@@ -502,9 +502,50 @@ Deno.serve(async (req) => {
         return fail("Reset confirmation phrase did not match.", 400);
       }
 
+      const nonOwnerEmails = new Set<string>();
+      let accountOffset = 0;
+      while (true) {
+        const { data: accounts, error: accountError } = await admin
+          .from(TABLE)
+          .select("auth_email")
+          .neq("role", "owner")
+          .order("id", { ascending: true })
+          .range(accountOffset, accountOffset + 999);
+        if (accountError) return fail("Could not inspect non-owner accounts before reset.", 500);
+        for (const account of accounts ?? []) {
+          if (account.auth_email) nonOwnerEmails.add(account.auth_email);
+        }
+        if (!accounts || accounts.length < 1000) break;
+        accountOffset += 1000;
+      }
+
+      const nonOwnerUserIds: string[] = [];
+      if (nonOwnerEmails.size) {
+        let page = 1;
+        while (true) {
+          const { data: users, error: usersError } = await admin.auth.admin.listUsers({
+            page,
+            perPage: 1000,
+          });
+          if (usersError) return fail("Could not inspect Auth users before reset.", 500);
+          const matchingUsers = (users?.users ?? []).filter((user) => nonOwnerEmails.has(user.email ?? ""));
+          nonOwnerUserIds.push(...matchingUsers.map((user) => user.id));
+          if (!users?.users || users.users.length < 1000) break;
+          page += 1;
+        }
+      }
+
+      for (const userId of nonOwnerUserIds) {
+        const { error } = await admin.auth.admin.deleteUser(userId);
+        if (error) return fail("Could not revoke a non-owner account before reset.", 500);
+      }
+
       const { data, error } = await admin.rpc("radja_reset_business_data");
       if (error) {
-        return fail("Business data reset failed. Check Payroll and Inventory before retrying.", 500);
+        return fail(
+          "Business data reset failed; non-owner credentials may already have been deleted. Check account access before retrying.",
+          500,
+        );
       }
       return response({ status: "reset", project, result: data });
     }
