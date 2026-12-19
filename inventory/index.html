@@ -1622,9 +1622,6 @@ html, body { background: #ffffff !important; }}</style>
                         window.__radjaDebugLog('✅ SW registered:', reg.scope);
                         _swRegistrationGlobal = reg;
                         reg.update().catch(() => {});
-                        if (reg.waiting && navigator.serviceWorker.controller) {
-                            reg.waiting.postMessage({ type: 'SKIP_WAITING' });
-                        }
 
                         // Kalau saat register ternyata sudah ada SW baru yang "waiting" (misal
                         // user sempat tutup app pas lagi ada update), langsung tampilkan banner.
