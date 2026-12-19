@@ -308,14 +308,8 @@ test('model produksi memetakan brand kosong lewat brand_id dan tidak mencampur b
     loader,
     /new Map\([\s\S]*?String\(brand\.id\)[\s\S]*?String\(brand\.nama\)\.trim\(\)/,
   );
-  assert.match(
-    loader,
-    /brandNameById\.get\(String\(x\.brand_id\)\)/,
-  );
-  assert.match(
-    renderer,
-    /String\(m\.brand_nama \|\| ''\)\.trim\(\)\.toLowerCase\(\) === brand/,
-  );
+  assert.match(loader, /brandNameById\.get\(String\(x\.brand_id\)\)/);
+  assert.match(renderer, /String\(m\.brand_nama \|\| ''\)\.trim\(\)\.toLowerCase\(\) === brand/);
   assert.doesNotMatch(renderer, /!m\.brand_nama/);
 });
 
