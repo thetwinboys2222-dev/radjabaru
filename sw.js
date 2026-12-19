@@ -62,8 +62,10 @@ self.addEventListener('fetch', (event) => {
   const requestUrl = new URL(event.request.url);
   const employeeRoutePrefix = new URL('./pegawai/', self.location.href).pathname;
   const inventoryRoutePrefix = new URL('./inventory/', self.location.href).pathname;
+  const payrollRoutePrefix = new URL('./payroll/', self.location.href).pathname;
   const isEmployeeRoute = requestUrl.pathname.startsWith(employeeRoutePrefix);
   const isInventoryRoute = requestUrl.pathname.startsWith(inventoryRoutePrefix);
+  const isPayrollRoute = requestUrl.pathname.startsWith(payrollRoutePrefix);
   const isLoginAsset =
     requestUrl.pathname.endsWith('/login.html') ||
     requestUrl.pathname.endsWith('/login.css') ||
@@ -90,6 +92,14 @@ self.addEventListener('fetch', (event) => {
     return;
   }
   if (event.request.mode === 'navigate' && isInventoryRoute) {
+    event.respondWith(
+      fetch(event.request, { cache: 'no-store' }).catch(() =>
+        caches.match(event.request, { ignoreSearch: true }),
+      ),
+    );
+    return;
+  }
+  if (event.request.mode === 'navigate' && isPayrollRoute) {
     event.respondWith(
       fetch(event.request, { cache: 'no-store' }).catch(() =>
         caches.match(event.request, { ignoreSearch: true }),
