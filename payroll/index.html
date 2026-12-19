@@ -13451,6 +13451,7 @@ document.getElementById('pwaSkipBtn')?.addEventListener('click', () => {
       if (!('serviceWorker' in navigator)) return;
 
       let swReg = null;
+      let reloadAfterUpdate = false;
       // Saat pertama kali membuka Payroll, service worker root dapat lebih dulu
       // mengontrol halaman sebelum service worker Payroll mengambil alih scope
       // /payroll/. Pergantian controller awal ini bukan update aplikasi dan
@@ -13470,6 +13471,7 @@ document.getElementById('pwaSkipBtn')?.addEventListener('click', () => {
           return;
         }
         // Minta SW baru langsung aktif (skip menunggu semua tab lama tertutup)
+        reloadAfterUpdate = true;
         swReg.waiting.postMessage({ type: 'SKIP_WAITING' });
       }
 
@@ -13479,15 +13481,17 @@ document.getElementById('pwaSkipBtn')?.addEventListener('click', () => {
       }
 
       function activateWaitingUpdate(worker) {
-        if (worker && isSafeToApplyUpdate()) worker.postMessage({ type: 'SKIP_WAITING' });
+        if (worker && isSafeToApplyUpdate()) {
+          reloadAfterUpdate = true;
+          worker.postMessage({ type: 'SKIP_WAITING' });
+        }
       }
 
-      // Begitu SW baru selesai ambil alih kontrol -> reload sekali otomatis
+      // Reload hanya setelah update diminta, bukan saat kontrol awal berpindah.
       navigator.serviceWorker.addEventListener('controllerchange', () => {
-        // Jangan reload halaman aktif saat service worker mengambil alih.
-        // Reload di sini membuat Payroll sempat terlihat lalu loader muncul
-        // lagi. Service worker baru tetap mengontrol request berikutnya dan
-        // akan digunakan penuh saat Payroll dibuka ulang secara alami.
+        if (!reloadAfterUpdate) return;
+        reloadAfterUpdate = false;
+        window.location.reload();
       });
 
       function watchForUpdate(reg) {
@@ -13517,7 +13521,7 @@ document.getElementById('pwaSkipBtn')?.addEventListener('click', () => {
         // menganggap sw.js "tidak berubah" padahal di server sudah beda,
         // sehingga updatefound tidak pernah terpicu.
         if (!('serviceWorker' in navigator)) return;
-        navigator.serviceWorker.register('./sw.js?v=c97821816d38', { updateViaCache: 'none' })
+        navigator.serviceWorker.register('./sw.js?v=5129e24b26e3', { updateViaCache: 'none' })
           .then(reg => {
             swReg = reg;
             window.__radjaDebugLog('SW registered:', reg.scope);

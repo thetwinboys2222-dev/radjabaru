@@ -28,19 +28,20 @@ test('install pertama tetap selesai ketika sebagian aset offline', () => {
   assert.doesNotMatch(sw, /cache\.addAll\(STATIC_ASSETS\)/);
 });
 
-test('update normal menunggu tindakan pengguna dan tidak reload paksa', () => {
+test('update hanya reload setelah aktivasi diminta, bukan saat kontrol awal berpindah', () => {
   assert.match(sw, /self\.skipWaiting\(\)/);
   assert.match(sw, /event\.data && event\.data\.type === 'SKIP_WAITING'/);
   assert.match(index, /updateViaCache: 'none'/);
   assert.match(index, /function isSafeToApplyUpdate\(\)/);
-  assert.doesNotMatch(index, /controllerchange'[\s\S]{0,500}window\.location\.reload/);
+  assert.match(index, /reloadAfterUpdate = true/);
+  assert.match(index, /controllerchange'[\s\S]{0,250}if \(!reloadAfterUpdate\) return;[\s\S]{0,100}window\.location\.reload/);
 });
 
 test('update tertunda ditampilkan melalui banner dan tombol Update', () => {
   assert.match(index, /if \(reg\.waiting\) \{/);
   assert.match(index, /showUpdateBanner\(\)/);
   assert.match(index, /id="appUpdateBtn"/);
-  assert.match(index, /swReg\.waiting\.postMessage\(\{ type: 'SKIP_WAITING' \}\)/);
+  assert.match(index, /function activateUpdate\(\)[\s\S]{0,400}swReg\.waiting\.postMessage\(\{ type: 'SKIP_WAITING' \}\)/);
 });
 
 test('respons Supabase dan manifest tidak masuk cache aplikasi', () => {
