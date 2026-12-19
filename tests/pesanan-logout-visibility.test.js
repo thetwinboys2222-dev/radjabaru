@@ -17,8 +17,5 @@ test('Pesanan removes owner home button and keeps buyer logout only on home', ()
   assert.match(html, /id="pesanan-account-action"[^>]*data-inline-click="logoutPesanan\(\)"/);
   assert.doesNotMatch(html, /goPesananOwnerHome|pesanan-owner-home/);
   assert.match(app, /window\.updatePesananAccountAction\?\.\(v\)/);
-  assert.match(
-    html,
-    /window\.updatePesananAccountAction\(document\.querySelector\('\.view\.on'\)/,
-  );
+  assert.match(html, /window\.updatePesananAccountAction\(document\.querySelector\('\.view\.on'\)/);
 });
