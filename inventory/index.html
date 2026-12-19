@@ -3,7 +3,11 @@
 <head>
 <script type="module">
   import { guardRadjaRoute } from '../shared/route-guard.js';
+  import { isRadjaOwner, resetBusinessData } from '../shared/radja-access.js';
   guardRadjaRoute();
+  window.__radjaInventoryReset = { isOwner: isRadjaOwner, reset: resetBusinessData };
+  const resetPanel = document.getElementById('rpBusinessResetPanel');
+  if (resetPanel) resetPanel.hidden = !isRadjaOwner();
 
   let transactionFeaturePromise = null;
   window.__loadInventoryTransactionFeature = () => {
@@ -435,45 +439,6 @@ html, body { background: #ffffff !important; }}</style>
                 'ukuran',
             ];
 
-            const RESET_TABLES = [
-                {
-                    table: 'produksi_batch_linked_claim',
-                    primaryKey: 'request_id',
-                    resetOperation: 'reset-linked-claims',
-                },
-                { table: 'produksi_jahit_log', primaryKey: 'id' },
-                { table: 'produksi_batch_item', primaryKey: 'id' },
-                { table: 'produksi_batch', primaryKey: 'id' },
-                { table: 'produksi_orders', primaryKey: 'id' },
-                { table: 'pelunasan', primaryKey: 'id' },
-                { table: 'transaksi_item', primaryKey: 'id' },
-                { table: 'transaksi', primaryKey: 'id' },
-                { table: 'riwayat_input_item', primaryKey: 'id' },
-                { table: 'riwayat_input', primaryKey: 'id' },
-                { table: 'bayar_sebagian', primaryKey: 'id' },
-                { table: 'beban_operasional', primaryKey: 'id' },
-                { table: 'pesanan_produk_meta', primaryKey: 'model_id' },
-                { table: 'model', primaryKey: 'id' },
-                { table: 'brand', primaryKey: 'id' },
-                { table: 'vendor', primaryKey: 'id' },
-                { table: 'warna', primaryKey: 'id' },
-                { table: 'ukuran', primaryKey: 'id' },
-                { table: 'pengaturan', primaryKey: 'id' },
-            ];
-
-            const PAYROLL_RESET_TABLES = [
-                'payroll_bayar',
-                'payroll_pinjaman',
-                'payroll_input',
-                'tambahan',
-                'payroll_harga',
-                'payroll_master',
-            ];
-
-            function errorText(error) {
-                return (error && error.message) || 'gagal menghapus data.';
-            }
-
             function create(repository) {
                 if (!repository?.writes || typeof repository.rpc !== 'function')
                     throw new TypeError('Maintenance repository membutuhkan data repository.');
@@ -501,70 +466,6 @@ html, body { background: #ffffff !important; }}</style>
                     }
                 }
 
-                async function resetAllApplicationData(payrollClient) {
-                    const clearedTables = { inventory: [], payroll: [] };
-                    if (!payrollClient || typeof payrollClient.from !== 'function') {
-                        const error = new Error(
-                            'Koneksi database Payroll belum tersedia. Tidak ada tabel yang dihapus.',
-                        );
-                        error.clearedTables = clearedTables;
-                        throw error;
-                    }
-
-                    try {
-                        for (const entry of RESET_TABLES) {
-                            try {
-                                const result = entry.resetOperation
-                                    ? await maintenanceOperation(entry.resetOperation)
-                                    : await repository.writes.removeWhere(entry.table, [
-                                          { column: entry.primaryKey, op: 'not.is', value: null },
-                                      ]);
-                                if (result && result.error) throw result.error;
-                                clearedTables.inventory.push(entry.table);
-                            } catch (error) {
-                                throw new Error(
-                                    `Reset Inventory berhenti pada tabel ${entry.table}: ${errorText(error)}`,
-                                    { cause: error },
-                                );
-                            }
-                        }
-
-                        for (const table of PAYROLL_RESET_TABLES) {
-                            try {
-                                const result = await payrollClient
-                                    .from(table)
-                                    .delete()
-                                    .not('id', 'is', null);
-                                if (result && result.error) throw result.error;
-                                clearedTables.payroll.push(table);
-                            } catch (error) {
-                                throw new Error(
-                                    `Reset Payroll berhenti pada tabel ${table}: ${errorText(error)}`,
-                                    { cause: error },
-                                );
-                            }
-                        }
-
-                        try {
-                            await maintenanceOperation('sync-sequences');
-                        } catch (error) {
-                            throw new Error(
-                                `Gagal mengembalikan urutan ID Inventory: ${errorText(error)}`,
-                                {
-                                    cause: error,
-                                },
-                            );
-                        }
-                        return clearedTables;
-                    } catch (error) {
-                        error.clearedTables = {
-                            inventory: [...clearedTables.inventory],
-                            payroll: [...clearedTables.payroll],
-                        };
-                        throw error;
-                    }
-                }
-
                 async function insertBatch(table, rows, chunkSize = 100) {
                     if (!rows?.length) return;
                     for (let index = 0; index < rows.length; index += chunkSize) {
@@ -585,7 +486,6 @@ html, body { background: #ffffff !important; }}</style>
 
                 return {
                     clearForRestore,
-                    resetAllApplicationData,
                     insertBatch,
                     restoreLegacyInventory,
                     upsertSettings: (rows) =>
@@ -597,8 +497,6 @@ html, body { background: #ffffff !important; }}</style>
             global.RPMaintenanceRepository = {
                 create,
                 RESTORE_TABLES: [...RESTORE_TABLES],
-                RESET_TABLES: RESET_TABLES.map((entry) => entry.table),
-                PAYROLL_RESET_TABLES: [...PAYROLL_RESET_TABLES],
             };
         })(window);
     </script>
@@ -3950,16 +3848,22 @@ END $$;</textarea>
                         </button>
                     </div>
 
-                    <!-- RESET DATA APLIKASI -->
-                    <div class="bg-darkBg rounded-xl p-3 border-2 border-red-500/40 flex flex-col gap-3">
-                        <div class="text-[11px] font-black text-red-400 flex items-center gap-1.5"><i class="fa-solid fa-triangle-exclamation text-[10px]"></i> KOSONGKAN DATA APLIKASI</div>
-                        <div class="bg-red-500/10 border-2 border-red-500/20 rounded-lg px-3 py-2">
-                            <p class="text-[9px] text-red-300 leading-relaxed">Menghapus permanen seluruh data Inventory <b>radjabaru</b>, termasuk pengaturan, dan seluruh data Payroll <b>radjabaru2</b> (pegawai, tarif, input, pinjaman, pembayaran, dan tambahan). ID Inventory kembali mulai dari 1. Kredensial dan konfigurasi koneksi Supabase tetap disimpan. Reset dapat berhenti sebagian bila salah satu koneksi atau izin gagal; pastikan cadangan kedua database tersedia.</p>
+                    <details id="rpBusinessResetPanel" hidden class="bg-red-950/30 rounded-xl p-3 border-2 border-red-500/40">
+                        <summary class="flex items-center justify-between gap-3 cursor-pointer text-[11px] font-black text-red-400">
+                            <span class="flex items-center gap-1.5"><i class="fa-solid fa-triangle-exclamation text-[10px]"></i> RESET SELURUH DATA APLIKASI</span>
+                            <i class="fa-solid fa-chevron-down"></i>
+                        </summary>
+                        <div class="flex flex-col gap-3 pt-3">
+                            <div class="bg-red-500/10 border-2 border-red-500/20 rounded-lg px-3 py-2">
+                                <p class="text-[9px] text-red-300 leading-relaxed">Menghapus seluruh data dan pengaturan aplikasi Payroll serta Inventory, termasuk transaksi, stok, master bisnis, akun pegawai/Buyer, dan konfigurasi. Hanya akun Owner dan pilihan KELOMPOK FORM bawaan aplikasi yang dipertahankan. Reset berjalan pada dua database terpisah; jika salah satunya gagal, periksa keduanya sebelum mengulang. Tindakan ini tidak dapat dibatalkan.</p>
+                            </div>
+                            <label for="rpBusinessResetConfirmation" class="text-[9px] font-black text-red-300">KETIK RESET SEMUA DATA RADJA UNTUK MELANJUTKAN</label>
+                            <input id="rpBusinessResetConfirmation" type="text" autocomplete="off" spellcheck="false" class="w-full rounded-lg border-2 border-red-500/30 bg-darkBg px-3 py-2.5 text-xs text-white" data-rp-business-reset-confirmation>
+                            <button type="button" id="rpBusinessResetButton" disabled data-rp-business-reset class="w-full py-3 bg-red-600 text-white font-black text-[11px] rounded-xl flex justify-center items-center gap-2 disabled:opacity-70 disabled:cursor-not-allowed">
+                                <i class="fa-solid fa-trash-can"></i> RESET SELURUH DATA
+                            </button>
                         </div>
-                        <button data-rp-reset-data id="btn-reset-data" class="w-full py-3 bg-red-600 text-white font-black text-[11px] rounded-xl flex justify-center items-center gap-2 hover:bg-red-700 transition-colors">
-                            <i class="fa-solid fa-trash-can"></i> RESET SEMUA DATA INVENTORY + PAYROLL
-                        </button>
-                    </div>
+                    </details>
 
                 </div>
             </div>
@@ -8623,7 +8527,11 @@ function updateSSK(tab, rowId) {
     RPDom.delegate(document, 'click', '[data-rp-auto-setup-settings]', () => autoSetupDatabaseFromSetting());
     RPDom.delegate(document, 'click', '[data-rp-backup]', () => jalankanBackup());
     RPDom.delegate(document, 'click', '[data-rp-restore]', () => jalankanRestore());
-    RPDom.delegate(document, 'click', '[data-rp-reset-data]', () => jalankanResetData());
+    RPDom.delegate(document, 'input', '[data-rp-business-reset-confirmation]', (event, target) => {
+        document.getElementById('rpBusinessResetButton').disabled =
+            target.value.trim() !== 'RESET SEMUA DATA RADJA';
+    });
+    RPDom.delegate(document, 'click', '[data-rp-business-reset]', () => jalankanResetAplikasiRadja());
     RPDom.delegate(document, 'click', '[data-rp-save-settings]', () => simpanPengaturan());
     RPDom.delegate(document, 'click', '[data-rp-nav-history]', () => onNavRiwayatClick());
     RPDom.delegate(document, 'click', '[data-rp-close-sql-modal]', () => document.getElementById('sql-modal')?.remove());
@@ -15769,41 +15677,41 @@ function updateSSK(tab, rowId) {
     }
 
     let _resetDataRunning = false;
-    function jalankanResetData() {
+    function jalankanResetAplikasiRadja() {
         if (_resetDataRunning) return;
+        const access = window.__radjaInventoryReset;
+        const confirmation = document.getElementById('rpBusinessResetConfirmation');
+        const button = document.getElementById('rpBusinessResetButton');
+        if (!access || !access.isOwner()) {
+            showAlert('Akses Owner diperlukan untuk mereset data.', { type: 'danger' });
+            return;
+        }
+        if (!confirmation || confirmation.value.trim() !== 'RESET SEMUA DATA RADJA') {
+            showAlert('Ketik frasa konfirmasi dengan benar.', { type: 'warning' });
+            return;
+        }
         showConfirm(
-            'Reset menghapus permanen semua data pada Inventory radjabaru dan Payroll radjabaru2, termasuk pengaturan. ID Inventory kembali mulai dari 1; kredensial dan konfigurasi koneksi Supabase tidak dihapus. Reset dapat berhenti sebagian jika salah satu koneksi atau izin gagal. Pastikan cadangan kedua database tersedia. Lanjutkan ke konfirmasi akhir?',
+            'Reset permanen seluruh data dan pengaturan Payroll serta Inventory? Hanya akun Owner dan pilihan KELOMPOK FORM bawaan yang dipertahankan. Akun pegawai/Buyer dan konfigurasi akan dihapus. Jika proses gagal pada salah satu database, periksa keduanya sebelum mencoba lagi.',
             async function() {
                 _resetDataRunning = true;
-                const phrase = window.prompt('Untuk menghapus data, ketik persis: RESET RADJABARU');
-                if (phrase !== 'RESET RADJABARU') {
-                    _resetDataRunning = false;
-                    showToast('Reset dibatalkan. Tidak ada data yang dihapus.');
-                    return;
-                }
-
-                const btn = document.getElementById('btn-reset-data');
-                const originalHtml = btn ? btn.innerHTML : '';
+                const originalHtml = button.innerHTML;
+                button.disabled = true;
                 try {
-                    if (btn) {
-                        btn.disabled = true;
-                        btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> MENGOSONGKAN SEMUA DATA...';
-                    }
-                    const clearedTables = await maintenanceRepository.resetAllApplicationData(sbPay);
-                    showToast(`Reset selesai: ${clearedTables.inventory.length} tabel Inventory dan ${clearedTables.payroll.length} tabel Payroll dikosongkan. ID Inventory dimulai ulang. Memuat ulang...`);
-                    setTimeout(() => window.location.reload(), 1000);
+                    button.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> MERESET SELURUH DATA...';
+                    await access.reset();
+                    window.alert(
+                        'Reset Payroll dan Inventory berhasil. Hanya akun Owner dan pilihan KELOMPOK FORM bawaan yang dipertahankan.',
+                    );
+                    window.location.reload();
                 } catch (error) {
                     console.error('Reset data aplikasi gagal:', error);
-                    const cleared = error.clearedTables || { inventory: [], payroll: [] };
                     showAlert(
-                        `${error.message || 'Terjadi kesalahan saat reset.'}\nSudah dikosongkan sebelum proses berhenti: ${cleared.inventory.length} tabel Inventory dan ${cleared.payroll.length} tabel Payroll. Periksa koneksi/izin lalu jalankan reset kembali untuk menuntaskan sisanya.`,
+                        `${error.message || 'Terjadi kesalahan saat reset.'}\nReset mungkin sudah berjalan pada salah satu database. Periksa Payroll dan Inventory sebelum mencoba lagi.`,
                         { title: 'RESET TIDAK TUNTAS', type: 'danger', icon: '⚠️' },
                     );
                 } finally {
-                    if (btn) {
-                        btn.disabled = false;
-                        btn.innerHTML = originalHtml;
-                    }
+                    button.innerHTML = originalHtml;
+                    button.disabled = confirmation.value.trim() !== 'RESET SEMUA DATA RADJA';
                     _resetDataRunning = false;
                 }
             },

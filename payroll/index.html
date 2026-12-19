@@ -3235,9 +3235,6 @@
     #settingPage .page-back{background:rgba(104,230,163,.16)!important;color:#f8fbff!important;border:1px solid rgba(151,190,219,.34)!important}
     #settingPage .page-title{color:#f8fbff!important}
     #settingPage .page-body{background:transparent!important}
-    #settingPage #businessResetPanel>summary::-webkit-details-marker{display:none}
-    #settingPage #businessResetPanel[open]>summary{position:sticky;top:0;z-index:1;padding:8px 0;background:rgba(16,38,60,.98)}
-    #settingPage #businessResetPanel[open]>summary>i:last-child{transform:rotate(180deg)}
     #settingPage .setting-section{color:#68e6a3!important;font-size:11px;letter-spacing:.12em;margin-top:20px}
     #settingPage .setting-form-box{background:rgba(25,57,83,.94)!important;border:1px solid rgba(151,190,219,.38)!important;box-shadow:0 18px 46px rgba(0,0,0,.24)!important}
     #settingPage #printSettingsAccordion>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;padding:12px 0;cursor:pointer;user-select:none}
@@ -4123,20 +4120,6 @@
     </div>
     <div class="page-body" style="padding-bottom:calc(180px + var(--safe-bottom));-webkit-overflow-scrolling:touch;">
       <div style="height:1px;background:var(--muted);margin:16px 0;"></div>
-      <details id="businessResetPanel" hidden style="margin:0 0 16px;padding:16px;border:1px solid rgba(239,68,68,.55);border-radius:14px;background:rgba(127,29,29,.12);">
-        <summary style="display:flex;align-items:center;justify-content:space-between;gap:12px;list-style:none;cursor:pointer;font-size:12px;font-weight:900;color:#ef4444;letter-spacing:.06em;text-transform:uppercase;">
-          <span><i class="fa-solid fa-triangle-exclamation" aria-hidden="true" style="margin-right:6px;"></i>Reset Seluruh Data Bisnis</span>
-          <i class="fa-solid fa-chevron-down" aria-hidden="true" style="transition:transform .2s ease;"></i>
-        </summary>
-        <div style="padding-top:8px;">
-          <p style="font-size:11px;line-height:1.6;color:var(--muted);margin:8px 0;">
-            Menghapus seluruh data dan pengaturan aplikasi Payroll serta Inventory, termasuk transaksi, stok, master bisnis, akun pegawai/Buyer, dan konfigurasi. Hanya akun Owner dan pilihan KELOMPOK FORM bawaan aplikasi yang dipertahankan. Reset berjalan pada dua database terpisah; jika salah satunya gagal, periksa keduanya sebelum mengulang. Tindakan ini tidak dapat dibatalkan.
-          </p>
-          <label for="businessResetConfirmation" style="display:block;margin:12px 0 6px;font-size:10px;font-weight:800;letter-spacing:.05em;color:var(--muted);">KETIK RESET SEMUA DATA RADJA UNTUK MELANJUTKAN</label>
-          <input id="businessResetConfirmation" type="text" autocomplete="off" spellcheck="false" style="width:100%;padding:11px;border:1px solid var(--border);border-radius:10px;background:var(--bg2);color:var(--text);font:inherit;" data-inline-input="updateBusinessResetConfirmation()">
-          <button type="button" id="btnBusinessReset" disabled data-inline-click="runBusinessReset()" style="width:100%;margin-top:10px;padding:12px;border:0;border-radius:10px;background:#b91c1c;color:#fff;font:inherit;font-weight:900;cursor:pointer;opacity:.72;">Reset seluruh data</button>
-        </div>
-      </details>
       <div class="setting-group setting-master-group">
         <div class="setting-section setting-section-heading"><i class="fa-solid fa-database" aria-hidden="true"></i>Master Data</div>
         <div class="setting-section-help">Data referensi yang dipakai saat input payroll</div>
@@ -5235,8 +5218,6 @@ const {
   archiveEmployee,
   permanentlyDeleteEmployee,
   listEmployees,
-  isRadjaOwner,
-  resetBusinessData,
   renamePayrollSection,
 } = await import(new URL('/shared/radja-access.js?v=5', location.origin));
 
@@ -8571,50 +8552,9 @@ function getPegawaiFriendlyErrorMessage(message) {
 
 window.openSetting = () => {
   initSettingPegawai();
-  $('businessResetPanel').hidden = !isRadjaOwner();
   $('settingPage').classList.add('active');
   history.pushState({ page: 'settingPage' }, '');
   setTimeout(_loadPrintMarginsToUI, 50);
-};
-window.updateBusinessResetConfirmation = () => {
-  const phrase = $('businessResetConfirmation').value.trim();
-  $('btnBusinessReset').disabled = phrase !== 'RESET SEMUA DATA RADJA';
-};
-window.runBusinessReset = async () => {
-  if (!isRadjaOwner()) {
-    showToast('Akses Owner diperlukan untuk mereset data.');
-    return;
-  }
-  if ($('businessResetConfirmation').value.trim() !== 'RESET SEMUA DATA RADJA') {
-    showToast('Ketik frasa konfirmasi dengan benar.');
-    return;
-  }
-  if (
-    !window.confirm(
-      'Reset permanen seluruh data dan pengaturan Payroll serta Inventory? Hanya akun Owner dan pilihan KELOMPOK FORM bawaan yang dipertahankan. Akun pegawai/Buyer dan konfigurasi akan dihapus.',
-    )
-  ) {
-    return;
-  }
-
-  const button = $('btnBusinessReset');
-  button.disabled = true;
-  button.textContent = 'Sedang mereset...';
-  try {
-    await resetBusinessData();
-    window.alert(
-      'Reset Payroll dan Inventory berhasil. Hanya akun Owner dan pilihan KELOMPOK FORM bawaan yang dipertahankan.',
-    );
-    window.location.reload();
-  } catch (error) {
-    console.error('Business data reset failed:', error);
-    window.alert(
-      error.message ||
-        'Reset mungkin sudah berjalan pada salah satu proyek dan akun non-Owner mungkin sudah terhapus. Periksa Payroll serta Inventory sebelum mencoba lagi.',
-    );
-    button.textContent = 'Reset seluruh data';
-    window.updateBusinessResetConfirmation();
-  }
 };
 window.tutupSetting = () => {
   $('settingPage').classList.remove('active');
@@ -13523,7 +13463,7 @@ document.getElementById('pwaSkipBtn')?.addEventListener('click', () => {
         // Jangan memasang worker kedua untuk scope /payroll pada kunjungan yang
         // sama karena pergantian controller dapat mengulang loading halaman.
         if (navigator.serviceWorker.controller) return;
-        navigator.serviceWorker.register('./sw.js?v=c66cb4eb8ccc', { updateViaCache: 'none' })
+        navigator.serviceWorker.register('./sw.js?v=64d6dccee95f', { updateViaCache: 'none' })
           .then(reg => {
             swReg = reg;
             window.__radjaDebugLog('SW registered:', reg.scope);

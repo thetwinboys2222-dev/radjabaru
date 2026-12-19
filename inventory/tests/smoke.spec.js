@@ -32,7 +32,9 @@ test('aplikasi terbuka tanpa page error dan elemen utama tampil', async ({ page 
   await page.goto('/inventory/', { waitUntil: 'domcontentloaded' });
   await expect(page.locator('body')).toBeVisible();
   await expect(page.locator('body')).toContainText(/Radja|Inventory|Stok/i);
-  await expect(page.locator('#btn-reset-data')).toHaveText(/RESET SEMUA DATA INVENTORY \+ PAYROLL/);
+  await expect(page.locator('#rpBusinessResetPanel')).toHaveCount(1);
+  await expect(page.locator('#rpBusinessResetButton')).toBeDisabled();
+  await expect(page.locator('#btn-reset-data')).toHaveCount(0);
 
   await page.waitForTimeout(2_000);
   expect(pageErrors, pageErrors.join('\n')).toEqual([]);

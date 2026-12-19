@@ -17,6 +17,11 @@ const accessFunction = fs.readFileSync(
   'utf8',
 );
 const sharedAccess = fs.readFileSync(path.join(root, 'shared/radja-access.js'), 'utf8');
+const inventory = fs.readFileSync(path.join(root, 'inventory/index.html'), 'utf8');
+const inventoryMaintenance = fs.readFileSync(
+  path.join(root, 'inventory/js/data/maintenance-repository.js'),
+  'utf8',
+);
 const settings = fs.readFileSync(path.join(root, 'payroll/settings.html'), 'utf8');
 const payrollApp = fs.readFileSync(path.join(root, 'payroll/js/app.js'), 'utf8');
 
@@ -77,29 +82,19 @@ test('reset API requires Owner authorization and deletes non-Owner Auth credenti
   assert.match(sharedAccess, /for \(const project of \['payroll', 'inventory'\]\)/);
 });
 
-test('reset UI requires owner visibility, exact text confirmation, and a second warning', () => {
+test('Inventory Data Master settings own the guarded reset UI', () => {
+  assert.match(inventory, /id="rpBusinessResetPanel" hidden/);
+  assert.match(inventory, /id="rpBusinessResetButton" disabled/);
+  assert.match(inventory, /data-rp-business-reset-confirmation/);
+  assert.match(inventory, /data-rp-business-reset/);
   assert.match(
-    settings,
-    /class="page-body" style="padding-bottom:calc\(180px \+ var\(--safe-bottom\)\)/,
+    inventory,
+    /import \{ isRadjaOwner, resetBusinessData \} from '\.\.\/shared\/radja-access\.js'/,
   );
-  assert.ok(settings.indexOf('id="businessResetPanel"') < settings.indexOf('setting-master-group'));
-  assert.match(settings, /<details id="businessResetPanel" hidden/);
-  assert.doesNotMatch(
-    settings.match(/<details id="businessResetPanel"[^>]*>/)?.[0] || '',
-    /max-height|overflow-y/,
-  );
-  assert.doesNotMatch(
-    settings.match(/<details id="businessResetPanel"[^>]*>/)?.[0] || '',
-    /\bopen\b/,
-  );
-  assert.match(settings, /<summary[^>]*>[\s\S]*?Reset Seluruh Data Bisnis/);
-  assert.match(
-    settings,
-    /Hanya akun Owner dan pilihan KELOMPOK FORM bawaan aplikasi yang dipertahankan/,
-  );
-  assert.match(settings, /id="businessResetConfirmation"/);
-  assert.match(settings, /id="btnBusinessReset" disabled/);
-  assert.match(payrollApp, /\$\('businessResetPanel'\)\.hidden = !isRadjaOwner\(\)/);
-  assert.match(payrollApp, /window\.confirm\(/);
-  assert.match(payrollApp, /RESET SEMUA DATA RADJA/);
+  assert.match(inventory, /access\.reset\(\)/);
+  assert.match(inventory, /showConfirm\(/);
+  assert.match(inventory, /RESET SEMUA DATA RADJA/);
+  assert.doesNotMatch(settings, /businessResetPanel|btnBusinessReset/);
+  assert.doesNotMatch(payrollApp, /resetBusinessData|runBusinessReset|businessResetPanel/);
+  assert.doesNotMatch(inventoryMaintenance, /resetAllApplicationData|RESET_TABLES/);
 });
