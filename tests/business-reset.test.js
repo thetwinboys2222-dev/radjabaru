@@ -77,11 +77,14 @@ test('reset API requires Owner authorization and the exact confirmation phrase',
 test('reset UI requires owner visibility, exact text confirmation, and a second warning', () => {
   assert.match(
     settings,
-    /class="page-body" style="padding-bottom:calc\(180px \+ var\(--safe-bottom\)\)/
+    /class="page-body" style="padding-bottom:calc\(180px \+ var\(--safe-bottom\)\)/,
   );
   assert.ok(settings.indexOf('id="businessResetPanel"') < settings.indexOf('setting-master-group'));
   assert.match(settings, /<details id="businessResetPanel" hidden/);
-  assert.doesNotMatch(settings.match(/<details id="businessResetPanel"[^>]*>/)?.[0] || '', /max-height|overflow-y/);
+  assert.doesNotMatch(
+    settings.match(/<details id="businessResetPanel"[^>]*>/)?.[0] || '',
+    /max-height|overflow-y/,
+  );
   assert.doesNotMatch(
     settings.match(/<details id="businessResetPanel"[^>]*>/)?.[0] || '',
     /\bopen\b/,
