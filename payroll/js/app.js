@@ -6,8 +6,10 @@ const {
   archiveEmployee,
   permanentlyDeleteEmployee,
   listEmployees,
+  isRadjaOwner,
+  resetBusinessData,
   renamePayrollSection,
-} = await import(new URL('/shared/radja-access.js?v=4', location.origin));
+} = await import(new URL('/shared/radja-access.js?v=5', location.origin));
 
 const SUPABASE_URL = 'https://zekapkummftbpgyfcemr.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_uhI2424t32ar_rVLkAfZ5w_FnsTU_YL';
@@ -3340,9 +3342,50 @@ function getPegawaiFriendlyErrorMessage(message) {
 
 window.openSetting = () => {
   initSettingPegawai();
+  $('businessResetPanel').hidden = !isRadjaOwner();
   $('settingPage').classList.add('active');
   history.pushState({ page: 'settingPage' }, '');
   setTimeout(_loadPrintMarginsToUI, 50);
+};
+window.updateBusinessResetConfirmation = () => {
+  const phrase = $('businessResetConfirmation').value.trim();
+  $('btnBusinessReset').disabled = phrase !== 'RESET SEMUA DATA RADJA';
+};
+window.runBusinessReset = async () => {
+  if (!isRadjaOwner()) {
+    showToast('Akses Owner diperlukan untuk mereset data.');
+    return;
+  }
+  if ($('businessResetConfirmation').value.trim() !== 'RESET SEMUA DATA RADJA') {
+    showToast('Ketik frasa konfirmasi dengan benar.');
+    return;
+  }
+  if (
+    !window.confirm(
+      'Reset permanen seluruh data bisnis pada Payroll dan Inventory? Akun Owner dan KELOMPOK FORM akan dipertahankan.',
+    )
+  ) {
+    return;
+  }
+
+  const button = $('btnBusinessReset');
+  button.disabled = true;
+  button.textContent = 'Sedang mereset...';
+  try {
+    await resetBusinessData();
+    window.alert(
+      'Reset Payroll dan Inventory berhasil. Akun Owner, konfigurasi aplikasi, dan KELOMPOK FORM tetap tersedia.',
+    );
+    window.location.reload();
+  } catch (error) {
+    console.error('Business data reset failed:', error);
+    window.alert(
+      error.message ||
+        'Reset mungkin sudah berjalan pada salah satu proyek atau akun pegawai sudah terhapus. Periksa status Payroll dan Inventory sebelum mencoba lagi.',
+    );
+    button.textContent = 'Reset seluruh data';
+    window.updateBusinessResetConfirmation();
+  }
 };
 window.tutupSetting = () => {
   $('settingPage').classList.remove('active');

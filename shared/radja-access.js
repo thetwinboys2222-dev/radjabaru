@@ -318,6 +318,9 @@ function getRadjaProfile() {
     return null;
   }
 }
+export function isRadjaOwner() {
+  return getRadjaProfile()?.role === 'owner';
+}
 export async function getRadjaIdentity() {
   try {
     const projects = ['inventory', 'payroll'];
@@ -471,6 +474,31 @@ export async function permanentlyDeleteEmployee(id) {
 export async function listEmployees() {
   const r = await ownerRequest({ action: 'list-employees' });
   return r.employees || [];
+}
+export async function resetBusinessData() {
+  const completed = [];
+  for (const project of ['payroll', 'inventory']) {
+    try {
+      const result = await ownerRequest(
+        { action: 'reset-business-data', confirmation: 'RESET SEMUA DATA RADJA' },
+        project,
+      );
+      completed.push({ project, result });
+    } catch (error) {
+      const name = project === 'payroll' ? 'Payroll' : 'Inventory';
+      const done = completed
+        .map((item) => (item.project === 'payroll' ? 'Payroll' : 'Inventory'))
+        .join(' dan ');
+      const prefix = done
+        ? `${done} sudah berhasil direset, tetapi ${name} gagal direset.`
+        : `${name} gagal direset.`;
+      throw new Error(
+        `${prefix} Reset dua database tidak atomik; database atau akun non-Owner mungkin sudah terhapus. Muat ulang dan periksa Payroll serta Inventory sebelum mencoba lagi.`,
+        { cause: error },
+      );
+    }
+  }
+  return completed;
 }
 export async function editEmployee(id, updates) {
   if (!id || !updates || typeof updates !== 'object')
