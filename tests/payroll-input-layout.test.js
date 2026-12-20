@@ -22,7 +22,7 @@ test('form Input Data tidak menampilkan teks petunjuk batch awal', () => {
   assert.doesNotMatch(html, /Pekerjaan harus dikaitkan ke batch Cutting/);
 });
 
-test('kolom Input Data langsung menampilkan enam warna termasuk saat isian nonaktif', () => {
+test('kolom Input Data memakai kartu navy dengan variasi aksen warna di sisi kiri', () => {
   for (const [label, color] of [
     ['Nama Pegawai', 'blue'],
     ['Bagian', 'green'],
@@ -38,10 +38,11 @@ test('kolom Input Data langsung menampilkan enam warna termasuk saat isian nonak
       ),
     );
   }
-  assert.match(html, /\.input-color-blue\{background:linear-gradient\(145deg,#dbeafe,#eff6ff\)/);
-  assert.match(html, /\.input-color-green\{background:linear-gradient\(145deg,#dcfce7,#f0fdf4\)/);
   assert.match(
     html,
-    /\.input-color-card select:disabled\{background:rgba\(226,232,240,\.82\)!important/,
+    /\.input-color-card\{--input-accent:#42a5ff;[^}]*border-left:5px solid var\(--input-accent\);[^}]*background:linear-gradient\(135deg,rgba\(16,42,79,\.98\),rgba\(12,35,68,\.98\)\)/,
   );
+  assert.match(html, /\.input-color-green\{--input-accent:#45d58b\}/);
+  assert.match(html, /\.input-color-orange\{--input-accent:#ffb11a\}/);
+  assert.match(html, /\.input-color-card select:disabled\{background:#183750!important/);
 });
