@@ -18,7 +18,19 @@ test('font halaman login dipreload dan tidak mengalami pergantian font terlambat
   );
   assert.match(loginCss, /font-family: 'Radja Login Sans'.*font-display: optional/);
   assert.match(loginCss, /font-family: 'Radja Login Display'.*font-display: optional/);
-  assert.match(loginHtml, /login\.css\?v=122/);
+  assert.match(loginHtml, /login\.css\?v=123/);
+  assert.match(loginHtml, /login-initializing/);
+  assert.match(
+    loginHtml,
+    /rel="preload" href="\.\/inventory\/radja_transaksi_background\.webp\?v=12\.7" as="image" type="image\/webp" fetchpriority="high"/,
+  );
+  assert.match(loginHtml, /requestAnimationFrame\(\(\)\s*=>\s*requestAnimationFrame\(\(\)\s*=>\s*\{/);
+  assert.match(loginHtml, /classList\.remove\('login-initializing'\)/);
+  assert.match(loginCss, /html\.login-initializing \.auth-stage\s*\{[^}]*opacity: 0;[^}]*translateY\(10px\)/);
+  assert.match(
+    loginCss,
+    /html\.login-initializing \.auth-card,[\s\S]*?transition: none !important/,
+  );
 });
 
 test('halaman login menampilkan tombol install dan menyimpan prompt PWA', () => {
@@ -99,7 +111,8 @@ test('handler dashboard menggunakan tombol pada cakupan yang benar', () => {
 });
 
 test('cache PWA dinaikkan untuk menyegarkan halaman hasil perbaikan', () => {
-  assert.match(serviceWorker, /const CACHE_NAME = 'radjabaru-shell-v214';/);
+  assert.match(serviceWorker, /const CACHE_NAME = 'radjabaru-shell-v215';/);
+  assert.match(serviceWorker, /'\.\/login\.css\?v=123'/);
   assert.match(serviceWorker, /'\.\/login\.css\?v=91'/);
   assert.match(loginMobileCss, /border-radius: 48px/);
   assert.match(loginHtml, /login-mobile\.css\?v=187/);

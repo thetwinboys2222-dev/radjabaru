@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="id">
+<html lang="id" class="login-initializing">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
@@ -13,11 +13,12 @@
   <title>Masuk · RadjaBaru</title>
   <style>html,body{background:#071a36}</style>
   <link rel="icon" type="image/png" href="./pegawai/icon-192.png">
+  <link rel="preload" href="./inventory/radja_transaksi_background.webp?v=12.7" as="image" type="image/webp" fetchpriority="high">
   <link rel="preload" href="./assets/fonts/dm-sans-400.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="./assets/fonts/space-grotesk-700.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="./assets/fonts/fonts.css">
   <!-- Legacy cache contract: ./login.css?v=91 -->
-  <link rel="stylesheet" href="./login.css?v=122">
+  <link rel="stylesheet" href="./login.css?v=123">
   <link rel="stylesheet" href="./login-mobile.css?v=187">
   <link rel="stylesheet" href="./shared/auth-transition.css?v=122">
   <link rel="modulepreload" href="./shared/radja-access.js">
@@ -71,7 +72,12 @@
       <p id="installAppMessage" class="install-app-message" role="status" aria-live="polite" hidden></p>
     </div>
   </main>
-  <script type="module">
+    <script>
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        document.documentElement.classList.remove('login-initializing');
+      }));
+    </script>
+    <script type="module">
     import { loginRadja, listEmployeeSections, registerEmployee, radjaHomeForRole, RADJA_BASE_PATH } from './shared/radja-access.js';
     sessionStorage.removeItem('radja_login_complete');
     const container=document.getElementById('container'), loginForm=document.querySelector('#login-form'), registerForm=document.querySelector('#register-form'), notice=document.querySelector('#notice');

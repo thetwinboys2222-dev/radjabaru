@@ -7,6 +7,18 @@ const root = path.resolve(__dirname, '..');
 const html = fs.readFileSync(path.join(root, 'login.html'), 'utf8');
 const css = fs.readFileSync(path.join(root, 'login.css'), 'utf8');
 
+test('keypad PIN memakai tombol berwarna, bukan kotak putih polos', () => {
+  const keypad = css.match(/\.auth-card \.pin-keypad button\s*\{([^}]+)\}/)?.[1];
+  const deleteKey = css.match(/\.auth-card \.pin-keypad \.pin-delete\s*\{([^}]+)\}/)?.[1];
+
+  assert.ok(keypad, 'style tombol keypad ditemukan');
+  assert.ok(deleteKey, 'style tombol hapus ditemukan');
+  assert.match(keypad, /linear-gradient\(150deg, #1d4163 0%, #12304f 62%, #0c2643 100%\)/);
+  assert.match(keypad, /color: #f3f8ff/);
+  assert.match(deleteKey, /linear-gradient\(150deg, #593344, #38263b\)/);
+  assert.doesNotMatch(keypad, /background:\s*#fff(?:;|$)/);
+});
+
 test('PIN pada form Daftar Karyawan dapat ditampilkan dan disembunyikan', () => {
   assert.match(html, /id="register-password"[^>]*type="password"/);
   assert.match(html, /id="register-pin-toggle"[^>]*type="button"/);

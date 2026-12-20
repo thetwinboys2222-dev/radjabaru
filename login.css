@@ -28,6 +28,13 @@ body {
   background: var(--navy);
 }
 
+html.login-initializing .auth-card,
+html.login-initializing .auth-card::before,
+html.login-initializing .auth-card .form-box,
+html.login-initializing .auth-card .toggle-panel {
+  transition: none !important;
+}
+
 body {
   display: flex;
   position: relative;
@@ -67,6 +74,12 @@ body::before {
   z-index: 1;
   width: min(100%, 840px);
   margin: 0 auto;
+  transition: opacity .32s ease, transform .32s ease;
+}
+
+html.login-initializing .auth-stage {
+  opacity: 0;
+  transform: translateY(10px);
 }
 
 .auth-card {
@@ -333,12 +346,12 @@ body::before {
 
 .auth-card .pin-keypad button {
   height: 40px;
-  border: 1px solid #d6dce5;
-  border-radius: 8px;
-  background: #fff;
+  border: 1px solid rgba(148, 190, 225, .34);
+  border-radius: 11px;
+  background: linear-gradient(150deg, #1d4163 0%, #12304f 62%, #0c2643 100%);
   -webkit-tap-highlight-color: transparent;
-  box-shadow: 0 2px 0 #cbd2dc;
-  color: var(--navy);
+  box-shadow: 0 3px 0 #071a30, inset 0 1px 0 rgba(255, 255, 255, .12);
+  color: #f3f8ff;
   cursor: pointer;
   font: 700 1rem 'Radja Login Sans', Arial, sans-serif;
   transition: transform .15s, background-color .15s, border-color .15s, box-shadow .15s;
@@ -349,14 +362,14 @@ body::before {
 }
 
 .auth-card .pin-keypad button:hover:not(:disabled) {
-  border-color: #7d8ba0;
-  background: #f4f6f9;
+  border-color: rgba(91, 190, 240, .82);
+  background: linear-gradient(150deg, #28577d 0%, #19466b 100%);
   transform: translateY(-1px);
 }
 
 .auth-card .pin-keypad button:active:not(:disabled) {
-  box-shadow: 0 1px 0 #cbd2dc;
-  transform: translateY(1px);
+  box-shadow: 0 1px 0 #071a30, inset 0 2px 5px rgba(0, 0, 0, .2);
+  transform: translateY(2px);
 }
 
 .auth-card .pin-keypad button:disabled {
@@ -365,8 +378,14 @@ body::before {
 }
 
 .auth-card .pin-keypad .pin-delete {
-  background: #eef1f5;
-  color: #526079;
+  border-color: rgba(255, 130, 148, .36);
+  background: linear-gradient(150deg, #593344, #38263b);
+  color: #ffd2da;
+}
+
+.auth-card .pin-keypad .pin-delete:hover:not(:disabled) {
+  border-color: rgba(255, 150, 166, .78);
+  background: linear-gradient(150deg, #744153, #4b3047);
 }
 
 .auth-card .pin-status {
