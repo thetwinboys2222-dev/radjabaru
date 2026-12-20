@@ -86,6 +86,10 @@ test('lockout PIN aktif setelah tiga kegagalan dan bertahan setelah halaman dimu
 
 test('kegagalan kredensial menyarankan Owner, bukan mengklaim sesi berakhir', () => {
   assert.match(loginHtml, /error\?\.kind==='credentials'/);
+  assert.match(
+    loginHtml,
+    /if\(error\?\.kind==='credentials'\)\{failedLoginAttempts\+\+;sessionStorage\.setItem\(LOGIN_ATTEMPTS_KEY,String\(failedLoginAttempts\)\);pinInput\.value='';renderPin\(\)\}/,
+  );
   assert.doesNotMatch(loginHtml, /PIN salah\. Sesi Anda berakhir\./);
 });
 
