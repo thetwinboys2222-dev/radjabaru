@@ -346,7 +346,7 @@ html.login-initializing .auth-stage {
 }
 
 .auth-card .pin-keypad button {
-  width: min(100%, 78px);
+  width: min(100%, clamp(70px, min(9vw, 9vh), 88px));
   aspect-ratio: 1;
   height: auto;
   justify-self: center;
