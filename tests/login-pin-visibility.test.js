@@ -33,13 +33,17 @@ test('login otomatis submit setelah enam digit tanpa tombol Masuk', () => {
   assert.match(html, /function maybeSubmitLogin\(\)\{[^}]*\/\^\\d\{6\}\$\/[\s\S]*?loginForm\.requestSubmit\(\)/);
 });
 
-test('PIN salah hanya menampilkan enam X merah dan menyembunyikan teks secara visual', () => {
+test('PIN salah menampilkan enam ikon silang solid dan nudge singkat', () => {
   assert.match(html, /error\?\.kind==='credentials'\?'PIN tidak cocok'/);
   assert.match(html, /rejectedPin=true;renderPin\(\)/);
   assert.match(html, /dot\.classList\.toggle\('is-invalid',rejectedPin\)/);
+  assert.match(html, /pinHelper\.textContent=rejectedPin\?'':/);
+  assert.match(html, /classList\.toggle\('has-invalid-pin',rejectedPin\)/);
   assert.match(css, /\.pin-dot\.is-invalid::before\s*\{[^}]*content: '×'/);
   assert.match(css, /\.pin-dot\.is-invalid\s*\{[^}]*display: grid;[^}]*place-items: center/);
-  assert.match(css, /\.pin-input-box:focus-within \.pin-dot\.is-invalid\s*\{[^}]*border-color: transparent/);
+  assert.match(css, /\.pin-dot\.is-invalid\s*\{[^}]*background: #c6283d;[^}]*color: #fff/);
+  assert.match(css, /\.pin-input-box\.has-invalid-pin\s*\{[^}]*animation: pin-error-nudge/);
+  assert.match(css, /\.pin-input-box\.has-invalid-pin\s*\{\s*animation: none/);
   assert.match(css, /\.pin-error-copy\s*\{[^}]*clip-path: inset\(50%\)/);
   assert.match(html, /<strong class="pin-error-copy"><\/strong>/);
   assert.doesNotMatch(html, /pin-error-icon/);

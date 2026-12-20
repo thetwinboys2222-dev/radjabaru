@@ -302,15 +302,17 @@ html.login-initializing .auth-stage {
 .auth-card .pin-dot.is-invalid {
   display: grid;
   place-items: center;
-  border-color: transparent;
-  background: transparent;
-  color: #c6283d;
+  border-color: #c6283d;
+  background: #c6283d;
+  box-shadow: 0 2px 5px rgba(198, 40, 61, .24);
+  color: #fff;
+  transform: scale(1.08);
 }
 
 .auth-card .pin-dot.is-invalid::before {
   display: block;
   content: '×';
-  font: 700 1.5rem/1 Arial, sans-serif;
+  font: 700 1.1rem/1 Arial, sans-serif;
 }
 
 .auth-card .pin-input-box:focus-within .pin-dot {
@@ -322,7 +324,17 @@ html.login-initializing .auth-stage {
 }
 
 .auth-card .pin-input-box:focus-within .pin-dot.is-invalid {
-  border-color: transparent;
+  border-color: #c6283d;
+}
+
+.auth-card .pin-input-box.has-invalid-pin {
+  animation: pin-error-nudge .3s ease;
+}
+
+@keyframes pin-error-nudge {
+  0%, 100% { transform: translateX(0); }
+  30% { transform: translateX(-4px); }
+  70% { transform: translateX(4px); }
 }
 
 .auth-card #login-password {
@@ -541,6 +553,10 @@ html.login-initializing .auth-stage {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .auth-card .pin-input-box.has-invalid-pin {
+    animation: none;
+  }
+
   .auth-card .btn-submit[aria-busy='true'] [data-submit-icon] {
     border-right-color: currentColor;
     animation: none;
