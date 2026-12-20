@@ -25,3 +25,9 @@ test('daftar Rekap dapat di-scroll pada layar ponsel dan memiliki ruang di atas 
     /#rekapPage #rekapCardList\{min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain;touch-action:pan-y;[^}]*padding-bottom:calc\(84px \+ var\(--safe-bottom\)\)!important/,
   );
 });
+
+test('halaman Input Data dan Rekap menampilkan background bersama Payroll', () => {
+  assert.match(html, /body\s*\{[^}]*background-image:[^}]*workspace-team\.webp/);
+  assert.match(html, /#inputPage\{background:transparent!important;color:#f7fbff!important\}/);
+  assert.match(html, /#rekapPage\{background:transparent!important;color:#f7fbff!important\}/);
+});
