@@ -3928,6 +3928,111 @@
       #radjaEmployeeApprovals .employee-approval-actions > span { grid-column: auto; }
     }
   </style>
+  <style id="payroll-settings-full-color">
+    /* Settings mengikuti bahasa visual beranda: surface berlapis, aksen warna
+       per fitur, tetapi tanpa background image tambahan agar scrolling tetap ringan. */
+    #settingPage {
+      background:
+        radial-gradient(circle at 100% 0%, rgba(69,213,139,.22), transparent 34%),
+        radial-gradient(circle at 0% 34%, rgba(66,165,255,.18), transparent 30%),
+        linear-gradient(155deg, #06142b 0%, #0a2947 48%, #0a4d4c 100%) !important;
+    }
+    #settingPage .page-header {
+      background: linear-gradient(135deg, #082b50 0%, #105a68 58%, #179c60 100%) !important;
+      border-bottom: 2px solid rgba(104,230,163,.58) !important;
+      box-shadow: 0 12px 26px rgba(0,8,24,.25) !important;
+    }
+    #settingPage .page-back {
+      background: rgba(66,165,255,.2) !important;
+      border-color: rgba(142,218,255,.48) !important;
+    }
+    #settingPage .setting-header-toggle #appStatusToggleTrack {
+      background: #45d58b !important;
+      box-shadow: 0 0 0 4px rgba(69,213,139,.15), 0 5px 14px rgba(69,213,139,.28);
+    }
+    #settingPage .setting-group,
+    #settingPage .setting-account-card,
+    #settingPage .setting-print-card {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(145deg, rgba(16,56,86,.96), rgba(9,37,67,.96)) !important;
+      border-color: rgba(151,190,219,.38) !important;
+      box-shadow: 0 10px 24px rgba(0,8,24,.2), inset 0 1px 0 rgba(255,255,255,.06) !important;
+    }
+    #settingPage .setting-group::after,
+    #settingPage .setting-account-card::after,
+    #settingPage .setting-print-card::after {
+      position: absolute;
+      top: -55px;
+      right: -45px;
+      width: 145px;
+      height: 145px;
+      border: 1px solid rgba(255,255,255,.09);
+      border-radius: 50%;
+      box-shadow: 0 0 0 18px rgba(255,255,255,.025), 0 0 0 38px rgba(255,255,255,.018);
+      content: '';
+      pointer-events: none;
+    }
+    #settingPage .setting-master-group { border-left: 4px solid #42a5ff !important; }
+    #settingPage #employeeMasterAccordion { border-left: 4px solid #45d58b !important; }
+    #settingPage #pegawaiInputAccordion { border-left: 4px solid #14b8a6 !important; }
+    #settingPage #printSettingsAccordion { border-left: 4px solid #f59e0b !important; }
+    #settingPage .setting-section-heading { color: #8edaff !important; }
+    #settingPage .setting-master-group .setting-section-heading i { color: #42a5ff !important; }
+    #settingPage #employeeMasterAccordion .setting-accordion-heading i { color: #45d58b !important; }
+    #settingPage #pegawaiInputAccordion .setting-accordion-heading i { color: #14b8a6 !important; }
+    #settingPage #printSettingsAccordion .setting-section-heading i { color: #f59e0b !important; }
+    #settingPage .setting-row {
+      background: linear-gradient(110deg, rgba(24,75,111,.96), rgba(16,48,82,.96)) !important;
+      border-color: rgba(142,218,255,.28) !important;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.04) !important;
+    }
+    #settingPage .setting-row-icon {
+      background: rgba(66,165,255,.2) !important;
+      color: #8edaff !important;
+      box-shadow: 0 5px 14px rgba(66,165,255,.15);
+    }
+    #settingPage .list-btn {
+      background: linear-gradient(135deg, rgba(66,165,255,.3), rgba(66,165,255,.12)) !important;
+      border-color: rgba(142,218,255,.5) !important;
+      color: #b7e9ff !important;
+    }
+    #settingPage .setting-account-card > summary,
+    #settingPage .setting-print-card > summary {
+      position: relative;
+      z-index: 1;
+    }
+    #settingPage .setting-account-card > summary:active,
+    #settingPage .setting-print-card > summary:active { background: rgba(255,255,255,.04); }
+    #settingPage .setting-account-body,
+    #settingPage #printSettingsBody { position: relative; z-index: 1; }
+    #settingPage .setting-employee-card,
+    #settingPage #printSettingsBody {
+      background: linear-gradient(145deg, rgba(19,72,77,.96), rgba(11,43,67,.96)) !important;
+      border-color: rgba(69,213,139,.34) !important;
+      box-shadow: 0 8px 20px rgba(0,8,24,.18) !important;
+    }
+    #settingPage .setting-account-card:nth-of-type(2) .setting-account-body > div:first-child {
+      background: linear-gradient(135deg, rgba(18,101,100,.96), rgba(15,69,91,.96)) !important;
+      border-color: rgba(20,184,166,.42) !important;
+    }
+    #settingPage #printSettingsBody > div:first-child {
+      background: linear-gradient(135deg, rgba(122,80,19,.9), rgba(47,72,60,.96)) !important;
+      border-color: rgba(245,158,11,.42) !important;
+    }
+    #settingPage #printSettingsBody > div:first-child span { color: #ffe2a3 !important; }
+    #settingPage #radjaEmployeeApprovals.employee-approval-panel {
+      background: linear-gradient(145deg, rgba(19,85,79,.98), rgba(10,43,68,.98)) !important;
+      border-color: rgba(69,213,139,.55) !important;
+      border-left: 4px solid #45d58b !important;
+    }
+    #settingPage .back-bar { background: rgba(5,25,48,.94) !important; }
+    @media (max-width: 420px) {
+      #settingPage .setting-group,
+      #settingPage .setting-account-card,
+      #settingPage .setting-print-card { border-radius: 19px !important; }
+    }
+  </style>
 </head>
 <body>
   <!-- LOADING: paling awal agar halaman tidak sempat terlihat sebelum proses boot selesai -->
@@ -13688,7 +13793,7 @@ document.getElementById('pwaSkipBtn')?.addEventListener('click', () => {
         // Jangan memasang worker kedua untuk scope /payroll pada kunjungan yang
         // sama karena pergantian controller dapat mengulang loading halaman.
         if (navigator.serviceWorker.controller) return;
-        navigator.serviceWorker.register('./sw.js?v=e0cff70beaaf', { updateViaCache: 'none' })
+        navigator.serviceWorker.register('./sw.js?v=1b41fe38e353', { updateViaCache: 'none' })
           .then(reg => {
             swReg = reg;
             window.__radjaDebugLog('SW registered:', reg.scope);
