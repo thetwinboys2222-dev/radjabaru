@@ -3563,6 +3563,14 @@
     #inputPage #inpPanelInput select:disabled{background:#183750!important;color:#adc2d2!important;-webkit-text-fill-color:#adc2d2!important;border-color:rgba(117,156,184,.45)!important;opacity:1!important}
     #inputPage #inpPanelInput select option{background:#193953!important;color:#f8fbff!important}
     #inputPage #inpPanelInput input::placeholder{color:#b2c6d6!important;-webkit-text-fill-color:#b2c6d6!important}
+    #inputPage #inp_nama{background:linear-gradient(135deg,#1765a8,#2588d0)!important;border-color:rgba(91,177,255,.82)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 5px 14px rgba(23,101,168,.2)!important}
+    #inputPage #inp_bagian{background:linear-gradient(135deg,#146448,#20885e)!important;border-color:rgba(69,213,139,.72)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 5px 14px rgba(20,100,72,.2)!important}
+    #inputPage #inp_brand{background:linear-gradient(135deg,#815018,#b7771e)!important;border-color:rgba(255,177,26,.76)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 5px 14px rgba(129,80,24,.2)!important}
+    #inputPage #inp_batch{background:linear-gradient(135deg,#713346,#a64759)!important;border-color:rgba(255,130,148,.72)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 5px 14px rgba(113,51,70,.2)!important}
+    #inputPage #inp_jenis{background:linear-gradient(135deg,#1765a8,#2588d0)!important;border-color:rgba(91,177,255,.82)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 5px 14px rgba(23,101,168,.2)!important}
+    #inputPage #inp_qty_display{background:linear-gradient(135deg,#146448,#20885e)!important;border-color:rgba(69,213,139,.72)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 5px 14px rgba(20,100,72,.2)!important}
+    #inputPage #inp_nama:disabled,#inputPage #inp_brand:disabled,#inputPage #inp_batch:disabled,#inputPage #inp_jenis:disabled{filter:saturate(.58) brightness(.82)!important;color:#d0dce5!important;-webkit-text-fill-color:#d0dce5!important}
+    #inputPage #inp_nama:focus,#inputPage #inp_brand:focus,#inputPage #inp_batch:focus,#inputPage #inp_jenis:focus,#inputPage #inp_bagian:focus,#inputPage #inp_qty_display:focus{border-color:#f8fbff!important;box-shadow:0 0 0 3px rgba(248,251,255,.22)!important}
     #inputPage #inp_batch_hint{padding:7px 9px!important;border-left:2px solid #69c7ee;color:#b9d0df!important;background:rgba(82,195,235,.08);border-radius:0 7px 7px 0;font-size:10px!important}
     #inputPage #inp_qty_trigger{border-radius:11px;transition:opacity .2s,filter .2s}
     #inputPage #inp_qty_trigger[style*="opacity: 0.4"]{filter:saturate(.45)}
@@ -4205,7 +4213,7 @@
           <select id="inp_batch" disabled data-inline-change="onInpBatch()" style="width:100%;padding:17px 14px;border:1.5px solid var(--muted);border-radius:13px;background:var(--bg2);font-size:14px;font-family:inherit;font-weight:600;color:#7B8DB0;appearance:none;-webkit-appearance:none;outline:none;">
             <option value="">pilih batch cutting...</option>
           </select>
-          <div id="inp_batch_hint" style="font-size:10px;color:var(--muted);margin-top:5px;line-height:1.4;">Pekerjaan harus dikaitkan ke batch Cutting agar qty dapat dilacak.</div>
+          <div id="inp_batch_hint" style="font-size:10px;color:var(--muted);margin-top:5px;line-height:1.4;"></div>
         </div>
 
         <!-- PEKERJAAN + QTY (2 kolom) -->
@@ -13740,7 +13748,7 @@ document.getElementById('pwaSkipBtn')?.addEventListener('click', () => {
         // Jangan memasang worker kedua untuk scope /payroll pada kunjungan yang
         // sama karena pergantian controller dapat mengulang loading halaman.
         if (navigator.serviceWorker.controller) return;
-        navigator.serviceWorker.register('./sw.js?v=aea6de7ad5e7', { updateViaCache: 'none' })
+        navigator.serviceWorker.register('./sw.js?v=fa1ecde15938', { updateViaCache: 'none' })
           .then(reg => {
             swReg = reg;
             window.__radjaDebugLog('SW registered:', reg.scope);
