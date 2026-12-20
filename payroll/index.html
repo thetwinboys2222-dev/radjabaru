@@ -5733,6 +5733,7 @@ const _hargaUntukInput = (brand, pekerjaan, bagian) => {
 let _inventoryBatches = [],
   _inventoryCuttingTotals = new Map(),
   _inventoryCuttingLoaded = false,
+  _inventoryBatchesLoaded = false,
   _inventoryCuttingLoading = null;
 async function _loadInventoryCuttingTotals() {
   if (_inventoryCuttingLoaded) return _inventoryCuttingTotals;
@@ -5742,7 +5743,7 @@ async function _loadInventoryCuttingTotals() {
       const headers = { apikey: INVENTORY_ANON_KEY, Authorization: `Bearer ${INVENTORY_ANON_KEY}` };
       const [batchRes, hRes, iRes] = await Promise.all([
         fetch(
-          `${INVENTORY_URL}/rest/v1/produksi_batch?select=id,batch_code,brand,model,warna,cutting_total,status&status=neq.cancelled`,
+          `${INVENTORY_URL}/rest/v1/produksi_batch?select=id,batch_code,brand,model,warna,cutting_total,jahit_baik,jahit_retur,packing_total,status,created_at,updated_at&status=neq.cancelled`,
           { headers },
         ),
         fetch(`${INVENTORY_URL}/rest/v1/riwayat_input?select=id,mode,brand,model&mode=eq.masuk`, {
@@ -5754,6 +5755,7 @@ async function _loadInventoryCuttingTotals() {
       ]);
       if (batchRes.ok) {
         const batchRows = await batchRes.json();
+        _inventoryBatchesLoaded = true;
         _inventoryBatches = (batchRows || []).filter(
           (row) => row.batch_code && row.brand && row.model,
         );
@@ -5762,17 +5764,15 @@ async function _loadInventoryCuttingTotals() {
           const key = _hargaKey(row.brand, row.model);
           totals.set(key, (totals.get(key) || 0) + (Number(row.cutting_total) || 0));
         });
-        if (totals.size) {
-          _inventoryCuttingTotals = totals;
-          _inventoryCuttingLoaded = true;
-          if ($('inputPage')?.classList.contains('active')) {
-            _populateInputBatchSelect();
-            window.onInpBatch();
-          }
-          if ($('inputPage')?.classList.contains('active') && $('inp_qty')?.value)
-            window.onInpQty();
-          return _inventoryCuttingTotals;
+        _inventoryCuttingTotals = totals;
+        _inventoryCuttingLoaded = true;
+        if ($('inputPage')?.classList.contains('active')) {
+          _populateInputBatchSelect();
+          window.onInpBatch();
         }
+        if ($('inputPage')?.classList.contains('active') && $('inp_qty')?.value)
+          window.onInpQty();
+        return _inventoryCuttingTotals;
       }
       if (!hRes.ok || !iRes.ok) throw new Error('Inventory HTTP ' + (hRes.status || iRes.status));
       const [headersRows, itemRows] = await Promise.all([hRes.json(), iRes.json()]);
@@ -6901,8 +6901,39 @@ window.bukaRekapBagian = () => {
   overlay.id = 'rekapBagianOverlay';
   overlay.style.cssText =
     'position:fixed;inset:0;background:rgba(15,23,42,.45);z-index:99999999;display:flex;align-items:flex-end;justify-content:center;padding:16px 16px calc(16px + var(--safe-bottom));overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y;';
-  overlay.innerHTML = `<div style="background:var(--card);border-radius:20px;padding:20px;width:100%;max-width:480px;max-height:calc(100vh - 32px - var(--safe-top) - var(--safe-bottom));max-height:calc(100dvh - 32px - var(--safe-top) - var(--safe-bottom));overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y;">
-        <div style="font-size:13px;font-weight:900;color:#2563EB;letter-spacing:.06em;text-transform:uppercase;">Total Rekap Bagian</div>
+  overlay.innerHTML = `<style>
+        #rekapBagianOverlay .rb-heading{display:flex;align-items:flex-start;gap:10px;margin-bottom:12px}
+        #rekapBagianOverlay .rb-heading-icon{display:grid;place-items:center;width:38px;height:38px;flex:0 0 38px;border-radius:12px;background:rgba(82,215,255,.14);color:#52d7ff}
+        #rekapBagianOverlay .rb-heading-title{color:#f8fbff;font-size:15px;font-weight:900;letter-spacing:.02em}
+        #rekapBagianOverlay .rb-heading-sub{margin-top:3px;color:#c0d2e2;font-size:10px;line-height:1.4}
+        #rekapBagianOverlay .rb-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:12px 0}
+        #rekapBagianOverlay .rb-summary-card{min-width:0;padding:9px 8px;border:1px solid rgba(151,190,219,.28);border-radius:11px;background:rgba(38,82,116,.55)}
+        #rekapBagianOverlay .rb-summary-label{color:#c0d2e2;font-size:8px;font-weight:800;letter-spacing:.05em;text-transform:uppercase}
+        #rekapBagianOverlay .rb-summary-value{margin-top:4px;color:#f8fbff;font-size:15px;font-weight:900;font-variant-numeric:tabular-nums}
+        #rekapBagianOverlay .rb-summary-card.is-packed .rb-summary-value{color:#68e6a3}
+        #rekapBagianOverlay .rb-batch-card{margin:10px 0;overflow:hidden;border:1px solid rgba(151,190,219,.3);border-left:4px solid #52d7ff;border-radius:14px;background:linear-gradient(145deg,rgba(25,57,83,.98),rgba(16,39,63,.98));box-shadow:0 8px 20px rgba(0,0,0,.16)}
+        #rekapBagianOverlay .rb-batch-head{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;padding:12px;border-bottom:1px solid rgba(151,190,219,.2)}
+        #rekapBagianOverlay .rb-batch-code{color:#f8fbff;font-size:13px;font-weight:900;overflow-wrap:anywhere}
+        #rekapBagianOverlay .rb-batch-product{margin-top:4px;color:#c0d2e2;font-size:10px;font-weight:650;line-height:1.35}
+        #rekapBagianOverlay .rb-batch-date{flex:0 0 auto;color:#c0d2e2;font-size:9px;font-weight:700;text-align:right}
+        #rekapBagianOverlay .rb-batch-flow{padding:6px 12px 10px}
+        #rekapBagianOverlay .rb-stage{position:relative;display:grid;grid-template-columns:18px minmax(0,1fr) auto;align-items:center;gap:8px;min-height:44px}
+        #rekapBagianOverlay .rb-stage:not(:last-child):before{position:absolute;top:24px;bottom:-20px;left:7px;width:2px;background:rgba(151,190,219,.28);content:''}
+        #rekapBagianOverlay .rb-stage-mark{z-index:1;width:16px;height:16px;border:2px solid #52d7ff;border-radius:50%;background:#10263c}
+        #rekapBagianOverlay .rb-stage.is-done .rb-stage-mark{border-color:#68e6a3;background:#68e6a3;box-shadow:0 0 0 3px rgba(104,230,163,.13)}
+        #rekapBagianOverlay .rb-stage-name{color:#f8fbff;font-size:10px;font-weight:850;text-transform:uppercase}
+        #rekapBagianOverlay .rb-stage-detail{margin-top:2px;color:#c0d2e2;font-size:9px;line-height:1.3}
+        #rekapBagianOverlay .rb-stage-qty{color:#8cf0bd;font-size:11px;font-weight:900;white-space:nowrap;font-variant-numeric:tabular-nums}
+        #rekapBagianOverlay .rb-stage.is-pending .rb-stage-name,#rekapBagianOverlay .rb-stage.is-pending .rb-stage-qty{color:#91a7bb}
+        #rekapBagianOverlay .rb-report-message{padding:24px 12px;color:#c0d2e2;text-align:center;font-size:12px;line-height:1.5}
+        #rekapBagianOverlay .rb-report-error{color:#ffb4be}
+        @media(max-width:380px){#rekapBagianOverlay .rb-summary{gap:5px}#rekapBagianOverlay .rb-summary-card{padding:8px 6px}#rekapBagianOverlay .rb-summary-value{font-size:13px}}
+      </style>
+      <div style="background:var(--card);border-radius:20px;padding:16px;width:100%;max-width:480px;max-height:calc(100vh - 32px - var(--safe-top) - var(--safe-bottom));max-height:calc(100dvh - 32px - var(--safe-top) - var(--safe-bottom));overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y;">
+        <div class="rb-heading">
+          <div class="rb-heading-icon"><i class="fa-solid fa-boxes-stacked"></i></div>
+          <div><div class="rb-heading-title">Riwayat Batch Produksi</div><div class="rb-heading-sub">Progres pcs dari Cutting, setiap bagian, sampai Packing</div></div>
+        </div>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0 8px;">
           <label style="font-size:10px;font-weight:800;color:var(--muted);">DARI
             <input id="rekapBagianMulai" type="date" value="${_localISODate(mulaiAwal)}" style="display:block;width:100%;margin-top:5px;padding:10px 8px;border:1.5px solid var(--border);border-radius:10px;background:var(--card);color:var(--text);font-family:inherit;font-size:12px;font-weight:700;">
@@ -6918,7 +6949,7 @@ window.bukaRekapBagian = () => {
         <div id="rekapBagianPeriode" style="font-size:11px;color:var(--muted);font-weight:600;margin-bottom:10px;"></div>
         <div style="position:relative;margin-bottom:10px;">
           <i class="fa-solid fa-magnifying-glass" style="position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:12px;"></i>
-          <input id="rekapBagianCari" type="search" placeholder="Cari bagian, pekerjaan, brand, model..." autocomplete="off" style="width:100%;padding:11px 12px 11px 36px;border:1.5px solid var(--border);border-radius:11px;background:var(--card);color:var(--text);font-family:inherit;font-size:12px;outline:none;">
+          <input id="rekapBagianCari" type="search" placeholder="Cari batch, brand, model, atau bagian..." autocomplete="off" style="width:100%;padding:11px 12px 11px 36px;border:1.5px solid var(--border);border-radius:11px;background:var(--card);color:var(--text);font-family:inherit;font-size:12px;outline:none;">
         </div>
         <div id="rekapBagianContent"></div>
         <button id="rekapBagianTutup" style="width:100%;background:transparent;color:var(--muted);border:1.5px solid var(--border);border-radius:12px;padding:12px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;margin-top:12px;">Tutup</button>
@@ -6994,91 +7025,116 @@ window.bukaRekapBagian = () => {
     const mulai = new Date(dari + 'T00:00:00');
     const akhir = new Date(sampai + 'T00:00:00');
     periodeEl.textContent = `${fmtTgl(mulai)} - ${fmtTgl(akhir)} • Periode dipilih`;
-    const query = document.getElementById('rekapBagianCari').value.trim().toLocaleLowerCase('id');
-
-    const totals = new Map();
-    getInputDataLocal(dari, sampai)
-      .filter((item) => {
-        if (!query) return true;
-        return Object.entries(item).some(
-          ([key, value]) =>
-            typeof value === 'string' &&
-            !/(^id$|tanggal|waktu|timestamp|created|updated)/i.test(key) &&
-            value.toLocaleLowerCase('id').includes(query),
-        );
-      })
-      .forEach((item) => {
-        const bagian = (item.bagian || '(lainnya)').trim() || '(lainnya)';
-        const brand = (item.brand || '(tanpa brand)').trim() || '(tanpa brand)';
-        const jenis = (item.jenis || '(lainnya)').trim() || '(lainnya)';
-        const key = JSON.stringify([bagian, brand, jenis]);
-        if (!totals.has(key)) totals.set(key, { bagian, brand, jenis, qty: 0, jumlah: 0 });
-        const total = totals.get(key);
-        total.qty += Number(item.qty || 0);
-        total.jumlah += Number(item.jumlah || 0);
-      });
-
-    const totalList = [...totals.values()].sort(
-      (a, b) =>
-        a.bagian.localeCompare(b.bagian, 'id') ||
-        a.brand.localeCompare(b.brand, 'id') ||
-        a.jenis.localeCompare(b.jenis, 'id'),
-    );
-    const totalsByBagian = new Map();
-    totalList.forEach((total) => {
-      const namaBagian = (total.bagian.split('+')[0].trim() || '(lainnya)').toLocaleUpperCase('id');
-      if (!totalsByBagian.has(namaBagian))
-        totalsByBagian.set(namaBagian, { qty: 0, jumlah: 0, items: [] });
-      const grup = totalsByBagian.get(namaBagian);
-      grup.qty += total.qty;
-      grup.jumlah += total.jumlah;
-      grup.items.push(total);
-    });
+    const query = document
+      .getElementById('rekapBagianCari')
+      .value.trim()
+      .toLocaleLowerCase('id');
     const escapeHtml = (value) =>
       String(value).replace(
         /[&<>'"]/g,
         (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' })[ch],
       );
-    const renderItem = (total) => {
-      const label = `${total.bagian}-${total.brand}-${total.jenis}`;
-      return `<div style="display:grid;grid-template-columns:minmax(0,1fr) 82px;align-items:center;column-gap:6px;padding:6px 4px;border-bottom:1px solid var(--border);">
-            <div style="min-width:0;font-size:10px;font-weight:700;color:var(--text);overflow-wrap:anywhere;line-height:1.35;">${escapeHtml(label)}</div>
-            <div style="width:82px;text-align:right;white-space:nowrap;">
-              <div style="font-size:11px;font-weight:900;color:#2563EB;">= ${fmt(total.qty)}</div>
-              <div style="font-size:8px;color:var(--muted);margin-top:2px;">Rp ${fmt(total.jumlah)}</div>
-            </div>
-          </div>`;
-    };
-    const rows = query
-      ? totalList.map(renderItem).join('')
-      : [...totalsByBagian.entries()]
-          .map(([namaBagian, grup]) => {
-            const judul = escapeHtml(namaBagian);
-            const rincian = grup.items.map(renderItem).join('');
-            return `<section style="margin-bottom:12px;">
-              <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px;border-radius:11px;background:#DBEAFE;color:#1D4ED8;">
-                <div style="font-size:12px;font-weight:900;text-transform:uppercase;">${judul}</div>
-                <div style="text-align:right;white-space:nowrap;">
-                  <div style="font-size:12px;font-weight:900;">Total Qty ${fmt(grup.qty)}</div>
-                  <div style="font-size:10px;font-weight:700;margin-top:2px;">Rp ${fmt(grup.jumlah)}</div>
-                </div>
-              </div>
-              <div style="padding-left:8px;">${rincian}</div>
-            </section>`;
+    if (batchProgressLoading) {
+      contentEl.innerHTML = '<div class="rb-report-message">Memuat riwayat batch produksi…</div>';
+      return;
+    }
+    if (batchProgressError) {
+      contentEl.innerHTML = `<div class="rb-report-message rb-report-error">${escapeHtml(batchProgressError)}</div>`;
+      return;
+    }
+
+    const matchingBatches = batchProgressData.filter((batch) => {
+      const batchDate = String(batch.created_at || '').slice(0, 10);
+      if (batchDate && (batchDate < dari || batchDate > sampai)) return false;
+      if (!query) return true;
+      const haystack = [
+        batch.batch_code,
+        batch.brand,
+        batch.model,
+        'cutting packing',
+        ...(batch.stages || []).map((stage) => stage.label),
+      ]
+        .join(' ')
+        .toLocaleLowerCase('id');
+      return haystack.includes(query);
+    });
+    if (!matchingBatches.length) {
+      contentEl.innerHTML = `<div class="rb-report-message">${query ? 'Tidak ada batch yang cocok dengan pencarian.' : 'Belum ada batch yang dibuat pada periode ini.'}</div>`;
+      return;
+    }
+
+    const totalCutting = matchingBatches.reduce(
+      (sum, batch) => sum + (Number(batch.cutting_total) || 0),
+      0,
+    );
+    const packedBatches = matchingBatches.filter((batch) => batch.packing_total != null);
+    const totalPacked = packedBatches.reduce(
+      (sum, batch) => sum + (Number(batch.packing_total) || 0),
+      0,
+    );
+    const batchCards = matchingBatches
+      .map((batch) => {
+        const batchDate = batch.created_at
+          ? fmtTgl(new Date(batch.created_at))
+          : 'Tanggal tidak tersedia';
+        const stages = [
+          {
+            label: 'CUTTING',
+            good_qty: Number(batch.cutting_total) || 0,
+            reject_qty: 0,
+            complete: true,
+          },
+          ...batch.stages,
+          ...(batch.jahit_baik > 0 &&
+          !batch.stages.some((stage) => stage.label.toLocaleUpperCase('id') === 'JAHIT')
+            ? [
+                {
+                  label: 'JAHIT',
+                  good_qty: Number(batch.jahit_baik) || 0,
+                  reject_qty: Number(batch.jahit_retur) || 0,
+                  complete: true,
+                },
+              ]
+            : []),
+          {
+            label: 'PACKING',
+            good_qty: batch.packing_total == null ? null : Number(batch.packing_total) || 0,
+            reject_qty: 0,
+            complete: batch.packing_total != null,
+          },
+        ];
+        const flow = stages
+          .map((stage) => {
+            const isPending = !stage.complete;
+            const qtyText = isPending ? 'Belum selesai' : `${fmt(stage.good_qty)} pcs`;
+            const detail = stage.reject_qty
+              ? `Hasil baik ${fmt(stage.good_qty)} pcs · retur ${fmt(stage.reject_qty)} pcs`
+              : isPending
+                ? 'Belum ada hasil packing'
+                : 'Hasil baik';
+            return `<div class="rb-stage${stage.complete ? ' is-done' : ' is-pending'}">
+                <span class="rb-stage-mark"></span>
+                <div><div class="rb-stage-name">${escapeHtml(stage.label)}</div><div class="rb-stage-detail">${detail}</div></div>
+                <div class="rb-stage-qty">${qtyText}</div>
+              </div>`;
           })
           .join('');
+        return `<article class="rb-batch-card">
+            <header class="rb-batch-head">
+              <div><div class="rb-batch-code">${escapeHtml(batch.batch_code || 'Batch tanpa kode')}</div><div class="rb-batch-product">${escapeHtml(`${batch.brand || '-'} · ${batch.model || '-'} · ${batch.warna || 'UMUM'}`)}</div></div>
+              <time class="rb-batch-date">${escapeHtml(batchDate)}</time>
+            </header>
+            <div class="rb-batch-flow">${flow}</div>
+          </article>`;
+      })
+      .join('');
 
-    const grandQty = totalList.reduce((sum, v) => sum + v.qty, 0);
-    const grandTotal = totalList.reduce((sum, v) => sum + v.jumlah, 0);
-    contentEl.innerHTML =
-      rows ||
-      `<div style="text-align:center;color:var(--muted);font-size:13px;padding:24px 0;">${query ? 'Tidak ada hasil yang cocok.' : 'Belum ada data pekerjaan pada periode ini.'}</div>`;
-    if (rows) {
-      contentEl.innerHTML += `<div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px;padding:12px;border-radius:12px;background:#DBEAFE;">
-            <div><div style="font-size:11px;color:#64748B;font-weight:700;">TOTAL SELURUH HASIL</div><div style="font-size:12px;font-weight:900;color:#2563EB;margin-top:2px;">${fmt(grandQty)}</div></div>
-            <div style="font-size:15px;font-weight:900;color:#2563EB;">Rp ${fmt(grandTotal)}</div>
-          </div>`;
-    }
+    contentEl.innerHTML = `<div class="rb-summary">
+        <div class="rb-summary-card"><div class="rb-summary-label">Batch</div><div class="rb-summary-value">${fmt(matchingBatches.length)}</div></div>
+        <div class="rb-summary-card"><div class="rb-summary-label">Cutting</div><div class="rb-summary-value">${fmt(totalCutting)} pcs</div></div>
+        <div class="rb-summary-card is-packed"><div class="rb-summary-label">Sudah Packing</div><div class="rb-summary-value">${fmt(packedBatches.length)} batch</div></div>
+      </div>${batchCards}
+      <div class="rb-summary-card is-packed" style="margin-top:10px"><div class="rb-summary-label">Total Hasil Packing</div><div class="rb-summary-value">${fmt(totalPacked)} pcs</div></div>`;
   };
 
   const setPeriodeMingguan = (selisihMinggu) => {
@@ -7100,7 +7156,71 @@ window.bukaRekapBagian = () => {
     .getElementById('rekapBagianMingguLalu')
     .addEventListener('click', () => setPeriodeMingguan(-1));
   document.getElementById('rekapBagianCari').addEventListener('input', renderRekap);
+  let batchProgressData = [];
+  let batchProgressLoading = true;
+  let batchProgressError = '';
   renderRekap();
+  Promise.all([_loadInventoryCuttingTotals(), sb.rpc('rp_get_linked_batch_results')])
+    .then(([, linkedResult]) => {
+      if (!_inventoryBatchesLoaded)
+        throw new Error('Daftar batch Inventory tidak berhasil dimuat.');
+      if (linkedResult.error) throw linkedResult.error;
+
+      const stagesByBatch = new Map();
+      (linkedResult.data || []).forEach((row) => {
+        const key = String(row.production_batch_id || row.production_batch_code || '');
+        if (!key) return;
+        const stages = stagesByBatch.get(key) || [];
+        stages.push({
+          label: String(row.production_stage || 'BAGIAN').trim().toLocaleUpperCase('id'),
+          good_qty: Number(row.good_qty) || 0,
+          reject_qty: Number(row.reject_qty) || 0,
+          first_completed_at: row.first_completed_at || '',
+          complete: (Number(row.good_qty) || 0) + (Number(row.reject_qty) || 0) > 0,
+        });
+        stagesByBatch.set(key, stages);
+      });
+
+      batchProgressData = _inventoryBatches
+        .filter((batch) => String(batch.status || '').toLocaleLowerCase('id') !== 'cancelled')
+        .map((batch) => {
+          const stages =
+            stagesByBatch.get(String(batch.id)) ||
+            stagesByBatch.get(String(batch.batch_code)) ||
+            [];
+          stages.sort((a, b) => {
+            if (!a.first_completed_at) return b.first_completed_at ? 1 : a.label.localeCompare(b.label, 'id');
+            if (!b.first_completed_at) return -1;
+            return String(a.first_completed_at).localeCompare(String(b.first_completed_at));
+          });
+          return {
+            ...batch,
+            stages,
+            jahit_baik: Number(batch.jahit_baik) || 0,
+            jahit_retur: Number(batch.jahit_retur) || 0,
+            packing_total: batch.packing_total == null ? null : Number(batch.packing_total),
+          };
+        })
+        .sort((a, b) => String(b.created_at || '').localeCompare(String(a.created_at || '')));
+
+      const createdDates = batchProgressData
+        .map((batch) => String(batch.created_at || '').slice(0, 10))
+        .filter((date) => /^\d{4}-\d{2}-\d{2}$/.test(date))
+        .sort();
+      if (createdDates.length) {
+        document.getElementById('rekapBagianMulai').value = createdDates[0];
+        document.getElementById('rekapBagianSampai').value = _localISODate(new Date());
+      }
+    })
+    .catch((error) => {
+      console.error('Gagal memuat riwayat batch Rekap Bagian:', error);
+      batchProgressError =
+        'Riwayat batch tidak dapat dimuat. Periksa koneksi dan izin akses Inventory, lalu buka kembali Rekap Bagian.';
+    })
+    .finally(() => {
+      batchProgressLoading = false;
+      renderRekap();
+    });
 };
 
 // ===== WINDOW FUNCTIONS =====
@@ -13751,7 +13871,7 @@ document.getElementById('pwaSkipBtn')?.addEventListener('click', () => {
         // Jangan memasang worker kedua untuk scope /payroll pada kunjungan yang
         // sama karena pergantian controller dapat mengulang loading halaman.
         if (navigator.serviceWorker.controller) return;
-        navigator.serviceWorker.register('./sw.js?v=026b4d011562', { updateViaCache: 'none' })
+        navigator.serviceWorker.register('./sw.js?v=4224fc9f80ef', { updateViaCache: 'none' })
           .then(reg => {
             swReg = reg;
             window.__radjaDebugLog('SW registered:', reg.scope);

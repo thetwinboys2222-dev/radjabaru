@@ -1,0 +1,31 @@
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const test = require('node:test');
+
+const source = fs.readFileSync(path.join(__dirname, '..', 'payroll', 'js', 'app.js'), 'utf8');
+
+test('Rekap Bagian memuat batch Inventory dan hasil tiap bagian per batch', () => {
+  assert.match(
+    source,
+    /produksi_batch\?select=id,batch_code,brand,model,warna,cutting_total,jahit_baik,jahit_retur,packing_total,status,created_at,updated_at/,
+  );
+  assert.match(source, /sb\.rpc\('rp_get_linked_batch_results'\)/);
+  assert.match(source, /stagesByBatch\.get\(String\(batch\.id\)\)/);
+  assert.match(source, /good_qty: Number\(row\.good_qty\)/);
+  assert.match(source, /reject_qty: Number\(row\.reject_qty\)/);
+});
+
+test('Rekap Bagian menunjukkan alur Cutting, bagian terkait, dan hasil Packing', () => {
+  assert.match(source, /label: 'CUTTING'/);
+  assert.match(source, /label: 'PACKING'/);
+  assert.match(source, /label: String\(row\.production_stage/);
+  assert.match(source, /batch\.packing_total == null \? null : Number\(batch\.packing_total\)/);
+  assert.match(source, /Total Hasil Packing/);
+});
+
+test('Rekap Bagian memfilter berdasarkan tanggal pembuatan batch dan pencarian nama', () => {
+  assert.match(source, /const batchDate = String\(batch\.created_at \|\| ''\)\.slice\(0, 10\)/);
+  assert.match(source, /batchDate < dari \|\| batchDate > sampai/);
+  assert.match(source, /batch\.batch_code,[\s\S]*?batch\.brand,[\s\S]*?batch\.model/);
+});
