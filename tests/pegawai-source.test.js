@@ -649,6 +649,10 @@ test('alasan retur linked dan Jahit kosong ditandai pada kolom dan hint tanpa to
     html,
     /#produksiFormCard \.retur-reason-input\.field-error[^}]*border-color:#dc2626!important/,
   );
+  assert.match(
+    html,
+    /<input[^>]*class="f-input retur-reason-input"[^>]*id="prod_linked_retur_reason"/,
+  );
   assert.match(html, /<input[^>]*class="f-input retur-reason-input"[^>]*id="prod_jahit_ket"/);
   assert.match(app, /reason\.classList\.remove\('field-error'\)/);
   assert.match(app, /\['prod_linked_retur_reason', 'prod_jahit_ket'\]\.forEach/);
