@@ -24,6 +24,9 @@ test('submit pendaftaran mempertahankan teks dan menganimasikan ikon saat proses
   assert.match(html, /const setBusy=\(form,busy\)=>\{[^}]*button\.disabled=busy/);
   assert.match(html, /button\.setAttribute\('aria-busy',String\(busy\)\)/);
   assert.match(html, /setBusy\(registerForm,true\)/);
-  assert.match(css, /\.btn-submit\[aria-busy='true'\] \[data-submit-icon\][\s\S]*?animation: signup-submit-spin/);
+  assert.match(
+    css,
+    /\.btn-submit\[aria-busy='true'\] \[data-submit-icon\][\s\S]*?animation: signup-submit-spin/,
+  );
   assert.match(css, /@keyframes signup-submit-spin/);
 });

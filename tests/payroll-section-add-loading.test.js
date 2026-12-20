@@ -14,7 +14,10 @@ test('adding Payroll sections and loan types uses a persistent toast instead of 
     payroll.indexOf('// ===== REKAP =====', payroll.indexOf('window.tambahListItem = async')),
   );
 
-  assert.match(addHandler, /const toastLoading = \['bagian', 'jenisPinjaman'\]\.includes\(listType\)/);
+  assert.match(
+    addHandler,
+    /const toastLoading = \['bagian', 'jenisPinjaman'\]\.includes\(listType\)/,
+  );
   assert.match(addHandler, /if \(toastLoading\) showToast\('⏳ Menyimpan\.\.\.', 0\)/);
   assert.match(addHandler, /else showLoading\('Menyimpan\.\.\.'\)/);
   assert.match(addHandler, /if \(!toastLoading\) hideLoading\(\)/);

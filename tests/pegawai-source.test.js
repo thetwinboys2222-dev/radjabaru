@@ -47,7 +47,10 @@ test('pemilihan warna CUTTING memakai dua kolom dan tetap memilih satu warna', (
     app.indexOf('function _renderProductionSizeRows'),
   );
 
-  assert.match(html, /#prod_warna_menu\s*\{\s*grid-template-columns:\s*repeat\(2,\s*minmax\(0,\s*1fr\)\)\s*\}/);
+  assert.match(
+    html,
+    /#prod_warna_menu\s*\{\s*grid-template-columns:\s*repeat\(2,\s*minmax\(0,\s*1fr\)\)\s*\}/,
+  );
   assert.match(picker, /if \(select\) select\.value = button\.dataset\.colorValue \|\| ''/);
 });
 

@@ -118,7 +118,13 @@ test('login mobile keeps its card size and centering stable across viewport chan
   assert.match(loginCss, /-webkit-tap-highlight-color: transparent/);
   assert.match(loginCss, /\.pin-keypad button:focus:not\(:focus-visible\)\s*\{\s*outline: none;/);
   assert.match(loginCss, /#register-form \.custom-field\s*\{\s*height: 52px;\s*min-height: 52px;/);
-  assert.match(loginMobileCss, /#register-form \.custom-field\s*\{\s*height: 60px;\s*min-height: 60px;/);
-  assert.match(loginMobileCss, /#register-form \.custom-field\s*\{\s*height: 56px;\s*min-height: 56px;/);
+  assert.match(
+    loginMobileCss,
+    /#register-form \.custom-field\s*\{\s*height: 60px;\s*min-height: 60px;/,
+  );
+  assert.match(
+    loginMobileCss,
+    /#register-form \.custom-field\s*\{\s*height: 56px;\s*min-height: 56px;/,
+  );
   assert.doesNotMatch(loginCss + loginMobileCss, /100dvh|82dvh/);
 });
