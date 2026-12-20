@@ -34,6 +34,9 @@ test('login otomatis submit setelah enam digit tanpa tombol Masuk', () => {
 });
 
 test('PIN salah menampilkan enam ikon silang solid dan nudge singkat', () => {
+  assert.match(html, /loginTitle\.textContent=rejectedPin\?'PIN Anda salah':'Masuk ke ruang kerja'/);
+  assert.match(html, /loginTitle\.classList\.toggle\('is-invalid',rejectedPin\)/);
+  assert.match(css, /\.form-box\.login h1\.is-invalid\s*\{[^}]*color: #c6283d/);
   assert.match(html, /error\?\.kind==='credentials'\?'PIN tidak cocok'/);
   assert.match(html, /rejectedPin=true;renderPin\(\)/);
   assert.match(html, /dot\.classList\.toggle\('is-invalid',rejectedPin\)/);

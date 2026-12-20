@@ -18,7 +18,7 @@
   <link rel="preload" href="./assets/fonts/space-grotesk-700.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="./assets/fonts/fonts.css">
   <!-- Legacy cache contract: ./login.css?v=91 -->
-  <link rel="stylesheet" href="./login.css?v=131">
+  <link rel="stylesheet" href="./login.css?v=132">
   <link rel="stylesheet" href="./login-mobile.css?v=191">
   <link rel="stylesheet" href="./shared/auth-transition.css?v=122">
   <link rel="modulepreload" href="./shared/radja-access.js">
@@ -80,7 +80,7 @@
     import { loginRadja, listEmployeeSections, registerEmployee, radjaHomeForRole, RADJA_BASE_PATH } from './shared/radja-access.js';
     sessionStorage.removeItem('radja_login_complete');
     const container=document.getElementById('container'), loginForm=document.querySelector('#login-form'), registerForm=document.querySelector('#register-form'), notice=document.querySelector('#notice');
-    const pinInput=document.querySelector('#login-password'), pinDots=document.querySelectorAll('.pin-dot'), pinKeyButtons=document.querySelectorAll('[data-pin-key]'), pinHelper=document.querySelector('#pin-helper'), pinChecking=document.querySelector('.pin-checking'), pinError=document.querySelector('.pin-error'), pinErrorCopy=document.querySelector('.pin-error-copy'), pinLockout=document.querySelector('.pin-lockout'), lockoutCount=document.querySelector('.lockout-count'), bagianSelect=document.querySelector('#bagian'), bagianStatus=document.querySelector('#bagian-status'), registerPassword=document.querySelector('#register-password'), registerButton=registerForm.querySelector('button[type="submit"]');
+    const pinInput=document.querySelector('#login-password'), loginTitle=loginForm.querySelector('h1'), pinDots=document.querySelectorAll('.pin-dot'), pinKeyButtons=document.querySelectorAll('[data-pin-key]'), pinHelper=document.querySelector('#pin-helper'), pinChecking=document.querySelector('.pin-checking'), pinError=document.querySelector('.pin-error'), pinErrorCopy=document.querySelector('.pin-error-copy'), pinLockout=document.querySelector('.pin-lockout'), lockoutCount=document.querySelector('.lockout-count'), bagianSelect=document.querySelector('#bagian'), bagianStatus=document.querySelector('#bagian-status'), registerPassword=document.querySelector('#register-password'), registerButton=registerForm.querySelector('button[type="submit"]');
     const registerPinToggle=document.querySelector('#register-pin-toggle');
     const setRegisterPinVisibility=visible=>{
       registerPassword.type=visible?'text':'password';
@@ -101,7 +101,7 @@
     const startLoginLockout=()=>{failedLoginAttempts=0;rejectedPin=false;sessionStorage.removeItem(LOGIN_ATTEMPTS_KEY);loginLockoutUntil=Date.now()+LOGIN_LOCKOUT_MS;sessionStorage.setItem(LOGIN_LOCKOUT_KEY,String(loginLockoutUntil));pinInput.value='';renderPin();clearInterval(loginLockoutTimer);updateLoginLockout();loginLockoutTimer=window.setInterval(updateLoginLockout,1000)};
     const showLoginError=text=>{pinChecking.hidden=true;pinError.hidden=false;pinErrorCopy.textContent=text;pinInput.classList.add('is-error')};
     const clearValidationFeedback=()=>{rejectedPin=false;pinInput.classList.remove('is-error');pinError.hidden=true;pinChecking.hidden=true;registerPassword.classList.remove('is-invalid');if(notice.dataset.kind==='error'){notice.removeAttribute('data-kind');notice.textContent=''}};
-    function renderPin(){pinHelper.textContent=rejectedPin?'':`${pinInput.value.length}/6 angka`;pinDots.forEach((dot,index)=>{dot.classList.toggle('is-filled',!rejectedPin&&index<pinInput.value.length);dot.classList.toggle('is-invalid',rejectedPin)});pinInput.parentElement.classList.toggle('has-invalid-pin',rejectedPin)};
+    function renderPin(){pinHelper.textContent=rejectedPin?'':`${pinInput.value.length}/6 angka`;loginTitle.textContent=rejectedPin?'PIN Anda salah':'Masuk ke ruang kerja';loginTitle.classList.toggle('is-invalid',rejectedPin);pinDots.forEach((dot,index)=>{dot.classList.toggle('is-filled',!rejectedPin&&index<pinInput.value.length);dot.classList.toggle('is-invalid',rejectedPin)});pinInput.parentElement.classList.toggle('has-invalid-pin',rejectedPin)};
     function resetLoginEntry(){cancelScheduledLogin();pinInput.value='';pinErrorCopy.textContent='';clearValidationFeedback();renderPin()}
     function maybeSubmitLogin(){if(!loginInFlight&&/^\d{6}$/.test(pinInput.value)){cancelAnimationFrame(loginSubmitFrame);loginSubmitFrame=requestAnimationFrame(()=>{if(!loginInFlight)loginForm.requestSubmit()})}}
     function cancelScheduledLogin(){if(loginSubmitFrame)cancelAnimationFrame(loginSubmitFrame)}

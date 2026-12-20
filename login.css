@@ -161,6 +161,10 @@ html.login-initializing .auth-stage {
   text-wrap: balance;
 }
 
+.auth-card .form-box.login h1.is-invalid {
+  color: #c6283d;
+}
+
 .form-lead {
   max-width: 290px;
   margin: 0 auto 14px;
