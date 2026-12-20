@@ -282,7 +282,7 @@ body::before {
 }
 
 .auth-card .pin-keypad button {
-  height: 36px;
+  height: 40px;
   border: 1px solid #d6dce5;
   border-radius: 8px;
   background: #fff;
