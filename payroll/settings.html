@@ -40,11 +40,12 @@
         </summary>
         <div class="setting-account-body">
         <div class="setting-form-box setting-employee-card">
-        <div style="background:linear-gradient(135deg, var(--primary3), var(--primary));border-radius:10px;padding:10px 14px;margin-bottom:14px;">
-          <span style="color:#fff;font-weight:800;font-size:12px;letter-spacing:.08em;"><i class="fa-solid fa-user-gear" aria-hidden="true" style="margin-right:6px;"></i>FORM DATA PEGAWAI</span>
+        <div class="setting-employee-heading">
+          <span class="setting-employee-heading-icon"><i class="fa-solid fa-user-gear" aria-hidden="true"></i></span>
+          <span class="setting-employee-heading-copy"><strong>FORM DATA PEGAWAI</strong><small>Tambah akun atau kelola data pegawai</small></span>
         </div>
         <div class="form-group" id="setting-nama-group">
-          <label>Nama Pegawai</label>
+          <label>1 · PILIH NAMA PEGAWAI</label>
           <div style="display:flex;gap:8px;align-items:center;">
             <div class="pegawai-select-control" id="set_peg_dropdown_control">
               <select id="set_peg_dropdown" aria-hidden="true" tabindex="-1" data-inline-change="onPilihPegawai()">
@@ -64,7 +65,7 @@
             <button id="btnBatalTambahPeg" data-inline-click="modeSelectPeg()" style="width:46px;height:46px;border-radius:12px;border:2px solid var(--muted);background:var(--card2);color:var(--muted);font-size:18px;cursor:pointer;flex-shrink:0;display:none;align-items:center;justify-content:center;"><i class="fa-solid fa-xmark"></i></button>
           </div>
         </div>
-        <div id="set_peg_reset_pin_panel" style="display:none;margin:0 0 14px;padding:13px;border:1px solid rgba(240,198,116,.55);border-radius:12px;background:rgba(73,57,30,.22);">
+        <div id="set_peg_reset_pin_panel" class="setting-employee-reset-card" style="display:none;margin:0 0 14px;padding:13px;border:1px solid rgba(240,198,116,.55);border-radius:12px;background:rgba(73,57,30,.22);">
           <div style="font-size:11px;font-weight:800;letter-spacing:.05em;color:#ffe2a3;margin-bottom:8px;"><i class="fa-solid fa-key" aria-hidden="true" style="margin-right:5px;"></i>RESET PIN LOGIN PEGAWAI</div>
           <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;">
             <div id="set_peg_reset_pin_group" style="min-width:0;"><label style="display:grid;gap:6px;min-width:0;font-size:11px;font-weight:800;color:var(--muted);">PIN BARU (6 DIGIT)
@@ -78,7 +79,7 @@
           <small id="set_peg_reset_pin_message" role="status" aria-live="polite" aria-atomic="true" data-state="idle" style="display:block;margin-top:7px;color:var(--muted);font-size:10px;line-height:1.5;">PIN baru akan diperbarui pada Payroll dan Inventory.</small>
         </div>
         <div class="form-group" id="setting-bagian-group">
-          <label>Bagian</label>
+          <label>2 · BAGIAN</label>
           <div style="display:flex;gap:8px;align-items:center;">
             <div id="set_peg_bagian_ro" style="flex:1;padding:12px 14px;border-radius:12px;background:var(--bg2);font-size:13px;color:var(--text2);min-height:46px;display:flex;align-items:center;">—</div>
             <select id="set_peg_bagian" style="flex:1;font-size:13px;display:none;" data-inline-change="onSetPegBagian()"><option value="">-- Pilih Bagian --</option></select>
@@ -87,7 +88,7 @@
           </div>
         </div>
         <div class="form-group" id="setting-kelompok-group">
-          <label>Kelompok Form</label>
+          <label>3 · KELOMPOK FORM</label>
           <div style="display:flex;gap:8px;align-items:center;">
             <div id="set_peg_kelompok_ro" style="flex:1;padding:12px 14px;border-radius:12px;background:var(--bg2);font-size:13px;color:var(--text2);min-height:46px;display:flex;align-items:center;">—</div>
             <select id="set_peg_kelompok" style="flex:1;font-size:13px;display:none;" data-inline-change="cekSimpanPegawai()">
@@ -101,7 +102,7 @@
           </div>
         </div>
         <div class="form-group" id="set_peg_pin_group" style="display:none;">
-          <label>PIN Login Pegawai (6 digit)</label>
+          <label>4 · PIN LOGIN PEGAWAI (6 DIGIT)</label>
           <input type="password" id="set_peg_pin" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="new-password" placeholder="Masukkan PIN 6 digit" data-inline-input="cekSimpanPegawai()" style="font-size:13px;letter-spacing:.18em;">
           <small id="set_peg_pin_hint" style="display:block;margin-top:5px;color:var(--muted);font-size:10px;">PIN hanya dipakai untuk membuat kredensial dan tidak disimpan sebagai teks biasa.</small>
         </div>
