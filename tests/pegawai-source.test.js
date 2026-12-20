@@ -586,6 +586,20 @@ test('QC secondary mencatat Retur manual, membatasi batch, dan hanya meneruskan 
   }
 });
 
+test('alasan retur kosong ditandai pada kolom dan hint tanpa toast', () => {
+  const app = fs.readFileSync(path.join(root, 'pegawai/js/app.js'), 'utf8');
+  const html = fs.readFileSync(path.join(root, 'pegawai/index.html'), 'utf8');
+  const saveHandler = app.match(/window\.simpanData = async \(\) => \{([\s\S]*?)\n\};/)?.[1];
+
+  assert.ok(saveHandler, 'handler simpan ditemukan');
+  assert.match(app, /error\.code = 'RETUR_REASON_REQUIRED'/);
+  assert.match(saveHandler, /e\.code === 'RETUR_REASON_REQUIRED'/);
+  assert.match(saveHandler, /reason\.classList\.add\('field-error'\)/);
+  assert.match(saveHandler, /hint\.textContent = 'Catatan wajib diisi'/);
+  assert.match(html, /#prod_linked_retur_reason\.field-error[^}]*border-color:#dc2626/);
+  assert.match(app, /reason\.classList\.remove\('field-error'\)/);
+});
+
 test('tombol hapus riwayat dinamis memakai delegated click handler dan area sentuh memadai', () => {
   const app = fs.readFileSync(path.join(root, 'pegawai/js/app.js'), 'utf8');
   assert.match(app, /rwList\.addEventListener\('click', \(event\) =>/);

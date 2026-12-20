@@ -295,6 +295,16 @@ function _syncLinkedPriorGoodHint() {
       ? 'QTY hasil baik sebelumnya: <b>0 PCS</b>'
       : 'Pilih batch untuk melihat QTY hasil baik sebelumnya.';
 }
+function _clearLinkedReturReasonError() {
+  const reason = $('prod_linked_retur_reason');
+  if (!reason?.value.trim()) return;
+  reason.classList.remove('field-error');
+  reason.removeAttribute('aria-invalid');
+  const hint = $('p_hargaHint');
+  if (hint?.classList.contains('error')) _syncLinkedPriorGoodHint();
+}
+window._clearLinkedReturReasonError = _clearLinkedReturReasonError;
+$('prod_linked_retur_reason')?.addEventListener('input', _clearLinkedReturReasonError);
 function _batchForwardQty(batch, targetStage = '') {
   const jahitKey = `${String(batch?.id)}|jahit`;
   const effectiveBatch = batch
@@ -1752,7 +1762,11 @@ async function _saveProductionData(nama, bagian) {
     const returReason = String($('prod_linked_retur_reason')?.value || '').trim();
     if (!batchId) throw new Error('Pilih batch Cutting terlebih dahulu.');
     if (baik < 1 && retur < 1) throw new Error('Isi hasil baik atau retur terlebih dahulu.');
-    if (retur > 0 && !returReason) throw new Error('Alasan retur/cacat wajib diisi.');
+    if (retur > 0 && !returReason) {
+      const error = new Error('Alasan retur/cacat wajib diisi.');
+      error.code = 'RETUR_REASON_REQUIRED';
+      throw error;
+    }
     const { data: batch, error: be } = await invSb
       .from('produksi_batch')
       .select('id,batch_code,brand,model,cutting_total')
@@ -3104,8 +3118,22 @@ window.simpanData = async () => {
       _resetWorkEntryFormAfterSave();
       await _loadProductionBatches();
     } catch (e) {
-      console.error(e);
-      showToast('❌ ' + (e.message || 'Gagal menyimpan produksi'), 5000);
+      if (e.code === 'RETUR_REASON_REQUIRED') {
+        const reason = $('prod_linked_retur_reason');
+        const hint = $('p_hargaHint');
+        if (reason) {
+          reason.classList.add('field-error');
+          reason.setAttribute('aria-invalid', 'true');
+          reason.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+        if (hint) {
+          hint.className = 'harga-hint show error';
+          hint.textContent = 'Catatan wajib diisi';
+        }
+      } else {
+        console.error(e);
+        showToast('❌ ' + (e.message || 'Gagal menyimpan produksi'), 5000);
+      }
     } finally {
       if (btnProd) {
         btnProd.textContent = 'Simpan Data';
