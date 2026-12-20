@@ -33,11 +33,13 @@ test('login otomatis submit setelah enam digit tanpa tombol Masuk', () => {
   assert.match(html, /function maybeSubmitLogin\(\)\{[^}]*\/\^\\d\{6\}\$\/[\s\S]*?loginForm\.requestSubmit\(\)/);
 });
 
-test('PIN salah menampilkan enam X merah dan notifikasi singkat', () => {
+test('PIN salah hanya menampilkan enam X merah dan menyembunyikan teks secara visual', () => {
   assert.match(html, /error\?\.kind==='credentials'\?'PIN tidak cocok'/);
   assert.match(html, /rejectedPin=true;renderPin\(\)/);
   assert.match(html, /dot\.classList\.toggle\('is-invalid',rejectedPin\)/);
   assert.match(css, /\.pin-dot\.is-invalid::before\s*\{[^}]*content: '×'/);
+  assert.match(css, /\.pin-error-copy\s*\{[^}]*clip-path: inset\(50%\)/);
+  assert.match(html, /<strong class="pin-error-copy"><\/strong>/);
   assert.doesNotMatch(html, /pin-error-icon/);
 });
 

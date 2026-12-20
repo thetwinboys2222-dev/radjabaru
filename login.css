@@ -435,7 +435,13 @@ html.login-initializing .auth-stage {
 }
 
 .auth-card .pin-error-copy {
-  font-size: .72rem;
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  clip-path: inset(50%);
 }
 
 .auth-card .pin-lockout {
