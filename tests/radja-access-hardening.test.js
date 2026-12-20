@@ -117,7 +117,8 @@ test('login membedakan PIN salah dari gangguan sementara pada salah satu project
       text: async () => JSON.stringify({ message: 'Invalid PIN' }),
     });
     await assert.rejects(access.loginRadja('123456'), (error) => {
-      assert.equal(error.kind, 'auth');
+      assert.equal(error.kind, 'credentials');
+      assert.match(error.message, /Jika PIN benar, hubungi Owner/);
       return true;
     });
   } finally {

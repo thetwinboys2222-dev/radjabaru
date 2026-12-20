@@ -84,13 +84,18 @@ test('lockout PIN aktif setelah tiga kegagalan dan bertahan setelah halaman dimu
   );
 });
 
+test('kegagalan kredensial menyarankan Owner, bukan mengklaim sesi berakhir', () => {
+  assert.match(loginHtml, /error\?\.kind==='credentials'/);
+  assert.doesNotMatch(loginHtml, /PIN salah\. Sesi Anda berakhir\./);
+});
+
 test('handler dashboard menggunakan tombol pada cakupan yang benar', () => {
   assert.match(dashboardHtml, /const installBtn = document\.getElementById\('installBtn'\);/);
   assert.match(dashboardHtml, /installBtn\?\.addEventListener\('click'/);
 });
 
 test('cache PWA dinaikkan untuk menyegarkan halaman hasil perbaikan', () => {
-  assert.match(serviceWorker, /const CACHE_NAME = 'radjabaru-shell-v205';/);
+  assert.match(serviceWorker, /const CACHE_NAME = 'radjabaru-shell-v206';/);
   assert.match(serviceWorker, /'\.\/login\.css\?v=91'/);
   assert.match(loginHtml, /login-mobile\.css\?v=181/);
   assert.match(serviceWorker, /'\.\/login-mobile\.css\?v=181'/);
