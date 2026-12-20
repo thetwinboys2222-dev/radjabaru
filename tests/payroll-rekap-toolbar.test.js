@@ -16,3 +16,12 @@ test('toolbar Rekap mempertahankan kolom cari, Pilih, dan Minggu Ini dalam satu 
   assert.match(html, /id="btnModePilih"/);
   assert.match(html, /id="weekToggleWrap"[^>]*>[^]*MINGGU INI/);
 });
+
+test('daftar Rekap dapat di-scroll pada layar ponsel dan memiliki ruang di atas tombol bawah', () => {
+  assert.match(html, /#rekapPage \.rekap-inner\{flex:1 1 0;height:auto;min-height:0/);
+  assert.match(html, /#rekapPage \.table-section\{flex:1 1 0;min-height:0/);
+  assert.match(
+    html,
+    /#rekapPage #rekapCardList\{min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain;touch-action:pan-y;[^}]*padding-bottom:calc\(84px \+ var\(--safe-bottom\)\)!important/,
+  );
+});

@@ -3602,7 +3602,7 @@
     #rekapPage .page-title{font-size:18px;letter-spacing:-.02em;color:#f8fbff!important}
     #rekapPage .page-subtitle{font-size:10px;color:rgba(228,239,248,.76);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
     #rekapPage .page-back{background:rgba(104,230,163,.14)!important;color:#f8fbff!important;border:1px solid rgba(151,190,219,.34)}
-    #rekapPage .rekap-inner{height:calc(100vh - 68px - var(--safe-top));height:calc(100dvh - 68px - var(--safe-top));background:transparent}
+    #rekapPage .rekap-inner{flex:1 1 0;height:auto;min-height:0;background:transparent}
     #rekapPage .tab-switch{display:grid!important;grid-template-columns:1fr 1fr;gap:5px;margin:12px 14px 0!important;padding:5px!important;border:1px solid rgba(151,190,219,.3)!important;border-radius:14px!important;background:rgba(16,39,63,.9)!important;box-shadow:none!important}
     #rekapPage .tab-switch .tab-btn{min-height:42px;padding:10px 8px!important;border:1px solid transparent!important;border-radius:10px!important;background:transparent!important;color:#aac0d1!important;font-size:11px!important;font-weight:800!important;box-shadow:none!important}
     #rekapPage .tab-switch .tab-btn.active{background:linear-gradient(135deg,#20a568,#68e6a3)!important;color:#08251b!important;box-shadow:0 5px 14px rgba(104,230,163,.2)!important}
@@ -3633,8 +3633,8 @@
     #rekapPage #legendaPinjaman>span:not(:first-child){background:rgba(32,71,102,.78)!important;border-color:rgba(151,190,219,.38)!important;color:#dceaf4!important}
     #rekapPage #legendaPinjaman>span:nth-child(2) i{color:#ff9cae!important}
     #rekapPage #legendaPinjaman>span:nth-child(3) i{color:#8cf0bd!important}
-    #rekapPage .table-section{padding:0 14px!important}
-    #rekapPage #rekapCardList{gap:10px!important;padding-bottom:16px!important}
+    #rekapPage .table-section{flex:1 1 0;min-height:0;padding:0 14px!important}
+    #rekapPage #rekapCardList{min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain;touch-action:pan-y;gap:10px!important;padding-bottom:calc(84px + var(--safe-bottom))!important}
     #rekapPage .rekap-card{background:linear-gradient(155deg,rgba(25,57,83,.98),rgba(16,39,63,.98))!important;border:1px solid rgba(151,190,219,.38)!important;border-radius:17px!important;box-shadow:0 12px 28px rgba(0,0,0,.22)!important;overflow:hidden}
     #rekapPage .rekap-card.has-pinjaman{border-left:3px solid #ff8294!important}
     #rekapPage .rekap-card.no-pinjaman{border-left:3px solid #68e6a3!important}
