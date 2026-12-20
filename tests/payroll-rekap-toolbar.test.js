@@ -18,6 +18,21 @@ test('toolbar Rekap mempertahankan kolom cari, Pilih, dan Minggu Ini dalam satu 
   assert.match(html, /id="weekToggleWrap"[^>]*>[^]*MINGGU INI/);
 });
 
+test('kolom pencarian disembunyikan saat mode pilih cetak dan muncul kembali saat batal', () => {
+  assert.match(
+    html,
+    /#rekapPage\.mode-pilih \.search-bar>div:first-child\{display:none!important\}/,
+  );
+  assert.match(
+    appSource,
+    /window\.masukModePilih = function \(\) \{[\s\S]*?\$\('rekapPage'\)\.classList\.add\('mode-pilih'\)/,
+  );
+  assert.match(
+    appSource,
+    /window\.batalModePilih = function \(\) \{[\s\S]*?\$\('rekapPage'\)\.classList\.remove\('mode-pilih'\)/,
+  );
+});
+
 test('daftar Rekap dapat di-scroll pada layar ponsel dan memiliki ruang di atas tombol bawah', () => {
   assert.match(html, /#rekapPage \.rekap-inner\{flex:1 1 0;height:auto;min-height:0/);
   assert.match(html, /#rekapPage \.table-section\{flex:1 1 0;min-height:0/);

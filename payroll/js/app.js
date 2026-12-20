@@ -5616,6 +5616,7 @@ window.masukModePilih = function () {
   });
   // Aktifkan mode pilih
   $('rekapCardList').classList.add('mode-pilih');
+  $('rekapPage').classList.add('mode-pilih');
   // Toggle tombol
   $('btnModePilih').style.display = 'none';
   $('btnBatalPilih').style.display = 'flex';
@@ -5641,6 +5642,7 @@ window.batalModePilih = function () {
     el.checked = false;
   });
   $('rekapCardList').classList.remove('mode-pilih');
+  $('rekapPage').classList.remove('mode-pilih');
   $('btnModePilih').style.display = 'flex';
   $('btnBatalPilih').style.display = 'none';
   $('btnCetakMassal').style.display = 'none';
