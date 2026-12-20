@@ -171,12 +171,12 @@
   }
 
   .auth-card .pin-keypad {
-    gap: 5px;
-    margin: 5px 0;
+    gap: 8px 12px;
+    margin: 8px auto;
   }
 
   .auth-card .pin-keypad button {
-    width: min(100%, 60px);
+    width: min(100%, 56px);
     height: auto;
   }
 

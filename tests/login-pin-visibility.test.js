@@ -8,21 +8,22 @@ const html = fs.readFileSync(path.join(root, 'login.html'), 'utf8');
 const css = fs.readFileSync(path.join(root, 'login.css'), 'utf8');
 const mobileCss = fs.readFileSync(path.join(root, 'login-mobile.css'), 'utf8');
 
-test('keypad PIN memakai tombol berwarna, bukan kotak putih polos', () => {
+test('keypad PIN memakai tampilan numpad terang dengan tombol hapus beraksen', () => {
   const keypad = css.match(/\.auth-card \.pin-keypad button\s*\{([^}]+)\}/)?.[1];
   const deleteKey = css.match(/\.auth-card \.pin-keypad \.pin-delete\s*\{([^}]+)\}/)?.[1];
 
   assert.ok(keypad, 'style tombol keypad ditemukan');
   assert.ok(deleteKey, 'style tombol hapus ditemukan');
-  assert.match(keypad, /background: var\(--navy\)/);
-  assert.match(keypad, /color: #f3f8ff/);
-  assert.match(deleteKey, /linear-gradient\(150deg, #593344, #38263b\)/);
-  assert.doesNotMatch(keypad, /background:\s*#fff(?:;|$)/);
+  assert.match(keypad, /background: #eef2f7/);
+  assert.match(keypad, /color: #1d2b3f/);
+  assert.match(deleteKey, /background: #f7ecee/);
+  assert.match(css, /\.auth-card \.pin-keypad\s*\{[^}]*gap:\s*10px 16px/);
 });
 
 test('tombol angka keypad PIN berbentuk bulat di desktop dan mobile', () => {
   assert.match(css, /\.auth-card \.pin-keypad button\s*\{[^}]*aspect-ratio:\s*1;[^}]*border-radius:\s*50%/);
-  assert.match(mobileCss, /\.auth-card \.pin-keypad button\s*\{[^}]*width:\s*min\(100%,\s*60px\)[^}]*height:\s*auto/);
+  assert.match(mobileCss, /\.auth-card \.pin-keypad\s*\{[^}]*gap:\s*8px 12px/);
+  assert.match(mobileCss, /\.auth-card \.pin-keypad button\s*\{[^}]*width:\s*min\(100%,\s*56px\)[^}]*height:\s*auto/);
 });
 
 test('PIN pada form Daftar Karyawan dapat ditampilkan dan disembunyikan', () => {
