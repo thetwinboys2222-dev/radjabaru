@@ -1482,8 +1482,13 @@ window.bukaRekapBagian = () => {
   overlay.innerHTML = `<style>
         #rekapBagianOverlay .rb-heading{display:flex;align-items:flex-start;gap:10px;margin-bottom:12px}
         #rekapBagianOverlay .rb-heading-icon{display:grid;place-items:center;width:38px;height:38px;flex:0 0 38px;border-radius:12px;background:rgba(82,215,255,.14);color:#52d7ff}
+        #rekapBagianOverlay .rb-heading-copy{min-width:0;flex:1}
         #rekapBagianOverlay .rb-heading-title{color:#f8fbff;font-size:15px;font-weight:900;letter-spacing:.02em}
         #rekapBagianOverlay .rb-heading-sub{margin-top:3px;color:#c0d2e2;font-size:10px;line-height:1.4}
+        #rekapBagianOverlay .rb-close{display:grid;place-items:center;flex:0 0 38px;width:38px;height:38px;padding:0;border:1px solid rgba(151,190,219,.34);border-radius:12px;background:rgba(38,82,116,.55);color:#e4eff8;font-size:15px;cursor:pointer;transition:background .16s ease,transform .16s ease}
+        #rekapBagianOverlay .rb-close:hover{background:rgba(82,215,255,.18)}
+        #rekapBagianOverlay .rb-close:active{transform:scale(.94)}
+        #rekapBagianOverlay .rb-close:focus-visible{outline:2px solid #52d7ff;outline-offset:2px}
         #rekapBagianOverlay .rb-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:12px 0}
         #rekapBagianOverlay .rb-summary-card{min-width:0;padding:9px 8px;border:1px solid rgba(151,190,219,.28);border-radius:11px;background:rgba(38,82,116,.55)}
         #rekapBagianOverlay .rb-summary-label{color:#c0d2e2;font-size:8px;font-weight:800;letter-spacing:.05em;text-transform:uppercase}
@@ -1505,12 +1510,14 @@ window.bukaRekapBagian = () => {
         #rekapBagianOverlay .rb-stage.is-pending .rb-stage-name,#rekapBagianOverlay .rb-stage.is-pending .rb-stage-qty{color:#91a7bb}
         #rekapBagianOverlay .rb-report-message{padding:24px 12px;color:#c0d2e2;text-align:center;font-size:12px;line-height:1.5}
         #rekapBagianOverlay .rb-report-error{color:#ffb4be}
+        @media(prefers-reduced-motion:reduce){#rekapBagianOverlay .rb-close{transition:none}}
         @media(max-width:380px){#rekapBagianOverlay .rb-summary{gap:5px}#rekapBagianOverlay .rb-summary-card{padding:8px 6px}#rekapBagianOverlay .rb-summary-value{font-size:13px}}
       </style>
       <div style="background:var(--card);border-radius:20px;padding:16px;width:100%;max-width:480px;height:calc(100vh - 32px - var(--safe-top) - var(--safe-bottom));height:calc(100dvh - 32px - var(--safe-top) - var(--safe-bottom));max-height:calc(100vh - 32px - var(--safe-top) - var(--safe-bottom));max-height:calc(100dvh - 32px - var(--safe-top) - var(--safe-bottom));overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y;">
         <div class="rb-heading">
           <div class="rb-heading-icon"><i class="fa-solid fa-boxes-stacked"></i></div>
-          <div><div class="rb-heading-title">Riwayat Batch Produksi</div><div class="rb-heading-sub">Progres pcs dari Cutting, setiap bagian, sampai Packing</div></div>
+          <div class="rb-heading-copy"><div class="rb-heading-title">Riwayat Batch Produksi</div><div class="rb-heading-sub">Progres pcs dari Cutting, setiap bagian, sampai Packing</div></div>
+          <button id="rekapBagianTutupAtas" class="rb-close" type="button" aria-label="Tutup Rekap Bagian" title="Tutup"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
         </div>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0 8px;">
           <label style="font-size:10px;font-weight:800;color:var(--muted);">DARI
@@ -1594,10 +1601,12 @@ window.bukaRekapBagian = () => {
     searchFocused = false;
     syncKeyboardViewport();
   });
-  document.getElementById('rekapBagianTutup').addEventListener('click', () => {
+  const closeRekapBagian = () => {
     overlay._cleanup();
     overlay.remove();
-  });
+  };
+  document.getElementById('rekapBagianTutupAtas').addEventListener('click', closeRekapBagian);
+  document.getElementById('rekapBagianTutup').addEventListener('click', closeRekapBagian);
 
   const renderRekap = () => {
     const dari = document.getElementById('rekapBagianMulai').value;

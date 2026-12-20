@@ -46,3 +46,10 @@ test('Modal Rekap Bagian mempertahankan tinggi saat data batch dimuat', () => {
   assert.match(source, /panel\.style\.height = `\$\{Math\.max\(180, height - 24\)\}px`/);
   assert.match(source, /panel\.style\.height = initialPanelHeight/);
 });
+
+test('Modal Rekap Bagian menyediakan tombol tutup di header dan bawah', () => {
+  assert.match(source, /id="rekapBagianTutupAtas"[^>]*aria-label="Tutup Rekap Bagian"/);
+  assert.match(source, /class="rb-close"[^>]*>\s*<i class="fa-solid fa-xmark"/);
+  assert.match(source, /getElementById\('rekapBagianTutupAtas'\)\.addEventListener\('click', closeRekapBagian\)/);
+  assert.match(source, /getElementById\('rekapBagianTutup'\)\.addEventListener\('click', closeRekapBagian\)/);
+});
