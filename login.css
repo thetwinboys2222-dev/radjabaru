@@ -340,13 +340,13 @@ html.login-initializing .auth-stage {
 .auth-card .pin-keypad {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  max-width: 290px;
+  max-width: 310px;
   gap: 12px 18px;
   margin: 14px auto;
 }
 
 .auth-card .pin-keypad button {
-  width: min(100%, 68px);
+  width: min(100%, 78px);
   aspect-ratio: 1;
   height: auto;
   justify-self: center;

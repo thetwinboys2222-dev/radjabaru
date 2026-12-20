@@ -21,10 +21,10 @@ test('keypad PIN memakai tampilan numpad terang dengan tombol hapus beraksen', (
 });
 
 test('tombol angka keypad PIN berbentuk bulat di desktop dan mobile', () => {
-  assert.match(css, /\.auth-card \.pin-keypad button\s*\{[^}]*width:\s*min\(100%,\s*68px\)[^}]*aspect-ratio:\s*1;[^}]*border-radius:\s*50%/);
+  assert.match(css, /\.auth-card \.pin-keypad button\s*\{[^}]*width:\s*min\(100%,\s*78px\)[^}]*aspect-ratio:\s*1;[^}]*border-radius:\s*50%/);
   assert.match(css, /\.auth-card \.pin-keypad\s*\{[^}]*gap:\s*12px 18px/);
   assert.match(mobileCss, /\.auth-card \.pin-keypad\s*\{[^}]*gap:\s*10px 14px/);
-  assert.match(mobileCss, /\.auth-card \.pin-keypad button\s*\{[^}]*width:\s*min\(100%,\s*64px\)[^}]*height:\s*auto/);
+  assert.match(mobileCss, /\.auth-card \.pin-keypad button\s*\{[^}]*width:\s*min\(100%,\s*76px\)[^}]*height:\s*auto/);
 });
 
 test('login otomatis submit setelah enam digit tanpa tombol Masuk', () => {

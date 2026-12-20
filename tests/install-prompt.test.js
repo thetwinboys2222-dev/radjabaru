@@ -18,7 +18,7 @@ test('font halaman login dipreload dan tidak mengalami pergantian font terlambat
   );
   assert.match(loginCss, /font-family: 'Radja Login Sans'.*font-display: optional/);
   assert.match(loginCss, /font-family: 'Radja Login Display'.*font-display: optional/);
-  assert.match(loginHtml, /login\.css\?v=125/);
+  assert.match(loginHtml, /login\.css\?v=126/);
   assert.match(loginHtml, /login-initializing/);
   assert.match(
     loginHtml,
@@ -117,12 +117,12 @@ test('handler dashboard menggunakan tombol pada cakupan yang benar', () => {
 });
 
 test('cache PWA dinaikkan untuk menyegarkan halaman hasil perbaikan', () => {
-  assert.match(serviceWorker, /const CACHE_NAME = 'radjabaru-shell-v217';/);
-  assert.match(serviceWorker, /'\.\/login\.css\?v=125'/);
+  assert.match(serviceWorker, /const CACHE_NAME = 'radjabaru-shell-v218';/);
+  assert.match(serviceWorker, /'\.\/login\.css\?v=126'/);
   assert.match(serviceWorker, /'\.\/login\.css\?v=91'/);
   assert.match(loginMobileCss, /border-radius: 48px/);
-  assert.match(loginHtml, /login-mobile\.css\?v=188/);
-  assert.match(serviceWorker, /'\.\/login-mobile\.css\?v=188'/);
+  assert.match(loginHtml, /login-mobile\.css\?v=189/);
+  assert.match(serviceWorker, /'\.\/login-mobile\.css\?v=189'/);
 });
 
 test('login mobile keeps its card size and centering stable across viewport changes', () => {
@@ -132,8 +132,8 @@ test('login mobile keeps its card size and centering stable across viewport chan
   assert.match(loginCss, /border-radius: 48px/);
   assert.match(loginMobileCss, /width: 86%/);
   assert.match(loginMobileCss, /height: 82vh;\s*height: 82svh;/);
-  assert.match(loginCss, /\.pin-keypad button \{\s*width: min\(100%, 68px\);\s*aspect-ratio: 1;/);
-  assert.match(loginMobileCss, /\.pin-keypad button \{\s*width: min\(100%, 64px\);\s*height: auto;/);
+  assert.match(loginCss, /\.pin-keypad button \{\s*width: min\(100%, 78px\);\s*aspect-ratio: 1;/);
+  assert.match(loginMobileCss, /\.pin-keypad button \{\s*width: min\(100%, 76px\);\s*height: auto;/);
   assert.match(loginCss, /-webkit-tap-highlight-color: transparent/);
   assert.match(loginCss, /\.pin-keypad button:focus:not\(:focus-visible\)\s*\{\s*outline: none;/);
   assert.match(loginCss, /#register-form \.custom-field\s*\{\s*height: 52px;\s*min-height: 52px;/);
