@@ -6,6 +6,7 @@ const test = require('node:test');
 const root = path.resolve(__dirname, '..');
 const html = fs.readFileSync(path.join(root, 'login.html'), 'utf8');
 const css = fs.readFileSync(path.join(root, 'login.css'), 'utf8');
+const mobileCss = fs.readFileSync(path.join(root, 'login-mobile.css'), 'utf8');
 
 test('keypad PIN memakai tombol berwarna, bukan kotak putih polos', () => {
   const keypad = css.match(/\.auth-card \.pin-keypad button\s*\{([^}]+)\}/)?.[1];
@@ -17,6 +18,11 @@ test('keypad PIN memakai tombol berwarna, bukan kotak putih polos', () => {
   assert.match(keypad, /color: #f3f8ff/);
   assert.match(deleteKey, /linear-gradient\(150deg, #593344, #38263b\)/);
   assert.doesNotMatch(keypad, /background:\s*#fff(?:;|$)/);
+});
+
+test('tombol angka keypad PIN berbentuk bulat di desktop dan mobile', () => {
+  assert.match(css, /\.auth-card \.pin-keypad button\s*\{[^}]*aspect-ratio:\s*1;[^}]*border-radius:\s*50%/);
+  assert.match(mobileCss, /\.auth-card \.pin-keypad button\s*\{[^}]*width:\s*min\(100%,\s*60px\)[^}]*height:\s*auto/);
 });
 
 test('PIN pada form Daftar Karyawan dapat ditampilkan dan disembunyikan', () => {

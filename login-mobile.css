@@ -176,7 +176,8 @@
   }
 
   .auth-card .pin-keypad button {
-    height: 60px;
+    width: min(100%, 60px);
+    height: auto;
   }
 
   .auth-card .pin-status {
@@ -292,6 +293,7 @@
   }
 
   .auth-card .pin-keypad button {
-    height: 44px;
+    width: min(100%, 44px);
+    height: auto;
   }
 }

@@ -345,9 +345,12 @@ html.login-initializing .auth-stage {
 }
 
 .auth-card .pin-keypad button {
-  height: 40px;
+  width: min(100%, 54px);
+  aspect-ratio: 1;
+  height: auto;
+  justify-self: center;
   border: 1px solid rgba(148, 190, 225, .34);
-  border-radius: 11px;
+  border-radius: 50%;
   background: var(--navy);
   -webkit-tap-highlight-color: transparent;
   box-shadow: 0 3px 0 #071a30, inset 0 1px 0 rgba(255, 255, 255, .12);
