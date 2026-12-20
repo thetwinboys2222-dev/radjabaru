@@ -63,13 +63,34 @@ test('perpindahan Login/Daftar menghapus PIN parsial dan notifikasi merah', () =
   );
 });
 
+test('lockout PIN aktif setelah tiga kegagalan dan bertahan setelah halaman dimuat ulang', () => {
+  assert.match(
+    loginHtml,
+    /const isLoginLocked=\(\)=>\{if\(loginLockoutUntil>Date\.now\(\)\)return true;if\(loginLockoutUntil\)clearLoginLockout\(\);return false\}/,
+  );
+  assert.match(loginHtml, /failedLoginAttempts>=LOGIN_MAX_ATTEMPTS\)startLoginLockout\(\)/);
+  assert.match(
+    loginHtml,
+    /loginLockoutUntil=Date\.now\(\)\+LOGIN_LOCKOUT_MS;sessionStorage\.setItem\(LOGIN_LOCKOUT_KEY,String\(loginLockoutUntil\)\)/,
+  );
+  assert.match(loginHtml, /setLoginControlsDisabled\(true\)/);
+  assert.match(
+    loginHtml,
+    /if\(loginLockoutUntil>Date\.now\(\)\)\{updateLoginLockout\(\);loginLockoutTimer=window\.setInterval\(updateLoginLockout,1000\)\}/,
+  );
+  assert.doesNotMatch(
+    loginHtml,
+    /sessionStorage\.removeItem\(LOGIN_ATTEMPTS_KEY\);sessionStorage\.removeItem\(LOGIN_LOCKOUT_KEY\);pinLockout\.hidden=true;renderPin\(\)/,
+  );
+});
+
 test('handler dashboard menggunakan tombol pada cakupan yang benar', () => {
   assert.match(dashboardHtml, /const installBtn = document\.getElementById\('installBtn'\);/);
   assert.match(dashboardHtml, /installBtn\?\.addEventListener\('click'/);
 });
 
 test('cache PWA dinaikkan untuk menyegarkan halaman hasil perbaikan', () => {
-  assert.match(serviceWorker, /const CACHE_NAME = 'radjabaru-shell-v204';/);
+  assert.match(serviceWorker, /const CACHE_NAME = 'radjabaru-shell-v205';/);
   assert.match(serviceWorker, /'\.\/login\.css\?v=91'/);
   assert.match(loginHtml, /login-mobile\.css\?v=181/);
   assert.match(serviceWorker, /'\.\/login-mobile\.css\?v=181'/);
