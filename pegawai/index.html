@@ -1633,6 +1633,8 @@ function _clearLinkedReturReasonError() {
   if (!reason?.value.trim()) return;
   reason.classList.remove('field-error');
   reason.removeAttribute('aria-invalid');
+  reason.style.removeProperty('border-color');
+  reason.style.removeProperty('box-shadow');
   const hint = $('p_hargaHint');
   if (hint?.classList.contains('error')) {
     if (_prodRole() === 'linked') _syncLinkedPriorGoodHint();
@@ -4470,6 +4472,8 @@ window.simpanData = async () => {
         if (reason) {
           reason.classList.add('field-error');
           reason.setAttribute('aria-invalid', 'true');
+          reason.style.setProperty('border-color', '#dc2626', 'important');
+          reason.style.setProperty('box-shadow', '0 0 0 3px rgba(220,38,38,.22)', 'important');
           reason.scrollIntoView({ behavior: 'smooth', block: 'center' });
         }
         if (hint) {

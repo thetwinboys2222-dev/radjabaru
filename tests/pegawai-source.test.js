@@ -644,6 +644,7 @@ test('alasan retur linked dan Jahit kosong ditandai pada kolom dan hint tanpa to
   assert.match(app, /error\.fieldId = 'prod_jahit_ket'/);
   assert.match(saveHandler, /e\.code === 'RETUR_REASON_REQUIRED'/);
   assert.match(saveHandler, /reason\.classList\.add\('field-error'\)/);
+  assert.match(saveHandler, /reason\.style\.setProperty\('border-color', '#dc2626', 'important'\)/);
   assert.match(saveHandler, /hint\.textContent = 'Catatan wajib diisi'/);
   assert.match(
     html,
@@ -655,6 +656,7 @@ test('alasan retur linked dan Jahit kosong ditandai pada kolom dan hint tanpa to
   );
   assert.match(html, /<input[^>]*class="f-input retur-reason-input"[^>]*id="prod_jahit_ket"/);
   assert.match(app, /reason\.classList\.remove\('field-error'\)/);
+  assert.match(app, /reason\.style\.removeProperty\('border-color'\)/);
   assert.match(app, /\['prod_linked_retur_reason', 'prod_jahit_ket'\]\.forEach/);
 });
 
