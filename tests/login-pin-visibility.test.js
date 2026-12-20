@@ -38,6 +38,8 @@ test('PIN salah hanya menampilkan enam X merah dan menyembunyikan teks secara vi
   assert.match(html, /rejectedPin=true;renderPin\(\)/);
   assert.match(html, /dot\.classList\.toggle\('is-invalid',rejectedPin\)/);
   assert.match(css, /\.pin-dot\.is-invalid::before\s*\{[^}]*content: '×'/);
+  assert.match(css, /\.pin-dot\.is-invalid\s*\{[^}]*display: grid;[^}]*place-items: center/);
+  assert.match(css, /\.pin-input-box:focus-within \.pin-dot\.is-invalid\s*\{[^}]*border-color: transparent/);
   assert.match(css, /\.pin-error-copy\s*\{[^}]*clip-path: inset\(50%\)/);
   assert.match(html, /<strong class="pin-error-copy"><\/strong>/);
   assert.doesNotMatch(html, /pin-error-icon/);

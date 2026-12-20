@@ -300,6 +300,8 @@ html.login-initializing .auth-stage {
 }
 
 .auth-card .pin-dot.is-invalid {
+  display: grid;
+  place-items: center;
   border-color: transparent;
   background: transparent;
   color: #c6283d;
@@ -309,7 +311,6 @@ html.login-initializing .auth-stage {
   display: block;
   content: '×';
   font: 700 1.5rem/1 Arial, sans-serif;
-  transform: translateY(-1px);
 }
 
 .auth-card .pin-input-box:focus-within .pin-dot {
@@ -318,6 +319,10 @@ html.login-initializing .auth-stage {
 
 .auth-card .pin-input-box:focus-within .pin-dot.is-filled {
   border-color: var(--navy);
+}
+
+.auth-card .pin-input-box:focus-within .pin-dot.is-invalid {
+  border-color: transparent;
 }
 
 .auth-card #login-password {
