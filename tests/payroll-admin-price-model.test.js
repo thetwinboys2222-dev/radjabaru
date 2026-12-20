@@ -46,6 +46,23 @@ test('nama admin yang sudah dipilih tidak ditampilkan di dropdown baris lain', (
   assert.match(payroll, /window\.hapusHrgRow = \(btn\) => \{[\s\S]*?_refreshHrgModelSelects\(\);/);
 });
 
+test('input tarif model nonaktif sampai model dipilih, tanpa mengunci tarif pekerjaan manual', () => {
+  const refresh = payroll.match(/function _refreshHrgModelSelects\(\) \{([\s\S]*?)\n\}/)?.[1];
+  const modelRow = payroll.match(/function _newHrgRowHtml\(\) \{([\s\S]*?)\n\}/)?.[1];
+  const manualRow = payroll.match(/function _newHrgManualRowHtml\(\) \{([\s\S]*?)\n\}/)?.[1];
+
+  assert.ok(refresh, 'refresh dropdown model ditemukan');
+  assert.ok(modelRow, 'template baris model ditemukan');
+  assert.ok(manualRow, 'template pekerjaan manual ditemukan');
+  assert.match(refresh, /priceInput\.disabled = !sel\.value/);
+  assert.match(refresh, /if \(!sel\.value\) priceInput\.value = ''/);
+  assert.match(modelRow, /class="hrg-harga-inp"[^>]*disabled/);
+  assert.match(manualRow, /class="hrg-harga-inp"[^>]*data-rupiah-input/);
+  assert.doesNotMatch(manualRow, /hrg-harga-inp[^>]*disabled/);
+  assert.match(payrollHtml, /class="hrg-harga-inp"[^>]*disabled/);
+  assert.match(payrollHtml, /#hargaPage \.hrg-harga-inp:disabled\{/);
+});
+
 test('keluar dari Harga mereset seluruh form dan tombol back memakai jalur reset', () => {
   assert.match(payroll, /function _resetHargaPageForm\(\)/);
   assert.match(payroll, /window\.tutupHarga = \(\) => \{[\s\S]*?_resetHargaPageForm\(\);/);

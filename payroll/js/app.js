@@ -4095,7 +4095,13 @@ function _refreshHrgModelSelects() {
             `<option value="${_escapeHtmlHarga(m.nama)}">${_escapeHtmlHarga(m.nama)}${m.brand && m.brand !== brand ? ' · ' + _escapeHtmlHarga(m.brand) : ''}</option>`,
         )
         .join('');
-    if (availableModels.some((m) => _normHargaPart(m.nama) === current)) sel.value = current;
+    const hasCurrentModel = availableModels.some((m) => _normHargaPart(m.nama) === current);
+    sel.value = hasCurrentModel ? current : '';
+    const priceInput = sel.closest('.hrg-row')?.querySelector('.hrg-harga-inp');
+    if (priceInput) {
+      priceInput.disabled = !sel.value;
+      if (!sel.value) priceInput.value = '';
+    }
   });
 }
 
@@ -4107,7 +4113,7 @@ window.onHrgModelSelectChange = () => {
 function _newHrgRowHtml() {
   return `<div class="hrg-row">
         <select class="hrg-model-select" aria-label="Model Inventory" data-inline-change="onHrgModelSelectChange(this)"><option value="">Pilih model inventory...</option></select>
-        <input type="text" class="hrg-harga-inp" aria-label="Tarif upah dalam rupiah" placeholder="Tarif upah (Rp)" inputmode="numeric" data-rupiah-input data-inline-input="cekSimpanHargaBaru()">
+        <input type="text" class="hrg-harga-inp" aria-label="Tarif upah dalam rupiah" placeholder="Tarif upah (Rp)" inputmode="numeric" disabled data-rupiah-input data-inline-input="cekSimpanHargaBaru()">
         <button class="hrg-row-remove" aria-label="Hapus model" data-inline-click="hapusHrgRow(this)"><i class="fa-solid fa-xmark"></i></button>
       </div>`;
 }

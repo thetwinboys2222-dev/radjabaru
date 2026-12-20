@@ -3365,6 +3365,7 @@
     #hargaPage #hrg_brand:focus,#hargaPage #hrg_bagian:focus,
     #hargaPage .hrg-model-select:focus,#hargaPage .hrg-manual-pekerjaan:focus,#hargaPage .hrg-harga-inp:focus{border-color:#69c7ee!important;box-shadow:0 0 0 3px rgba(82,195,235,.16)!important}
     #hargaPage #hrg_bagian:disabled{background:#183750!important;color:#b8c8d8!important;-webkit-text-fill-color:#b8c8d8!important;opacity:1!important}
+    #hargaPage .hrg-harga-inp:disabled{background:#183750!important;border-color:rgba(151,190,219,.28)!important;color:#90a7bb!important;-webkit-text-fill-color:#90a7bb!important;box-shadow:none!important;cursor:not-allowed!important;opacity:1!important}
     #hargaPage .hrg-model-select option{background:#193953!important;color:#f8fbff!important}
     #hargaPage .harga-rows{display:grid;gap:9px;margin-bottom:14px}
     #hargaPage .hrg-row{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr) 40px;gap:9px;align-items:center;padding:10px;background:rgba(10,30,50,.44);border:1px solid rgba(151,190,219,.28);border-radius:13px}
@@ -4334,7 +4335,7 @@
           <div class="harga-rows" id="hrg_rows_container">
             <div class="hrg-row">
               <select class="hrg-model-select" aria-label="Model Inventory" data-inline-change="onHrgModelSelectChange(this)"><option value="">Pilih model inventory...</option></select>
-              <input type="text" class="hrg-harga-inp" aria-label="Tarif upah dalam rupiah" placeholder="Tarif upah (Rp)" inputmode="numeric" data-rupiah-input data-inline-input="cekSimpanHargaBaru()">
+              <input type="text" class="hrg-harga-inp" aria-label="Tarif upah dalam rupiah" placeholder="Tarif upah (Rp)" inputmode="numeric" disabled data-rupiah-input data-inline-input="cekSimpanHargaBaru()">
               <button class="hrg-row-remove" aria-label="Hapus model" data-inline-click="hapusHrgRow(this)"><i class="fa-solid fa-xmark"></i></button>
             </div>
           </div>
@@ -9307,7 +9308,13 @@ function _refreshHrgModelSelects() {
             `<option value="${_escapeHtmlHarga(m.nama)}">${_escapeHtmlHarga(m.nama)}${m.brand && m.brand !== brand ? ' · ' + _escapeHtmlHarga(m.brand) : ''}</option>`,
         )
         .join('');
-    if (availableModels.some((m) => _normHargaPart(m.nama) === current)) sel.value = current;
+    const hasCurrentModel = availableModels.some((m) => _normHargaPart(m.nama) === current);
+    sel.value = hasCurrentModel ? current : '';
+    const priceInput = sel.closest('.hrg-row')?.querySelector('.hrg-harga-inp');
+    if (priceInput) {
+      priceInput.disabled = !sel.value;
+      if (!sel.value) priceInput.value = '';
+    }
   });
 }
 
@@ -9319,7 +9326,7 @@ window.onHrgModelSelectChange = () => {
 function _newHrgRowHtml() {
   return `<div class="hrg-row">
         <select class="hrg-model-select" aria-label="Model Inventory" data-inline-change="onHrgModelSelectChange(this)"><option value="">Pilih model inventory...</option></select>
-        <input type="text" class="hrg-harga-inp" aria-label="Tarif upah dalam rupiah" placeholder="Tarif upah (Rp)" inputmode="numeric" data-rupiah-input data-inline-input="cekSimpanHargaBaru()">
+        <input type="text" class="hrg-harga-inp" aria-label="Tarif upah dalam rupiah" placeholder="Tarif upah (Rp)" inputmode="numeric" disabled data-rupiah-input data-inline-input="cekSimpanHargaBaru()">
         <button class="hrg-row-remove" aria-label="Hapus model" data-inline-click="hapusHrgRow(this)"><i class="fa-solid fa-xmark"></i></button>
       </div>`;
 }
@@ -13469,7 +13476,7 @@ document.getElementById('pwaSkipBtn')?.addEventListener('click', () => {
         // Jangan memasang worker kedua untuk scope /payroll pada kunjungan yang
         // sama karena pergantian controller dapat mengulang loading halaman.
         if (navigator.serviceWorker.controller) return;
-        navigator.serviceWorker.register('./sw.js?v=58cf07426203', { updateViaCache: 'none' })
+        navigator.serviceWorker.register('./sw.js?v=c9247d67d214', { updateViaCache: 'none' })
           .then(reg => {
             swReg = reg;
             window.__radjaDebugLog('SW registered:', reg.scope);
