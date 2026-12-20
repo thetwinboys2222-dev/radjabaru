@@ -18,3 +18,12 @@ test('PIN pada form Daftar Karyawan dapat ditampilkan dan disembunyikan', () => 
   assert.match(css, /\.auth-card #register-form #register-password\s*\{[^}]*padding-right:\s*54px/);
   assert.match(css, /\.register-pin-toggle\[aria-pressed='true'\] \.pin-eye-open/);
 });
+
+test('submit pendaftaran mempertahankan teks dan menganimasikan ikon saat proses berjalan', () => {
+  assert.match(html, /Kirim pendaftaran <b data-submit-icon aria-hidden="true">↗<\/b>/);
+  assert.match(html, /const setBusy=\(form,busy\)=>\{[^}]*button\.disabled=busy/);
+  assert.match(html, /button\.setAttribute\('aria-busy',String\(busy\)\)/);
+  assert.match(html, /setBusy\(registerForm,true\)/);
+  assert.match(css, /\.btn-submit\[aria-busy='true'\] \[data-submit-icon\][\s\S]*?animation: signup-submit-spin/);
+  assert.match(css, /@keyframes signup-submit-spin/);
+});

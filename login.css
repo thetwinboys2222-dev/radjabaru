@@ -479,8 +479,35 @@ body::before {
 }
 
 .auth-card .btn-submit b {
+  display: inline-flex;
+  width: 18px;
+  height: 18px;
+  align-items: center;
+  justify-content: center;
   margin-left: 5px;
   color: #d7dce5;
+}
+
+.auth-card .btn-submit[aria-busy='true'] [data-submit-icon] {
+  box-sizing: border-box;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  font-size: 0;
+  animation: signup-submit-spin .75s linear infinite;
+}
+
+@keyframes signup-submit-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .auth-card .btn-submit[aria-busy='true'] [data-submit-icon] {
+    border-right-color: currentColor;
+    animation: none;
+  }
 }
 
 .auth-card .form-note {
