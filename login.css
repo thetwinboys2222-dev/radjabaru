@@ -65,14 +65,14 @@ body::before {
 .auth-stage {
   position: relative;
   z-index: 1;
-  width: min(100%, 800px);
+  width: min(100%, 840px);
   margin: 0 auto;
 }
 
 .auth-card {
   position: relative;
   width: 100%;
-  height: 520px;
+  height: 540px;
   margin: 0 auto;
   overflow: hidden;
   border: 1px solid rgba(255, 255, 255, .18);

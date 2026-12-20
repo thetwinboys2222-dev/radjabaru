@@ -18,7 +18,7 @@ test('font halaman login dipreload dan tidak mengalami pergantian font terlambat
   );
   assert.match(loginCss, /font-family: 'Radja Login Sans'.*font-display: optional/);
   assert.match(loginCss, /font-family: 'Radja Login Display'.*font-display: optional/);
-  assert.match(loginHtml, /login\.css\?v=91/);
+  assert.match(loginHtml, /login\.css\?v=115/);
 });
 
 test('halaman login menampilkan tombol install dan menyimpan prompt PWA', () => {
@@ -99,14 +99,17 @@ test('handler dashboard menggunakan tombol pada cakupan yang benar', () => {
 });
 
 test('cache PWA dinaikkan untuk menyegarkan halaman hasil perbaikan', () => {
-  assert.match(serviceWorker, /const CACHE_NAME = 'radjabaru-shell-v206';/);
+  assert.match(serviceWorker, /const CACHE_NAME = 'radjabaru-shell-v207';/);
   assert.match(serviceWorker, /'\.\/login\.css\?v=91'/);
-  assert.match(loginHtml, /login-mobile\.css\?v=181/);
-  assert.match(serviceWorker, /'\.\/login-mobile\.css\?v=181'/);
+  assert.match(loginHtml, /login-mobile\.css\?v=182/);
+  assert.match(serviceWorker, /'\.\/login-mobile\.css\?v=182'/);
 });
 
 test('login mobile keeps its card size and centering stable across viewport changes', () => {
   assert.match(loginCss, /min-height: 100vh;\s*min-height: 100svh;/);
-  assert.match(loginMobileCss, /height: 80vh;\s*height: 80svh;/);
-  assert.doesNotMatch(loginCss + loginMobileCss, /100dvh|80dvh/);
+  assert.match(loginCss, /width: min\(100%, 840px\)/);
+  assert.match(loginCss, /height: 540px/);
+  assert.match(loginMobileCss, /width: 86%/);
+  assert.match(loginMobileCss, /height: 82vh;\s*height: 82svh;/);
+  assert.doesNotMatch(loginCss + loginMobileCss, /100dvh|82dvh/);
 });
