@@ -33,6 +33,14 @@ test('login otomatis submit setelah enam digit tanpa tombol Masuk', () => {
   assert.match(html, /function maybeSubmitLogin\(\)\{[^}]*\/\^\\d\{6\}\$\/[\s\S]*?loginForm\.requestSubmit\(\)/);
 });
 
+test('PIN salah menampilkan enam X merah dan notifikasi singkat', () => {
+  assert.match(html, /error\?\.kind==='credentials'\?'PIN tidak cocok'/);
+  assert.match(html, /rejectedPin=true;renderPin\(\)/);
+  assert.match(html, /dot\.classList\.toggle\('is-invalid',rejectedPin\)/);
+  assert.match(css, /\.pin-dot\.is-invalid::before\s*\{[^}]*content: '×'/);
+  assert.doesNotMatch(html, /pin-error-icon/);
+});
+
 test('PIN pada form Daftar Karyawan dapat ditampilkan dan disembunyikan', () => {
   assert.match(html, /id="register-password"[^>]*type="password"/);
   assert.match(html, /id="register-pin-toggle"[^>]*type="button"/);

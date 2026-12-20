@@ -185,11 +185,6 @@
     margin-bottom: 5px;
   }
 
-  .auth-card .pin-error-icon {
-    width: 19px;
-    height: 19px;
-  }
-
   .auth-card .btn-submit {
     min-height: 54px;
   }

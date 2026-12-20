@@ -299,6 +299,19 @@ html.login-initializing .auth-stage {
   transform: scale(1.08);
 }
 
+.auth-card .pin-dot.is-invalid {
+  border-color: transparent;
+  background: transparent;
+  color: #c6283d;
+}
+
+.auth-card .pin-dot.is-invalid::before {
+  display: block;
+  content: '×';
+  font: 700 1.5rem/1 Arial, sans-serif;
+  transform: translateY(-1px);
+}
+
 .auth-card .pin-input-box:focus-within .pin-dot {
   border-color: #687b96;
 }
@@ -419,17 +432,6 @@ html.login-initializing .auth-stage {
 
 .auth-card .pin-error {
   color: var(--danger);
-}
-
-.auth-card .pin-error-icon {
-  display: grid;
-  width: 21px;
-  height: 21px;
-  place-items: center;
-  border-radius: 50%;
-  background: #c83d4b;
-  color: #fff;
-  font-weight: 800;
 }
 
 .auth-card .pin-error-copy {

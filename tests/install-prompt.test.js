@@ -18,7 +18,7 @@ test('font halaman login dipreload dan tidak mengalami pergantian font terlambat
   );
   assert.match(loginCss, /font-family: 'Radja Login Sans'.*font-display: optional/);
   assert.match(loginCss, /font-family: 'Radja Login Display'.*font-display: optional/);
-  assert.match(loginHtml, /login\.css\?v=127/);
+  assert.match(loginHtml, /login\.css\?v=128/);
   assert.match(loginHtml, /login-initializing/);
   assert.match(
     loginHtml,
@@ -106,8 +106,9 @@ test('kegagalan kredensial menyarankan Owner, bukan mengklaim sesi berakhir', ()
   assert.match(loginHtml, /error\?\.kind==='credentials'/);
   assert.match(
     loginHtml,
-    /if\(error\?\.kind==='credentials'\)\{failedLoginAttempts\+\+;sessionStorage\.setItem\(LOGIN_ATTEMPTS_KEY,String\(failedLoginAttempts\)\);pinInput\.value='';renderPin\(\)\}/,
+    /if\(error\?\.kind==='credentials'\)\{failedLoginAttempts\+\+;sessionStorage\.setItem\(LOGIN_ATTEMPTS_KEY,String\(failedLoginAttempts\)\);pinInput\.value='';rejectedPin=true;renderPin\(\)\}/,
   );
+  assert.match(loginHtml, /error\?\.kind==='credentials'\?'PIN tidak cocok'/);
   assert.doesNotMatch(loginHtml, /PIN salah\. Sesi Anda berakhir\./);
 });
 
@@ -117,12 +118,12 @@ test('handler dashboard menggunakan tombol pada cakupan yang benar', () => {
 });
 
 test('cache PWA dinaikkan untuk menyegarkan halaman hasil perbaikan', () => {
-  assert.match(serviceWorker, /const CACHE_NAME = 'radjabaru-shell-v219';/);
-  assert.match(serviceWorker, /'\.\/login\.css\?v=127'/);
+  assert.match(serviceWorker, /const CACHE_NAME = 'radjabaru-shell-v220';/);
+  assert.match(serviceWorker, /'\.\/login\.css\?v=128'/);
   assert.match(serviceWorker, /'\.\/login\.css\?v=91'/);
   assert.match(loginMobileCss, /border-radius: 48px/);
-  assert.match(loginHtml, /login-mobile\.css\?v=190/);
-  assert.match(serviceWorker, /'\.\/login-mobile\.css\?v=190'/);
+  assert.match(loginHtml, /login-mobile\.css\?v=191/);
+  assert.match(serviceWorker, /'\.\/login-mobile\.css\?v=191'/);
 });
 
 test('login mobile keeps its card size and centering stable across viewport changes', () => {
