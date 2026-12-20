@@ -28,6 +28,7 @@ const COL = {
 const LS_KEY = `radja_input_last_nama:${RADJA_IDENTITY.id}`;
 const INPUT_PENDING_KEY = `radja_input_pending_queue:${RADJA_IDENTITY.id}`;
 const INPUT_DB_NAME = `radja_input_offline_db_${RADJA_IDENTITY.id}`;
+let _prodColorCodes = new Map();
 
 const $ = (id) => document.getElementById(id);
 const fmt = (n) => Number(n || 0).toLocaleString('id-ID');
@@ -365,6 +366,8 @@ function _prodColorHex(value) {
   const key = String(value || '')
     .trim()
     .toUpperCase();
+  const masterCode = _prodColorCodes.get(key);
+  if (masterCode && masterCode.toLowerCase() !== '#cccccc') return masterCode;
   const colors = {
     ARMY: '#66734F',
     ALMON: '#D6B48A',
@@ -1015,7 +1018,7 @@ async function _loadProductionMasters() {
     // mengalami error RLS atau belum tersedia.
     const masterResults = await Promise.allSettled([
       invSb.from('radja_model_catalog').select('id,nama,brand_nama,brand_id').order('nama'),
-      invSb.from('warna').select('id,nama').order('id'),
+      invSb.from('warna').select('id,nama,kode').order('id'),
       invSb.from('ukuran').select('nama').order('id'),
       invSb.from('brand').select('id,nama').order('nama'),
     ]);
@@ -1049,7 +1052,14 @@ async function _loadProductionMasters() {
         resetSelect('p_jenis', [], '-- pekerjaan --', true);
       }
     }
-    const warna = (colors.data || []).map((x) => x.nama).filter(Boolean);
+    const colorRows = (colors.data || []).filter((color) => color.nama);
+    _prodColorCodes = new Map(
+      colorRows.map((color) => [
+        String(color.nama).trim().toUpperCase(),
+        String(color.kode || '').trim(),
+      ]),
+    );
+    const warna = colorRows.map((color) => color.nama);
     const sizeNames = [
       ...new Set((sizes.data || []).map((x) => String(x.nama || '').toUpperCase()).filter(Boolean)),
     ];

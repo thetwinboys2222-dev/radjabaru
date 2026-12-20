@@ -58,8 +58,10 @@ test('warna produksi mengikuti urutan master Inventory', () => {
   const app = fs.readFileSync(path.join(root, 'pegawai/js/app.js'), 'utf8');
   const html = fs.readFileSync(path.join(root, 'pegawai/index.html'), 'utf8');
 
-  assert.match(app, /invSb\.from\('warna'\)\.select\('id,nama'\)\.order\('id'\)/);
-  assert.match(html, /invSb\.from\('warna'\)\.select\('id,nama'\)\.order\('id'\)/);
+  assert.match(app, /invSb\.from\('warna'\)\.select\('id,nama,kode'\)\.order\('id'\)/);
+  assert.match(html, /invSb\.from\('warna'\)\.select\('id,nama,kode'\)\.order\('id'\)/);
+  assert.match(app, /_prodColorCodes = new Map\([\s\S]*color\.kode/);
+  assert.match(app, /const masterCode = _prodColorCodes\.get\(key\)/);
 });
 
 test('loader hasil batch kompatibel dengan variasi Overdek dan format Payroll lama', () => {
