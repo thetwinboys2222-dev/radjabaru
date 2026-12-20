@@ -4,6 +4,7 @@ const path = require('node:path');
 const test = require('node:test');
 
 const html = fs.readFileSync(path.join(__dirname, '..', 'payroll', 'index.html'), 'utf8');
+const appSource = fs.readFileSync(path.join(__dirname, '..', 'payroll', 'js', 'app.js'), 'utf8');
 
 test('toolbar Rekap mempertahankan kolom cari, Pilih, dan Minggu Ini dalam satu baris', () => {
   assert.match(html, /#rekapPage \.search-bar\{[^}]*flex-wrap:nowrap!important/);
@@ -30,4 +31,20 @@ test('halaman Input Data dan Rekap menampilkan background bersama Payroll', () =
   assert.match(html, /body\s*\{[^}]*background-image:[^}]*workspace-team\.webp/);
   assert.match(html, /#inputPage\{background:transparent!important;color:#f7fbff!important\}/);
   assert.match(html, /#rekapPage\{background:transparent!important;color:#f7fbff!important\}/);
+});
+
+test('render Rekap memakai index per pegawai, bukan menyaring ulang seluruh riwayat per kartu', () => {
+  const rekapRender = appSource.match(
+    /function renderTabelRekap\(filter = ''\) \{([\s\S]*?)\n\}\n\n\/\/ ===== TAMBAHKAN FUNGSI BARU =====/,
+  )?.[1];
+
+  assert.ok(rekapRender, 'fungsi render Rekap ditemukan');
+  assert.match(appSource, /const inputByNama = new Map\(\)/);
+  assert.match(appSource, /const tambahanByNama = _getTambahanByNama\(dari, sampai\)/);
+  assert.match(rekapRender, /inputByNama\.get\(r\.nama\)/);
+  assert.match(rekapRender, /tambahanByNama\.get\(r\.nama\)/);
+  assert.match(rekapRender, /paymentsByNama\.get\(r\.nama\)/);
+  assert.doesNotMatch(rekapRender, /getRincianLocal\(r\.nama/);
+  assert.doesNotMatch(rekapRender, /getTambahanLocal\(r\.nama/);
+  assert.doesNotMatch(rekapRender, /_CACHE\.(input|bayar)\.filter/);
 });

@@ -456,7 +456,8 @@ let _initFlags = {
   tambahan: false,
 };
 let rekapRows = [],
-  rekapPinRows = [];
+  rekapPinRows = [],
+  _rekapDataIndex = null;
 let currentTab = 'pegawai',
   listType = '',
   dpTarget = '';
@@ -788,48 +789,69 @@ function _initWeeklyReset() {
 const _tamKey = (t) => (t.bagian || '') + '|' + (t.jenis || '');
 const _nilaiItemTambahan = (it) =>
   Number(it && (it.jumlah > 0 ? it.jumlah : (it.qty || 0) * (it.harga || 0))) || 0;
+function _getTambahanRecordItems(data) {
+  let items = {};
+  try {
+    items = data.itemsJSON ? JSON.parse(data.itemsJSON) : {};
+  } catch (e) {
+    items = {};
+  }
+  // Kompatibilitas data tambahan versi lama yang belum memakai itemsJSON.
+  if (!Object.keys(items).length) {
+    const legacy = [
+      ['UANG MAKAN', data.hariMakan, data.jumlahMakan],
+      ['UANG MAKAN MINGGU', data.hariMakanMinggu, data.jumlahMakanMinggu],
+      ['LEMBUR', data.hariLembur, data.jumlahLembur],
+      ['BONUS', data.hariBonus, data.jumlahBonus],
+    ];
+    legacy.forEach(([jenis, qty, jumlah]) => {
+      if (Number(qty || 0) > 0 || Number(jumlah || 0) > 0) {
+        const harga = qty ? Number(jumlah || 0) / Number(qty) : 0;
+        items['|' + jenis] = { jenis, qty: Number(qty || 0), harga, jumlah: Number(jumlah || 0) };
+      }
+    });
+  }
+  return items;
+}
+
+function _mergeTambahanRecord(summary, data) {
+  const items = _getTambahanRecordItems(data);
+  Object.entries(items).forEach(([key, item]) => {
+    const jumlah = _nilaiItemTambahan(item);
+    if (jumlah <= 0) return;
+    if (!summary.items[key]) summary.items[key] = { ...item, qty: 0, jumlah: 0 };
+    summary.items[key].qty += Number(item.qty || 0);
+    summary.items[key].jumlah += jumlah;
+  });
+  const calculated = Object.values(items).reduce((sum, item) => sum + _nilaiItemTambahan(item), 0);
+  summary.total += Number(data.total) > 0 ? Number(data.total) : calculated;
+}
+
 function getTambahanLocal(nama, dari = '', sampai = '') {
-  const merged = {};
-  let total = 0;
+  const summary = { items: {}, total: 0 };
   _tambahanRecords.forEach((data) => {
     if (data.nama !== nama) return;
     const tanggalISO = (data.tanggalISO || '').slice(0, 10);
     if (!tanggalISO || (dari && tanggalISO < dari) || (sampai && tanggalISO > sampai)) return;
-    let items = {};
-    try {
-      items = data.itemsJSON ? JSON.parse(data.itemsJSON) : {};
-    } catch (e) {
-      items = {};
-    }
-    // Kompatibilitas data tambahan versi lama yang belum memakai itemsJSON.
-    if (!Object.keys(items).length) {
-      const legacy = [
-        ['UANG MAKAN', data.hariMakan, data.jumlahMakan],
-        ['UANG MAKAN MINGGU', data.hariMakanMinggu, data.jumlahMakanMinggu],
-        ['LEMBUR', data.hariLembur, data.jumlahLembur],
-        ['BONUS', data.hariBonus, data.jumlahBonus],
-      ];
-      legacy.forEach(([jenis, qty, jumlah]) => {
-        if (Number(qty || 0) > 0 || Number(jumlah || 0) > 0) {
-          const harga = qty ? Number(jumlah || 0) / Number(qty) : 0;
-          items['|' + jenis] = { jenis, qty: Number(qty || 0), harga, jumlah: Number(jumlah || 0) };
-        }
-      });
-    }
-    Object.entries(items).forEach(([key, item]) => {
-      const jumlah = _nilaiItemTambahan(item);
-      if (jumlah <= 0) return;
-      if (!merged[key]) merged[key] = { ...item, qty: 0, jumlah: 0 };
-      merged[key].qty += Number(item.qty || 0);
-      merged[key].jumlah += jumlah;
-    });
-    const calculated = Object.values(items).reduce(
-      (sum, item) => sum + _nilaiItemTambahan(item),
-      0,
-    );
-    total += Number(data.total) > 0 ? Number(data.total) : calculated;
+    _mergeTambahanRecord(summary, data);
   });
-  return { items: merged, total };
+  return summary;
+}
+
+function _getTambahanByNama(dari, sampai) {
+  const byNama = new Map();
+  _tambahanRecords.forEach((data) => {
+    const tanggalISO = (data.tanggalISO || '').slice(0, 10);
+    if (!data.nama || !tanggalISO || (dari && tanggalISO < dari) || (sampai && tanggalISO > sampai))
+      return;
+    let summary = byNama.get(data.nama);
+    if (!summary) {
+      summary = { items: {}, total: 0 };
+      byNama.set(data.nama, summary);
+    }
+    _mergeTambahanRecord(summary, data);
+  });
+  return byNama;
 }
 
 // ===== SUPABASE LISTENERS =====
@@ -5086,12 +5108,104 @@ function muatRekapPegawai(filter = '') {
   const dari = _getISO('rekapMulai'),
     sampai = _getISO('rekapAkhir');
   const items = getInputDataLocal(dari, sampai);
-  const grouped = {};
+  const activeEmployees = new Set(MASTER.pegawai);
+  const inputByNama = new Map();
   items.forEach((r) => {
-    if (!MASTER.pegawai.includes(r.nama)) return;
-    if (!grouped[r.nama]) grouped[r.nama] = { total: 0 };
-    grouped[r.nama].total += r.jumlah || 0;
+    if (!activeEmployees.has(r.nama)) return;
+    let entry = inputByNama.get(r.nama);
+    if (!entry) {
+      entry = { items: [], total: 0, qty: 0, searchValues: [], breakdown: new Map() };
+      inputByNama.set(r.nama, entry);
+    }
+    const item = {
+      id: r.id,
+      jenis: r.production_model || r.jenis,
+      brand: r.brand || '',
+      bagian: r.bagian || '',
+      productionStage: r.production_stage || '',
+      qty: r.qty,
+      harga: r.harga,
+      jumlah: r.jumlah,
+      tanggalISO: r.tanggalISO || '',
+    };
+    entry.items.push(item);
+    entry.total += r.jumlah || 0;
+    entry.qty += Number(r.qty) || 0;
+    const breakdownKey =
+      (item.bagian || '-') +
+      '||' +
+      (item.productionStage || '-') +
+      '||' +
+      (item.brand || '-') +
+      '||' +
+      (item.jenis || '-') +
+      '||' +
+      (item.harga || 0);
+    let breakdownItem = entry.breakdown.get(breakdownKey);
+    if (!breakdownItem) {
+      breakdownItem = {
+        bagian: item.bagian,
+        productionStage: item.productionStage,
+        brand: item.brand,
+        jenis: item.jenis,
+        harga: item.harga,
+        qty: 0,
+        jumlah: 0,
+      };
+      entry.breakdown.set(breakdownKey, breakdownItem);
+    }
+    breakdownItem.qty += item.qty || 0;
+    breakdownItem.jumlah += item.jumlah || 0;
+    [r.production_model, r.jenis, r.bagian, r.brand].forEach((value) => {
+      entry.searchValues.push(String(value || '').toLocaleLowerCase('id'));
+    });
   });
+  inputByNama.forEach((entry) => {
+    entry.breakdown = [...entry.breakdown.values()].sort((a, b) =>
+      String(a.jenis || '').localeCompare(String(b.jenis || ''), 'id'),
+    );
+  });
+  const tambahanByNama = _getTambahanByNama(dari, sampai);
+  const pinjamanAktifMap = new Map();
+  const totalPinjamanByNama = new Map();
+  _CACHE.pinjaman.forEach((p) => {
+    let pinjaman = pinjamanAktifMap.get(p.nama);
+    if (!pinjaman) {
+      pinjaman = { total: 0, jenis: new Set() };
+      pinjamanAktifMap.set(p.nama, pinjaman);
+    }
+    pinjaman.total += p.nominal || 0;
+    if (p.jenis) pinjaman.jenis.add(p.jenis);
+    totalPinjamanByNama.set(p.nama, (totalPinjamanByNama.get(p.nama) || 0) + (p.nominal || 0));
+  });
+  const totalBayarByNama = new Map();
+  const paymentsByNama = new Map();
+  _CACHE.bayar.forEach((b) => {
+    const nominal = b.bayar || 0;
+    const pinjaman = pinjamanAktifMap.get(b.nama);
+    if (pinjaman) pinjaman.total -= nominal;
+    if (!b.luarGaji) {
+      totalBayarByNama.set(b.nama, (totalBayarByNama.get(b.nama) || 0) + nominal);
+    }
+    if (b.luarGaji || (dari && b.tanggalISO < dari) || (sampai && b.tanggalISO > sampai)) return;
+    let paymentBreakdown = paymentsByNama.get(b.nama);
+    if (!paymentBreakdown) {
+      paymentBreakdown = new Map();
+      paymentsByNama.set(b.nama, paymentBreakdown);
+    }
+    const jenis = b.jenisPinjaman || 'Pinjaman';
+    paymentBreakdown.set(jenis, (paymentBreakdown.get(jenis) || 0) + nominal);
+  });
+  const potMap = new Map();
+  paymentsByNama.forEach((paymentBreakdown, nama) => {
+    let total = 0;
+    paymentBreakdown.forEach((nominal) => {
+      total += nominal;
+    });
+    potMap.set(nama, total);
+  });
+  const grouped = new Map();
+  inputByNama.forEach((entry, nama) => grouped.set(nama, { total: entry.total }));
   // FIX: sebelumnya baris rekap HANYA dibuat dari data payroll_input (kerja).
   // Akibatnya pegawai yang tidak punya input kerja pada periode ini — tapi
   // punya TAMBAHAN pada periode ini — tidak pernah dapat kartu sama sekali,
@@ -5099,10 +5213,10 @@ function muatRekapPegawai(filter = '') {
   // ikut hilang dari tampilan rekap. Di sini kita tambahkan baris kosong
   // (total kerja = 0) untuk pegawai seperti itu supaya kartunya tetap muncul.
   MASTER.pegawai.forEach((nama) => {
-    if (grouped[nama]) return;
-    const tamTotal = getTambahanLocal(nama, dari, sampai).total;
+    if (grouped.has(nama)) return;
+    const tamTotal = tambahanByNama.get(nama)?.total || 0;
     if (tamTotal > 0) {
-      grouped[nama] = { total: 0 };
+      grouped.set(nama, { total: 0 });
       return;
     }
   });
@@ -5111,65 +5225,48 @@ function muatRekapPegawai(filter = '') {
   // supaya badge "Pinjaman" tidak hilang hanya karena tidak ada input
   // kerja/tambahan pada periode yang sedang dilihat.
   MASTER.pegawai.forEach((nama) => {
-    if (grouped[nama]) return;
-    const totalPinjaman = _CACHE.pinjaman
-      .filter((p) => p.nama === nama)
-      .reduce((s, p) => s + (p.nominal || 0), 0);
-    const totalBayar = _CACHE.bayar
-      .filter((b) => b.nama === nama && !b.luarGaji)
-      .reduce((s, b) => s + (b.bayar || 0), 0);
-    if (totalPinjaman - totalBayar > 0) grouped[nama] = { total: 0 };
+    if (grouped.has(nama)) return;
+    const totalPinjaman = totalPinjamanByNama.get(nama) || 0;
+    const totalBayar = totalBayarByNama.get(nama) || 0;
+    if (totalPinjaman - totalBayar > 0) grouped.set(nama, { total: 0 });
   });
-  const potMap = {};
-  _CACHE.bayar
-    .filter((b) => {
-      if (dari && b.tanggalISO < dari) return false;
-      if (sampai && b.tanggalISO > sampai) return false;
-      if (b.luarGaji) return false;
-      return true;
-    })
-    .forEach((b) => {
-      potMap[b.nama] = (potMap[b.nama] || 0) + (b.bayar || 0);
-    });
-  rekapRows = Object.entries(grouped)
+  rekapRows = [...grouped]
     .map(([nama, v]) => {
-      const pot = potMap[nama] || 0;
+      const pot = potMap.get(nama) || 0;
       return { nama, total: v.total, potongan: pot, bersih: v.total - pot };
     })
     .sort((a, b) => a.nama.localeCompare(b.nama));
+  _rekapDataIndex = {
+    inputByNama,
+    tambahanByNama,
+    paymentsByNama,
+    pinjamanAktifMap,
+  };
   renderTabelRekap(filter);
 }
 
 function renderTabelRekap(filter = '') {
+  if (!_rekapDataIndex) {
+    muatRekapPegawai(filter);
+    return;
+  }
   const container = $('rekapCardList');
-  const _dari = _getISO('rekapMulai');
-  const _sampai = _getISO('rekapAkhir');
+  const { inputByNama, tambahanByNama, paymentsByNama, pinjamanAktifMap } = _rekapDataIndex;
   const query = String(filter || '')
     .trim()
     .toLocaleLowerCase('id');
-  const inputPeriode = getInputDataLocal(_dari, _sampai);
-  const qtyPerNama = {};
-  inputPeriode.forEach((item) => {
-    qtyPerNama[item.nama] = (qtyPerNama[item.nama] || 0) + (Number(item.qty) || 0);
-  });
   const rows = (
     query
       ? rekapRows.filter((r) => {
           if (r.nama.toLocaleLowerCase('id').includes(query)) return true;
-          return inputPeriode.some(
-            (item) =>
-              item.nama === r.nama &&
-              [item.production_model, item.jenis, item.bagian, item.brand].some((value) =>
-                String(value || '')
-                  .toLocaleLowerCase('id')
-                  .includes(query),
-              ),
+          return (
+            inputByNama.get(r.nama)?.searchValues.some((value) => value.includes(query)) || false
           );
         })
       : rekapRows
   ).sort((a, b) => {
-    const qtyA = qtyPerNama[a.nama] || 0;
-    const qtyB = qtyPerNama[b.nama] || 0;
+    const qtyA = inputByNama.get(a.nama)?.qty || 0;
+    const qtyB = inputByNama.get(b.nama)?.qty || 0;
     if (qtyA === 0 && qtyB !== 0) return 1;
     if (qtyA !== 0 && qtyB === 0) return -1;
     return a.nama.localeCompare(b.nama);
@@ -5186,27 +5283,15 @@ function renderTabelRekap(filter = '') {
   }
 
   // Build pinjaman map
-  const pinjamanAktifMap = {};
-  _CACHE.pinjaman.forEach((p) => {
-    if (!pinjamanAktifMap[p.nama]) pinjamanAktifMap[p.nama] = { total: 0, jenis: new Set() };
-    pinjamanAktifMap[p.nama].total += p.nominal || 0;
-    if (p.jenis) pinjamanAktifMap[p.nama].jenis.add(p.jenis);
-  });
-  _CACHE.bayar.forEach((b) => {
-    if (pinjamanAktifMap[b.nama]) {
-      pinjamanAktifMap[b.nama].total -= b.bayar || 0;
-    }
-  });
-
   // Summary bar
   let html = ``;
 
   // Card list
   rows.forEach((r, idx) => {
-    const tam = getTambahanLocal(r.nama, _dari, _sampai);
+    const tam = tambahanByNama.get(r.nama) || { items: {}, total: 0 };
     const tamTotal = tam.total;
     const adaTambahan = tamTotal > 0;
-    const pinData = pinjamanAktifMap[r.nama];
+    const pinData = pinjamanAktifMap.get(r.nama);
     const sisaPinjaman = pinData ? pinData.total : 0;
     const adaPinjaman = sisaPinjaman > 0;
     const bersihFinal = r.total + tamTotal - r.potongan;
@@ -5214,39 +5299,17 @@ function renderTabelRekap(filter = '') {
     const q0 = (s) => String(s).replace(/'/g, "\\'");
 
     // Rincian item: Pekerjaan
-    const _dataRincian = getRincianLocal(r.nama, _dari, _sampai);
-    const totalQty = _dataRincian.items.reduce((sum, item) => sum + (Number(item.qty) || 0), 0);
+    const inputEntry = inputByNama.get(r.nama);
+    const _dataRincian = {
+      items: inputEntry?.items || [],
+      subtotal: inputEntry?.total || 0,
+    };
+    const totalQty = inputEntry?.qty || 0;
     window._rekapPekerjaanRaw = window._rekapPekerjaanRaw || {};
     window._rekapPekerjaanRaw[idx] = _dataRincian.items;
     let pekerjaanHTML = '';
     if (_dataRincian.items.length > 0) {
-      const _merged = {};
-      _dataRincian.items.forEach((it) => {
-        const key =
-          (it.bagian || '-') +
-          '||' +
-          (it.productionStage || '-') +
-          '||' +
-          (it.brand || '-') +
-          '||' +
-          (it.jenis || '-') +
-          '||' +
-          (it.harga || 0);
-        if (!_merged[key])
-          _merged[key] = {
-            bagian: it.bagian,
-            productionStage: it.productionStage,
-            brand: it.brand,
-            jenis: it.jenis,
-            harga: it.harga,
-            qty: 0,
-            jumlah: 0,
-          };
-        _merged[key].qty += it.qty || 0;
-        _merged[key].jumlah += it.jumlah || 0;
-      });
-      pekerjaanHTML = Object.values(_merged)
-        .sort((a, b) => String(a.jenis || '').localeCompare(String(b.jenis || ''), 'id'))
+      pekerjaanHTML = inputEntry.breakdown
         .map(
           (it) =>
             `<div class="rekap-breakdown-row rekap-breakdown-clickable" data-inline-click="event.stopPropagation(); bukaDetailPekerjaan(${idx}, '${q0(it.jenis || '-')}', ${it.harga || 0}, '${q0(it.brand || '')}', '${q0(it.bagian || '')}', '${q0(it.productionStage || '')}')">
@@ -5270,19 +5333,8 @@ function renderTabelRekap(filter = '') {
     }
 
     // Rincian item: Potongan
-    const _bayarItemsRow = _CACHE.bayar.filter(
-      (b) =>
-        b.nama === r.nama &&
-        !b.luarGaji &&
-        (!_dari || b.tanggalISO >= _dari) &&
-        (!_sampai || b.tanggalISO <= _sampai),
-    );
-    const _potMapRow = {};
-    _bayarItemsRow.forEach((b) => {
-      const j = b.jenisPinjaman || 'Pinjaman';
-      _potMapRow[j] = (_potMapRow[j] || 0) + (b.bayar || 0);
-    });
-    const potonganHTML = Object.entries(_potMapRow)
+    const _potMapRow = paymentsByNama.get(r.nama) || new Map();
+    const potonganHTML = [..._potMapRow]
       .map(
         ([jenis, jumlah]) =>
           `<div class="rekap-breakdown-row"><span>${jenis}</span><span class="negative">-Rp ${fmt(jumlah)}</span></div>`,
@@ -6093,7 +6145,7 @@ async function _lanjutSimpanTambahanRincian(nama, saveBtn) {
   }
   if ($('tambahanPopup')._removeTamVp) $('tambahanPopup')._removeTamVp();
   $('tambahanPopup').classList.remove('active');
-  renderTabelRekap();
+  muatRekapPegawai();
   window.loadDashboardDana();
 }
 
