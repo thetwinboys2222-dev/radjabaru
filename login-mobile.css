@@ -24,7 +24,7 @@
   }
 
   .auth-card .form-box.login {
-    transition: top .6s ease-in-out, visibility 0s linear 1.8s;
+    transition: top .6s ease-in-out, visibility 0s linear .6s;
   }
 
   .auth-card.active .form-box {
@@ -46,6 +46,7 @@
     width: 100%;
     height: 300%;
     border-radius: 20vw;
+    transition: .6s ease-in-out;
   }
 
   .auth-card.active::before {
@@ -203,6 +204,10 @@
 }
 
 @media (prefers-reduced-motion: reduce) and (max-width: 650px) {
+  .auth-card::before {
+    transition: none;
+  }
+
   .auth-card .form-box.login,
   .auth-card.active .form-box.login {
     transition: top .01ms linear, visibility 0s linear .01ms;
