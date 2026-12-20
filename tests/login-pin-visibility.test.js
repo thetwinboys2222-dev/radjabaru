@@ -34,8 +34,8 @@ test('login otomatis submit setelah enam digit tanpa tombol Masuk', () => {
 });
 
 test('keypad baru disembunyikan setelah panel navy selesai menutup pada mobile', () => {
-  assert.match(mobileCss, /\.auth-card \.form-box\.login\s*\{\s*transition: top \.6s ease-in-out, visibility 0s linear \.6s/);
-  assert.match(mobileCss, /\.auth-card::before\s*\{[^}]*transition: \.6s ease-in-out/);
+  assert.match(mobileCss, /\.auth-card \.form-box\.login\s*\{\s*transition: top \.6s ease-in-out, visibility 0s linear 1\.8s/);
+  assert.match(css, /\.auth-card::before\s*\{[^}]*transition: 1\.8s ease-in-out/);
   assert.match(mobileCss, /prefers-reduced-motion: reduce[\s\S]*?visibility 0s linear \.01ms/);
 });
 
