@@ -1499,14 +1499,18 @@ window._syncLinkedReturnFromGood = () => {
   _enforceProductionBatchResultLimit('linked');
   const batchId = Number($('prod_batch_linked')?.value || 0);
   const batch = _prodBatches.find((b) => Number(b.id) === batchId);
-  const good = Math.max(0, Number($('prod_linked_baik')?.value || 0));
+  const goodInput = $('prod_linked_baik');
+  const goodValue = String(goodInput?.value || '').trim();
+  const good = Math.max(0, Number(goodValue || 0));
   const allowRetur = _linkedStageAllowsRetur();
   const manualQcStage = _isManualQcStage();
   const returInput = $('prod_linked_retur');
   const reason = $('prod_linked_retur_reason');
   const available = batch ? _linkedBatchRemaining(batch) : 0;
-  if (batch && good > 0 && allowRetur && !manualQcStage && !_isMaklunMode() && returInput)
-    returInput.value = String(_autoProductionReturnFromGood(good, available));
+  if (batch && allowRetur && !manualQcStage && !_isMaklunMode() && returInput) {
+    returInput.value =
+      goodValue === '' ? '' : String(_autoProductionReturnFromGood(good, available));
+  }
   const retur = allowRetur ? Math.max(0, Number(returInput?.value || 0)) : 0;
   const total = good + retur;
   const hint = $('prod_linked_total_hint');

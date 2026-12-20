@@ -257,13 +257,21 @@ test('retur otomatis dibatasi agar hasil baik + retur tidak melebihi sisa batch'
   const html = fs.readFileSync(path.join(root, 'pegawai/index.html'), 'utf8');
   const autoHelper = app.match(/function _autoProductionReturnFromGood\([\s\S]*?\n\}/)?.[0];
   const helper = app.match(/function _limitProductionBatchResult\([\s\S]*?\n\}/)?.[0];
+  const linkedReturnSync = app.match(
+    /window\._syncLinkedReturnFromGood = \(\) => \{([\s\S]*?)\n\};/,
+  )?.[1];
   assert.ok(autoHelper, 'helper pengisian retur otomatis ditemukan');
   assert.ok(helper, 'helper pembatas hasil batch ditemukan');
+  assert.ok(linkedReturnSync, 'sinkronisasi retur linked ditemukan');
   const autoReturn = vm.runInNewContext(`(${autoHelper})`);
   const limitResult = vm.runInNewContext(`(${helper})`);
 
   assert.equal(autoReturn(560, 600), 40);
   assert.equal(autoReturn(600, 600), 0);
+  assert.match(
+    linkedReturnSync,
+    /goodValue === '' \? '' : String\(_autoProductionReturnFromGood\(good, available\)\)/,
+  );
   assert.deepEqual(JSON.parse(JSON.stringify(limitResult(560, 50, 600))), {
     baik: 560,
     retur: 40,
@@ -532,7 +540,14 @@ test('QC secondary mencatat Retur manual, membatasi batch, dan hanya meneruskan 
   assert.match(app, /const SECONDARY_PRODUCTION_STAGES = \[[\s\S]*?'qc'/);
   assert.match(app, /function _isManualQcStage\(stage = _currentLinkedStage\(\)/);
   assert.match(app, /retur\.readOnly = !manualQcStage;/);
-  assert.match(app, /if \(batch && good > 0 && allowRetur && !manualQcStage/);
+  assert.match(
+    app,
+    /if \(batch && allowRetur && !manualQcStage && !_isMaklunMode\(\) && returInput\)/,
+  );
+  assert.match(
+    app,
+    /goodValue === '' \? '' : String\(_autoProductionReturnFromGood\(good, available\)\)/,
+  );
   assert.match(app, /stageFromSection = _prodStageKey\(d\.bagian \|\| ''\)/);
   assert.match(app, /const usedQty = goodQty \+ returQty;/);
   assert.match(app, /productionRejectQty = _isMaklunMode\(\)[\s\S]*?_linkedStageAllowsRetur\(\)/);
