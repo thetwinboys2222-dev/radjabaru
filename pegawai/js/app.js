@@ -296,15 +296,25 @@ function _syncLinkedPriorGoodHint() {
       : 'Pilih batch untuk melihat QTY hasil baik sebelumnya.';
 }
 function _clearLinkedReturReasonError() {
-  const reason = $('prod_linked_retur_reason');
+  const reason = ['prod_linked_retur_reason', 'prod_jahit_ket']
+    .map((id) => $(id))
+    .find((input) => input?.value.trim() && input.classList.contains('field-error'));
   if (!reason?.value.trim()) return;
   reason.classList.remove('field-error');
   reason.removeAttribute('aria-invalid');
   const hint = $('p_hargaHint');
-  if (hint?.classList.contains('error')) _syncLinkedPriorGoodHint();
+  if (hint?.classList.contains('error')) {
+    if (_prodRole() === 'linked') _syncLinkedPriorGoodHint();
+    else {
+      hint.className = 'harga-hint show';
+      hint.style.display = 'none';
+    }
+  }
 }
 window._clearLinkedReturReasonError = _clearLinkedReturReasonError;
-$('prod_linked_retur_reason')?.addEventListener('input', _clearLinkedReturReasonError);
+['prod_linked_retur_reason', 'prod_jahit_ket'].forEach((id) =>
+  $(id)?.addEventListener('input', _clearLinkedReturReasonError),
+);
 function _batchForwardQty(batch, targetStage = '') {
   const jahitKey = `${String(batch?.id)}|jahit`;
   const effectiveBatch = batch
@@ -1765,6 +1775,7 @@ async function _saveProductionData(nama, bagian) {
     if (retur > 0 && !returReason) {
       const error = new Error('Alasan retur/cacat wajib diisi.');
       error.code = 'RETUR_REASON_REQUIRED';
+      error.fieldId = 'prod_linked_retur_reason';
       throw error;
     }
     const { data: batch, error: be } = await invSb
@@ -1807,8 +1818,12 @@ async function _saveProductionData(nama, bagian) {
     if (baik + retur < 1) throw new Error('Isi hasil baik atau retur Jahit terlebih dahulu.');
     if (baik + retur > sisaBatch)
       throw new Error(`Hasil baik + retur melebihi sisa pekerjaan. Maksimal ${sisaBatch} pcs.`);
-    if (retur > 0 && !$('prod_jahit_ket').value.trim())
-      throw new Error('Alasan retur/cacat wajib diisi.');
+    if (retur > 0 && !$('prod_jahit_ket').value.trim()) {
+      const error = new Error('Alasan retur/cacat wajib diisi.');
+      error.code = 'RETUR_REASON_REQUIRED';
+      error.fieldId = 'prod_jahit_ket';
+      throw error;
+    }
     const { error } = await invSb.rpc('rp_record_jahit_production', {
       p_batch_id: batchId,
       p_qty_baik: baik,
@@ -3119,7 +3134,7 @@ window.simpanData = async () => {
       await _loadProductionBatches();
     } catch (e) {
       if (e.code === 'RETUR_REASON_REQUIRED') {
-        const reason = $('prod_linked_retur_reason');
+        const reason = $(e.fieldId);
         const hint = $('p_hargaHint');
         if (reason) {
           reason.classList.add('field-error');
@@ -3127,6 +3142,7 @@ window.simpanData = async () => {
           reason.scrollIntoView({ behavior: 'smooth', block: 'center' });
         }
         if (hint) {
+          hint.style.display = '';
           hint.className = 'harga-hint show error';
           hint.textContent = 'Catatan wajib diisi';
         }
