@@ -6400,6 +6400,39 @@ window.bukaSlipGaji = (nama) => {
 
 window.tutupSlip = () => window.tutupPopup('slipPopup');
 
+function _buatBarisPekerjaanSlip(items) {
+  const merged = new Map();
+  items.forEach((item) => {
+    const key = JSON.stringify([
+      item.bagian || '-',
+      item.productionStage || '-',
+      item.brand || '-',
+      item.jenis || '-',
+      item.harga || 0,
+    ]);
+    if (!merged.has(key)) {
+      merged.set(key, {
+        bagian: item.bagian,
+        brand: item.brand,
+        jenis: item.jenis,
+        harga: item.harga,
+        qty: 0,
+        jumlah: 0,
+      });
+    }
+    const row = merged.get(key);
+    row.qty += item.qty || 0;
+    row.jumlah += item.jumlah || 0;
+  });
+
+  return [...merged.values()]
+    .map((item) => {
+      const meta = [item.brand, item.bagian].filter(Boolean).join('- ');
+      return `<tr><td style="text-align:left;padding-left:4px;">${meta ? `<span class="print-job-meta">${meta}</span>` : ''}<span class="print-job-name">${item.jenis || '-'}</span></td><td>${item.qty || 0}</td><td>${fmt(item.harga)}</td><td>${fmt(item.jumlah)}</td></tr>`;
+    })
+    .join('');
+}
+
 window.cetakSlip = () => {
   const nama = $('slipNama').textContent;
   const bagian = $('slipBagian').textContent;
@@ -6410,9 +6443,7 @@ window.cetakSlip = () => {
   const sampai = _getISO('rekapAkhir');
   const data = getRincianLocal(nama, dari, sampai);
 
-  // Build rows HTML dari slip popup yang sudah di-render
-  const pekerjaanList = $('slipPekerjaanList');
-  const rows = pekerjaanList ? pekerjaanList.innerHTML : '';
+  const rows = _buatBarisPekerjaanSlip(data.items);
 
   const subtot = $('slipSubPekerjaan').textContent;
 
@@ -6521,41 +6552,7 @@ window.cetakMassal = () => {
 
     if (!data.items.length && !_cekBayar && !_cekTam) continue;
 
-    // Build rows dengan format baru (sama seperti bukaSlipGaji)
-    let rowsHTML = '';
-    if (data.items.length > 0) {
-      const merged = {};
-      data.items.forEach((r) => {
-        const key =
-          (r.bagian || '-') +
-          '||' +
-          (r.productionStage || '-') +
-          '||' +
-          (r.brand || '-') +
-          '||' +
-          (r.jenis || '-') +
-          '||' +
-          (r.harga || 0);
-        if (!merged[key])
-          merged[key] = {
-            bagian: r.bagian,
-            productionStage: r.productionStage,
-            brand: r.brand,
-            jenis: r.jenis,
-            harga: r.harga,
-            qty: 0,
-            jumlah: 0,
-          };
-        merged[key].qty += r.qty || 0;
-        merged[key].jumlah += r.jumlah || 0;
-      });
-      rowsHTML = Object.values(merged)
-        .map(
-          (r) =>
-            `<tr><td style="text-align:left;padding-left:4px;">${r.brand ? '<small style="color:#374151;font-size:7.5px;font-weight:700;line-height:1.35;">' + r.brand + '</small><br>' : ''}${r.bagian ? '<small style="color:#374151;font-size:7.5px;font-weight:700;line-height:1.35;">' + r.bagian + '</small><br>' : ''}${r.jenis || '-'}</td><td>${r.qty || 0}</td><td>${fmt(r.harga)}</td><td>${fmt(r.jumlah)}</td></tr>`,
-        )
-        .join('');
-    }
+    const rowsHTML = _buatBarisPekerjaanSlip(data.items);
 
     const tam = getTambahanLocal(nama, dari, sampai);
     let tamTotal = 0;
@@ -6643,6 +6640,8 @@ window.cetakMassal = () => {
     'th { padding:4px 3px; font-size:6px; font-weight:800; text-align:center; color:#fff !important; background:#1A2A8C !important; letter-spacing:.06em; text-transform:uppercase; }',
     'td { padding:4px 3px; border-bottom:1px solid #d1d5db; text-align:center; font-size:7.5px; color:#111827; }',
     'td:first-child { text-align:left; padding-left:4px; }',
+    '.print-job-meta { display:block; color:#374151; font-size:7.5px; font-weight:700; line-height:1.2; }',
+    '.print-job-name { display:block; color:#111827; font-weight:700; line-height:1.2; }',
     '.ln { display:flex; justify-content:space-between; padding:3px 0; font-size:7.5px; font-weight:600; color:#555; }',
     '.pt-detail { color:#B91C1C; font-weight:700; font-size:7.5px; display:flex; justify-content:space-between; padding:2px 0 2px 8px; }',
     '.grn { color:#047857; font-size:7.5px; font-weight:700; padding:2px 0 2px 8px; }',
@@ -6828,6 +6827,8 @@ window.cetakMassal = () => {
       th { padding:4px 3px; font-size:6px; font-weight:800; text-align:center; color:#fff !important; letter-spacing:.06em; text-transform:uppercase; }
       td { padding:4px 3px; border-bottom:1px solid #d1d5db; text-align:center; font-size:7.5px; color:#111827; }
       td:first-child { text-align:left; padding-left:4px; }
+      .print-job-meta { display:block; color:#374151; font-size:7.5px; font-weight:700; line-height:1.2; }
+      .print-job-name { display:block; color:#111827; font-weight:700; line-height:1.2; }
       .ln { display:flex; justify-content:space-between; padding:3px 0; font-size:7.5px; font-weight:600; color:#555; }
       .pt-detail { color:#B91C1C; font-weight:700; font-size:7.5px; display:flex; justify-content:space-between; padding:2px 0 2px 8px; }
       .grn { color:#047857; font-size:7.5px; font-weight:700; padding:2px 0 2px 8px; display:flex; justify-content:space-between; }
@@ -6921,6 +6922,8 @@ function _buatHtmlSlip(
   th { padding:4px 3px; font-size:6px; font-weight:800; text-align:center; color:#fff !important; background:var(--primary) !important; letter-spacing:.06em; text-transform:uppercase; }
   td { padding:4px 3px; border-bottom:1px solid #d1d5db; text-align:center; font-size:7.5px; color:#111827; }
   td:first-child { text-align:left; padding-left:4px; }
+  .print-job-meta { display:block; color:#374151; font-size:7.5px; font-weight:700; line-height:1.2; }
+  .print-job-name { display:block; color:#111827; font-weight:700; line-height:1.2; }
   tr:last-child td { border-bottom:none; }
   .ln { display:flex; justify-content:space-between; padding:3px 0; font-size:7.5px; font-weight:600; color:#555; }
   .pt { color:#DC2626; }
