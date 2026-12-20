@@ -3540,7 +3540,7 @@
 
   <style id="payroll-input-redesign">
     /* Input Data: navy surface, contrast jelas, dan alur input yang mudah dipindai. */
-    #inputPage{background:transparent!important;color:#f7fbff!important}
+    #inputPage{background-color:transparent!important;color:#f7fbff!important}
     #inputPage .page-header{padding:calc(14px + var(--safe-top)) 16px 15px;gap:12px;background:linear-gradient(145deg,#102e48,#173f5a)!important;border-bottom:1px solid rgba(151,190,219,.3);box-shadow:0 12px 28px rgba(0,0,0,.24)}
     #inputPage .page-title-wrap{min-width:0;display:flex;flex-direction:column;gap:3px}
     #inputPage .page-title{font-size:18px;letter-spacing:-.02em;color:#f8fbff!important}
@@ -3596,7 +3596,7 @@
 
   <style id="payroll-rekap-redesign">
     /* Rekap: hierarchy kartu lebih tegas dan semua surface mengikuti tema navy. */
-    #rekapPage{background:transparent!important;color:#f7fbff!important}
+    #rekapPage{background-color:transparent!important;color:#f7fbff!important}
     #rekapPage .page-header{padding:calc(14px + var(--safe-top)) 16px 15px;gap:12px;background:linear-gradient(145deg,#102e48,#173f5a)!important;border-bottom:1px solid rgba(151,190,219,.3);box-shadow:0 12px 28px rgba(0,0,0,.24)}
     #rekapPage .page-title-wrap{min-width:0;display:flex;flex-direction:column;gap:3px}
     #rekapPage .page-title{font-size:18px;letter-spacing:-.02em;color:#f8fbff!important}
@@ -13740,7 +13740,7 @@ document.getElementById('pwaSkipBtn')?.addEventListener('click', () => {
         // Jangan memasang worker kedua untuk scope /payroll pada kunjungan yang
         // sama karena pergantian controller dapat mengulang loading halaman.
         if (navigator.serviceWorker.controller) return;
-        navigator.serviceWorker.register('./sw.js?v=ed268d49961f', { updateViaCache: 'none' })
+        navigator.serviceWorker.register('./sw.js?v=aea6de7ad5e7', { updateViaCache: 'none' })
           .then(reg => {
             swReg = reg;
             window.__radjaDebugLog('SW registered:', reg.scope);
