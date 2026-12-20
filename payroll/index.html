@@ -3582,6 +3582,7 @@
     #inputPage #inpPanelInput .input-color-card select:focus,#inputPage #inpPanelInput .input-color-card input:focus{border-color:#2563eb!important;box-shadow:0 0 0 3px rgba(37,99,235,.16)!important}
     #inputPage #inpPanelInput .input-color-rose #inp_batch_hint{padding:7px 9px!important;border-left-color:#e11d48!important;color:#9f1239!important;background:rgba(255,255,255,.55)!important}
     #inputPage #inp_batch_hint{padding:7px 9px!important;border-left:2px solid #69c7ee;color:#b9d0df!important;background:rgba(82,195,235,.08);border-radius:0 7px 7px 0;font-size:10px!important}
+    #inputPage #inp_batch_hint:empty{display:none!important}
     #inputPage #inp_qty_trigger{border-radius:11px;transition:opacity .2s,filter .2s}
     #inputPage #inp_qty_trigger[style*="opacity: 0.4"]{filter:saturate(.45)}
     #inputPage #inp_qty_display{text-align:center!important;font-size:16px!important;letter-spacing:.04em}
@@ -13758,7 +13759,7 @@ document.getElementById('pwaSkipBtn')?.addEventListener('click', () => {
         // Jangan memasang worker kedua untuk scope /payroll pada kunjungan yang
         // sama karena pergantian controller dapat mengulang loading halaman.
         if (navigator.serviceWorker.controller) return;
-        navigator.serviceWorker.register('./sw.js?v=f160c6bf695c', { updateViaCache: 'none' })
+        navigator.serviceWorker.register('./sw.js?v=6182ad4f57cf', { updateViaCache: 'none' })
           .then(reg => {
             swReg = reg;
             window.__radjaDebugLog('SW registered:', reg.scope);

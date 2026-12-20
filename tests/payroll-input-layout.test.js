@@ -18,6 +18,7 @@ test('form Input Pegawai memberi jarak cukup antara dua kolom', () => {
 
 test('form Input Data tidak menampilkan teks petunjuk batch awal', () => {
   assert.match(html, /<div id="inp_batch_hint"[^>]*><\/div>/);
+  assert.match(html, /#inputPage #inp_batch_hint:empty\{display:none!important\}/);
   assert.doesNotMatch(html, /Pekerjaan harus dikaitkan ke batch Cutting/);
 });
 
