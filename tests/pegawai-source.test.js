@@ -21,6 +21,16 @@ test('runtime Pegawai memiliki tepat satu marker source app.js', () => {
   assert.match(html, /<script type="module">[\s\S]*\/\/ Inline module: js\/app\.js/);
 });
 
+test('loading Pegawai memakai background gambar layar yang sama secara full-screen', () => {
+  const html = fs.readFileSync(path.join(root, 'pegawai/index.html'), 'utf8');
+  const overlay = html.match(/\.loading-overlay\{([^}]+)\}/)?.[1];
+  assert.ok(overlay, 'style loading overlay ditemukan');
+  assert.match(overlay, /position:fixed;inset:0/);
+  assert.match(overlay, /url\('\.\.\/app\/workspace-team\.webp'\)/);
+  assert.match(overlay, /background-size:cover/);
+  assert.doesNotMatch(overlay, /radja_transaksi_background/);
+});
+
 test('Input Pegawai memakai ilustrasi tim bersama sebagai background dan cache PWA', () => {
   const html = fs.readFileSync(path.join(root, 'pegawai/index.html'), 'utf8');
   const serviceWorker = fs.readFileSync(path.join(root, 'pegawai/sw.js'), 'utf8');
@@ -684,5 +694,9 @@ test('konfirmasi hapus riwayat memakai native modal agar tampil di atas history 
   assert.match(deleteHandler, /document\.createElement\('dialog'\)/);
   assert.match(deleteHandler, /overlay\.showModal\(\)/);
   assert.match(deleteHandler, /if \(overlay\.open\) overlay\.close\(\)/);
+  assert.match(
+    deleteHandler,
+    /if \(\['linked', 'packing'\]\.includes\(data\.production_stage\)\) await _loadProductionBatches\(\)/,
+  );
   assert.match(html, /\.delete-confirm-overlay::backdrop\{background:transparent\}/);
 });
