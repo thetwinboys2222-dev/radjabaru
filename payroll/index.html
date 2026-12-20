@@ -3515,177 +3515,6 @@
     @media (max-width:360px){#settingPage .list-btn{padding:7px 7px;font-size:8px!important}#settingPage .setting-row{padding-left:8px!important;padding-right:8px!important}}
   </style>
 
-  <style id="payroll-owner-employee-form-redesign">
-    #settingPage .setting-employee-card{
-      display:grid;
-      grid-template-columns:minmax(0,1fr);
-      gap:10px;
-      padding:14px;
-      border:1px solid rgba(66,165,255,.38)!important;
-      border-left:4px solid #42a5ff!important;
-      border-radius:20px!important;
-      background:linear-gradient(155deg,rgba(13,39,68,.98),rgba(16,39,63,.96))!important;
-      box-shadow:0 14px 32px rgba(0,8,24,.28),inset 0 1px rgba(255,255,255,.07)!important;
-    }
-    #settingPage .setting-employee-heading{
-      display:flex;
-      align-items:center;
-      gap:11px;
-      margin:0 0 2px!important;
-      padding:2px 2px 12px!important;
-      border-bottom:1px solid rgba(151,190,219,.2);
-    }
-    #settingPage .setting-employee-heading-icon{
-      display:grid;
-      place-items:center;
-      width:38px;
-      height:38px;
-      flex:0 0 38px;
-      border-radius:12px;
-      background:rgba(66,165,255,.16);
-      color:#65b8ff;
-      font-size:15px;
-    }
-    #settingPage .setting-employee-heading-copy{display:grid;gap:3px;min-width:0}
-    #settingPage .setting-employee-heading-copy strong{color:#f8fbff;font-size:12px;font-weight:900;letter-spacing:.08em}
-    #settingPage .setting-employee-heading-copy small{color:#aec3d4;font-size:10px;font-weight:600;line-height:1.35}
-    #settingPage .setting-employee-card .form-group{
-      position:relative;
-      min-width:0;
-      margin:0!important;
-      padding:12px;
-      border:1px solid rgba(151,190,219,.25);
-      border-left:3px solid #42a5ff;
-      border-radius:15px;
-      background:rgba(25,57,83,.78);
-      box-shadow:inset 0 1px rgba(255,255,255,.04);
-    }
-    #settingPage .setting-employee-card .form-group label{
-      display:block;
-      margin:0 0 9px!important;
-      color:#d7e5f5!important;
-      font-size:10px!important;
-      font-weight:850!important;
-      letter-spacing:.06em;
-      line-height:1.3;
-    }
-    #settingPage .setting-employee-card .form-group label:after{
-      content:'';
-    }
-    #settingPage .setting-employee-card #setting-nama-group{border-left-color:#42a5ff}
-    #settingPage .setting-employee-card #setting-bagian-group{border-left-color:#ffb126}
-    #settingPage .setting-employee-card #setting-kelompok-group{border-left-color:#68e6a3}
-    #settingPage .setting-employee-card #setting-bagian-group label:before,
-    #settingPage .setting-employee-card #setting-kelompok-group label:before,
-    #settingPage .setting-employee-card #set_peg_pin_group label:before{
-      content:'';
-      display:inline-block;
-      width:7px;
-      height:7px;
-      margin:0 8px 1px 0;
-      border-radius:50%;
-      background:#ffb126;
-      box-shadow:0 0 0 3px rgba(255,177,38,.14);
-    }
-    #settingPage .setting-employee-card #setting-kelompok-group label:before{background:#68e6a3;box-shadow:0 0 0 3px rgba(104,230,163,.14)}
-    #settingPage .setting-employee-card #set_peg_pin_group label:before{background:#42a5ff;box-shadow:0 0 0 3px rgba(66,165,255,.14)}
-    #settingPage .setting-employee-card #setting-nama-group>div{
-      display:grid!important;
-      grid-template-columns:minmax(0,1fr) 46px;
-      gap:8px!important;
-    }
-    #settingPage .setting-employee-card #set_peg_dropdown_control{grid-column:1;grid-row:1;min-width:0}
-    #settingPage .setting-employee-card #set_peg_nama{grid-column:1;grid-row:1;width:100%;min-width:0}
-    #settingPage .setting-employee-card #btnTambahPeg,
-    #settingPage .setting-employee-card #btnBatalTambahPeg{grid-column:2;grid-row:1}
-    #settingPage .setting-employee-card #set_peg_dropdown_custom,
-    #settingPage .setting-employee-card #set_peg_nama,
-    #settingPage .setting-employee-card #set_peg_bagian_ro,
-    #settingPage .setting-employee-card #set_peg_kelompok_ro,
-    #settingPage .setting-employee-card .form-group select,
-    #settingPage .setting-employee-card .form-group input{
-      min-height:48px;
-      border:1.5px solid rgba(151,190,219,.45)!important;
-      border-radius:12px!important;
-      background:rgba(38,82,116,.96)!important;
-      color:#f8fbff!important;
-      -webkit-text-fill-color:#f8fbff!important;
-      font-family:inherit;
-      font-size:13px!important;
-      font-weight:650;
-      transition:border-color .18s ease,box-shadow .18s ease,background .18s ease;
-    }
-    #settingPage .setting-employee-card #set_peg_bagian_ro,
-    #settingPage .setting-employee-card #set_peg_kelompok_ro{
-      display:flex;
-      align-items:center;
-      padding:11px 13px!important;
-      color:#d7e5f5!important;
-    }
-    #settingPage .setting-employee-card #set_peg_dropdown_custom{padding:10px 13px!important}
-    #settingPage .setting-employee-card #set_peg_nama,
-    #settingPage .setting-employee-card .form-group input{padding:11px 13px!important}
-    #settingPage .setting-employee-card .form-group input::placeholder{color:#c0d2e2!important;-webkit-text-fill-color:#c0d2e2!important}
-    #settingPage .setting-employee-card #set_peg_dropdown_custom:hover,
-    #settingPage .setting-employee-card #set_peg_dropdown_custom[aria-expanded="true"],
-    #settingPage .setting-employee-card .form-group select:focus,
-    #settingPage .setting-employee-card .form-group input:focus{
-      border-color:#68e6a3!important;
-      box-shadow:0 0 0 3px rgba(104,230,163,.16)!important;
-    }
-    #settingPage .setting-employee-card #btnTambahPeg,
-    #settingPage .setting-employee-card #btnBatalTambahPeg,
-    #settingPage .setting-employee-card #btnEditPeg{
-      width:46px!important;
-      height:48px!important;
-      min-height:48px!important;
-      border:1px solid rgba(66,165,255,.5)!important;
-      border-radius:12px!important;
-      background:rgba(66,165,255,.14)!important;
-      color:#65b8ff!important;
-      transition:transform .16s ease,background .16s ease;
-    }
-    #settingPage .setting-employee-card #btnTambahPeg:active,
-    #settingPage .setting-employee-card #btnBatalTambahPeg:active,
-    #settingPage .setting-employee-card #btnEditPeg:active{transform:scale(.94)}
-    #settingPage .setting-employee-card #set_peg_reset_pin_panel{
-      margin:0!important;
-      padding:12px!important;
-      border-radius:14px!important;
-      background:rgba(73,57,30,.28)!important;
-    }
-    #settingPage .setting-employee-card #set_peg_reset_pin_panel>div:first-child{margin-bottom:10px!important}
-    #settingPage .setting-employee-card #pegRowHapusSave,
-    #settingPage .setting-employee-card #btnSimpanPegawaiBaru,
-    #settingPage .setting-employee-card>button[data-inline-click="clearFormPegawai()"]{grid-column:1/-1}
-    #settingPage .setting-employee-card #pegRowHapusSave{gap:8px!important}
-    #settingPage .setting-employee-card .save-big-btn,
-    #settingPage .setting-employee-card>button[data-inline-click="clearFormPegawai()"]{
-      min-height:48px;
-      border-radius:12px!important;
-      font-size:11px!important;
-      font-weight:900!important;
-      letter-spacing:.05em;
-      transition:transform .16s ease,filter .16s ease;
-    }
-    #settingPage .setting-employee-card .save-big-btn:not(:disabled):active,
-    #settingPage .setting-employee-card>button[data-inline-click="clearFormPegawai()"]:active{transform:scale(.98)}
-    #settingPage .setting-employee-card>button[data-inline-click="clearFormPegawai()"]{
-      margin:0!important;
-      border-color:rgba(151,190,219,.4)!important;
-      color:#c0d2e2!important;
-    }
-    @media(min-width:640px){
-      #settingPage .setting-employee-card{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
-      #settingPage .setting-employee-heading,
-      #settingPage .setting-employee-card #setting-nama-group,
-      #settingPage .setting-employee-card #set_peg_reset_pin_panel,
-      #settingPage .setting-employee-card #set_peg_pin_group{grid-column:1/-1}
-      #settingPage .setting-employee-card #setting-bagian-group{grid-column:1}
-      #settingPage .setting-employee-card #setting-kelompok-group{grid-column:2}
-    }
-  </style>
-
   <style id="payroll-setting-account-accordion">
     #settingPage .setting-account-card{display:block;padding:0 15px;margin:0 0 12px;border-radius:17px;background:rgba(25,57,83,.76);border:1px solid rgba(151,190,219,.26);box-shadow:0 12px 30px rgba(0,0,0,.16)}
     #settingPage .setting-account-card>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 0;cursor:pointer;user-select:none}
@@ -4534,12 +4363,11 @@
         </summary>
         <div class="setting-account-body">
         <div class="setting-form-box setting-employee-card">
-        <div class="setting-employee-heading">
-          <span class="setting-employee-heading-icon"><i class="fa-solid fa-user-gear" aria-hidden="true"></i></span>
-          <span class="setting-employee-heading-copy"><strong>FORM DATA PEGAWAI</strong><small>Tambah akun atau kelola data pegawai</small></span>
+        <div style="background:linear-gradient(135deg, var(--primary3), var(--primary));border-radius:10px;padding:10px 14px;margin-bottom:14px;">
+          <span style="color:#fff;font-weight:800;font-size:12px;letter-spacing:.08em;"><i class="fa-solid fa-user-gear" aria-hidden="true" style="margin-right:6px;"></i>FORM DATA PEGAWAI</span>
         </div>
         <div class="form-group" id="setting-nama-group">
-          <label>1 · PILIH NAMA PEGAWAI</label>
+          <label>Nama Pegawai</label>
           <div style="display:flex;gap:8px;align-items:center;">
             <div class="pegawai-select-control" id="set_peg_dropdown_control">
               <select id="set_peg_dropdown" aria-hidden="true" tabindex="-1" data-inline-change="onPilihPegawai()">
@@ -4559,7 +4387,7 @@
             <button id="btnBatalTambahPeg" data-inline-click="modeSelectPeg()" style="width:46px;height:46px;border-radius:12px;border:2px solid var(--muted);background:var(--card2);color:var(--muted);font-size:18px;cursor:pointer;flex-shrink:0;display:none;align-items:center;justify-content:center;"><i class="fa-solid fa-xmark"></i></button>
           </div>
         </div>
-        <div id="set_peg_reset_pin_panel" class="setting-employee-reset-card" style="display:none;margin:0 0 14px;padding:13px;border:1px solid rgba(240,198,116,.55);border-radius:12px;background:rgba(73,57,30,.22);">
+        <div id="set_peg_reset_pin_panel" style="display:none;margin:0 0 14px;padding:13px;border:1px solid rgba(240,198,116,.55);border-radius:12px;background:rgba(73,57,30,.22);">
           <div style="font-size:11px;font-weight:800;letter-spacing:.05em;color:#ffe2a3;margin-bottom:8px;"><i class="fa-solid fa-key" aria-hidden="true" style="margin-right:5px;"></i>RESET PIN LOGIN PEGAWAI</div>
           <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;">
             <div id="set_peg_reset_pin_group" style="min-width:0;"><label style="display:grid;gap:6px;min-width:0;font-size:11px;font-weight:800;color:var(--muted);">PIN BARU (6 DIGIT)
@@ -4573,7 +4401,7 @@
           <small id="set_peg_reset_pin_message" role="status" aria-live="polite" aria-atomic="true" data-state="idle" style="display:block;margin-top:7px;color:var(--muted);font-size:10px;line-height:1.5;">PIN baru akan diperbarui pada Payroll dan Inventory.</small>
         </div>
         <div class="form-group" id="setting-bagian-group">
-          <label>2 · BAGIAN</label>
+          <label>Bagian</label>
           <div style="display:flex;gap:8px;align-items:center;">
             <div id="set_peg_bagian_ro" style="flex:1;padding:12px 14px;border-radius:12px;background:var(--bg2);font-size:13px;color:var(--text2);min-height:46px;display:flex;align-items:center;">—</div>
             <select id="set_peg_bagian" style="flex:1;font-size:13px;display:none;" data-inline-change="onSetPegBagian()"><option value="">-- Pilih Bagian --</option></select>
@@ -4582,7 +4410,7 @@
           </div>
         </div>
         <div class="form-group" id="setting-kelompok-group">
-          <label>3 · KELOMPOK FORM</label>
+          <label>Kelompok Form</label>
           <div style="display:flex;gap:8px;align-items:center;">
             <div id="set_peg_kelompok_ro" style="flex:1;padding:12px 14px;border-radius:12px;background:var(--bg2);font-size:13px;color:var(--text2);min-height:46px;display:flex;align-items:center;">—</div>
             <select id="set_peg_kelompok" style="flex:1;font-size:13px;display:none;" data-inline-change="cekSimpanPegawai()">
@@ -4596,7 +4424,7 @@
           </div>
         </div>
         <div class="form-group" id="set_peg_pin_group" style="display:none;">
-          <label>4 · PIN LOGIN PEGAWAI (6 DIGIT)</label>
+          <label>PIN Login Pegawai (6 digit)</label>
           <input type="password" id="set_peg_pin" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="new-password" placeholder="Masukkan PIN 6 digit" data-inline-input="cekSimpanPegawai()" style="font-size:13px;letter-spacing:.18em;">
           <small id="set_peg_pin_hint" style="display:block;margin-top:5px;color:var(--muted);font-size:10px;">PIN hanya dipakai untuk membuat kredensial dan tidak disimpan sebagai teks biasa.</small>
         </div>
@@ -14065,7 +13893,7 @@ document.getElementById('pwaSkipBtn')?.addEventListener('click', () => {
         // Jangan memasang worker kedua untuk scope /payroll pada kunjungan yang
         // sama karena pergantian controller dapat mengulang loading halaman.
         if (navigator.serviceWorker.controller) return;
-        navigator.serviceWorker.register('./sw.js?v=eed9942f6572', { updateViaCache: 'none' })
+        navigator.serviceWorker.register('./sw.js?v=aa8b9fdae834', { updateViaCache: 'none' })
           .then(reg => {
             swReg = reg;
             window.__radjaDebugLog('SW registered:', reg.scope);
