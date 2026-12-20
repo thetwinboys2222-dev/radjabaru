@@ -1345,7 +1345,11 @@
 
 <script type="module">
 // Inline module: js/app.js
-import { calculateForwardQuantity, calculatePriorStageResults } from './js/batch-calculator.mjs';
+import {
+  calculateForwardQuantity,
+  calculatePriorStageResults,
+  sortPriorStageResultsByCompletion,
+} from './js/batch-calculator.mjs';
 
 const { getRadjaClient, getRadjaIdentity, logoutRadja } = await import(
   '../shared/radja-access.js?v=202612181203',
@@ -1463,6 +1467,7 @@ let _prodBatches = [];
 let _prodBatchUsage = new Map();
 let _prodBatchGood = new Map();
 let _prodBatchRetur = new Map();
+let _prodBatchFirstCompleted = new Map();
 let _prodBatchQcInput = new Set();
 const LINKED_PRODUCTION_SECTIONS = [
   'overdek',
@@ -1608,19 +1613,24 @@ function _batchPriorStageResults(batch, targetStage) {
     stages.map((stage) => {
       let good = _linkedBatchGood(batch?.id, stage);
       let reject = _linkedBatchRetur(batch?.id, stage);
+      const firstCompletedAt = _prodBatchFirstCompleted.get(`${String(batch?.id)}|${stage}`) || '';
       if (stage === 'jahit') {
         good = Math.max(good, Number(batch?.jahit_baik || 0));
         reject = Math.max(reject, Number(batch?.jahit_retur || 0));
       }
-      return [stage, { good, reject }];
+      return [stage, { good, reject, firstCompletedAt }];
     }),
   );
-  return calculatePriorStageResults({
+  const priorResults = calculatePriorStageResults({
     targetStage,
     primaryStages: PRIMARY_PRODUCTION_STAGES,
     secondaryStages: SECONDARY_PRODUCTION_STAGES,
     stageResults,
   });
+  const completionTimes = Object.fromEntries(
+    stages.map((stage) => [stage, stageResults[stage].firstCompletedAt]),
+  );
+  return sortPriorStageResultsByCompletion(priorResults, completionTimes);
 }
 function _sortBatchesByPriorHistory(batches, targetStage) {
   return batches
@@ -2599,6 +2609,7 @@ async function _loadProductionBatches() {
   _prodBatchUsage = new Map();
   _prodBatchGood = new Map();
   _prodBatchRetur = new Map();
+  _prodBatchFirstCompleted = new Map();
   _prodBatchQcInput = new Set();
   const batchIdByCode = new Map(
       (_prodBatches || [])
@@ -2614,6 +2625,7 @@ async function _loadProductionBatches() {
             bagian: result.production_stage,
             production_good_qty: result.good_qty,
             production_reject_qty: result.reject_qty,
+            production_first_completed_at: result.first_completed_at,
           },
         }))
       : payrollRows || [];
@@ -2642,6 +2654,10 @@ async function _loadProductionBatches() {
         _prodBatchUsage.set(key, (_prodBatchUsage.get(key) || 0) + usedQty);
         _prodBatchGood.set(key, (_prodBatchGood.get(key) || 0) + goodQty);
         _prodBatchRetur.set(key, (_prodBatchRetur.get(key) || 0) + returQty);
+        const completedAt = String(d.production_first_completed_at || d.waktu || d.tanggalISO || '');
+        const currentCompletedAt = _prodBatchFirstCompleted.get(key);
+        if (completedAt && (!currentCompletedAt || completedAt < currentCompletedAt))
+          _prodBatchFirstCompleted.set(key, completedAt);
       }
     });
     if (role === 'packing') {
@@ -2652,6 +2668,7 @@ async function _loadProductionBatches() {
     _prodBatchUsage = new Map();
     _prodBatchGood = new Map();
     _prodBatchRetur = new Map();
+    _prodBatchFirstCompleted = new Map();
     _prodBatchQcInput = new Set();
     if (role === 'packing') {
       _prodBatches = [];

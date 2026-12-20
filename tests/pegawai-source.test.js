@@ -100,6 +100,38 @@ test('batch dengan riwayat bagian sebelumnya terbanyak ditampilkan paling atas',
   );
 });
 
+test('urutan riwayat bagian mengikuti waktu pekerjaan pertama tercatat', async () => {
+  const { sortPriorStageResultsByCompletion } = await import('../pegawai/js/batch-calculator.mjs');
+  const app = fs.readFileSync(path.join(root, 'pegawai/js/app.js'), 'utf8');
+  const migration = fs.readFileSync(
+    path.join(
+      root,
+      'supabase/payroll-migrations/20261220182500_linked_batch_results_first_completion_order.sql',
+    ),
+    'utf8',
+  );
+  const ordered = sortPriorStageResultsByCompletion(
+    [
+      { stage: 'overdek', qty: 445, reject: 5, good: 440 },
+      { stage: 'obras', qty: 450, reject: 5, good: 445 },
+      { stage: 'bb', qty: 440, reject: 0, good: 440 },
+    ],
+    {
+      overdek: '2026-12-20T10:20:00.000Z',
+      obras: '2026-12-20T09:10:00.000Z',
+      bb: '2026-12-20T11:30:00.000Z',
+    },
+  );
+
+  assert.deepEqual(
+    ordered.map((result) => result.stage),
+    ['obras', 'overdek', 'bb'],
+  );
+  assert.match(app, /sortPriorStageResultsByCompletion\(priorResults, completionTimes\)/);
+  assert.match(migration, /first_completed_at text/);
+  assert.match(migration, /min\(coalesce\([\s\S]*data->>'waktu'/);
+});
+
 test('Input Pegawai memakai ilustrasi tim bersama sebagai background dan cache PWA', () => {
   const html = fs.readFileSync(path.join(root, 'pegawai/index.html'), 'utf8');
   const serviceWorker = fs.readFileSync(path.join(root, 'pegawai/sw.js'), 'utf8');
@@ -463,7 +495,7 @@ test('batch diteruskan ke bagian berikutnya dengan riwayat dan kuota per bagian'
   const calculator = await import('../pegawai/js/batch-calculator.mjs');
   assert.match(
     app,
-    /calculateForwardQuantity, calculatePriorStageResults \} from '\.\/js\/batch-calculator\.mjs';/,
+    /calculateForwardQuantity,[\s\S]*calculatePriorStageResults,[\s\S]*sortPriorStageResultsByCompletion,[\s\S]*from '\.\/js\/batch-calculator\.mjs';/,
   );
 
   const stageResults = {};

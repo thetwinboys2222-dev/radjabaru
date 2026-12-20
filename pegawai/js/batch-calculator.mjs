@@ -2,6 +2,18 @@ function nonNegative(value) {
   return Math.max(0, Number(value || 0));
 }
 
+export function sortPriorStageResultsByCompletion(results, completionTimes = {}) {
+  return results
+    .map((result, index) => ({ result, index, completedAt: completionTimes[result.stage] || '' }))
+    .sort((a, b) => {
+      if (a.completedAt && b.completedAt && a.completedAt !== b.completedAt)
+        return a.completedAt.localeCompare(b.completedAt);
+      if (a.completedAt !== b.completedAt) return a.completedAt ? -1 : 1;
+      return a.index - b.index;
+    })
+    .map(({ result }) => result);
+}
+
 export function calculateForwardQuantity({
   batch,
   targetStage = '',
