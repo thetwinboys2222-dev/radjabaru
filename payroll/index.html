@@ -3563,14 +3563,24 @@
     #inputPage #inpPanelInput select:disabled{background:#183750!important;color:#adc2d2!important;-webkit-text-fill-color:#adc2d2!important;border-color:rgba(117,156,184,.45)!important;opacity:1!important}
     #inputPage #inpPanelInput select option{background:#193953!important;color:#f8fbff!important}
     #inputPage #inpPanelInput input::placeholder{color:#b2c6d6!important;-webkit-text-fill-color:#b2c6d6!important}
-    #inputPage #inp_nama{background:linear-gradient(135deg,#1765a8,#2588d0)!important;border-color:rgba(91,177,255,.82)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 5px 14px rgba(23,101,168,.2)!important}
-    #inputPage #inp_bagian{background:linear-gradient(135deg,#146448,#20885e)!important;border-color:rgba(69,213,139,.72)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 5px 14px rgba(20,100,72,.2)!important}
-    #inputPage #inp_brand{background:linear-gradient(135deg,#815018,#b7771e)!important;border-color:rgba(255,177,26,.76)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 5px 14px rgba(129,80,24,.2)!important}
-    #inputPage #inp_batch{background:linear-gradient(135deg,#713346,#a64759)!important;border-color:rgba(255,130,148,.72)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 5px 14px rgba(113,51,70,.2)!important}
-    #inputPage #inp_jenis{background:linear-gradient(135deg,#1765a8,#2588d0)!important;border-color:rgba(91,177,255,.82)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 5px 14px rgba(23,101,168,.2)!important}
-    #inputPage #inp_qty_display{background:linear-gradient(135deg,#146448,#20885e)!important;border-color:rgba(69,213,139,.72)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 5px 14px rgba(20,100,72,.2)!important}
-    #inputPage #inp_nama:disabled,#inputPage #inp_brand:disabled,#inputPage #inp_batch:disabled,#inputPage #inp_jenis:disabled{filter:saturate(.58) brightness(.82)!important;color:#d0dce5!important;-webkit-text-fill-color:#d0dce5!important}
-    #inputPage #inp_nama:focus,#inputPage #inp_brand:focus,#inputPage #inp_batch:focus,#inputPage #inp_jenis:focus,#inputPage #inp_bagian:focus,#inputPage #inp_qty_display:focus{border-color:#f8fbff!important;box-shadow:0 0 0 3px rgba(248,251,255,.22)!important}
+    #inputPage #inpPanelInput .input-color-card{min-width:0;padding:10px!important;border:1px solid transparent;border-radius:15px;box-shadow:0 5px 14px rgba(15,35,55,.12)}
+    #inputPage #inpPanelInput .input-color-card>div:first-child{margin:0 0 7px!important;font-size:9px!important;letter-spacing:.08em!important}
+    #inputPage #inpPanelInput .input-color-blue{background:linear-gradient(145deg,#dbeafe,#eff6ff);border-color:#93c5fd}
+    #inputPage #inpPanelInput .input-color-blue>div:first-child{color:#1d4ed8!important}
+    #inputPage #inpPanelInput .input-color-green{background:linear-gradient(145deg,#dcfce7,#f0fdf4);border-color:#86efac}
+    #inputPage #inpPanelInput .input-color-green>div:first-child{color:#15803d!important}
+    #inputPage #inpPanelInput .input-color-orange{background:linear-gradient(145deg,#ffedd5,#fff7ed);border-color:#fdba74}
+    #inputPage #inpPanelInput .input-color-orange>div:first-child{color:#c2410c!important}
+    #inputPage #inpPanelInput .input-color-purple{background:linear-gradient(145deg,#ede9fe,#f5f3ff);border-color:#c4b5fd}
+    #inputPage #inpPanelInput .input-color-purple>div:first-child{color:#6d28d9!important}
+    #inputPage #inpPanelInput .input-color-teal{background:linear-gradient(145deg,#ccfbf1,#f0fdfa);border-color:#5eead4}
+    #inputPage #inpPanelInput .input-color-teal>div:first-child{color:#0f766e!important}
+    #inputPage #inpPanelInput .input-color-rose{background:linear-gradient(145deg,#ffe4e6,#fff1f2);border-color:#fda4af}
+    #inputPage #inpPanelInput .input-color-rose>div:first-child{color:#be123c!important}
+    #inputPage #inpPanelInput .input-color-card select,#inputPage #inpPanelInput .input-color-card input[type="text"]{background:rgba(255,255,255,.88)!important;border-color:rgba(71,85,105,.24)!important;color:#19334b!important;-webkit-text-fill-color:#19334b!important;box-shadow:inset 0 1px 2px rgba(15,35,55,.06)!important}
+    #inputPage #inpPanelInput .input-color-card select:disabled{background:rgba(226,232,240,.82)!important;color:#64748b!important;-webkit-text-fill-color:#64748b!important;border-color:rgba(100,116,139,.28)!important}
+    #inputPage #inpPanelInput .input-color-card select:focus,#inputPage #inpPanelInput .input-color-card input:focus{border-color:#2563eb!important;box-shadow:0 0 0 3px rgba(37,99,235,.16)!important}
+    #inputPage #inpPanelInput .input-color-rose #inp_batch_hint{padding:7px 9px!important;border-left-color:#e11d48!important;color:#9f1239!important;background:rgba(255,255,255,.55)!important}
     #inputPage #inp_batch_hint{padding:7px 9px!important;border-left:2px solid #69c7ee;color:#b9d0df!important;background:rgba(82,195,235,.08);border-radius:0 7px 7px 0;font-size:10px!important}
     #inputPage #inp_qty_trigger{border-radius:11px;transition:opacity .2s,filter .2s}
     #inputPage #inp_qty_trigger[style*="opacity: 0.4"]{filter:saturate(.45)}
@@ -4073,14 +4083,14 @@
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:4px;">
         <div class="status-badge-card status-loan" style="background:rgba(255,255,255,.82);border-radius:16px;padding:12px 14px;box-shadow:0 4px 14px rgba(13,43,110,.12);border:1px solid rgba(255,255,255,.72);display:flex;align-items:center;gap:10px;">
           <div class="status-icon" aria-hidden="true"><svg viewBox="0 0 24 24" role="img"><path d="M5 10.5h10.5a3.5 3.5 0 0 1 0 7H11"/><path d="M11 14H7a3 3 0 0 1 0-6h8.5M8 5v3M5 5v3M14 12.5h.01"/></svg></div>
-          <div>
+          <div class="input-color-card input-color-blue">
             <div style="font-size:16px;font-weight:900;color:var(--text);line-height:1;" id="homeStatWarning">0</div>
             <div style="font-size:9px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;">Pinjaman Aktif</div>
           </div>
         </div>
         <div class="status-badge-card status-free" style="background:rgba(255,255,255,.82);border-radius:16px;padding:12px 14px;box-shadow:0 4px 14px rgba(13,43,110,.12);border:1px solid rgba(255,255,255,.72);display:flex;align-items:center;gap:10px;">
           <div class="status-icon" aria-hidden="true"><svg viewBox="0 0 24 24" role="img"><circle cx="12" cy="12" r="8.5"/><path d="m8 12 2.6 2.6L16.5 9"/></svg></div>
-          <div>
+          <div class="input-color-card input-color-green">
             <div style="font-size:16px;font-weight:900;color:var(--text);line-height:1;" id="homeStatLunas">0</div>
             <div style="font-size:9px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;">Bebas Pinjaman</div>
           </div>
@@ -4187,28 +4197,28 @@
       <div style="background:var(--card);border-radius:22px;padding:18px 16px;box-shadow:0 4px 18px rgba(23,156,96,.10);border:1.5px solid var(--muted);margin-bottom:10px;">
 
         <!-- NAMA PEGAWAI + BAGIAN (2 kolom) -->
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
-          <div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+          <div class="input-color-card input-color-blue">
             <div style="font-size:10px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:5px;">Nama Pegawai</div>
             <select id="inp_nama" data-inline-change="onInpNama()" style="width:100%;padding:17px 14px;border:1.5px solid var(--muted);border-radius:13px;background:var(--card2);font-size:16px;font-family:inherit;font-weight:600;color:#7B8DB0;appearance:none;-webkit-appearance:none;outline:none;">
               <option value="" style="color:var(--muted);font-weight:400;">input nama pegawai...</option>
             </select>
           </div>
-          <div>
+          <div class="input-color-card input-color-green">
             <div style="font-size:10px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:5px;">Bagian</div>
             <input type="text" id="inp_bagian" readonly placeholder="pilih bagian..." style="width:100%;padding:17px 14px;border:1.5px solid var(--muted);border-radius:13px;background:var(--card2);font-size:16px;font-family:inherit;font-weight:600;color:#7B8DB0;outline:none;">
           </div>
         </div>
 
         <!-- BRAND (full width) -->
-        <div style="margin-top:14px;">
+        <div class="input-color-card input-color-orange" style="margin-top:14px;">
           <div style="font-size:10px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:5px;">Brand</div>
           <select id="inp_brand" disabled data-inline-change="onInpBrand()" style="width:100%;padding:17px 14px;border:1.5px solid var(--muted);border-radius:13px;background:var(--bg2);font-size:16px;font-family:inherit;font-weight:600;color:#7B8DB0;appearance:none;-webkit-appearance:none;outline:none;">
             <option value="" style="color:var(--muted);font-weight:400;">pilih brand...</option>
           </select>
         </div>
 
-        <div style="margin-top:14px;">
+        <div class="input-color-card input-color-rose" style="margin-top:14px;">
           <div style="font-size:10px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:5px;">Batch Cutting</div>
           <select id="inp_batch" disabled data-inline-change="onInpBatch()" style="width:100%;padding:17px 14px;border:1.5px solid var(--muted);border-radius:13px;background:var(--bg2);font-size:14px;font-family:inherit;font-weight:600;color:#7B8DB0;appearance:none;-webkit-appearance:none;outline:none;">
             <option value="">pilih batch cutting...</option>
@@ -4218,13 +4228,13 @@
 
         <!-- PEKERJAAN + QTY (2 kolom) -->
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:14px;">
-          <div>
+          <div class="input-color-card input-color-purple">
             <div style="font-size:10px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:5px;">Pekerjaan</div>
             <select id="inp_jenis" disabled data-inline-change="onInpJenis()" style="width:100%;padding:17px 14px;border:1.5px solid var(--muted);border-radius:13px;background:var(--bg2);font-size:16px;font-family:inherit;font-weight:600;color:#7B8DB0;appearance:none;-webkit-appearance:none;outline:none;">
               <option value="" style="color:var(--muted);font-weight:400;">pilih pekerjaan...</option>
             </select>
           </div>
-          <div>
+          <div class="input-color-card input-color-teal">
             <div style="font-size:10px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:5px;">Qty</div>
             <div class="popup-input-trigger" id="inp_qty_trigger" data-inline-click="bukaNumpadQty(&#x27;input&#x27;)" style="opacity:0.4;pointer-events:none;">
               <input type="text" id="inp_qty_display" readonly placeholder="ketuk qty..." inputmode="none"
@@ -13748,7 +13758,7 @@ document.getElementById('pwaSkipBtn')?.addEventListener('click', () => {
         // Jangan memasang worker kedua untuk scope /payroll pada kunjungan yang
         // sama karena pergantian controller dapat mengulang loading halaman.
         if (navigator.serviceWorker.controller) return;
-        navigator.serviceWorker.register('./sw.js?v=fa1ecde15938', { updateViaCache: 'none' })
+        navigator.serviceWorker.register('./sw.js?v=f160c6bf695c', { updateViaCache: 'none' })
           .then(reg => {
             swReg = reg;
             window.__radjaDebugLog('SW registered:', reg.scope);

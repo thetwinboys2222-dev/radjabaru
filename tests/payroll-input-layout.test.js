@@ -8,7 +8,7 @@ const html = fs.readFileSync(path.join(__dirname, '..', 'payroll', 'index.html')
 test('form Input Pegawai memberi jarak cukup antara dua kolom', () => {
   assert.match(
     html,
-    /<!-- NAMA PEGAWAI \+ BAGIAN \(2 kolom\) -->\s*<div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">/,
+    /<!-- NAMA PEGAWAI \+ BAGIAN \(2 kolom\) -->\s*<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">/,
   );
   assert.match(
     html,
@@ -21,33 +21,26 @@ test('form Input Data tidak menampilkan teks petunjuk batch awal', () => {
   assert.doesNotMatch(html, /Pekerjaan harus dikaitkan ke batch Cutting/);
 });
 
-test('kolom Input Data memakai variasi warna menu Payroll dan status nonaktif tetap jelas', () => {
+test('kolom Input Data langsung menampilkan enam warna termasuk saat isian nonaktif', () => {
+  for (const [label, color] of [
+    ['Nama Pegawai', 'blue'],
+    ['Bagian', 'green'],
+    ['Brand', 'orange'],
+    ['Batch Cutting', 'rose'],
+    ['Pekerjaan', 'purple'],
+    ['Qty', 'teal'],
+  ]) {
+    assert.match(
+      html,
+      new RegExp(
+        `<div class="input-color-card input-color-${color}"(?:\\s[^>]*)?>\\s*<div[^>]*>${label}<\\/div>`,
+      ),
+    );
+  }
+  assert.match(html, /\.input-color-blue\{background:linear-gradient\(145deg,#dbeafe,#eff6ff\)/);
+  assert.match(html, /\.input-color-green\{background:linear-gradient\(145deg,#dcfce7,#f0fdf4\)/);
   assert.match(
     html,
-    /#inputPage #inp_nama\{background:linear-gradient\(135deg,#1765a8,#2588d0\)!important/,
-  );
-  assert.match(
-    html,
-    /#inputPage #inp_bagian\{background:linear-gradient\(135deg,#146448,#20885e\)!important/,
-  );
-  assert.match(
-    html,
-    /#inputPage #inp_brand\{background:linear-gradient\(135deg,#815018,#b7771e\)!important/,
-  );
-  assert.match(
-    html,
-    /#inputPage #inp_batch\{background:linear-gradient\(135deg,#713346,#a64759\)!important/,
-  );
-  assert.match(
-    html,
-    /#inputPage #inp_jenis\{background:linear-gradient\(135deg,#1765a8,#2588d0\)!important/,
-  );
-  assert.match(
-    html,
-    /#inputPage #inp_qty_display\{background:linear-gradient\(135deg,#146448,#20885e\)!important/,
-  );
-  assert.match(
-    html,
-    /#inputPage #inp_nama:disabled[^}]*filter:saturate\(\.58\) brightness\(\.82\)!important/,
+    /\.input-color-card select:disabled\{background:rgba\(226,232,240,\.82\)!important/,
   );
 });
