@@ -1015,7 +1015,7 @@ async function _loadProductionMasters() {
     // mengalami error RLS atau belum tersedia.
     const masterResults = await Promise.allSettled([
       invSb.from('radja_model_catalog').select('id,nama,brand_nama,brand_id').order('nama'),
-      invSb.from('warna').select('nama').order('nama'),
+      invSb.from('warna').select('id,nama').order('id'),
       invSb.from('ukuran').select('nama').order('id'),
       invSb.from('brand').select('id,nama').order('nama'),
     ]);

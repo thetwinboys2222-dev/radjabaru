@@ -51,6 +51,14 @@ test('pemilihan warna CUTTING memakai dua kolom dan tetap memilih satu warna', (
   assert.match(picker, /if \(select\) select\.value = button\.dataset\.colorValue \|\| ''/);
 });
 
+test('warna produksi mengikuti urutan master Inventory', () => {
+  const app = fs.readFileSync(path.join(root, 'pegawai/js/app.js'), 'utf8');
+  const html = fs.readFileSync(path.join(root, 'pegawai/index.html'), 'utf8');
+
+  assert.match(app, /invSb\.from\('warna'\)\.select\('id,nama'\)\.order\('id'\)/);
+  assert.match(html, /invSb\.from\('warna'\)\.select\('id,nama'\)\.order\('id'\)/);
+});
+
 test('loader hasil batch kompatibel dengan variasi Overdek dan format Payroll lama', () => {
   const app = fs.readFileSync(path.join(root, 'pegawai/js/app.js'), 'utf8');
 
