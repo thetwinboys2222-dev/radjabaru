@@ -18,7 +18,7 @@ test('font halaman login dipreload dan tidak mengalami pergantian font terlambat
   );
   assert.match(loginCss, /font-family: 'Radja Login Sans'.*font-display: optional/);
   assert.match(loginCss, /font-family: 'Radja Login Display'.*font-display: optional/);
-  assert.match(loginHtml, /login\.css\?v=120/);
+  assert.match(loginHtml, /login\.css\?v=121/);
 });
 
 test('halaman login menampilkan tombol install dan menyimpan prompt PWA', () => {
@@ -99,7 +99,7 @@ test('handler dashboard menggunakan tombol pada cakupan yang benar', () => {
 });
 
 test('cache PWA dinaikkan untuk menyegarkan halaman hasil perbaikan', () => {
-  assert.match(serviceWorker, /const CACHE_NAME = 'radjabaru-shell-v212';/);
+  assert.match(serviceWorker, /const CACHE_NAME = 'radjabaru-shell-v213';/);
   assert.match(serviceWorker, /'\.\/login\.css\?v=91'/);
   assert.match(loginMobileCss, /border-radius: 48px/);
   assert.match(loginHtml, /login-mobile\.css\?v=187/);
@@ -115,6 +115,8 @@ test('login mobile keeps its card size and centering stable across viewport chan
   assert.match(loginMobileCss, /height: 82vh;\s*height: 82svh;/);
   assert.match(loginCss, /\.pin-keypad button \{\s*height: 40px;/);
   assert.match(loginMobileCss, /\.pin-keypad button \{\s*height: 60px;/);
+  assert.match(loginCss, /-webkit-tap-highlight-color: transparent/);
+  assert.match(loginCss, /\.pin-keypad button:focus:not\(:focus-visible\)\s*\{\s*outline: none;/);
   assert.match(loginCss, /#register-form \.custom-field\s*\{\s*height: 52px;\s*min-height: 52px;/);
   assert.match(loginMobileCss, /#register-form \.custom-field\s*\{\s*height: 60px;\s*min-height: 60px;/);
   assert.match(loginMobileCss, /#register-form \.custom-field\s*\{\s*height: 56px;\s*min-height: 56px;/);

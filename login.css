@@ -291,11 +291,16 @@ body::before {
   border: 1px solid #d6dce5;
   border-radius: 8px;
   background: #fff;
+  -webkit-tap-highlight-color: transparent;
   box-shadow: 0 2px 0 #cbd2dc;
   color: var(--navy);
   cursor: pointer;
   font: 700 1rem 'Radja Login Sans', Arial, sans-serif;
   transition: transform .15s, background-color .15s, border-color .15s, box-shadow .15s;
+}
+
+.auth-card .pin-keypad button:focus:not(:focus-visible) {
+  outline: none;
 }
 
 .auth-card .pin-keypad button:hover:not(:disabled) {
