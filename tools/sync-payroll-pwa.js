@@ -16,7 +16,7 @@ const inputFiles = [
   'payroll/manifest.json',
   'shared/rupiah-input.js',
   'payroll/sw.js',
-  'payroll/payroll-background.webp',
+  'app/workspace-team.webp',
   'payroll/icon-192.png',
   'payroll/icon-512.png',
 ];
