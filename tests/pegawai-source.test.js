@@ -21,6 +21,19 @@ test('runtime Pegawai memiliki tepat satu marker source app.js', () => {
   assert.match(html, /<script type="module">[\s\S]*\/\/ Inline module: js\/app\.js/);
 });
 
+test('kartu pemilih Pegawai terpisah dan memiliki sudut bawah membulat', () => {
+  const html = fs.readFileSync(path.join(root, 'pegawai/index.html'), 'utf8');
+  const pickerCard = html.match(/#employeePickerCard\s*\{([^}]+)\}/)?.[1];
+  const brandCard = html.match(/#employeePickerCard \+ \.card-brand\s*\{([^}]+)\}/)?.[1];
+
+  assert.ok(pickerCard, 'style kartu pemilih Pegawai ditemukan');
+  assert.ok(brandCard, 'style kartu Brand/Pekerjaan ditemukan');
+  assert.match(pickerCard, /margin-bottom:12px!important/);
+  assert.match(pickerCard, /border-radius:24px!important/);
+  assert.doesNotMatch(pickerCard, /border-bottom-color:transparent/);
+  assert.doesNotMatch(brandCard, /border-top-color:transparent/);
+});
+
 test('loading masuk Pegawai memakai tampilan yang sama dengan Payroll', () => {
   const html = fs.readFileSync(path.join(root, 'pegawai/index.html'), 'utf8');
   const payrollHtml = fs.readFileSync(path.join(root, 'payroll/index.html'), 'utf8');
