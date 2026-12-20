@@ -8,8 +8,11 @@ const source = fs.readFileSync(path.join(__dirname, '..', 'payroll', 'js', 'app.
 test('Rekap Bagian memuat batch Inventory dan hasil tiap bagian per batch', () => {
   assert.match(
     source,
-    /produksi_batch\?select=id,batch_code,brand,model,warna,cutting_total,jahit_baik,jahit_retur,packing_total,status,created_at,updated_at/,
+    /\.from\('produksi_batch'\)[\s\S]*?\.select\([\s\S]*?id,batch_code,brand,model,warna,cutting_total,jahit_baik,jahit_retur,packing_total,status,created_at,updated_at/,
   );
+  assert.match(source, /getRadjaClient\('inventory'\)/);
+  assert.match(source, /async function _loadInventoryCuttingTotals\(requireBatches = false\)/);
+  assert.match(source, /Promise\.all\(\[_loadInventoryCuttingTotals\(true\),/);
   assert.match(source, /sb\.rpc\('rp_get_linked_batch_results'\)/);
   assert.match(source, /stagesByBatch\.get\(String\(batch\.id\)\)/);
   assert.match(source, /good_qty: Number\(row\.good_qty\)/);
@@ -28,4 +31,11 @@ test('Rekap Bagian memfilter berdasarkan tanggal pembuatan batch dan pencarian n
   assert.match(source, /const batchDate = String\(batch\.created_at \|\| ''\)\.slice\(0, 10\)/);
   assert.match(source, /batchDate < dari \|\| batchDate > sampai/);
   assert.match(source, /batch\.batch_code,[\s\S]*?batch\.brand,[\s\S]*?batch\.model/);
+});
+
+test('Modal Rekap Bagian menonaktifkan halaman belakang dan memulihkan interaksi saat ditutup', () => {
+  assert.match(source, /overlay\.setAttribute\('aria-modal', 'true'\)/);
+  assert.match(source, /element\.inert = true/);
+  assert.match(source, /element\.inert = wasInert/);
+  assert.match(source, /overlay\._cleanup\(\);\s*overlay\.remove\(\)/);
 });

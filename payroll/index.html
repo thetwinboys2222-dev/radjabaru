@@ -5438,6 +5438,7 @@ const {
   permanentlyDeleteEmployee,
   listEmployees,
   renamePayrollSection,
+  getRadjaClient,
 } = await import(new URL('/shared/radja-access.js?v=5', location.origin));
 
 const SUPABASE_URL = 'https://zekapkummftbpgyfcemr.supabase.co';
@@ -5735,17 +5736,21 @@ let _inventoryBatches = [],
   _inventoryCuttingLoaded = false,
   _inventoryBatchesLoaded = false,
   _inventoryCuttingLoading = null;
-async function _loadInventoryCuttingTotals() {
-  if (_inventoryCuttingLoaded) return _inventoryCuttingTotals;
+async function _loadInventoryCuttingTotals(requireBatches = false) {
+  if (_inventoryCuttingLoaded && (!requireBatches || _inventoryBatchesLoaded))
+    return _inventoryCuttingTotals;
   if (_inventoryCuttingLoading) return _inventoryCuttingLoading;
   _inventoryCuttingLoading = (async () => {
     try {
+      const inventoryClient = await getRadjaClient('inventory');
       const headers = { apikey: INVENTORY_ANON_KEY, Authorization: `Bearer ${INVENTORY_ANON_KEY}` };
       const [batchRes, hRes, iRes] = await Promise.all([
-        fetch(
-          `${INVENTORY_URL}/rest/v1/produksi_batch?select=id,batch_code,brand,model,warna,cutting_total,jahit_baik,jahit_retur,packing_total,status,created_at,updated_at&status=neq.cancelled`,
-          { headers },
-        ),
+        inventoryClient
+          .from('produksi_batch')
+          .select(
+            'id,batch_code,brand,model,warna,cutting_total,jahit_baik,jahit_retur,packing_total,status,created_at,updated_at',
+          )
+          .neq('status', 'cancelled'),
         fetch(`${INVENTORY_URL}/rest/v1/riwayat_input?select=id,mode,brand,model&mode=eq.masuk`, {
           headers,
         }),
@@ -5753,8 +5758,8 @@ async function _loadInventoryCuttingTotals() {
           headers,
         }),
       ]);
-      if (batchRes.ok) {
-        const batchRows = await batchRes.json();
+      if (!batchRes.error) {
+        const batchRows = batchRes.data;
         _inventoryBatchesLoaded = true;
         _inventoryBatches = (batchRows || []).filter(
           (row) => row.batch_code && row.brand && row.model,
@@ -5774,6 +5779,7 @@ async function _loadInventoryCuttingTotals() {
           window.onInpQty();
         return _inventoryCuttingTotals;
       }
+      console.warn('Daftar batch Inventory belum dimuat:', batchRes.error.message);
       if (!hRes.ok || !iRes.ok) throw new Error('Inventory HTTP ' + (hRes.status || iRes.status));
       const [headersRows, itemRows] = await Promise.all([hRes.json(), iRes.json()]);
       const itemsByHeader = new Map();
@@ -6889,7 +6895,7 @@ window.bukaRekapBagian = () => {
   if (_isAppLocked()) return;
   const existing = document.getElementById('rekapBagianOverlay');
   if (existing) {
-    existing._cleanupViewport?.();
+    existing._cleanup?.();
     existing.remove();
   }
 
@@ -6899,8 +6905,11 @@ window.bukaRekapBagian = () => {
 
   const overlay = document.createElement('div');
   overlay.id = 'rekapBagianOverlay';
+  overlay.setAttribute('role', 'dialog');
+  overlay.setAttribute('aria-modal', 'true');
+  overlay.setAttribute('aria-label', 'Riwayat Batch Produksi');
   overlay.style.cssText =
-    'position:fixed;inset:0;background:rgba(15,23,42,.45);z-index:99999999;display:flex;align-items:flex-end;justify-content:center;padding:16px 16px calc(16px + var(--safe-bottom));overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y;';
+    'position:fixed;inset:0;background:rgba(15,23,42,.45);z-index:2147483647;display:flex;align-items:flex-end;justify-content:center;padding:16px 16px calc(16px + var(--safe-bottom));overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y;pointer-events:auto;';
   overlay.innerHTML = `<style>
         #rekapBagianOverlay .rb-heading{display:flex;align-items:flex-start;gap:10px;margin-bottom:12px}
         #rekapBagianOverlay .rb-heading-icon{display:grid;place-items:center;width:38px;height:38px;flex:0 0 38px;border-radius:12px;background:rgba(82,215,255,.14);color:#52d7ff}
@@ -6954,6 +6963,13 @@ window.bukaRekapBagian = () => {
         <div id="rekapBagianContent"></div>
         <button id="rekapBagianTutup" style="width:100%;background:transparent;color:var(--muted);border:1.5px solid var(--border);border-radius:12px;padding:12px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;margin-top:12px;">Tutup</button>
       </div>`;
+  const backgroundElements = Array.from(document.body.children).map((element) => ({
+    element,
+    wasInert: element.inert,
+  }));
+  backgroundElements.forEach(({ element }) => {
+    element.inert = true;
+  });
   document.body.appendChild(overlay);
 
   const panel = overlay.firstElementChild;
@@ -6982,6 +6998,12 @@ window.bukaRekapBagian = () => {
     panel.style.maxHeight = initialPanelMaxHeight;
   };
   overlay._cleanupViewport = () => viewportController.abort();
+  overlay._cleanup = () => {
+    overlay._cleanupViewport();
+    backgroundElements.forEach(({ element, wasInert }) => {
+      element.inert = wasInert;
+    });
+  };
   if (visualViewport)
     visualViewport.addEventListener('resize', syncKeyboardViewport, {
       signal: viewportController.signal,
@@ -7001,7 +7023,7 @@ window.bukaRekapBagian = () => {
     syncKeyboardViewport();
   });
   document.getElementById('rekapBagianTutup').addEventListener('click', () => {
-    overlay._cleanupViewport();
+    overlay._cleanup();
     overlay.remove();
   });
 
@@ -7160,7 +7182,7 @@ window.bukaRekapBagian = () => {
   let batchProgressLoading = true;
   let batchProgressError = '';
   renderRekap();
-  Promise.all([_loadInventoryCuttingTotals(), sb.rpc('rp_get_linked_batch_results')])
+  Promise.all([_loadInventoryCuttingTotals(true), sb.rpc('rp_get_linked_batch_results')])
     .then(([, linkedResult]) => {
       if (!_inventoryBatchesLoaded)
         throw new Error('Daftar batch Inventory tidak berhasil dimuat.');
@@ -13871,7 +13893,7 @@ document.getElementById('pwaSkipBtn')?.addEventListener('click', () => {
         // Jangan memasang worker kedua untuk scope /payroll pada kunjungan yang
         // sama karena pergantian controller dapat mengulang loading halaman.
         if (navigator.serviceWorker.controller) return;
-        navigator.serviceWorker.register('./sw.js?v=4224fc9f80ef', { updateViaCache: 'none' })
+        navigator.serviceWorker.register('./sw.js?v=aa8b9fdae834', { updateViaCache: 'none' })
           .then(reg => {
             swReg = reg;
             window.__radjaDebugLog('SW registered:', reg.scope);
