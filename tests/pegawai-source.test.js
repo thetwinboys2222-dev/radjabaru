@@ -31,6 +31,17 @@ test('loading Pegawai memakai background gambar layar yang sama secara full-scre
   assert.doesNotMatch(overlay, /radja_transaksi_background/);
 });
 
+test('proses simpan Pegawai memakai notifikasi kecil, bukan overlay full-screen', () => {
+  const app = fs.readFileSync(path.join(root, 'pegawai/js/app.js'), 'utf8');
+  const saveHandler = app.match(/window\.simpanData = async \(\) => \{([\s\S]*?)\n\};/)?.[1];
+  assert.ok(saveHandler, 'handler simpan ditemukan');
+  assert.match(saveHandler, /showSavingToast\('Menyimpan produksi\.\.\.'\)/);
+  assert.match(saveHandler, /showSavingToast\('Menyimpan data\.\.\.'\)/);
+  assert.doesNotMatch(saveHandler, /showLoading\('MENYIMPAN/);
+  assert.equal((saveHandler.match(/hideSavingToast\(\)/g) || []).length, 2);
+  assert.match(app, /toast\.classList\.add\('saving'\)/);
+});
+
 test('Input Pegawai memakai ilustrasi tim bersama sebagai background dan cache PWA', () => {
   const html = fs.readFileSync(path.join(root, 'pegawai/index.html'), 'utf8');
   const serviceWorker = fs.readFileSync(path.join(root, 'pegawai/sw.js'), 'utf8');

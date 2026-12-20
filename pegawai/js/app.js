@@ -88,6 +88,21 @@ const showToast = (msg, dur = 3000) => {
   clearTimeout(t._hideTimer);
   t._hideTimer = setTimeout(() => t.classList.remove('show'), dur);
 };
+const showSavingToast = (message) => {
+  showToast(`ℹ ${message}`, 30000);
+  const toast = $('toast');
+  if (!toast) return;
+  clearTimeout(toast._hideTimer);
+  toast.classList.add('saving');
+  const icon = toast.querySelector('.toast-icon i');
+  if (icon) icon.className = 'fa-solid fa-spinner';
+};
+const hideSavingToast = () => {
+  const toast = $('toast');
+  if (!toast?.classList.contains('saving')) return;
+  clearTimeout(toast._hideTimer);
+  toast.classList.remove('show', 'saving');
+};
 
 function todayISO() {
   const d = new Date();
@@ -2959,7 +2974,7 @@ window.simpanData = async () => {
       btnProd.disabled = true;
       btnProd.textContent = 'Menyimpan...';
     }
-    showLoading('MENYIMPAN PRODUKSI...');
+    showSavingToast('Menyimpan produksi...');
     try {
       const message = await _saveProductionData(nama, bagian);
       // Tetap simpan jejak kerja di Payroll, tanpa menjadikan Payroll sebagai
@@ -3163,7 +3178,7 @@ window.simpanData = async () => {
         if (_prodRole()) _updateProductionTotal();
         else _updateBtnSimpan();
       }
-      hideLoading();
+      hideSavingToast();
       _saveInFlight = false;
     }
     return;
@@ -3187,7 +3202,7 @@ window.simpanData = async () => {
   btn.textContent = 'Menyimpan...';
   btn.classList.remove('active');
   btn.style.pointerEvents = 'none';
-  showLoading('MENYIMPAN DATA...');
+  showSavingToast('Menyimpan data...');
   let tx = null;
   try {
     const tanggalISO = todayISO();
@@ -3234,7 +3249,7 @@ window.simpanData = async () => {
     _updateBtnSimpan();
   } finally {
     btn.style.pointerEvents = '';
-    hideLoading();
+    hideSavingToast();
     _saveInFlight = false;
   }
 };

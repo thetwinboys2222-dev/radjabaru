@@ -112,6 +112,9 @@
   .toast.warning .toast-icon{background:#f2c14e;color:#4c3500}
   .toast.error .toast-icon{background:#ed6b6b;color:#4b1010}
   .toast.info .toast-icon{background:#70a7ff;color:#09265d}
+  .toast.saving .toast-icon{background:#70a7ff;color:#09265d}
+  .toast.saving .toast-icon i{animation:toastSpin .9s linear infinite}
+  @keyframes toastSpin{to{transform:rotate(360deg)}}
 
   /* APP SHELL */
   .app{position:relative;z-index:1;width:100%;max-width:520px;margin:0 auto;min-height:100vh;min-height:100dvh;height:auto;display:flex;flex-direction:column}
@@ -1415,6 +1418,21 @@ const showToast = (msg, dur = 3000) => {
   t.classList.add('show');
   clearTimeout(t._hideTimer);
   t._hideTimer = setTimeout(() => t.classList.remove('show'), dur);
+};
+const showSavingToast = (message) => {
+  showToast(`ℹ ${message}`, 30000);
+  const toast = $('toast');
+  if (!toast) return;
+  clearTimeout(toast._hideTimer);
+  toast.classList.add('saving');
+  const icon = toast.querySelector('.toast-icon i');
+  if (icon) icon.className = 'fa-solid fa-spinner';
+};
+const hideSavingToast = () => {
+  const toast = $('toast');
+  if (!toast?.classList.contains('saving')) return;
+  clearTimeout(toast._hideTimer);
+  toast.classList.remove('show', 'saving');
 };
 
 function todayISO() {
@@ -4287,7 +4305,7 @@ window.simpanData = async () => {
       btnProd.disabled = true;
       btnProd.textContent = 'Menyimpan...';
     }
-    showLoading('MENYIMPAN PRODUKSI...');
+    showSavingToast('Menyimpan produksi...');
     try {
       const message = await _saveProductionData(nama, bagian);
       // Tetap simpan jejak kerja di Payroll, tanpa menjadikan Payroll sebagai
@@ -4491,7 +4509,7 @@ window.simpanData = async () => {
         if (_prodRole()) _updateProductionTotal();
         else _updateBtnSimpan();
       }
-      hideLoading();
+      hideSavingToast();
       _saveInFlight = false;
     }
     return;
@@ -4515,7 +4533,7 @@ window.simpanData = async () => {
   btn.textContent = 'Menyimpan...';
   btn.classList.remove('active');
   btn.style.pointerEvents = 'none';
-  showLoading('MENYIMPAN DATA...');
+  showSavingToast('Menyimpan data...');
   let tx = null;
   try {
     const tanggalISO = todayISO();
@@ -4562,7 +4580,7 @@ window.simpanData = async () => {
     _updateBtnSimpan();
   } finally {
     btn.style.pointerEvents = '';
-    hideLoading();
+    hideSavingToast();
     _saveInFlight = false;
   }
 };
