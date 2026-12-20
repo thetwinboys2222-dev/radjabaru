@@ -246,7 +246,7 @@
   .btn-tambah.active{
     background:linear-gradient(135deg,#F59E0B,#FBBF24);color:#1A1A1A;cursor:pointer;box-shadow:0 4px 14px rgba(245,158,11,.35)
   }
-  .btn-simpan.active{cursor:pointer;background:linear-gradient(135deg,var(--primary3),var(--primary));color:#fff;box-shadow:0 4px 16px rgba(26,86,219,.35)}
+  .btn-simpan.active{cursor:pointer;background:var(--primary);color:#fff;box-shadow:0 4px 16px rgba(26,86,219,.35)}
 
   /* STAGING */
   .staging-card{padding:0;overflow:hidden}
@@ -890,7 +890,8 @@
     .batch-picker-close svg { width: 16px; height: 16px; display: block; margin: auto; stroke: currentColor; }
     .batch-picker-empty svg { width: 24px; height: 24px; display: block; margin: 0 auto 8px; stroke: currentColor; }
     #prod_jahit_batch_field, #prod_packing_batch_field { margin-top: 20px !important; }
-    .btn-simpan.active { background: linear-gradient(135deg, #45D58B, #1EAA6A) !important; color: #06251a !important; box-shadow: 0 8px 20px rgba(69,213,139,.24) !important; }
+    .btn-simpan.active { background: #45D58B !important; color: #06251a !important; box-shadow: 0 8px 20px rgba(69,213,139,.24) !important; }
+    .btn-simpan:not(.active), .btn-simpan:disabled { background: #395065 !important; color: #d5e0ea !important; box-shadow: none !important; opacity: 1 !important; cursor: not-allowed !important; }
     .ringkasan-cancel-btn { background: rgba(239,68,68,.16) !important; color: #ff8c9a !important; }
     .rw-refresh { background: rgba(66,165,255,.16) !important; color: var(--menu-blue) !important; }
     #tabPanel2 .rw-head-l i { color: #ffd166 !important; }
@@ -1182,7 +1183,7 @@
       </div>
     </div>
 
-    <button class="btn-simpan" id="btnSimpan" data-inline-click="simpanData()">Simpan hasil kerja</button>
+    <button class="btn-simpan" id="btnSimpan" data-inline-click="simpanData()" disabled>Simpan hasil kerja</button>
     <button id="btnSinkronkan" data-inline-click="sinkronkanDataTertunda()" style="display:none;width:100%;margin-top:10px;padding:12px;border:1.5px solid var(--primary);border-radius:12px;background:var(--primaryDim);color:var(--primary3);font-family:inherit;font-size:12px;font-weight:800;cursor:pointer;">
       <i class="fa-solid fa-rotate"></i> Sinkronkan Data <span id="pendingInputCount"></span>
     </button>
@@ -3193,7 +3194,7 @@ function _refreshProductionForm() {
     .querySelectorAll('#produksiFormCard .field-row2')
     .forEach((row) => (row.style.gridTemplateColumns = active ? '1fr' : ''));
   if (!active) {
-    if ($('btnSimpan')) $('btnSimpan').disabled = false;
+    _updateBtnSimpan();
     return;
   }
   const flowHint = $('produksiFlowHint');
@@ -3992,7 +3993,9 @@ function _updateBtnSimpan() {
     linkedOk = !!batch && qty > 0 && qty <= available;
   }
   const ok = nama && brand && jenis && qty > 0 && harga > 0 && linkedOk && !MASTER.inputLocked;
-  $('btnSimpan').classList.toggle('active', !!ok);
+  const saveButton = $('btnSimpan');
+  saveButton.disabled = !ok;
+  saveButton.classList.toggle('active', !!ok);
   _updateRingkasan(ok, brand, jenis, qty, harga);
 }
 
@@ -4214,6 +4217,20 @@ window.simpanData = async () => {
   const nama = $('p_nama').value;
   const bagian = (MASTER.pegawaiData[nama] || {}).bagian || '';
   if (_prodRole()) {
+    const brandTerpilih = $('p_brand').value;
+    const jenisTerpilih = $('p_jenis').value;
+    if (!nama || !brandTerpilih || !jenisTerpilih) {
+      showToast('⚠ Lengkapi nama, brand, dan pekerjaan terlebih dahulu.');
+      _saveInFlight = false;
+      return;
+    }
+    const hargaTerpilih = hargaProduksiFor(brandTerpilih, bagian, jenisTerpilih);
+    if (!(hargaTerpilih > 0)) {
+      showToast('⚠ Harga belum diset Owner untuk pekerjaan ini.');
+      _saveInFlight = false;
+      _updateBtnSimpan();
+      return;
+    }
     const btnProd = $('btnSimpan');
     if (btnProd) {
       btnProd.disabled = true;
@@ -4404,7 +4421,7 @@ window.simpanData = async () => {
       if (btnProd) {
         btnProd.textContent = 'Simpan Data';
         if (_prodRole()) _updateProductionTotal();
-        else btnProd.disabled = false;
+        else _updateBtnSimpan();
       }
       hideLoading();
       _saveInFlight = false;

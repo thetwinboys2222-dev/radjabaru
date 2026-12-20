@@ -1869,7 +1869,7 @@ function _refreshProductionForm() {
     .querySelectorAll('#produksiFormCard .field-row2')
     .forEach((row) => (row.style.gridTemplateColumns = active ? '1fr' : ''));
   if (!active) {
-    if ($('btnSimpan')) $('btnSimpan').disabled = false;
+    _updateBtnSimpan();
     return;
   }
   const flowHint = $('produksiFlowHint');
@@ -2668,7 +2668,9 @@ function _updateBtnSimpan() {
     linkedOk = !!batch && qty > 0 && qty <= available;
   }
   const ok = nama && brand && jenis && qty > 0 && harga > 0 && linkedOk && !MASTER.inputLocked;
-  $('btnSimpan').classList.toggle('active', !!ok);
+  const saveButton = $('btnSimpan');
+  saveButton.disabled = !ok;
+  saveButton.classList.toggle('active', !!ok);
   _updateRingkasan(ok, brand, jenis, qty, harga);
 }
 
@@ -2890,6 +2892,20 @@ window.simpanData = async () => {
   const nama = $('p_nama').value;
   const bagian = (MASTER.pegawaiData[nama] || {}).bagian || '';
   if (_prodRole()) {
+    const brandTerpilih = $('p_brand').value;
+    const jenisTerpilih = $('p_jenis').value;
+    if (!nama || !brandTerpilih || !jenisTerpilih) {
+      showToast('⚠ Lengkapi nama, brand, dan pekerjaan terlebih dahulu.');
+      _saveInFlight = false;
+      return;
+    }
+    const hargaTerpilih = hargaProduksiFor(brandTerpilih, bagian, jenisTerpilih);
+    if (!(hargaTerpilih > 0)) {
+      showToast('⚠ Harga belum diset Owner untuk pekerjaan ini.');
+      _saveInFlight = false;
+      _updateBtnSimpan();
+      return;
+    }
     const btnProd = $('btnSimpan');
     if (btnProd) {
       btnProd.disabled = true;
@@ -3080,7 +3096,7 @@ window.simpanData = async () => {
       if (btnProd) {
         btnProd.textContent = 'Simpan Data';
         if (_prodRole()) _updateProductionTotal();
-        else btnProd.disabled = false;
+        else _updateBtnSimpan();
       }
       hideLoading();
       _saveInFlight = false;

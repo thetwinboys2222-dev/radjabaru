@@ -77,6 +77,28 @@ test('pekerjaan ADMIN memakai tarif ADMINISTRASI sesuai nama akun pegawai yang l
   assert.match(app, /window\.onGantiJenis = \(\) => \{[\s\S]*?hargaProduksiFor\(/);
 });
 
+test('tombol Simpan nonaktif tanpa harga Owner dan memakai warna solid', () => {
+  const app = fs.readFileSync(path.join(root, 'pegawai/js/app.js'), 'utf8');
+  const html = fs.readFileSync(path.join(root, 'pegawai/index.html'), 'utf8');
+  const update = app.match(/function _updateBtnSimpan\(\) \{([\s\S]*?)\n\}/)?.[1];
+  const save = app.match(/window\.simpanData = async \(\) => \{([\s\S]*?)\n\};/)?.[1];
+
+  assert.ok(update, 'fungsi update tombol Simpan ditemukan');
+  assert.ok(save, 'fungsi simpanData ditemukan');
+  assert.match(update, /const harga = hargaProduksiFor\(/);
+  assert.match(update, /harga > 0/);
+  assert.match(update, /saveButton\.disabled = !ok/);
+  assert.match(save, /const hargaTerpilih = hargaProduksiFor\(/);
+  assert.match(save, /if \(!\(hargaTerpilih > 0\)\)/);
+  assert.match(html, /id="btnSimpan"[^>]*disabled/);
+  assert.match(html, /\.btn-simpan\.active\s*\{[^}]*background:\s*#45D58B !important/);
+  assert.match(
+    html,
+    /\.btn-simpan:not\(\.active\),\s*\.btn-simpan:disabled\s*\{[^}]*background:\s*#395065 !important/,
+  );
+  assert.doesNotMatch(html, /\.btn-simpan\.active\s*\{[^}]*linear-gradient/);
+});
+
 test('numpad jumlah baru terbuka setelah pegawai menekan kolom jumlah', () => {
   const app = fs.readFileSync(path.join(root, 'pegawai/js/app.js'), 'utf8');
   const html = fs.readFileSync(path.join(root, 'pegawai/index.html'), 'utf8');
