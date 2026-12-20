@@ -2,21 +2,6 @@ function nonNegative(value) {
   return Math.max(0, Number(value || 0));
 }
 
-export function calculateGroupUsage({
-  batchId,
-  stage = '',
-  primaryStages = [],
-  secondaryStages = [],
-  stageUsage = () => 0,
-}) {
-  const target = String(stage || '').toLowerCase();
-  const groupStages = primaryStages.includes(target) ? primaryStages : secondaryStages;
-  return groupStages.reduce(
-    (total, currentStage) => total + nonNegative(stageUsage(batchId, currentStage)),
-    0,
-  );
-}
-
 export function calculateForwardQuantity({
   batch,
   targetStage = '',
@@ -41,12 +26,26 @@ export function calculateForwardQuantity({
         return total > 0 ? good : null;
       })
       .filter((quantity) => quantity !== null);
-    return results.length ? Math.min(...results) : 0;
+    return results.length ? Math.min(...results) : null;
   };
+  const primaryOutput = groupOutput(primaryStages);
+  const secondaryOutput = groupOutput(secondaryStages);
+  const priorPrimaryStages = primaryStages.filter((stage) => stage !== target);
+  const priorSecondaryStages = secondaryStages.filter((stage) => stage !== target);
 
-  if (primaryStages.includes(target)) return nonNegative(batch.cutting_total);
-  if (secondaryStages.includes(target)) return groupOutput(primaryStages);
-  return groupOutput(secondaryStages);
+  if (primaryStages.includes(target)) {
+    return groupOutput(priorPrimaryStages) ?? nonNegative(batch.cutting_total);
+  }
+  if (secondaryStages.includes(target)) {
+    if (primaryOutput === null) return 0;
+    const priorSecondaryOutput = groupOutput(priorSecondaryStages);
+    return priorSecondaryOutput === null
+      ? primaryOutput
+      : Math.min(primaryOutput, priorSecondaryOutput);
+  }
+  return primaryOutput === null || secondaryOutput === null
+    ? 0
+    : Math.min(primaryOutput, secondaryOutput);
 }
 
 export function calculatePriorStageResults({
@@ -56,15 +55,16 @@ export function calculatePriorStageResults({
   stageResults = {},
 }) {
   const target = String(targetStage || '').toLowerCase();
+  const stages = [
+    ...primaryStages,
+    ...secondaryStages.filter((stage) => !primaryStages.includes(stage)),
+  ].filter((stage) => !target || stage !== target);
   const targetIsPrimary = primaryStages.includes(target);
-  const targetIsSecondary = secondaryStages.includes(target);
-  const stages = targetIsPrimary
-    ? []
-    : targetIsSecondary
-      ? primaryStages
-      : [...primaryStages, ...secondaryStages.filter((stage) => !primaryStages.includes(stage))];
+  const priorStages = targetIsPrimary
+    ? stages.filter((stage) => primaryStages.includes(stage))
+    : stages;
 
-  return stages
+  return priorStages
     .map((stage) => {
       const result = stageResults[stage] || {};
       const good = nonNegative(result.good);

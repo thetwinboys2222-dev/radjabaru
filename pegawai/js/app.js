@@ -1,4 +1,4 @@
-import { calculateForwardQuantity, calculateGroupUsage, calculatePriorStageResults } from './js/batch-calculator.mjs';
+import { calculateForwardQuantity, calculatePriorStageResults } from './js/batch-calculator.mjs';
 
 const { getRadjaClient, getRadjaIdentity, logoutRadja } = await import(
   '../shared/radja-access.js?v=202612181203',
@@ -240,15 +240,6 @@ function _maklunColor(role = _prodRole()) {
 function _linkedBatchUsed(batchId, stage) {
   return Number(_prodBatchUsage.get(`${String(batchId)}|${stage}`) || 0);
 }
-function _linkedBatchGroupUsed(batchId, stage) {
-  return calculateGroupUsage({
-    batchId,
-    stage,
-    primaryStages: PRIMARY_PRODUCTION_STAGES,
-    secondaryStages: SECONDARY_PRODUCTION_STAGES,
-    stageUsage: (id, currentStage) => _linkedBatchUsed(id, currentStage),
-  });
-}
 function _linkedBatchGood(batchId, stage) {
   return Number(_prodBatchGood.get(`${String(batchId)}|${stage}`) || 0);
 }
@@ -295,7 +286,10 @@ function _syncLinkedPriorGoodHint() {
   const batchId = Number($('prod_batch_linked')?.value || 0);
   const batch = _prodBatches.find((item) => Number(item.id) === batchId);
   const previous = batch
-    ? _batchPriorStageResults(batch, _currentLinkedStage()).at(-1)
+    ? _batchPriorStageResults(batch, _currentLinkedStage()).reduce(
+        (lowest, result) => (!lowest || result.good < lowest.good ? result : lowest),
+        null,
+      )
     : null;
   hint.className = 'harga-hint show';
   hint.innerHTML = previous
@@ -356,15 +350,13 @@ function _packingQcAvailable(batch) {
 }
 function _linkedBatchAvailable(batch, stage) {
   if (!batch) return 0;
-  return String(stage || '').toLowerCase() === 'jahit'
-    ? Math.max(0, Number(batch.cutting_total || 0))
-    : _batchForwardQty(batch, stage);
+  return _batchForwardQty(batch, stage);
 }
 function _linkedBatchRemaining(batch) {
   if (!batch) return 0;
   const stage = _currentLinkedStage();
   const available = _linkedBatchAvailable(batch, stage);
-  return Math.max(0, available - _linkedBatchGroupUsed(batch.id, stage));
+  return Math.max(0, available - _linkedBatchUsed(batch.id, stage));
 }
 function _prodRole() {
   const bagian = String((MASTER.pegawaiData[$('p_nama')?.value] || {}).bagian || '').toLowerCase();
@@ -3102,7 +3094,7 @@ window.simpanData = async () => {
           payrollTx.reservation = {
             batchId: productionBatchId,
             qty,
-            knownUsed: _linkedBatchGroupUsed(productionBatchId, stage),
+            knownUsed: _linkedBatchUsed(productionBatchId, stage),
             productionStage: stage,
           };
         }
