@@ -71,24 +71,24 @@ function mount() {
   )
     return;
 
-  const panel = el('section');
+  const panel = el('section', null, 'employee-approval-panel');
   panel.id = 'radjaEmployeeApprovals';
   panel.style.cssText =
     'margin:16px 0;padding:16px;border:1px solid rgba(104,230,163,.35);border-radius:16px;background:linear-gradient(145deg,#102e48,#0b2138);color:#f8fbff';
-  const heading = el('div');
+  const heading = el('div', null, 'employee-approval-heading');
   heading.style.cssText =
     'display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px';
-  const title = el('strong', 'Pendaftaran Pegawai');
+  const title = el('strong', 'Pendaftaran Pegawai', 'employee-approval-title');
   title.style.cssText = 'font-size:14px;letter-spacing:.03em';
-  const reload = el('button', 'Muat ulang');
+  const reload = el('button', 'Muat ulang', 'employee-approval-reload');
   reload.type = 'button';
   reload.style.cssText =
     'border:1px solid #68e6a3;border-radius:9px;padding:8px 11px;background:#173f4a;color:#baf5d5;font-weight:800;cursor:pointer';
   heading.append(title, reload);
-  const status = el('div', 'Tekan “Muat ulang” untuk melihat pendaftar.');
+  const status = el('div', 'Tekan “Muat ulang” untuk melihat pendaftar.', 'employee-approval-status');
   status.setAttribute('role', 'status');
   status.style.cssText = 'margin:8px 0;color:#c0d2e2;font-size:11px';
-  const list = el('div');
+  const list = el('div', null, 'employee-approval-list');
   list.style.cssText = 'display:grid;gap:10px';
   panel.append(heading, status, list);
   settingsBody.append(panel);
@@ -131,10 +131,10 @@ function mount() {
       status.textContent = `Belum disetujui: ${counts.pending} · Ditolak: ${counts.rejected} · Total: ${employees.length}`;
       const groupLists = new Map();
       for (const group of statusGroups) {
-        const section = el('details');
+        const section = el('details', null, `employee-approval-group employee-approval-group-${group.key}`);
         section.open = group.key === 'pending';
         section.style.cssText = `padding:12px;border:1px solid ${group.border};border-radius:12px;background:${group.background}`;
-        const groupHeading = el('summary');
+        const groupHeading = el('summary', null, 'employee-approval-group-heading');
         groupHeading.style.cssText =
           'display:flex;align-items:center;gap:10px;cursor:pointer;list-style:none;padding:2px 0;font-size:11px';
         const groupTitle = el('strong', group.title);
@@ -147,7 +147,7 @@ function mount() {
           chevron.textContent = section.open ? '▾' : '▸';
         });
         groupHeading.append(groupTitle, groupCount, chevron);
-        const cards = el('div');
+        const cards = el('div', null, 'employee-approval-cards');
         cards.style.cssText = 'display:grid;gap:8px';
         if (!counts[group.key]) {
           const empty = el('div', 'Tidak ada akun pada status ini.');
@@ -166,9 +166,9 @@ function mount() {
         groupLists.set(group.key, cards);
       }
       for (const employee of employees) {
-        const card = el('article');
+        const card = el('article', null, `employee-approval-card employee-approval-card-${employee.status}`);
         card.style.cssText = `padding:12px;border:1px solid ${employee.status === 'pending' ? '#8b6a30' : '#743940'};border-radius:12px;background:${employee.status === 'pending' ? 'rgba(30,25,15,.48)' : 'rgba(35,15,19,.42)'}`;
-        const top = el('div');
+        const top = el('div', null, 'employee-approval-card-top');
         top.style.cssText =
           'display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px';
         const name = el('strong', employee.name || 'Tanpa nama');
@@ -176,16 +176,16 @@ function mount() {
         const badge = el('span', employee.status === 'pending' ? 'BELUM DISETUJUI' : 'DITOLAK');
         badge.style.cssText = `font-size:9px;font-weight:900;letter-spacing:.07em;padding:5px 8px;border-radius:999px;color:${employee.status === 'pending' ? '#ffe2a3' : '#ffd0d0'};background:${employee.status === 'pending' ? '#664a1a' : '#632d32'}`;
         top.append(name, badge);
-        const fields = el('div');
+        const fields = el('div', null, 'employee-approval-fields');
         fields.style.cssText =
           'display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px';
         const n = field('NAMA', employee.name);
         const b = field('BAGIAN', employee.bagian);
         const g = field('KELOMPOK FORM', employee.kelompok_form, groups);
         fields.append(n.wrap, b.wrap, g.wrap);
-        const actions = el('div');
+        const actions = el('div', null, 'employee-approval-actions');
         actions.style.cssText = 'display:flex;flex-wrap:wrap;gap:8px;margin-top:10px';
-        const save = el('button', 'Simpan perubahan');
+        const save = el('button', 'Simpan perubahan', 'employee-approval-btn employee-approval-btn-save');
         save.type = 'button';
         save.style.cssText =
           'border:1px solid #6b88a2;border-radius:9px;padding:9px 11px;background:#183551;color:#fff;font-weight:800;cursor:pointer';
@@ -194,6 +194,7 @@ function mount() {
         const approve = el(
           'button',
           isActive ? '' : canApprove ? 'OK · Setujui' : 'Tidak tersedia',
+          'employee-approval-btn employee-approval-btn-approve',
         );
         approve.type = 'button';
         approve.disabled = !canApprove;
@@ -211,7 +212,7 @@ function mount() {
             : canApprove
               ? 'border:0;border-radius:9px;padding:9px 13px;background:#45d58b;color:#082416;font-weight:900;cursor:pointer'
               : 'border:0;border-radius:9px;padding:9px 13px;background:#536579;color:#c5d1dc;font-weight:900;cursor:not-allowed;opacity:.75';
-        const resetToggle = el('button', 'Reset PIN');
+        const resetToggle = el('button', 'Reset PIN', 'employee-approval-btn employee-approval-btn-reset');
         resetToggle.type = 'button';
         resetToggle.setAttribute('aria-expanded', 'false');
         resetToggle.style.cssText =
@@ -260,6 +261,7 @@ function mount() {
 
         const resetForm = el('form');
         resetForm.hidden = true;
+        resetForm.className = 'employee-approval-reset-form';
         resetForm.style.cssText =
           'display:none;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;margin-top:10px;padding:12px;border:1px solid #715b32;border-radius:10px;background:rgba(45,34,17,.45)';
         const newPin = pinField('PIN BARU');
