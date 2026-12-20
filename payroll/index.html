@@ -3721,12 +3721,18 @@
     body {
       background-position: 50% 50%, 50% 50% !important;
       background-size: auto, 108% !important;
-      animation: payrollPeoplePan 24s ease-in-out infinite alternate;
+      animation: none !important;
     }
-    .home-page, .page {
+    .home-page {
       background-position: 50% 50%, 50% 50% !important;
       background-size: auto, 108% !important;
       animation: payrollPeoplePan 24s ease-in-out infinite alternate;
+    }
+    /* Sub-halaman memiliki scroll container sendiri; hindari repaint background
+       di setiap frame touch scroll pada perangkat Android. */
+    .page {
+      animation: none !important;
+      background-attachment: scroll !important;
     }
     @keyframes payrollPeoplePan {
       0% { background-position: 50% 50%, 46% 50%; }
@@ -13496,7 +13502,7 @@ document.getElementById('pwaSkipBtn')?.addEventListener('click', () => {
         // Jangan memasang worker kedua untuk scope /payroll pada kunjungan yang
         // sama karena pergantian controller dapat mengulang loading halaman.
         if (navigator.serviceWorker.controller) return;
-        navigator.serviceWorker.register('./sw.js?v=2d9b087a32f3', { updateViaCache: 'none' })
+        navigator.serviceWorker.register('./sw.js?v=262441d35a00', { updateViaCache: 'none' })
           .then(reg => {
             swReg = reg;
             window.__radjaDebugLog('SW registered:', reg.scope);
