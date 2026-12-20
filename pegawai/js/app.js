@@ -2694,6 +2694,9 @@ function _resetProductionFields() {
 }
 function _resetWorkEntryFormAfterSave() {
   if (RADJA_IDENTITY.role !== 'employee') $('p_nama').value = '';
+  _riwayatLoadedKey = '';
+  _riwayatRequestKey = '';
+  _riwayatRequest = null;
   window.onGantiNama();
   _resetProductionFields();
   _updateBtnSimpan();
@@ -3250,6 +3253,48 @@ window.simpanData = async () => {
 
 // ===== RIWAYAT PERIODE INI (Minggu s/d Sabtu, khusus pegawai yang sedang dipilih) =====
 let _riwayatRowsCache = new Map();
+let _riwayatLoadedKey = '';
+let _riwayatRequestKey = '';
+let _riwayatRequest = null;
+async function _fetchRiwayatRows(nama, mingguISO, sabtuISO) {
+  const [currentWeekResult, legacyResult] = await Promise.all([
+    sb
+      .from(COL.input)
+      .select('id, data')
+      .eq('data->>nama', nama)
+      .gte('data->>tanggalISO', mingguISO)
+      .lte('data->>tanggalISO', sabtuISO),
+    sb
+      .from(COL.input)
+      .select('id, data')
+      .eq('data->>nama', nama)
+      .is('data->>tanggalISO', null),
+  ]);
+  if (currentWeekResult.error) throw currentWeekResult.error;
+  if (legacyResult.error) throw legacyResult.error;
+  const rowsById = new Map(
+    [...(currentWeekResult.data || []), ...(legacyResult.data || [])].map((row) => [
+      String(row.id),
+      row,
+    ]),
+  );
+  return [...rowsById.values()]
+    .map((row) => ({ id: row.id, data: row.data || {} }))
+    .filter((row) => {
+      const data = row.data;
+      let iso = String(data.tanggalISO || '');
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(iso)) {
+        const match = String(data.tanggal || '').match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+        if (match) iso = `${match[3]}-${match[2]}-${match[1]}`;
+      }
+      return (
+        String(data.nama || '').trim() === String(nama).trim() &&
+        iso >= mingguISO &&
+        iso <= sabtuISO
+      );
+    })
+    .sort((a, b) => String(b.data.waktu || '').localeCompare(String(a.data.waktu || '')));
+}
 window.tutupEditRiwayat = function () {
   const el = $('editRiwayatOverlay');
   if (el) el.remove();
@@ -3670,58 +3715,42 @@ window.muatRiwayat = async (manual) => {
     rwList.innerHTML = '<div class="rw-empty">Pilih nama untuk melihat riwayat</div>';
     $('hdrTotalItem').textContent = '0';
     $('hdrTotalQty').textContent = 'Rp 0';
+    _riwayatRowsCache = new Map();
     return;
   }
+  const mingguISO = _getMingguISO(new Date());
+  const sabtuISO = _getSabtuISO(new Date());
+  const requestKey = `${nama}|${mingguISO}|${sabtuISO}`;
+  if (!manual && _riwayatLoadedKey === requestKey) return;
+  if (_riwayatRequest && _riwayatRequestKey === requestKey) return _riwayatRequest;
   const btn = $('rwRefreshBtn');
   if (manual) btn.classList.add('spin');
-  try {
-    // Rentang periode payroll: Minggu s/d Sabtu.
-    const mingguISO = _getMingguISO(new Date());
-    const sabtuISO = _getSabtuISO(new Date());
-    // Data payroll disimpan dalam kolom JSON. Filter rentang JSON di server
-    // tidak konsisten untuk sebagian row lama, jadi ambil row pegawai dulu
-    // lalu cocokkan nama dan tanggalISO/ tanggal di sisi aplikasi.
-    const { data: rows, error } = await sb
-      .from(COL.input)
-      .select('id, data')
-      .eq('data->>nama', nama);
-    if (error) throw error;
-    const rowItems = (rows || [])
-      .map((r) => ({ id: r.id, data: r.data || {} }))
-      .filter((row) => {
-        const d = row.data;
-        let iso = String(d.tanggalISO || '');
-        if (!/^\d{4}-\d{2}-\d{2}$/.test(iso)) {
-          const match = String(d.tanggal || '').match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
-          if (match) iso = `${match[3]}-${match[2]}-${match[1]}`;
-        }
-        return (
-          String(d.nama || '').trim() === String(nama).trim() && iso >= mingguISO && iso <= sabtuISO
-        );
-      })
-      .sort((a, b) => String(b.data.waktu || '').localeCompare(String(a.data.waktu || '')));
-    _riwayatRowsCache = new Map(rowItems.map((r) => [String(r.id), r]));
-    const items = rowItems.map((r) => r.data);
-    const totalMingguIni = items.reduce((s, i) => s + (i.jumlah || 0), 0);
-    $('rwEntri').textContent = items.length;
-    $('rwTotal').textContent = 'Rp ' + fmt(totalMingguIni);
-    $('hdrTotalItem').textContent = items.length;
-    $('hdrTotalQty').textContent = 'Rp ' + fmt(totalMingguIni);
-    if (items.length === 0) {
-      rwList.innerHTML = '<div class="rw-empty">Belum ada data tersimpan minggu ini</div>';
-    } else {
-      rwList.innerHTML = rowItems
-        .map((row) => {
-          const it = row.data;
-          const tgl = it.tanggal ? it.tanggal + ' · ' : '';
-          const productionQtyDetail =
-            it.production_stage === 'linked'
-              ? `${fmt(it.production_good_qty || it.qty || 0)} hasil · ${fmt(it.production_reject_qty || 0)} sisa`
-              : `${fmt(it.qty || 0)}x @ Rp ${fmt(it.harga)}`;
-          const correctionButton = it.production_stage
-            ? `<button type="button" data-history-edit="${_escProd(row.id)}" title="Koreksi hasil input" style="display:inline-flex;align-items:center;gap:5px;margin-top:7px;padding:5px 8px;border:1px solid #e0a900;border-radius:7px;background:#f4c542;color:#3b2b00;font-size:9px;font-weight:900;cursor:pointer;box-shadow:0 3px 8px rgba(105,77,0,.2);"><i class="fa-solid fa-pen-to-square"></i> KOREKSI</button>`
-            : '';
-          return `<div class="rw-item" data-history-row="${_escProd(row.id)}" title="Tekan KOREKSI untuk memperbaiki hasil input">
+  const request = (async () => {
+    try {
+      const rowItems = await _fetchRiwayatRows(nama, mingguISO, sabtuISO);
+      if (_riwayatRequestKey !== requestKey) return;
+      _riwayatRowsCache = new Map(rowItems.map((r) => [String(r.id), r]));
+      const items = rowItems.map((r) => r.data);
+      const totalMingguIni = items.reduce((s, i) => s + (i.jumlah || 0), 0);
+      $('rwEntri').textContent = items.length;
+      $('rwTotal').textContent = 'Rp ' + fmt(totalMingguIni);
+      $('hdrTotalItem').textContent = items.length;
+      $('hdrTotalQty').textContent = 'Rp ' + fmt(totalMingguIni);
+      if (items.length === 0) {
+        rwList.innerHTML = '<div class="rw-empty">Belum ada data tersimpan minggu ini</div>';
+      } else {
+        rwList.innerHTML = rowItems
+          .map((row) => {
+            const it = row.data;
+            const tgl = it.tanggal ? it.tanggal + ' · ' : '';
+            const productionQtyDetail =
+              it.production_stage === 'linked'
+                ? `${fmt(it.production_good_qty || it.qty || 0)} hasil · ${fmt(it.production_reject_qty || 0)} sisa`
+                : `${fmt(it.qty || 0)}x @ Rp ${fmt(it.harga)}`;
+            const correctionButton = it.production_stage
+              ? `<button type="button" data-history-edit="${_escProd(row.id)}" title="Koreksi hasil input" style="display:inline-flex;align-items:center;gap:5px;margin-top:7px;padding:5px 8px;border:1px solid #e0a900;border-radius:7px;background:#f4c542;color:#3b2b00;font-size:9px;font-weight:900;cursor:pointer;box-shadow:0 3px 8px rgba(105,77,0,.2);"><i class="fa-solid fa-pen-to-square"></i> KOREKSI</button>`
+              : '';
+            return `<div class="rw-item" data-history-row="${_escProd(row.id)}" title="Tekan KOREKSI untuk memperbaiki hasil input">
           <div class="rw-item-main">
             <div class="rw-item-title">${it.brand || ''} — ${it.jenis || ''}</div>
             <div class="rw-item-sub">${tgl}${productionQtyDetail}</div>${correctionButton}
@@ -3729,13 +3758,26 @@ window.muatRiwayat = async (manual) => {
           <div class="rw-item-jum">Rp ${fmt(it.jumlah)}</div>
           <button type="button" data-history-delete="${_escProd(row.id)}" title="Hapus riwayat" style="width:40px;height:40px;flex-shrink:0;border:1px solid rgba(248,113,113,.5);border-radius:8px;background:rgba(248,113,113,.12);color:#fecaca;cursor:pointer;touch-action:manipulation;"><i class="fa-solid fa-trash-can" aria-hidden="true"></i></button>
         </div>`;
-        })
-        .join('');
+          })
+          .join('');
+      }
+      _riwayatLoadedKey = requestKey;
+    } catch (e) {
+      if (_riwayatRequestKey === requestKey)
+        rwList.innerHTML = '<div class="rw-empty">Gagal memuat riwayat: ' + e.message + '</div>';
+    } finally {
+      if (manual) btn.classList.remove('spin');
     }
-  } catch (e) {
-    rwList.innerHTML = '<div class="rw-empty">Gagal memuat riwayat: ' + e.message + '</div>';
+  })();
+  _riwayatRequestKey = requestKey;
+  _riwayatRequest = request;
+  try {
+    await request;
   } finally {
-    if (manual) btn.classList.remove('spin');
+    if (_riwayatRequest === request) {
+      _riwayatRequest = null;
+      _riwayatRequestKey = '';
+    }
   }
 };
 

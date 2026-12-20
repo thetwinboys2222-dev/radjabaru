@@ -43,6 +43,22 @@ test('proses simpan Pegawai memakai notifikasi kecil, bukan overlay full-screen'
   assert.match(app, /toast\.classList\.add\('saving'\)/);
 });
 
+test('riwayat Pegawai memuat data minggu ini saja dan memakai cache antar buka panel', () => {
+  const app = fs.readFileSync(path.join(root, 'pegawai/js/app.js'), 'utf8');
+  const fetchHistory = app.match(/async function _fetchRiwayatRows\([\s\S]*?\n\}/)?.[0];
+  const historyLoader = app.match(/window\.muatRiwayat = async \(manual\) => \{([\s\S]*?)\n\};/)?.[1];
+  const html = fs.readFileSync(path.join(root, 'pegawai/index.html'), 'utf8');
+
+  assert.ok(fetchHistory, 'helper pemuatan riwayat ditemukan');
+  assert.ok(historyLoader, 'handler pemuatan riwayat ditemukan');
+  assert.match(fetchHistory, /\.gte\('data->>tanggalISO', mingguISO\)/);
+  assert.match(fetchHistory, /\.lte\('data->>tanggalISO', sabtuISO\)/);
+  assert.match(fetchHistory, /\.is\('data->>tanggalISO', null\)/);
+  assert.match(historyLoader, /_riwayatLoadedKey === requestKey/);
+  assert.match(historyLoader, /_riwayatRequestKey === requestKey/);
+  assert.match(html, /history-sheet-enter \.32s/);
+});
+
 test('Input Pegawai memakai ilustrasi tim bersama sebagai background dan cache PWA', () => {
   const html = fs.readFileSync(path.join(root, 'pegawai/index.html'), 'utf8');
   const serviceWorker = fs.readFileSync(path.join(root, 'pegawai/sw.js'), 'utf8');
