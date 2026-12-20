@@ -277,6 +277,9 @@
   .rw-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
   .rw-head-l{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:900;letter-spacing:.03em}
   .rw-head-l i{opacity:.85}
+  .rw-period-actions{display:flex;align-items:center;gap:6px}
+  .rw-period-btn{display:grid;place-items:center;width:34px;height:34px;border:1px solid rgba(255,255,255,.25);border-radius:9px;background:rgba(255,255,255,.14);color:#fff;font-size:12px;cursor:pointer}
+  .rw-period-btn:disabled{opacity:.38;cursor:not-allowed}
   .rw-refresh{background:rgba(255,255,255,.2);border:none;border-radius:9px;width:30px;height:30px;color:#fff;font-size:12px;cursor:pointer}
   .rw-refresh.spin i{animation:spin .6s linear infinite}
   .rw-stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
@@ -600,6 +603,9 @@
   #tabPanel2 .rw-head{margin-bottom:14px;gap:12px}
   #tabPanel2 .rw-head-l{font-size:14px;color:#17324d;letter-spacing:.025em}
   #tabPanel2 .rw-head-l i{color:#164c9a;opacity:1}
+  #tabPanel2 .rw-period-actions{gap:7px}
+  #tabPanel2 .rw-period-btn{width:40px;height:40px;border-radius:11px;background:#164c9a;border-color:#164c9a;color:#fff;font-size:13px}
+  #tabPanel2 .rw-period-btn:disabled{background:#8294a6;border-color:#8294a6;opacity:.5}
   #tabPanel2 .rw-refresh{width:44px;height:44px;border-radius:12px;background:#164c9a;color:#fff;font-size:15px;flex:none}
   #tabPanel2 .rw-refresh:active{background:#0d2b6e;transform:scale(.96)}
   #tabPanel2 .rw-stats{gap:10px;margin-bottom:12px}
@@ -676,6 +682,12 @@
     .pegawai-row{gap:7px}
     .pegawai-row .employee-picker-trigger{flex:1.15 1 0}
     .pegawai-row .bagian-chip{flex:.85 1 0}
+    .history-sheet-copy strong{font-size:13px}
+    .history-sheet-copy small{font-size:9px}
+    #tabPanel2 .rw-head-l{font-size:10px}
+    #tabPanel2 .rw-period-actions{gap:3px}
+    #tabPanel2 .rw-period-btn{width:32px;height:34px}
+    #tabPanel2 .rw-refresh{width:36px;height:36px}
   }
   @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 </style>
@@ -1198,17 +1210,21 @@
     </div>
     <!-- /TAB 1 -->
 
-    <!-- TAB 2: RIWAYAT MINGGU INI -->
-    <dialog class="tab-panel history-dialog" id="tabPanel2" aria-labelledby="historyDialogTitle" aria-describedby="historyDialogHint">
+    <!-- TAB 2: RIWAYAT MINGGUAN -->
+    <dialog class="tab-panel history-dialog" id="tabPanel2" aria-labelledby="historyDialogTitle" aria-describedby="historyWeekRange">
     <div class="history-sheet-top">
       <button class="history-sheet-grabber" type="button" data-inline-click="switchTab(1)" aria-label="Tutup riwayat atau geser ke bawah" title="Geser ke bawah untuk menutup"></button>
-      <div class="history-sheet-copy"><span>RUANG KERJA · RADJA PRODUCTION</span><strong id="historyDialogTitle">Ringkasan minggu ini</strong><small id="historyDialogHint">Geser panel ke bawah untuk menutup</small></div>
+      <div class="history-sheet-copy"><span>RUANG KERJA · RADJA PRODUCTION</span><strong id="historyDialogTitle">Riwayat Mingguan</strong><small id="historyWeekRange">Periode minggu berjalan</small></div>
       <button class="history-sheet-close" type="button" data-inline-click="switchTab(1)" aria-label="Tutup riwayat" title="Tutup riwayat"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
     </div>
     <div class="card riwayat-card">
       <div class="rw-head">
-        <div class="rw-head-l"><i class="fa-solid fa-clock-rotate-left"></i> RIWAYAT MINGGU INI</div>
-        <button class="rw-refresh" id="rwRefreshBtn" data-inline-click="muatRiwayat(true)"><i class="fa-solid fa-rotate-right"></i></button>
+        <div class="rw-head-l"><i class="fa-solid fa-clock-rotate-left"></i> RIWAYAT MINGGUAN</div>
+        <div class="rw-period-actions">
+          <button class="rw-period-btn" id="rwPreviousWeekBtn" type="button" data-inline-click="ubahPeriodeRiwayat(-1)" aria-label="Lihat minggu sebelumnya" title="Minggu sebelumnya"><i class="fa-solid fa-chevron-left" aria-hidden="true"></i></button>
+          <button class="rw-period-btn" id="rwNextWeekBtn" type="button" data-inline-click="ubahPeriodeRiwayat(1)" aria-label="Lihat minggu berikutnya" title="Minggu berikutnya" disabled><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button>
+          <button class="rw-refresh" id="rwRefreshBtn" data-inline-click="muatRiwayat(true)" aria-label="Muat ulang riwayat" title="Muat ulang riwayat"><i class="fa-solid fa-rotate-right" aria-hidden="true"></i></button>
+        </div>
       </div>
       <div class="rw-stats">
         <div class="rw-stat"><div class="rw-stat-label">Entri</div><div class="rw-stat-val" id="rwEntri">—</div></div>
@@ -4025,9 +4041,12 @@ function _resetProductionFields() {
 }
 function _resetWorkEntryFormAfterSave() {
   if (RADJA_IDENTITY.role !== 'employee') $('p_nama').value = '';
+  _riwayatWeekOffset = 0;
   _riwayatLoadedKey = '';
   _riwayatRequestKey = '';
   _riwayatRequest = null;
+  _riwayatRequestVersion++;
+  _renderHistoryPeriod();
   window.onGantiNama();
   _resetProductionFields();
   _updateBtnSimpan();
@@ -4587,6 +4606,41 @@ let _riwayatRowsCache = new Map();
 let _riwayatLoadedKey = '';
 let _riwayatRequestKey = '';
 let _riwayatRequest = null;
+let _riwayatRequestVersion = 0;
+let _riwayatWeekOffset = 0;
+function _selectedHistoryWeek() {
+  const referenceDate = new Date();
+  referenceDate.setDate(referenceDate.getDate() - 7 * _riwayatWeekOffset);
+  return {
+    start: _getMingguISO(referenceDate),
+    end: _getSabtuISO(referenceDate),
+  };
+}
+function _renderHistoryPeriod() {
+  const range = $('historyWeekRange');
+  const week = _selectedHistoryWeek();
+  if (range) {
+    const formatDate = (iso) =>
+      new Date(`${iso}T12:00:00`).toLocaleDateString('id-ID', {
+        day: 'numeric',
+        month: 'short',
+        year: 'numeric',
+      });
+    range.textContent = `${formatDate(week.start)} – ${formatDate(week.end)}`;
+  }
+  const nextButton = $('rwNextWeekBtn');
+  if (nextButton) nextButton.disabled = _riwayatWeekOffset === 0;
+}
+window.ubahPeriodeRiwayat = (delta) => {
+  if (!Number.isInteger(delta) || delta === 0) return;
+  _riwayatWeekOffset = Math.min(0, _riwayatWeekOffset + delta);
+  _riwayatLoadedKey = '';
+  _riwayatRequestKey = '';
+  _riwayatRequest = null;
+  _riwayatRequestVersion++;
+  _renderHistoryPeriod();
+  window.muatRiwayat(true);
+};
 async function _fetchRiwayatRows(nama, mingguISO, sabtuISO) {
   const [currentWeekResult, legacyResult] = await Promise.all([
     sb
@@ -5049,17 +5103,18 @@ window.muatRiwayat = async (manual) => {
     _riwayatRowsCache = new Map();
     return;
   }
-  const mingguISO = _getMingguISO(new Date());
-  const sabtuISO = _getSabtuISO(new Date());
+  _renderHistoryPeriod();
+  const { start: mingguISO, end: sabtuISO } = _selectedHistoryWeek();
   const requestKey = `${nama}|${mingguISO}|${sabtuISO}`;
   if (!manual && _riwayatLoadedKey === requestKey) return;
   if (_riwayatRequest && _riwayatRequestKey === requestKey) return _riwayatRequest;
   const btn = $('rwRefreshBtn');
   if (manual) btn.classList.add('spin');
+  const requestVersion = ++_riwayatRequestVersion;
   const request = (async () => {
     try {
       const rowItems = await _fetchRiwayatRows(nama, mingguISO, sabtuISO);
-      if (_riwayatRequestKey !== requestKey) return;
+      if (requestVersion !== _riwayatRequestVersion) return;
       _riwayatRowsCache = new Map(rowItems.map((r) => [String(r.id), r]));
       const items = rowItems.map((r) => r.data);
       const totalMingguIni = items.reduce((s, i) => s + (i.jumlah || 0), 0);
@@ -5094,10 +5149,10 @@ window.muatRiwayat = async (manual) => {
       }
       _riwayatLoadedKey = requestKey;
     } catch (e) {
-      if (_riwayatRequestKey === requestKey)
+      if (requestVersion === _riwayatRequestVersion)
         rwList.innerHTML = '<div class="rw-empty">Gagal memuat riwayat: ' + e.message + '</div>';
     } finally {
-      if (manual) btn.classList.remove('spin');
+      if (manual && requestVersion === _riwayatRequestVersion) btn.classList.remove('spin');
     }
   })();
   _riwayatRequestKey = requestKey;

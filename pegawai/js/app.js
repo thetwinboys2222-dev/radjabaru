@@ -2694,9 +2694,12 @@ function _resetProductionFields() {
 }
 function _resetWorkEntryFormAfterSave() {
   if (RADJA_IDENTITY.role !== 'employee') $('p_nama').value = '';
+  _riwayatWeekOffset = 0;
   _riwayatLoadedKey = '';
   _riwayatRequestKey = '';
   _riwayatRequest = null;
+  _riwayatRequestVersion++;
+  _renderHistoryPeriod();
   window.onGantiNama();
   _resetProductionFields();
   _updateBtnSimpan();
@@ -3256,6 +3259,41 @@ let _riwayatRowsCache = new Map();
 let _riwayatLoadedKey = '';
 let _riwayatRequestKey = '';
 let _riwayatRequest = null;
+let _riwayatRequestVersion = 0;
+let _riwayatWeekOffset = 0;
+function _selectedHistoryWeek() {
+  const referenceDate = new Date();
+  referenceDate.setDate(referenceDate.getDate() - 7 * _riwayatWeekOffset);
+  return {
+    start: _getMingguISO(referenceDate),
+    end: _getSabtuISO(referenceDate),
+  };
+}
+function _renderHistoryPeriod() {
+  const range = $('historyWeekRange');
+  const week = _selectedHistoryWeek();
+  if (range) {
+    const formatDate = (iso) =>
+      new Date(`${iso}T12:00:00`).toLocaleDateString('id-ID', {
+        day: 'numeric',
+        month: 'short',
+        year: 'numeric',
+      });
+    range.textContent = `${formatDate(week.start)} – ${formatDate(week.end)}`;
+  }
+  const nextButton = $('rwNextWeekBtn');
+  if (nextButton) nextButton.disabled = _riwayatWeekOffset === 0;
+}
+window.ubahPeriodeRiwayat = (delta) => {
+  if (!Number.isInteger(delta) || delta === 0) return;
+  _riwayatWeekOffset = Math.min(0, _riwayatWeekOffset + delta);
+  _riwayatLoadedKey = '';
+  _riwayatRequestKey = '';
+  _riwayatRequest = null;
+  _riwayatRequestVersion++;
+  _renderHistoryPeriod();
+  window.muatRiwayat(true);
+};
 async function _fetchRiwayatRows(nama, mingguISO, sabtuISO) {
   const [currentWeekResult, legacyResult] = await Promise.all([
     sb
@@ -3718,17 +3756,18 @@ window.muatRiwayat = async (manual) => {
     _riwayatRowsCache = new Map();
     return;
   }
-  const mingguISO = _getMingguISO(new Date());
-  const sabtuISO = _getSabtuISO(new Date());
+  _renderHistoryPeriod();
+  const { start: mingguISO, end: sabtuISO } = _selectedHistoryWeek();
   const requestKey = `${nama}|${mingguISO}|${sabtuISO}`;
   if (!manual && _riwayatLoadedKey === requestKey) return;
   if (_riwayatRequest && _riwayatRequestKey === requestKey) return _riwayatRequest;
   const btn = $('rwRefreshBtn');
   if (manual) btn.classList.add('spin');
+  const requestVersion = ++_riwayatRequestVersion;
   const request = (async () => {
     try {
       const rowItems = await _fetchRiwayatRows(nama, mingguISO, sabtuISO);
-      if (_riwayatRequestKey !== requestKey) return;
+      if (requestVersion !== _riwayatRequestVersion) return;
       _riwayatRowsCache = new Map(rowItems.map((r) => [String(r.id), r]));
       const items = rowItems.map((r) => r.data);
       const totalMingguIni = items.reduce((s, i) => s + (i.jumlah || 0), 0);
@@ -3763,10 +3802,10 @@ window.muatRiwayat = async (manual) => {
       }
       _riwayatLoadedKey = requestKey;
     } catch (e) {
-      if (_riwayatRequestKey === requestKey)
+      if (requestVersion === _riwayatRequestVersion)
         rwList.innerHTML = '<div class="rw-empty">Gagal memuat riwayat: ' + e.message + '</div>';
     } finally {
-      if (manual) btn.classList.remove('spin');
+      if (manual && requestVersion === _riwayatRequestVersion) btn.classList.remove('spin');
     }
   })();
   _riwayatRequestKey = requestKey;

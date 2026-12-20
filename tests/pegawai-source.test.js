@@ -59,6 +59,22 @@ test('riwayat Pegawai memuat data minggu ini saja dan memakai cache antar buka p
   assert.match(html, /history-sheet-enter \.32s/);
 });
 
+test('riwayat Pegawai dapat berpindah minggu dan tidak membuka minggu mendatang', () => {
+  const app = fs.readFileSync(path.join(root, 'pegawai/js/app.js'), 'utf8');
+  const html = fs.readFileSync(path.join(root, 'pegawai/index.html'), 'utf8');
+  const changePeriod = app.match(/window\.ubahPeriodeRiwayat = \(delta\) => \{([\s\S]*?)\n\};/)?.[1];
+
+  assert.ok(changePeriod, 'handler navigasi periode riwayat ditemukan');
+  assert.match(changePeriod, /_riwayatWeekOffset = Math\.min\(0, _riwayatWeekOffset \+ delta\)/);
+  assert.match(changePeriod, /_riwayatRequestVersion\+\+/);
+  assert.match(app, /referenceDate\.setDate\(referenceDate\.getDate\(\) - 7 \* _riwayatWeekOffset\)/);
+  assert.match(app, /nextButton\.disabled = _riwayatWeekOffset === 0/);
+  assert.match(html, /data-inline-click="ubahPeriodeRiwayat\(-1\)"/);
+  assert.match(html, /data-inline-click="ubahPeriodeRiwayat\(1\)"[^>]*disabled/);
+  assert.match(html, /id="historyWeekRange"/);
+  assert.match(html, /aria-describedby="historyWeekRange"/);
+});
+
 test('Input Pegawai memakai ilustrasi tim bersama sebagai background dan cache PWA', () => {
   const html = fs.readFileSync(path.join(root, 'pegawai/index.html'), 'utf8');
   const serviceWorker = fs.readFileSync(path.join(root, 'pegawai/sw.js'), 'utf8');
