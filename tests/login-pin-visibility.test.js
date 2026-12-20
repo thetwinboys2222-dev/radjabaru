@@ -13,7 +13,7 @@ test('keypad PIN memakai tombol berwarna, bukan kotak putih polos', () => {
 
   assert.ok(keypad, 'style tombol keypad ditemukan');
   assert.ok(deleteKey, 'style tombol hapus ditemukan');
-  assert.match(keypad, /linear-gradient\(150deg, #1d4163 0%, #12304f 62%, #0c2643 100%\)/);
+  assert.match(keypad, /background: var\(--navy\)/);
   assert.match(keypad, /color: #f3f8ff/);
   assert.match(deleteKey, /linear-gradient\(150deg, #593344, #38263b\)/);
   assert.doesNotMatch(keypad, /background:\s*#fff(?:;|$)/);

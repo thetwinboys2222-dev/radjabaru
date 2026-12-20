@@ -18,7 +18,7 @@ test('font halaman login dipreload dan tidak mengalami pergantian font terlambat
   );
   assert.match(loginCss, /font-family: 'Radja Login Sans'.*font-display: optional/);
   assert.match(loginCss, /font-family: 'Radja Login Display'.*font-display: optional/);
-  assert.match(loginHtml, /login\.css\?v=123/);
+  assert.match(loginHtml, /login\.css\?v=124/);
   assert.match(loginHtml, /login-initializing/);
   assert.match(
     loginHtml,
@@ -117,8 +117,8 @@ test('handler dashboard menggunakan tombol pada cakupan yang benar', () => {
 });
 
 test('cache PWA dinaikkan untuk menyegarkan halaman hasil perbaikan', () => {
-  assert.match(serviceWorker, /const CACHE_NAME = 'radjabaru-shell-v215';/);
-  assert.match(serviceWorker, /'\.\/login\.css\?v=123'/);
+  assert.match(serviceWorker, /const CACHE_NAME = 'radjabaru-shell-v216';/);
+  assert.match(serviceWorker, /'\.\/login\.css\?v=124'/);
   assert.match(serviceWorker, /'\.\/login\.css\?v=91'/);
   assert.match(loginMobileCss, /border-radius: 48px/);
   assert.match(loginHtml, /login-mobile\.css\?v=187/);

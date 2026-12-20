@@ -348,7 +348,7 @@ html.login-initializing .auth-stage {
   height: 40px;
   border: 1px solid rgba(148, 190, 225, .34);
   border-radius: 11px;
-  background: linear-gradient(150deg, #1d4163 0%, #12304f 62%, #0c2643 100%);
+  background: var(--navy);
   -webkit-tap-highlight-color: transparent;
   box-shadow: 0 3px 0 #071a30, inset 0 1px 0 rgba(255, 255, 255, .12);
   color: #f3f8ff;
@@ -363,7 +363,7 @@ html.login-initializing .auth-stage {
 
 .auth-card .pin-keypad button:hover:not(:disabled) {
   border-color: rgba(91, 190, 240, .82);
-  background: linear-gradient(150deg, #28577d 0%, #19466b 100%);
+  background: var(--navy-hover);
   transform: translateY(-1px);
 }
 
