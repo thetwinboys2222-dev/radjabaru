@@ -21,14 +21,15 @@ test('runtime Pegawai memiliki tepat satu marker source app.js', () => {
   assert.match(html, /<script type="module">[\s\S]*\/\/ Inline module: js\/app\.js/);
 });
 
-test('loading Pegawai memakai background gambar layar yang sama secara full-screen', () => {
+test('loading masuk Pegawai memakai tampilan yang sama dengan Payroll', () => {
   const html = fs.readFileSync(path.join(root, 'pegawai/index.html'), 'utf8');
-  const overlay = html.match(/\.loading-overlay\{([^}]+)\}/)?.[1];
-  assert.ok(overlay, 'style loading overlay ditemukan');
+  const payrollHtml = fs.readFileSync(path.join(root, 'payroll/index.html'), 'utf8');
+  const overlay = html.match(/\.loading-overlay\s*\{([^}]+)\}/)?.[1];
+  const payrollOverlay = payrollHtml.match(/\.loading-overlay\s*\{([^}]+)\}/)?.[1];
+  assert.ok(overlay, 'style loading overlay Pegawai ditemukan');
+  assert.ok(payrollOverlay, 'style loading overlay Payroll ditemukan');
   assert.match(overlay, /position:fixed;inset:0/);
-  assert.match(overlay, /url\('\.\.\/app\/workspace-team\.webp'\)/);
-  assert.match(overlay, /background-size:cover/);
-  assert.doesNotMatch(overlay, /radja_transaksi_background/);
+  assert.equal(overlay.replace(/\s+/g, ''), payrollOverlay.replace(/\s+/g, ''));
 });
 
 test('proses simpan Pegawai memakai notifikasi kecil, bukan overlay full-screen', () => {
