@@ -147,8 +147,8 @@
   }
 
   .auth-card #register-form .custom-field {
-    height: 54px;
-    min-height: 54px;
+    height: 60px;
+    min-height: 60px;
   }
 
   .auth-card .pin-input-box {
@@ -270,8 +270,12 @@
   }
 
   .auth-card #register-form .custom-field {
-    height: 54px;
-    min-height: 54px;
+    height: 56px;
+    min-height: 56px;
+  }
+
+  .auth-card #register-form .input-box {
+    margin: 10px 0;
   }
 
   .auth-card .pin-input-box {

@@ -176,6 +176,11 @@ body::before {
   transition: border-color .2s, background-color .2s, box-shadow .2s;
 }
 
+.auth-card #register-form .custom-field {
+  height: 52px;
+  min-height: 52px;
+}
+
 .auth-card .custom-field::placeholder,
 .auth-card .input-box input::placeholder {
   color: #828b99;
