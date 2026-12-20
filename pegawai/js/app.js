@@ -35,12 +35,6 @@ const fmt = (n) => Number(n || 0).toLocaleString('id-ID');
 const PEGAWAI_LOADING_MIN_MS = 0;
 const PEGAWAI_LOADING_STARTED_AT = performance.now();
 let _saveInFlight = false;
-const showLoading = (t) => {
-  $('loadingText').textContent = t || 'MEMUAT DATA...';
-  if (window.RadjaAuthTransition?.isActive())
-    window.RadjaAuthTransition.update(String(t || 'MEMUAT DATA...').toUpperCase());
-  $('loadingOverlay').classList.add('active');
-};
 let _pegawaiInitialLoading = true;
 const hideLoading = () => {
   const overlay = $('loadingOverlay');
