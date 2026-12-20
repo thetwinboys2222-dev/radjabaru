@@ -42,3 +42,13 @@ test('submit pendaftaran mempertahankan teks dan menganimasikan ikon saat proses
   );
   assert.match(css, /@keyframes signup-submit-spin/);
 });
+
+test('data bagian pendaftaran baru dimuat saat pengguna memilih Daftar', () => {
+  assert.ok(
+    html.includes("document.querySelector('.login-btn').addEventListener('click',()=>{resetLoginEntry();setRegisterPinVisibility(false);container.classList.add('active')})"),
+  );
+  assert.ok(
+    html.includes("document.querySelector('.register-btn').addEventListener('click',()=>{resetLoginEntry();setRegisterPinVisibility(false);container.classList.remove('active');ensureBagianOptions()})"),
+  );
+  assert.ok(!html.includes('else if(loginLockoutUntil)clearLoginLockout();ensureBagianOptions();'));
+});
