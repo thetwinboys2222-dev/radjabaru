@@ -46,7 +46,9 @@ test('proses simpan Pegawai memakai notifikasi kecil, bukan overlay full-screen'
 test('riwayat Pegawai memuat data minggu ini saja dan memakai cache antar buka panel', () => {
   const app = fs.readFileSync(path.join(root, 'pegawai/js/app.js'), 'utf8');
   const fetchHistory = app.match(/async function _fetchRiwayatRows\([\s\S]*?\n\}/)?.[0];
-  const historyLoader = app.match(/window\.muatRiwayat = async \(manual\) => \{([\s\S]*?)\n\};/)?.[1];
+  const historyLoader = app.match(
+    /window\.muatRiwayat = async \(manual\) => \{([\s\S]*?)\n\};/,
+  )?.[1];
   const html = fs.readFileSync(path.join(root, 'pegawai/index.html'), 'utf8');
 
   assert.ok(fetchHistory, 'helper pemuatan riwayat ditemukan');
@@ -62,17 +64,40 @@ test('riwayat Pegawai memuat data minggu ini saja dan memakai cache antar buka p
 test('riwayat Pegawai dapat berpindah minggu dan tidak membuka minggu mendatang', () => {
   const app = fs.readFileSync(path.join(root, 'pegawai/js/app.js'), 'utf8');
   const html = fs.readFileSync(path.join(root, 'pegawai/index.html'), 'utf8');
-  const changePeriod = app.match(/window\.ubahPeriodeRiwayat = \(delta\) => \{([\s\S]*?)\n\};/)?.[1];
+  const changePeriod = app.match(
+    /window\.ubahPeriodeRiwayat = \(delta\) => \{([\s\S]*?)\n\};/,
+  )?.[1];
 
   assert.ok(changePeriod, 'handler navigasi periode riwayat ditemukan');
   assert.match(changePeriod, /_riwayatWeekOffset = Math\.min\(0, _riwayatWeekOffset \+ delta\)/);
   assert.match(changePeriod, /_riwayatRequestVersion\+\+/);
-  assert.match(app, /referenceDate\.setDate\(referenceDate\.getDate\(\) - 7 \* _riwayatWeekOffset\)/);
+  assert.match(
+    app,
+    /referenceDate\.setDate\(referenceDate\.getDate\(\) - 7 \* _riwayatWeekOffset\)/,
+  );
   assert.match(app, /nextButton\.disabled = _riwayatWeekOffset === 0/);
   assert.match(html, /data-inline-click="ubahPeriodeRiwayat\(-1\)"/);
   assert.match(html, /data-inline-click="ubahPeriodeRiwayat\(1\)"[^>]*disabled/);
   assert.match(html, /id="historyWeekRange"/);
   assert.match(html, /aria-describedby="historyWeekRange"/);
+});
+
+test('batch dengan riwayat bagian sebelumnya terbanyak ditampilkan paling atas', () => {
+  const app = fs.readFileSync(path.join(root, 'pegawai/js/app.js'), 'utf8');
+  const sortBatches = app.match(/function _sortBatchesByPriorHistory\([\s\S]*?\n\}/)?.[0];
+  const picker = app.match(/function _renderProductionBatchPicker\(\) \{([\s\S]*?)\n\}/)?.[1];
+
+  assert.ok(sortBatches, 'pengurut batch berdasarkan riwayat ditemukan');
+  assert.match(sortBatches, /historyCount: _batchPriorStageResults\(batch, targetStage\)\.length/);
+  assert.match(
+    sortBatches,
+    /\.sort\(\(a, b\) => b\.historyCount - a\.historyCount \|\| a\.index - b\.index\)/,
+  );
+  assert.match(picker || '', /_sortBatchesByPriorHistory\(availableBatches, targetStage\)/);
+  assert.match(
+    app,
+    /const orderedBatches = _sortBatchesByPriorHistory\(availableBatches, targetStage\)/,
+  );
 });
 
 test('Input Pegawai memakai ilustrasi tim bersama sebagai background dan cache PWA', () => {

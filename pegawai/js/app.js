@@ -275,6 +275,16 @@ function _batchPriorStageResults(batch, targetStage) {
     stageResults,
   });
 }
+function _sortBatchesByPriorHistory(batches, targetStage) {
+  return batches
+    .map((batch, index) => ({
+      batch,
+      index,
+      historyCount: _batchPriorStageResults(batch, targetStage).length,
+    }))
+    .sort((a, b) => b.historyCount - a.historyCount || a.index - b.index)
+    .map(({ batch }) => batch);
+}
 function _syncLinkedPriorGoodHint() {
   if (_prodRole() !== 'linked') return;
   const hint = $('p_hargaHint');
@@ -528,7 +538,7 @@ function _renderProductionBatchPicker() {
     subtitle = $('batchPickerSubtitle');
   if (!list) return;
   const mode = window._batchPickerMode || 'linked';
-  const available =
+  const availableBatches =
     mode === 'packing'
       ? _prodBatches
       : mode === 'jahit'
@@ -540,6 +550,9 @@ function _renderProductionBatchPicker() {
               0,
           )
         : _prodBatches.filter((b) => _linkedBatchRemaining(b) > 0);
+  const targetStage =
+    mode === 'packing' ? 'packing' : mode === 'jahit' ? 'jahit' : _currentLinkedStage();
+  const available = _sortBatchesByPriorHistory(availableBatches, targetStage);
   if (subtitle)
     subtitle.textContent = available.length
       ? `${available.length} batch tersedia untuk bagian ini`
@@ -1314,9 +1327,16 @@ async function _loadProductionBatches() {
                 0,
             )
           : _prodBatches;
+    const targetStage =
+      id === 'prod_batch_packing'
+        ? 'packing'
+        : id === 'prod_batch_jahit'
+            ? 'jahit'
+            : _currentLinkedStage();
+    const orderedBatches = _sortBatchesByPriorHistory(availableBatches, targetStage);
     const optionsHtml =
       '<option value="">-- pilih batch --</option>' +
-      availableBatches
+      orderedBatches
         .map((b) => {
           const remaining =
             id === 'prod_batch_linked'
@@ -1335,7 +1355,7 @@ async function _loadProductionBatches() {
     // Hindari mengganti option DOM jika isinya sama: beberapa refresh master
     // dapat selesai berdekatan dan membuat dropdown native tampak berkedip.
     if (el.innerHTML !== optionsHtml) el.innerHTML = optionsHtml;
-    if (previous && availableBatches.some((b) => String(b.id) === String(previous)))
+    if (previous && orderedBatches.some((b) => String(b.id) === String(previous)))
       el.value = previous;
     else if (id === 'prod_batch_linked' && previous) {
       el.value = '';
