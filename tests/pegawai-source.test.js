@@ -132,6 +132,40 @@ test('urutan riwayat bagian mengikuti waktu pekerjaan pertama tercatat', async (
   assert.match(migration, /min\(coalesce\([\s\S]*data->>'waktu'/);
 });
 
+test('ketikan hasil baik memperbarui hanya field aktif dan menghitung total sekali', () => {
+  const app = fs.readFileSync(path.join(root, 'pegawai/js/app.js'), 'utf8');
+  const filledState = app.match(
+    /function _updateFilledFieldStates\(target\) \{([\s\S]*?)\n\}/,
+  )?.[1];
+  const jahitSync = app.match(
+    /window\._syncJahitRemainingFromGood = \(\) => \{([\s\S]*?)\n\};/,
+  )?.[1];
+  const linkedSync = app.match(
+    /window\._syncLinkedReturnFromGood = \(\) => \{([\s\S]*?)\n\};/,
+  )?.[1];
+  const productionTotal = app.match(/function _updateProductionTotal\(\) \{([\s\S]*?)\n\}/)?.[1];
+  const html = fs.readFileSync(path.join(root, 'pegawai/index.html'), 'utf8');
+
+  assert.ok(filledState, 'handler status field ditemukan');
+  assert.match(filledState, /field\.matches\('\.f-input'\)/);
+  assert.match(filledState, /document\.querySelectorAll\('\.f-input'\)/);
+  assert.match(
+    app,
+    /document\.addEventListener\('input', \(event\) => _updateFilledFieldStates\(event\.target\), true\)/,
+  );
+  assert.doesNotMatch(productionTotal || '', /_updateFilledFieldStates\(\)/);
+  assert.doesNotMatch(jahitSync || '', /_updateProductionTotal\(\)/);
+  assert.doesNotMatch(linkedSync || '', /_toggleLinkedReturReason\(\)/);
+  assert.match(
+    html,
+    /prod_jahit_baik"[^>]*_syncJahitRemainingFromGood\(\);_updateProductionTotal\(\)/,
+  );
+  assert.match(
+    html,
+    /prod_linked_baik"[^>]*_syncLinkedReturnFromGood\(\);_updateProductionTotal\(\)/,
+  );
+});
+
 test('Input Pegawai memakai ilustrasi tim bersama sebagai background dan cache PWA', () => {
   const html = fs.readFileSync(path.join(root, 'pegawai/index.html'), 'utf8');
   const serviceWorker = fs.readFileSync(path.join(root, 'pegawai/sw.js'), 'utf8');

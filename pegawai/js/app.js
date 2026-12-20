@@ -781,15 +781,21 @@ $('employeePickerSearch')?.addEventListener('input', _renderEmployeePickerOption
 $('employeePickerOverlay')?.addEventListener('keydown', (event) => {
   if (event.key === 'Escape') window.closeEmployeePicker();
 });
-function _updateFilledFieldStates() {
+function _updateFilledFieldStates(target) {
+  const field = target?.target || target;
+  if (field instanceof Element) {
+    if (field.matches('.f-input'))
+      field.classList.toggle('field-filled', String(field.value ?? '').trim() !== '');
+    return;
+  }
   document.querySelectorAll('.f-input').forEach((el) => {
     const filled = String(el.value ?? '').trim() !== '';
     el.classList.toggle('field-filled', filled);
   });
 }
 window._updateFilledFieldStates = _updateFilledFieldStates;
-document.addEventListener('input', _updateFilledFieldStates, true);
-document.addEventListener('change', _updateFilledFieldStates, true);
+document.addEventListener('input', (event) => _updateFilledFieldStates(event.target), true);
+document.addEventListener('change', (event) => _updateFilledFieldStates(event.target), true);
 document.addEventListener('focusin', (event) => {
   if (event.target.matches('.auto-return-input') && !_isManualQcStage()) event.target.blur();
 });
@@ -809,14 +815,18 @@ function _applyProductionBatchResultLimit(goodId, rejectId, available) {
   const goodInput = $(goodId);
   const rejectInput = $(rejectId);
   const result = _limitProductionBatchResult(goodInput?.value, rejectInput?.value, available);
-  if (goodInput && String(goodInput.value ?? '').trim() && Number(goodInput.value) !== result.baik)
+  if (goodInput && String(goodInput.value ?? '').trim() && Number(goodInput.value) !== result.baik) {
     goodInput.value = String(result.baik);
+    _updateFilledFieldStates(goodInput);
+  }
   if (
     rejectInput &&
     String(rejectInput.value ?? '').trim() &&
     Number(rejectInput.value) !== result.retur
-  )
+  ) {
     rejectInput.value = String(result.retur);
+    _updateFilledFieldStates(rejectInput);
+  }
 }
 function _enforceProductionBatchResultLimit(role = _prodRole()) {
   if (_isMaklunMode()) return;
@@ -944,7 +954,6 @@ function _updateProductionTotal() {
     // memperbarui validasi tombol dan kartu ringkasan.
     _updateBtnSimpan();
   }
-  _updateFilledFieldStates();
 }
 // Dipanggil oleh handler oninput/onchange pada markup form.
 // Karena kode utama memakai script module, fungsi harus diekspos ke window
@@ -1386,6 +1395,7 @@ async function _loadProductionBatches() {
   _renderProductionModels();
   _renderPackingRows();
   window._syncJahitRemainingFromGood();
+  _updateProductionTotal();
   _syncProductionBatchBrandLock();
 }
 function _setQtyLimitHint(message = '') {
@@ -1579,8 +1589,11 @@ window._syncLinkedReturnFromGood = () => {
   const reason = $('prod_linked_retur_reason');
   const available = batch ? _linkedBatchRemaining(batch) : 0;
   if (batch && allowRetur && !manualQcStage && !_isMaklunMode() && returInput) {
-    returInput.value =
-      goodValue === '' ? '' : String(_autoProductionReturnFromGood(good, available));
+    const nextRetur = goodValue === '' ? '' : String(_autoProductionReturnFromGood(good, available));
+    if (returInput.value !== nextRetur) {
+      returInput.value = nextRetur;
+      _updateFilledFieldStates(returInput);
+    }
   }
   const retur = allowRetur ? Math.max(0, Number(returInput?.value || 0)) : 0;
   const total = good + retur;
@@ -1590,7 +1603,6 @@ window._syncLinkedReturnFromGood = () => {
       ? `Batas bagian ini ${fmt(available)} pcs · terpakai ${fmt(total)} pcs · diteruskan ${fmt(good)} pcs`
       : '';
   if (reason) reason.required = retur > 0;
-  window._toggleLinkedReturReason();
 };
 window._syncJahitRemainingFromGood = () => {
   if (_prodRole() !== 'jahit') return;
@@ -1601,9 +1613,13 @@ window._syncJahitRemainingFromGood = () => {
     const used =
       Math.max(0, Number(batch.jahit_baik || 0)) + Math.max(0, Number(batch.jahit_retur || 0));
     const available = Math.max(0, Number(batch.cutting_total || 0) - used);
-    $('prod_jahit_retur').value = String(_autoProductionReturnFromGood(good, available));
+    const retur = $('prod_jahit_retur');
+    const nextRetur = String(_autoProductionReturnFromGood(good, available));
+    if (retur && retur.value !== nextRetur) {
+      retur.value = nextRetur;
+      _updateFilledFieldStates(retur);
+    }
   }
-  _updateProductionTotal();
 };
 window.onProductionBatchLinkedChange = () => {
   const id = Number($('prod_batch_linked')?.value || 0),
@@ -2727,6 +2743,7 @@ function _resetProductionFields() {
   const grid = $('prod_packing_grid');
   if (grid) grid.innerHTML = '';
   _syncProductionBatchBrandLock();
+  _updateFilledFieldStates();
   _updateProductionTotal();
 }
 function _resetWorkEntryFormAfterSave() {
