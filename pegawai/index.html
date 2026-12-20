@@ -1326,7 +1326,7 @@
 
 <script type="module">
 // Inline module: js/app.js
-import { calculateForwardQuantity, calculatePriorStageResults } from './js/batch-calculator.mjs';
+import { calculateForwardQuantity, calculateGroupUsage, calculatePriorStageResults } from './js/batch-calculator.mjs';
 
 const { getRadjaClient, getRadjaIdentity, logoutRadja } = await import(
   '../shared/radja-access.js?v=202612181203',
@@ -1568,6 +1568,15 @@ function _maklunColor(role = _prodRole()) {
 function _linkedBatchUsed(batchId, stage) {
   return Number(_prodBatchUsage.get(`${String(batchId)}|${stage}`) || 0);
 }
+function _linkedBatchGroupUsed(batchId, stage) {
+  return calculateGroupUsage({
+    batchId,
+    stage,
+    primaryStages: PRIMARY_PRODUCTION_STAGES,
+    secondaryStages: SECONDARY_PRODUCTION_STAGES,
+    stageUsage: (id, currentStage) => _linkedBatchUsed(id, currentStage),
+  });
+}
 function _linkedBatchGood(batchId, stage) {
   return Number(_prodBatchGood.get(`${String(batchId)}|${stage}`) || 0);
 }
@@ -1666,6 +1675,8 @@ function _batchForwardQty(batch, targetStage = '') {
     primaryStages: PRIMARY_PRODUCTION_STAGES,
     secondaryStages: SECONDARY_PRODUCTION_STAGES,
     linkedGood: (id, stage) => _linkedBatchGood(id, stage),
+    linkedTotal: (id, stage) =>
+      _linkedBatchGood(id, stage) + _linkedBatchRetur(id, stage),
   });
 }
 function _packingQcAvailable(batch) {
@@ -1681,7 +1692,7 @@ function _linkedBatchRemaining(batch) {
   if (!batch) return 0;
   const stage = _currentLinkedStage();
   const available = _linkedBatchAvailable(batch, stage);
-  return Math.max(0, available - _linkedBatchUsed(batch.id, stage));
+  return Math.max(0, available - _linkedBatchGroupUsed(batch.id, stage));
 }
 function _prodRole() {
   const bagian = String((MASTER.pegawaiData[$('p_nama')?.value] || {}).bagian || '').toLowerCase();
@@ -4419,7 +4430,7 @@ window.simpanData = async () => {
           payrollTx.reservation = {
             batchId: productionBatchId,
             qty,
-            knownUsed: Number(_prodBatchUsage.get(`${String(productionBatchId)}|${stage}`) || 0),
+            knownUsed: _linkedBatchGroupUsed(productionBatchId, stage),
             productionStage: stage,
           };
         }

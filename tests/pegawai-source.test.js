@@ -368,15 +368,27 @@ test('model produksi memetakan brand kosong lewat brand_id dan tidak mencampur b
   assert.doesNotMatch(renderer, /!m\.brand_nama/);
 });
 
-test('Overdek memakai kalkulator batch terpusat dan memperhitungkan retur upstream', async () => {
+test('bagian satu kelompok berbagi kuota dan dapat dikerjakan tanpa urutan internal', async () => {
   const app = fs.readFileSync(path.join(root, 'pegawai/js/app.js'), 'utf8');
+  const inventorySql = fs.readFileSync(
+    path.join(root, 'supabase/access/rls_inventory.sql'),
+    'utf8',
+  );
+  const groupReservationMigration = fs.readFileSync(
+    path.join(
+      root,
+      'supabase/migrations/20261219230000_share_linked_batch_usage_by_form_group.sql',
+    ),
+    'utf8',
+  );
   const calculator = await import('../pegawai/js/batch-calculator.mjs');
   assert.match(
     app,
-    /import \{ calculateForwardQuantity, calculatePriorStageResults \} from '\.\/js\/batch-calculator\.mjs';/,
+    /calculateGroupUsage,[\s\S]*?calculatePriorStageResults[\s\S]*?from '\.\/js\/batch-calculator\.mjs';/,
   );
 
   const goodByStage = new Map();
+  const usageByStage = new Map();
   const availableQty = (batch, stage) =>
     calculator.calculateForwardQuantity({
       batch,
@@ -384,16 +396,39 @@ test('Overdek memakai kalkulator batch terpusat dan memperhitungkan retur upstre
       primaryStages: ['jahit', 'overdek', 'obras'],
       secondaryStages: ['bb', 'sablon', 'bordir', 'finishing'],
       linkedGood: (id, currentStage) => goodByStage.get(`${id}|${currentStage}`) || 0,
+      linkedTotal: (id, currentStage) => goodByStage.get(`${id}|${currentStage}`) || 0,
     });
   const batch = { id: 42, cutting_total: 600, jahit_baik: 590, jahit_retur: 10 };
   const returnOnlyBatch = { id: 43, cutting_total: 600, jahit_baik: 0, jahit_retur: 10 };
 
   assert.equal(availableQty(batch, 'jahit'), 600);
-  assert.equal(availableQty(batch, 'overdek'), 590);
-  assert.equal(availableQty(returnOnlyBatch, 'overdek'), 590);
+  assert.equal(availableQty(batch, 'overdek'), 600);
+  assert.equal(availableQty(returnOnlyBatch, 'overdek'), 600);
   goodByStage.set('42|overdek', 580);
-  assert.equal(availableQty(batch, 'overdek'), 590);
-  assert.equal(availableQty(batch, 'obras'), 580);
+  assert.equal(availableQty(batch, 'obras'), 600);
+  assert.equal(availableQty(batch, 'bb'), 580);
+  goodByStage.set('42|bb', 575);
+  assert.equal(availableQty(batch, 'sablon'), 580);
+  assert.equal(availableQty(batch, 'packing'), 575);
+
+  usageByStage.set('42|overdek', 350);
+  usageByStage.set('42|obras', 200);
+  const primaryGroupUsage = calculator.calculateGroupUsage({
+    batchId: 42,
+    stage: 'obras',
+    primaryStages: ['jahit', 'overdek', 'obras'],
+    secondaryStages: ['bb', 'sablon', 'bordir', 'finishing'],
+    stageUsage: (id, currentStage) => usageByStage.get(`${id}|${currentStage}`) || 0,
+  });
+  assert.equal(primaryGroupUsage, 550);
+  assert.equal(availableQty(batch, 'obras') - primaryGroupUsage, 50);
+  assert.match(app, /available - _linkedBatchGroupUsed\(batch\.id, stage\)/);
+  assert.match(app, /knownUsed: _linkedBatchGroupUsed\(productionBatchId, stage\)/);
+  for (const sql of [inventorySql, groupReservationMigration]) {
+    assert.match(sql, /v_group_stages\s*:=\s*array\[\s*'JAHIT'\s*,\s*'OVERDEK'\s*,\s*'OBRAS'\s*\]/);
+    assert.match(sql, /upper\(production_stage\)[\s\S]*?any\(v_group_stages\)/);
+    assert.match(sql, /v_used[\s\S]*?greatest\(coalesce\(p_known_used,\s*0\),\s*0\)/);
+  }
 });
 
 test('Packing memakai total hasil baik QC (580), bukan total Cutting (600)', async () => {
@@ -460,7 +495,7 @@ test('detail batch lanjutan memisahkan QTY, retur, dan hasil baik dari bagian se
     stageResults: { jahit: { good: 590, reject: 10 } },
   });
 
-  assert.deepEqual(rows, [{ stage: 'jahit', qty: 600, reject: 10, good: 590 }]);
+  assert.deepEqual(rows, []);
   const downstreamRows = calculatePriorStageResults({
     targetStage: 'sablon',
     primaryStages: ['jahit', 'overdek', 'obras'],
@@ -474,7 +509,7 @@ test('detail batch lanjutan memisahkan QTY, retur, dan hasil baik dari bagian se
   });
   assert.deepEqual(
     downstreamRows.map((row) => row.stage),
-    ['jahit', 'overdek', 'bb'],
+    ['jahit', 'overdek'],
   );
   assert.match(
     app,
@@ -574,16 +609,18 @@ test('QC secondary mencatat Retur manual, membatasi batch, dan hanya meneruskan 
   });
   assert.equal(downstreamQty, 62, 'hanya hasil baik QC yang menjadi kuantitas lanjutan');
 
-  for (const sql of [inventorySql, migration]) {
-    assert.match(
-      sql,
-      /v_stage not in \([\s\S]*?'QC'[\s\S]*?\)\s*then\s+raise exception 'INVALID_STAGE_OR_REQUEST'/,
-    );
-    assert.match(
-      sql,
-      /v_stage in \([\s\S]*?'QC'[\s\S]*?\)\s*and\s+lower\(public\.rls_employee_profile\(\)->>'kelompok_form'\)\s*<>\s*'secondary'\s+then\s+raise exception 'SECONDARY_STAGE_REQUIRED'/,
-    );
-  }
+  assert.match(
+    inventorySql,
+    /v_stage not in \([\s\S]*?'QC'[\s\S]*?\)\s*then raise exception 'INVALID_STAGE_OR_REQUEST'/,
+  );
+  assert.match(
+    inventorySql,
+    /else\s+if lower\(public\.rls_employee_profile\(\)->>'kelompok_form'\)<>'secondary' then raise exception 'SECONDARY_STAGE_REQUIRED'/,
+  );
+  assert.match(
+    migration,
+    /v_stage in \([\s\S]*?'QC'[\s\S]*?\)\s*and\s+lower\(public\.rls_employee_profile\(\)->>'kelompok_form'\)\s*<>\s*'secondary'\s+then\s+raise exception 'SECONDARY_STAGE_REQUIRED'/,
+  );
 });
 
 test('alasan retur linked dan Jahit kosong ditandai pada kolom dan hint tanpa toast', () => {
