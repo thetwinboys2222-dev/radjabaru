@@ -39,3 +39,10 @@ test('Modal Rekap Bagian menonaktifkan halaman belakang dan memulihkan interaksi
   assert.match(source, /element\.inert = wasInert/);
   assert.match(source, /overlay\._cleanup\(\);\s*overlay\.remove\(\)/);
 });
+
+test('Modal Rekap Bagian mempertahankan tinggi saat data batch dimuat', () => {
+  assert.match(source, /height:calc\(100dvh - 32px - var\(--safe-top\) - var\(--safe-bottom\)\)/);
+  assert.match(source, /const initialPanelHeight = panel\.style\.height/);
+  assert.match(source, /panel\.style\.height = `\$\{Math\.max\(180, height - 24\)\}px`/);
+  assert.match(source, /panel\.style\.height = initialPanelHeight/);
+});

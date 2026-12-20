@@ -1507,7 +1507,7 @@ window.bukaRekapBagian = () => {
         #rekapBagianOverlay .rb-report-error{color:#ffb4be}
         @media(max-width:380px){#rekapBagianOverlay .rb-summary{gap:5px}#rekapBagianOverlay .rb-summary-card{padding:8px 6px}#rekapBagianOverlay .rb-summary-value{font-size:13px}}
       </style>
-      <div style="background:var(--card);border-radius:20px;padding:16px;width:100%;max-width:480px;max-height:calc(100vh - 32px - var(--safe-top) - var(--safe-bottom));max-height:calc(100dvh - 32px - var(--safe-top) - var(--safe-bottom));overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y;">
+      <div style="background:var(--card);border-radius:20px;padding:16px;width:100%;max-width:480px;height:calc(100vh - 32px - var(--safe-top) - var(--safe-bottom));height:calc(100dvh - 32px - var(--safe-top) - var(--safe-bottom));max-height:calc(100vh - 32px - var(--safe-top) - var(--safe-bottom));max-height:calc(100dvh - 32px - var(--safe-top) - var(--safe-bottom));overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y;">
         <div class="rb-heading">
           <div class="rb-heading-icon"><i class="fa-solid fa-boxes-stacked"></i></div>
           <div><div class="rb-heading-title">Riwayat Batch Produksi</div><div class="rb-heading-sub">Progres pcs dari Cutting, setiap bagian, sampai Packing</div></div>
@@ -1544,6 +1544,7 @@ window.bukaRekapBagian = () => {
   const panel = overlay.firstElementChild;
   const searchInput = document.getElementById('rekapBagianCari');
   const visualViewport = window.visualViewport;
+  const initialPanelHeight = panel.style.height;
   const initialPanelMaxHeight = panel.style.maxHeight;
   let searchFocused = false;
   const viewportController = new AbortController();
@@ -1556,7 +1557,8 @@ window.bukaRekapBagian = () => {
       overlay.style.height = `${height}px`;
       overlay.style.padding = '12px 16px';
       overlay.style.alignItems = 'flex-start';
-      panel.style.maxHeight = `${Math.max(180, height - 24)}px`;
+      panel.style.height = `${Math.max(180, height - 24)}px`;
+      panel.style.maxHeight = panel.style.height;
       return;
     }
     overlay.style.inset = '0';
@@ -1564,6 +1566,7 @@ window.bukaRekapBagian = () => {
     overlay.style.height = '';
     overlay.style.padding = '';
     overlay.style.alignItems = 'flex-end';
+    panel.style.height = initialPanelHeight;
     panel.style.maxHeight = initialPanelMaxHeight;
   };
   overlay._cleanupViewport = () => viewportController.abort();
