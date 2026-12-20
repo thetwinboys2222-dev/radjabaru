@@ -18,8 +18,8 @@
   <link rel="preload" href="./assets/fonts/space-grotesk-700.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="./assets/fonts/fonts.css">
   <!-- Legacy cache contract: ./login.css?v=91 -->
-  <link rel="stylesheet" href="./login.css?v=124">
-  <link rel="stylesheet" href="./login-mobile.css?v=187">
+  <link rel="stylesheet" href="./login.css?v=125">
+  <link rel="stylesheet" href="./login-mobile.css?v=188">
   <link rel="stylesheet" href="./shared/auth-transition.css?v=122">
   <link rel="modulepreload" href="./shared/radja-access.js">
   <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm" crossorigin>
@@ -57,7 +57,6 @@
             <span aria-hidden="true"></span><button type="button" data-pin-key="0">0</button><button type="button" class="pin-delete" data-pin-key="delete" aria-label="Hapus angka terakhir">⌫</button>
           </div>
           <div class="pin-status" aria-live="assertive"><span class="pin-checking" hidden><span class="loading-orbit" aria-hidden="true"></span><strong>Memeriksa PIN</strong></span><span class="pin-error" hidden><span class="pin-error-icon" aria-hidden="true">!</span><strong class="pin-error-copy"></strong></span><span class="pin-lockout" hidden><strong class="lockout-count">100</strong><span><b>AKSES DIJEDA</b><small>detik sebelum mencoba lagi</small></span></span></div>
-          <button class="btn btn-submit" type="submit">Masuk <b>↗</b></button>
           <p class="form-note">Akses terenkripsi dan hanya untuk tim Radja Production.</p>
         </form>
       </section>
@@ -93,7 +92,7 @@
     const LOGIN_MAX_ATTEMPTS=3, LOGIN_LOCKOUT_MS=100000, LOGIN_ATTEMPTS_KEY='radja_login_failed_attempts', LOGIN_LOCKOUT_KEY='radja_login_lockout_until';
     let failedLoginAttempts=Number(sessionStorage.getItem(LOGIN_ATTEMPTS_KEY))||0, loginLockoutUntil=Number(sessionStorage.getItem(LOGIN_LOCKOUT_KEY))||0;
     const showMessage=(text,kind)=>{window.clearTimeout(noticeTimer);notice.textContent=text;notice.dataset.kind=kind;noticeTimer=window.setTimeout(()=>{notice.removeAttribute('data-kind');notice.textContent=''},6000)};
-    const setLoginControlsDisabled=disabled=>{pinInput.disabled=disabled;pinKeyButtons.forEach(button=>{button.disabled=disabled});loginForm.querySelector('button[type="submit"]').disabled=disabled};
+    const setLoginControlsDisabled=disabled=>{pinInput.disabled=disabled;pinKeyButtons.forEach(button=>{button.disabled=disabled})};
     const setBusy=(form,busy)=>{const button=form.querySelector('button[type="submit"]');if(!button)return;button.disabled=busy;button.setAttribute('aria-busy',String(busy))};
     const renderLockout=()=>{const seconds=Math.ceil(Math.max(0,loginLockoutUntil-Date.now())/1000);if(!seconds){clearLoginLockout();return false}lockoutCount.textContent=String(seconds);pinLockout.hidden=false;pinChecking.hidden=true;pinError.hidden=true;pinInput.classList.remove('is-error');pinInput.classList.add('is-lockout');setLoginControlsDisabled(true);return true};
     const clearLoginLockout=()=>{clearInterval(loginLockoutTimer);loginLockoutTimer=null;loginLockoutUntil=0;failedLoginAttempts=0;sessionStorage.removeItem(LOGIN_ATTEMPTS_KEY);sessionStorage.removeItem(LOGIN_LOCKOUT_KEY);pinLockout.hidden=true;pinInput.classList.remove('is-lockout');setLoginControlsDisabled(false);renderPin()};
