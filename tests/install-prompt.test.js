@@ -24,9 +24,15 @@ test('font halaman login dipreload dan tidak mengalami pergantian font terlambat
     loginHtml,
     /rel="preload" href="\.\/inventory\/radja_transaksi_background\.webp\?v=12\.7" as="image" type="image\/webp" fetchpriority="high"/,
   );
-  assert.match(loginHtml, /requestAnimationFrame\(\(\)\s*=>\s*requestAnimationFrame\(\(\)\s*=>\s*\{/);
+  assert.match(
+    loginHtml,
+    /requestAnimationFrame\(\(\)\s*=>\s*requestAnimationFrame\(\(\)\s*=>\s*\{/,
+  );
   assert.match(loginHtml, /classList\.remove\('login-initializing'\)/);
-  assert.match(loginCss, /html\.login-initializing \.auth-stage\s*\{[^}]*opacity: 0;[^}]*translateY\(10px\)/);
+  assert.match(
+    loginCss,
+    /html\.login-initializing \.auth-stage\s*\{[^}]*opacity: 0;[^}]*translateY\(10px\)/,
+  );
   assert.match(
     loginCss,
     /html\.login-initializing \.auth-card,[\s\S]*?transition: none !important/,
