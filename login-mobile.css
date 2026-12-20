@@ -295,21 +295,3 @@
     height: 44px;
   }
 }
-
-
-/* Keypad PIN modern: tetap lega untuk sentuhan, tetapi tidak terlihat seperti
-   keypad putih standar pada perangkat Android. */
-@media (max-width: 600px) {
-  .auth-card .pin-keypad {
-    gap: 8px;
-    margin: 8px 0;
-    padding: 10px;
-    border-radius: 20px;
-  }
-
-  .auth-card .pin-keypad button {
-    height: 52px;
-    border-radius: 14px;
-    font-size: 1.08rem;
-  }
-}
