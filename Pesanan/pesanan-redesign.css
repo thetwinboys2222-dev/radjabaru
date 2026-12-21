@@ -755,3 +755,18 @@ footer .footer-contact {
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
+
+/* Invoice: hanya judul dan tombol kembali yang tetap terlihat saat riwayat digulir. */
+body.track-view > header {
+  position: relative;
+  top: auto;
+}
+body.track-view > #backBar {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: rgba(7, 22, 46, .94);
+  box-shadow: 0 5px 16px rgba(3, 13, 30, .22);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
