@@ -50,12 +50,11 @@ test('home places logout in the header area and a larger cart beside the hero ti
   const hero = html.slice(html.indexOf('id="view-home"'), html.indexOf('id="view-catalog"'));
   assert.match(hero, /class="hero-title-row"[\s\S]*id="homeCartSlot"[\s\S]*id="pesananCartButton"/);
   assert.match(html, /class="h-actions" id="headerActions"/);
+  assert.match(html, /headerActions'\)\?\.appendChild\(button\)/);
   assert.match(app, /const cartTarget = \$\(v === 'home' \? 'homeCartSlot' : 'headerActions'\)/);
   assert.match(css, /#homeCartSlot \.cart-btn \.ico \{ font-size: 38px/);
-  assert.match(
-    css,
-    /#pesanan-account-action\s*\{[^}]*top: calc\(env\(safe-area-inset-top\) \+ 42px\);[^}]*bottom: auto/,
-  );
+  assert.match(css, /#pesanan-account-action\s*\{[^}]*position: static;[^}]*width: 42px/);
+  assert.match(css, /#pesanan-account-action span\s*\{ display: none; \}/);
 });
 
 test('contact details are placed in the compact blue footer without the copyright line', () => {
@@ -75,11 +74,10 @@ test('contact details are placed in the compact blue footer without the copyrigh
   assert.match(css, /\.footer-contact > div:nth-child\(3\)\s*\{[^}]*justify-self: end/);
 });
 
-test('floating logout button sits in the top header area', () => {
-  assert.match(
-    css,
-    /#pesanan-account-action\s*\{[^}]*top: calc\(env\(safe-area-inset-top\) \+ 42px\)/,
-  );
+test('logout icon is placed in the header row aligned with the RADJA logo', () => {
+  assert.match(html, /headerActions'\)\?\.appendChild\(button\)/);
+  assert.match(css, /#pesanan-account-action\s*\{[^}]*position: static/);
+  assert.match(css, /#pesanan-account-action span\s*\{ display: none; \}/);
 });
 
 test('home stock gallery images are larger and the navy overlay is lighter', () => {
@@ -104,8 +102,29 @@ test('product cards offer a variant action that keeps using the product detail f
   assert.match(card, /esc\(p\.name\)/);
 });
 
+test('product preview highlights selected size yellow and places out-of-stock sizes at the end', () => {
+  const productRender = app.slice(
+    app.indexOf('function renderProduct('),
+    app.indexOf('function renderBuyModal(', app.indexOf('function renderProduct(')),
+  );
+  assert.match(
+    css,
+    /\.sz\.on,\s*\.sz\.stock-empty\.on\s*\{[^}]*background: #ffcf52;[^}]*color: #17243b/,
+  );
+  assert.match(
+    app,
+    /function sizesByAvailability\(p, warna\)\s*\{[^}]*return p\.sizes\.slice\(\)\.sort/,
+  );
+  assert.match(app, /return Number\(aEmpty\) - Number\(bEmpty\)/);
+  assert.match(productRender, /sizesByAvailability\(p, p\.colors\[s\.color\]\.n\)/);
+  assert.match(
+    productRender,
+    /const firstSize = sizesByAvailability\(p, p\.colors\[s\.color\]\?\.n\)\[0\]/,
+  );
+});
+
 test('Pesanan service worker caches the redesign stylesheet and shared background', () => {
-  assert.match(sw, /const CACHE_VERSION = 'radja-pwa-v14\.31'/);
+  assert.match(sw, /const CACHE_VERSION = 'radja-pwa-v14\.34'/);
   assert.match(sw, /'\.\/pesanan-redesign\.css'/);
   assert.match(sw, /'\.\.\/app\/workspace-team\.webp'/);
   assert.doesNotMatch(sw, /'\.\/radja-kids-bg\.webp'/);
@@ -124,8 +143,17 @@ test('home shows a shuffled, automatically scrolling gallery of in-stock product
   assert.match(gallery, /loading="eager" decoding="async"/);
   assert.match(
     gallery,
-    /button\.addEventListener\('click', \(\) => openProduct\(button\.dataset\.productId\)\)/,
+    /button\.addEventListener\('click', \(\) => openStockGalleryProduct\(button\.dataset\.productId\)\)/,
   );
+  assert.match(
+    app,
+    /function openStockGalleryProduct\(id\)\s*\{[^}]*state\.q = '';[^}]*state\.brand = '';[^}]*state\.model = '';[^}]*catalogFocusProductId = id;[^}]*go\('catalog'\)/,
+  );
+  assert.match(
+    app,
+    /catalogFocusProductId = '';[\s\S]*getElementById\('catimg-' \+ productId\)[\s\S]*classList\.add\('stock-gallery-focus'\)[\s\S]*scrollIntoView\(\{ behavior: 'smooth', block: 'center' \}\)/,
+  );
+  assert.match(css, /\.p-card\.stock-gallery-focus\s*\{[^}]*catalog-stock-focus/);
   assert.match(css, /animation: stock-gallery-scroll 38s linear infinite/);
   assert.match(css, /prefers-reduced-motion: reduce[\s\S]*animation: none/);
 });

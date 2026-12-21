@@ -268,6 +268,14 @@ body.home-view .h-main .search { display: none; }
 .home-showcase-grid .p-price small { font-size: 8px; }
 .home-showcase-grid .p-actions { padding-top: 8px; }
 .home-showcase-grid .p-buy-cta { min-height: 32px; font-size: 9px; }
+.sz.on,
+.sz.stock-empty.on {
+  border-color: #f2ad16;
+  background: #ffcf52;
+  color: #17243b;
+  border-style: solid;
+  box-shadow: 0 0 0 2px rgba(255, 207, 82, .25);
+}
 
 .btn {
   min-height: 42px;
@@ -347,6 +355,13 @@ body.home-view .h-main .search { display: none; }
   box-shadow: 0 14px 28px rgba(14, 43, 84, .17);
 }
 .p-card:active { transform: scale(.985); }
+.p-card.stock-gallery-focus {
+  animation: catalog-stock-focus 2.4s ease-out both;
+}
+@keyframes catalog-stock-focus {
+  0%, 45% { box-shadow: 0 0 0 4px #ffcf52, 0 14px 28px rgba(14, 43, 84, .2); }
+  100% { box-shadow: 0 8px 20px rgba(14, 43, 84, .12); }
+}
 .p-card .ph {
   aspect-ratio: 1 / .92;
   background:
@@ -538,14 +553,32 @@ footer .footer-contact {
 
 #toast { border-radius: 999px; }
 #pesanan-account-action {
-  top: calc(env(safe-area-inset-top) + 42px);
-  right: 16px;
-  bottom: auto;
-  width: 54px;
-  height: 54px;
-  border: 2px solid rgba(255,255,255,.75);
-  box-shadow: 0 8px 22px rgba(3,15,34,.34);
+  position: static;
+  display: none;
+  width: 42px;
+  height: 42px;
+  flex: 0 0 42px;
+  padding: 0;
+  border: 1px solid rgba(255,255,255,.55);
+  border-radius: 13px;
+  background: rgba(8,25,53,.62);
+  color: #fff;
+  box-shadow: 0 6px 16px rgba(3,13,30,.24);
+  transform: none;
 }
+#pesanan-account-action.show { display: flex; }
+#pesanan-account-action svg {
+  display: block;
+  width: 22px;
+  height: 22px;
+}
+#pesanan-account-action span { display: none; }
+#pesanan-account-action:hover {
+  background: rgba(255,255,255,.12);
+  box-shadow: 0 8px 18px rgba(3,13,30,.30);
+  transform: translateY(-1px);
+}
+#pesanan-account-action:active { transform: scale(.96); }
 #pesanan-account-action:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
 #orderModal, #pdBuyModal { backdrop-filter: blur(5px); }
 .om-box, .pbm-box { border-radius: 20px; }

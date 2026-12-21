@@ -282,6 +282,13 @@ function stokForColor(p, warna) {
   });
   return t;
 }
+function sizesByAvailability(p, warna) {
+  return p.sizes.slice().sort((a, b) => {
+    const aEmpty = stokFor(p, warna, a) <= 0;
+    const bEmpty = stokFor(p, warna, b) <= 0;
+    return Number(aEmpty) - Number(bEmpty);
+  });
+}
 function toast(m) {
   const t = $('toast');
   t.textContent = m;
@@ -1186,6 +1193,7 @@ function cardHTML(p, dispColor, imgIdPrefix = 'catimg-') {
 // (belum ada foto manual per-warna), susulkan versi foto ter-tint warna itu secara async lalu ganti <img> src.
 let _catImgGen = 0;
 let _catImgObserver = null; // IntersectionObserver aktif untuk render katalog saat ini
+let catalogFocusProductId = '';
 // Proses tint/overlay SATU produk (dipanggil saat kartunya masuk/mendekati viewport, bukan langsung semua)
 function _processCatalogBestColorImg(p, gen, dispColor, imgIdPrefix = 'catimg-') {
   dispColor = dispColor || p.bestColor;
@@ -1332,6 +1340,18 @@ function renderCatalog() {
     ? list.map((p) => cardHTML(p, dispColorMap[p.id])).join('')
     : '<p style="color:var(--muted);grid-column:1/-1;padding:30px 0">😕 Tidak ada produk yang cocok.</p>';
   applyCatalogBestColorImgs(list, dispColorMap);
+  if (catalogFocusProductId) {
+    const productId = catalogFocusProductId;
+    catalogFocusProductId = '';
+    requestAnimationFrame(() => {
+      if (document.querySelector('.view.on')?.id !== 'view-catalog') return;
+      const card = document.getElementById('catimg-' + productId)?.closest('.p-card');
+      if (!card) return;
+      card.classList.add('stock-gallery-focus');
+      card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      setTimeout(() => card.classList.remove('stock-gallery-focus'), 2400);
+    });
+  }
 }
 function renderHome() {
   renderHomeStockGallery();
@@ -1403,8 +1423,16 @@ function renderHomeStockGallery() {
   gallery.innerHTML =
     '<div class="stock-gallery-track">' + groupMarkup() + groupMarkup(true) + '</div>';
   gallery.querySelectorAll('.stock-gallery-item[data-product-id]').forEach((button) => {
-    button.addEventListener('click', () => openProduct(button.dataset.productId));
+    button.addEventListener('click', () => openStockGalleryProduct(button.dataset.productId));
   });
+}
+
+function openStockGalleryProduct(id) {
+  state.q = '';
+  state.brand = '';
+  state.model = '';
+  catalogFocusProductId = id;
+  go('catalog');
 }
 
 function renderHomeShowcase(products) {
@@ -1494,7 +1522,7 @@ function renderProduct() {
   }
   const hasVar = p.colors.length > 0;
   if (hasVar && !s.size) {
-    const firstSize = p.sizes[0];
+    const firstSize = sizesByAvailability(p, p.colors[s.color]?.n)[0];
     if (firstSize) {
       s.size = firstSize;
       s.qty = p.min;
@@ -1662,7 +1690,7 @@ function renderProduct() {
         (s.size ? esc(s.size) : 'pilih ukuran') +
         '</span></div>' +
         '<div class="sizes sizes-lg">' +
-        p.sizes
+        sizesByAvailability(p, p.colors[s.color].n)
           .map((z) => {
             const sizeOff = stokFor(p, p.colors[s.color].n, z) <= 0;
             return (
