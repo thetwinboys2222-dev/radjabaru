@@ -380,8 +380,6 @@ html.login-initializing .auth-stage {
 }
 
 .auth-card .pin-keypad button {
-  position: relative;
-  overflow: hidden;
   width: min(100%, clamp(70px, min(9vw, 9vh), 88px));
   aspect-ratio: 1;
   height: auto;
@@ -397,43 +395,6 @@ html.login-initializing .auth-stage {
   font: 700 1rem 'Radja Login Sans', Arial, sans-serif;
   transition: transform .15s, background-color .15s, border-color .15s, box-shadow .15s;
 }
-
-.auth-card .pin-keypad button::before {
-  position: absolute;
-  inset: -28%;
-  z-index: 0;
-  content: "";
-  background: linear-gradient(145deg, rgba(11, 29, 49, .38), rgba(31, 75, 122, .16) 54%, rgba(11, 29, 49, .34));
-  border-radius: 48% 52% 64% 36%;
-  opacity: 1;
-  pointer-events: none;
-  transform: rotate(var(--pin-watermark-rotate, -24deg)) translate(var(--pin-watermark-x, -8%), var(--pin-watermark-y, 8%));
-  transition: opacity .15s, transform .15s;
-}
-
-.auth-card .pin-keypad button[data-pin-key="1"]::before { --pin-watermark-rotate: -28deg; }
-.auth-card .pin-keypad button[data-pin-key="2"]::before { --pin-watermark-rotate: 18deg; }
-.auth-card .pin-keypad button[data-pin-key="3"]::before { --pin-watermark-rotate: 36deg; }
-.auth-card .pin-keypad button[data-pin-key="4"]::before { --pin-watermark-rotate: -12deg; }
-.auth-card .pin-keypad button[data-pin-key="5"]::before { --pin-watermark-rotate: 24deg; }
-.auth-card .pin-keypad button[data-pin-key="6"]::before { --pin-watermark-rotate: -38deg; }
-.auth-card .pin-keypad button[data-pin-key="7"]::before { --pin-watermark-rotate: 10deg; }
-.auth-card .pin-keypad button[data-pin-key="8"]::before { --pin-watermark-rotate: 42deg; }
-.auth-card .pin-keypad button[data-pin-key="9"]::before { --pin-watermark-rotate: -18deg; }
-.auth-card .pin-keypad button[data-pin-key="0"]::before { --pin-watermark-rotate: 30deg; }
-.auth-card .pin-keypad button[data-pin-key="delete"]::before { --pin-watermark-rotate: -20deg; }
-
-.auth-card .pin-keypad button::after {
-  position: absolute;
-  inset: -34% -18%;
-  z-index: 0;
-  background: radial-gradient(ellipse at 76% 28%, rgba(255, 255, 255, .44) 0 18%, transparent 19%), radial-gradient(ellipse at 18% 78%, rgba(255, 255, 255, .18) 0 22%, transparent 23%);
-  content: "";
-  pointer-events: none;
-  transform: rotate(var(--pin-watermark-highlight, 22deg));
-}
-
-.auth-card .pin-keypad button:hover:not(:disabled)::before { opacity: 1; }
 
 .auth-card .pin-keypad button:focus:not(:focus-visible) {
   outline: none;
