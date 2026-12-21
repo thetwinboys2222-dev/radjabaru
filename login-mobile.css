@@ -37,7 +37,8 @@
   }
 
   .auth-card.active .form-box.login {
-    transition: top .6s ease-in-out, visibility 0s linear 1.8s;
+    z-index: 3;
+    transition: top .6s ease-in-out, visibility 0s linear 2s;
   }
 
   .auth-card::before {
