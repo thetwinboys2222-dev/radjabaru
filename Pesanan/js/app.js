@@ -1415,8 +1415,7 @@ function renderHomeShowcase(products) {
   const renderPair = () => {
     if (!document.body.classList.contains('home-view')) return;
     const first = homeShowcaseProducts[homeShowcaseIndex % homeShowcaseProducts.length];
-    const second =
-      homeShowcaseProducts[(homeShowcaseIndex + 1) % homeShowcaseProducts.length];
+    const second = homeShowcaseProducts[(homeShowcaseIndex + 1) % homeShowcaseProducts.length];
     showcase.innerHTML = [first, second]
       .map(
         (product) =>

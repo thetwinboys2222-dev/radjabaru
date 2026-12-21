@@ -117,8 +117,14 @@ test('home keeps the scrolling stock gallery and rotates two featured products e
   assert.match(html, /id="homeStockGallery"/);
   assert.match(html, /id="homeProductShowcase"/);
   assert.match(css, /animation: stock-gallery-scroll 38s linear infinite/);
-  assert.match(showcase, /const first = homeShowcaseProducts\[homeShowcaseIndex % homeShowcaseProducts\.length\]/);
-  assert.match(showcase, /homeShowcaseProducts\[\(homeShowcaseIndex \+ 1\) % homeShowcaseProducts\.length\]/);
+  assert.match(
+    showcase,
+    /const first = homeShowcaseProducts\[homeShowcaseIndex % homeShowcaseProducts\.length\]/,
+  );
+  assert.match(
+    showcase,
+    /homeShowcaseProducts\[\(homeShowcaseIndex \+ 1\) % homeShowcaseProducts\.length\]/,
+  );
   assert.match(showcase, /setInterval\([\s\S]*15000/);
   assert.match(showcase, /class="home-showcase-item" type="button"/);
   assert.match(showcase, /openProduct\(button\.dataset\.productId\)/);
