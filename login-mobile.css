@@ -28,6 +28,10 @@
     left: 0;
   }
 
+  .auth-card.active .form-box.login {
+    transition: .6s ease-in-out 1.2s, visibility 0s 1s;
+  }
+
   .auth-card.active .form-box.register {
     top: 0;
   }

@@ -36,6 +36,7 @@ test('login otomatis submit setelah enam digit tanpa tombol Masuk', () => {
 test('keypad login muncul setelah panel saat beralih dari Daftar ke Login', () => {
   assert.match(mobileCss, /\.auth-card \.form-box\s*\{\s*top: 0;/);
   assert.match(mobileCss, /\.auth-card\.active \.form-box\s*\{\s*top: 30%;/);
+  assert.match(mobileCss, /\.auth-card\.active \.form-box\.login\s*\{\s*transition: \.6s ease-in-out 1\.2s, visibility 0s 1s/);
   assert.match(css, /\.auth-card\.active \.form-box\.login\s*\{\s*visibility: visible;\s*transition-delay: 0s/);
 });
 
