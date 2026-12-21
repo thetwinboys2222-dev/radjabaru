@@ -51,7 +51,7 @@ header {
   position: sticky;
   top: 0;
   overflow: hidden;
-  background: linear-gradient(115deg, #071832 0%, #0b2852 65%, #102e5c 100%);
+  background: rgba(7, 24, 50, .48);
   box-shadow: 0 10px 28px rgba(3, 13, 30, .30);
 }
 header::before {
@@ -245,7 +245,7 @@ header::before {
 
 #backBar {
   padding: 8px 0;
-  background: rgba(7, 22, 46, .74);
+  background: rgba(7, 22, 46, .40);
   border-bottom: 1px solid rgba(180, 203, 233, .14);
 }
 #backBar .container { min-height: 42px; }

@@ -23,6 +23,8 @@ test('Pesanan loads its redesign and reuses the shared full-screen background im
   assert.match(css, /#view-catalog::before\s*\{\s*content: none;\s*\}/);
   assert.match(css, /#view-product[\s\S]*color: #f4f7fc/);
   assert.match(css, /rgba\(5, 17, 38, \.62\)[\s\S]*var\(--app-wallpaper\)/);
+  assert.match(css, /header\s*\{[^}]*background: rgba\(7, 24, 50, \.48\)/);
+  assert.match(css, /#backBar\s*\{[^}]*background: rgba\(7, 22, 46, \.40\)/);
 });
 
 test('home stock gallery images are larger and the navy overlay is lighter', () => {
@@ -46,7 +48,7 @@ test('product cards offer a variant action that keeps using the product detail f
 });
 
 test('Pesanan service worker caches the redesign stylesheet and shared background', () => {
-  assert.match(sw, /const CACHE_VERSION = 'radja-pwa-v14\.17'/);
+  assert.match(sw, /const CACHE_VERSION = 'radja-pwa-v14\.18'/);
   assert.match(sw, /'\.\/pesanan-redesign\.css'/);
   assert.match(sw, /'\.\.\/app\/workspace-team\.webp'/);
   assert.doesNotMatch(sw, /'\.\/radja-kids-bg\.webp'/);
