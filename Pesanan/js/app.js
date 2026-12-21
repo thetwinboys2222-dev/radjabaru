@@ -56,6 +56,9 @@ let pesananBrandMeta = {}; // visibility brand khusus Pesanan, keyed by brand_id
 let pendingColorImg = {}; // foto per-warna yg baru diupload admin tapi belum "Simpan" — {modelId:{WARNA:dataUrl atau '' utk hapus}}
 let pendingVariantImg = {}; // override foto warna+ukuran yang belum disimpan — {modelId:{WARNA||UKURAN:url}}
 let PRODUCTS = []; // hasil gabungan (dibangun oleh buildProducts())
+let homeShowcaseTimer = null;
+let homeShowcaseProducts = [];
+let homeShowcaseIndex = 0;
 let invReady = false,
   invError = false; // status pemuatan data Inventory — dipakai renderCatalog() supaya tidak salah tampil "Tidak ada produk" saat data sebenarnya masih dimuat (koneksi lambat)
 
@@ -338,6 +341,7 @@ function setCrumb(html) {
 }
 function go(v, fromBack) {
   const cur = document.querySelector('.view.on')?.id?.replace('view-', '');
+  if (v !== 'home') clearHomeShowcaseTimer();
   if (!fromBack && cur && cur !== v) {
     navStack.push(cur);
     // Daftarkan tab/halaman baru sebagai "state" di browser history, supaya
@@ -1351,6 +1355,7 @@ function renderHomeStockGallery() {
     [products[i], products[j]] = [products[j], products[i]];
   }
   const selected = products.slice(0, 8);
+  renderHomeShowcase(selected);
   if (!selected.length) {
     gallery.innerHTML =
       '<p class="stock-gallery-empty">Foto stok tersedia akan tampil di sini.</p>';
@@ -1393,6 +1398,61 @@ function renderHomeStockGallery() {
   gallery.querySelectorAll('.stock-gallery-item[data-product-id]').forEach((button) => {
     button.addEventListener('click', () => openProduct(button.dataset.productId));
   });
+}
+
+function renderHomeShowcase(products) {
+  const showcase = $('homeProductShowcase');
+  if (!showcase) return;
+
+  homeShowcaseProducts = products;
+  homeShowcaseIndex = 0;
+  if (products.length < 2) {
+    clearHomeShowcaseTimer();
+    showcase.innerHTML = '';
+    return;
+  }
+
+  const renderPair = () => {
+    if (!document.body.classList.contains('home-view')) return;
+    const first = homeShowcaseProducts[homeShowcaseIndex % homeShowcaseProducts.length];
+    const second =
+      homeShowcaseProducts[(homeShowcaseIndex + 1) % homeShowcaseProducts.length];
+    showcase.innerHTML = [first, second]
+      .map(
+        (product) =>
+          '<button class="home-showcase-item" type="button" data-product-id="' +
+          esc(product.id) +
+          '" aria-label="Lihat ' +
+          esc(product.name) +
+          '"><img width="320" height="320" src="' +
+          esc(product.img) +
+          '" alt="' +
+          esc(product.name) +
+          '" loading="eager" decoding="async"><span>' +
+          esc(product.name) +
+          '</span></button>',
+      )
+      .join('');
+    showcase.querySelectorAll('.home-showcase-item').forEach((button) => {
+      button.addEventListener('click', () => openProduct(button.dataset.productId));
+    });
+  };
+
+  renderPair();
+  if (homeShowcaseTimer === null) {
+    homeShowcaseTimer = setInterval(() => {
+      if (document.visibilityState !== 'visible') return;
+      homeShowcaseIndex = (homeShowcaseIndex + 2) % homeShowcaseProducts.length;
+      renderPair();
+    }, 15000);
+  }
+}
+
+function clearHomeShowcaseTimer() {
+  if (homeShowcaseTimer !== null) {
+    clearInterval(homeShowcaseTimer);
+    homeShowcaseTimer = null;
+  }
 }
 
 function openProduct(id, colorName) {

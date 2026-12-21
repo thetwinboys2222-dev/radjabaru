@@ -39,6 +39,7 @@ test('home fits mobile viewport without scrolling and scales content for shorter
   assert.match(css, /body\.home-view \.stock-gallery-item\s*\{[^}]*21dvh/);
   assert.match(css, /max-height: 680px[\s\S]*body\.home-view \.stock-gallery-item/);
   assert.match(css, /max-height: 680px[\s\S]*17dvh/);
+  assert.match(css, /max-height: 780px[\s\S]*body\.home-view \.home-showcase\s*\{\s*display: none/);
 });
 
 test('contact details are placed in the compact blue footer without the copyright line', () => {
@@ -83,7 +84,7 @@ test('product cards offer a variant action that keeps using the product detail f
 });
 
 test('Pesanan service worker caches the redesign stylesheet and shared background', () => {
-  assert.match(sw, /const CACHE_VERSION = 'radja-pwa-v14\.27'/);
+  assert.match(sw, /const CACHE_VERSION = 'radja-pwa-v14\.28'/);
   assert.match(sw, /'\.\/pesanan-redesign\.css'/);
   assert.match(sw, /'\.\.\/app\/workspace-team\.webp'/);
   assert.doesNotMatch(sw, /'\.\/radja-kids-bg\.webp'/);
@@ -106,4 +107,19 @@ test('home shows a shuffled, automatically scrolling gallery of in-stock product
   );
   assert.match(css, /animation: stock-gallery-scroll 38s linear infinite/);
   assert.match(css, /prefers-reduced-motion: reduce[\s\S]*animation: none/);
+});
+
+test('home keeps the scrolling stock gallery and rotates two featured products every 15 seconds', () => {
+  const showcase = app.slice(
+    app.indexOf('function renderHomeShowcase('),
+    app.indexOf('function clearHomeShowcaseTimer('),
+  );
+  assert.match(html, /id="homeStockGallery"/);
+  assert.match(html, /id="homeProductShowcase"/);
+  assert.match(css, /animation: stock-gallery-scroll 38s linear infinite/);
+  assert.match(showcase, /const first = homeShowcaseProducts\[homeShowcaseIndex % homeShowcaseProducts\.length\]/);
+  assert.match(showcase, /homeShowcaseProducts\[\(homeShowcaseIndex \+ 1\) % homeShowcaseProducts\.length\]/);
+  assert.match(showcase, /setInterval\([\s\S]*15000/);
+  assert.match(showcase, /class="home-showcase-item" type="button"/);
+  assert.match(showcase, /openProduct\(button\.dataset\.productId\)/);
 });
