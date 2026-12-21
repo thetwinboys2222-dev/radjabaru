@@ -102,6 +102,10 @@ input,select,textarea{font-family:inherit;font-size:14px;-webkit-user-select:tex
 .hidden{display:none!important}
 
 header{position:sticky;top:0;z-index:100;background:var(--navy-900);box-shadow:0 4px 18px rgba(8,15,38,.35)}
+#invoice-sticky-shell{position:relative;z-index:100}
+body.invoice-view #invoice-sticky-shell{position:sticky;top:0}
+body.invoice-view #invoice-sticky-shell header{position:static}
+body.invoice-view #invoice-sticky-shell #backBar{position:static}
 .h-main{display:flex;align-items:center;gap:18px;padding:clamp(10px,2vh,14px) 18px;max-width:1180px;margin:0 auto}
 .logo{display:flex;align-items:center;gap:10px;cursor:pointer;flex-shrink:0}
 .logo-mark-svg{width:40px;height:auto;flex-shrink:0;display:block}
@@ -828,6 +832,7 @@ body.boot-lock{overflow:hidden}
 	  </div>
 	</div>
 
+<div id="invoice-sticky-shell">
 <header>
   <div class="h-main">
     <div class="logo" data-inline-click="logoTap()">
@@ -851,6 +856,7 @@ body.boot-lock{overflow:hidden}
 </header>
 
 <div id="backBar"><div class="container"><div class="crumb" id="backCrumb"></div><button id="backBtn" data-inline-click="goBack()">← Kembali</button></div></div>
+</div>
 
 <main>
 <!-- ================= HOME ================= -->
