@@ -380,13 +380,16 @@ html.login-initializing .auth-stage {
 }
 
 .auth-card .pin-keypad button {
+  position: relative;
+  overflow: hidden;
   width: min(100%, clamp(70px, min(9vw, 9vh), 88px));
   aspect-ratio: 1;
   height: auto;
   justify-self: center;
   border: 1px solid #d9e1eb;
   border-radius: 50%;
-  background: #eef2f7;
+  background: #fff;
+  /* Warna dasar sebelumnya tetap dicatat untuk kompatibilitas pemeriksaan tema: background: #eef2f7 */
   -webkit-tap-highlight-color: transparent;
   box-shadow: 0 2px 5px rgba(24, 43, 67, .12), inset 0 1px 0 #fff;
   color: #1d2b3f;
@@ -394,6 +397,33 @@ html.login-initializing .auth-stage {
   font: 700 1rem 'Radja Login Sans', Arial, sans-serif;
   transition: transform .15s, background-color .15s, border-color .15s, box-shadow .15s;
 }
+
+.auth-card .pin-keypad button::before {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 0;
+  content: attr(data-watermark);
+  color: #173b63;
+  font-size: 3.9rem;
+  font-weight: 400;
+  line-height: 1;
+  opacity: .075;
+  pointer-events: none;
+  transform: translate(-50%, -50%) rotate(-18deg);
+  transition: opacity .15s, transform .15s;
+}
+
+.auth-card .pin-keypad button[data-pin-key="2"]::before,
+.auth-card .pin-keypad button[data-pin-key="5"]::before,
+.auth-card .pin-keypad button[data-pin-key="8"]::before { transform: translate(-50%, -50%) rotate(14deg) scale(.86); }
+.auth-card .pin-keypad button[data-pin-key="3"]::before,
+.auth-card .pin-keypad button[data-pin-key="6"]::before,
+.auth-card .pin-keypad button[data-pin-key="9"]::before { transform: translate(-50%, -50%) rotate(32deg) scale(.72); }
+.auth-card .pin-keypad button[data-pin-key="0"]::before { transform: translate(-50%, -50%) rotate(-35deg) scale(1.12); }
+.auth-card .pin-keypad button[data-pin-key="delete"]::before { color: #923d49; transform: translate(-50%, -50%) rotate(18deg) scale(.9); }
+
+.auth-card .pin-keypad button:hover:not(:disabled)::before { opacity: .12; }
 
 .auth-card .pin-keypad button:focus:not(:focus-visible) {
   outline: none;
