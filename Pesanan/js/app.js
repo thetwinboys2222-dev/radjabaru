@@ -369,6 +369,7 @@ function go(v, fromBack) {
   window.scrollTo({ top: 0, behavior: 'auto' });
   document.body.classList.toggle('home-view', v === 'home');
   document.body.classList.toggle('invoice-view', v === 'track');
+  document.body.classList.toggle('sticky-top-view', ['track', 'catalog', 'product'].includes(v));
   $('backBar').classList.toggle('show', v !== 'home');
   document.body.classList.toggle('bg-catalog', v === 'catalog');
   document.body.classList.toggle('hide-footer', v === 'admin');
