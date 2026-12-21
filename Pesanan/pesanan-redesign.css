@@ -638,8 +638,8 @@ footer .footer-contact {
   }
   body.home-view .stock-gallery-head { margin-bottom: clamp(5px, .8dvh, 8px); }
   body.home-view .stock-gallery-item {
-    flex-basis: clamp(58px, 10.5dvh, 84px);
-    width: clamp(58px, 10.5dvh, 84px);
+    flex-basis: clamp(68px, 12.5dvh, 100px);
+    width: clamp(68px, 12.5dvh, 100px);
   }
 }
 
@@ -649,8 +649,8 @@ footer .footer-contact {
   body.home-view .hero-why-card { height: clamp(68px, 11dvh, 78px); }
   body.home-view .stock-gallery { margin-top: 6px; }
   body.home-view .stock-gallery-item {
-    flex-basis: clamp(52px, 9dvh, 64px);
-    width: clamp(52px, 9dvh, 64px);
+    flex-basis: clamp(60px, 10dvh, 74px);
+    width: clamp(60px, 10dvh, 74px);
   }
 }
 
