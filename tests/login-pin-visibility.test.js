@@ -33,6 +33,10 @@ test('login otomatis submit setelah enam digit tanpa tombol Masuk', () => {
   assert.match(html, /function maybeSubmitLogin\(\)\{[^}]*\/\^\\d\{6\}\$\/[\s\S]*?loginForm\.requestSubmit\(\)/);
 });
 
+test('keypad tetap terlihat lebih lama saat panel beralih ke Daftar', () => {
+  assert.match(mobileCss, /\.auth-card\.active \.form-box\.login\s*\{\s*transition: top \.6s ease-in-out, visibility 0s linear 1\.2s/);
+});
+
 test('PIN salah menampilkan enam ikon silang solid dan nudge singkat', () => {
   assert.match(html, /<h1>Login<\/h1>/);
   assert.match(html, /loginTitle\.textContent=rejectedPin\?'PIN Anda salah':'Login'/);
