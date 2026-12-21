@@ -1322,6 +1322,7 @@ function renderCatalog() {
   applyCatalogBestColorImgs(list, dispColorMap);
 }
 function renderHome() {
+  renderHomeStockGallery();
   if (!$('homeGrid')) return;
   if (!sb) {
     $('homeGrid').innerHTML =
@@ -1335,6 +1336,60 @@ function renderHome() {
     ? list.map(cardHTML).join('')
     : '<p style="color:var(--muted)">Belum ada produk aktif.</p>';
   applyCatalogBestColorImgs(list);
+}
+
+function renderHomeStockGallery() {
+  const gallery = $('homeStockGallery');
+  if (!gallery) return;
+
+  const products = PRODUCTS.filter(
+    (p) => p.aktif && p.totalStok > 0 && p.img && p.img !== PLACEHOLDER_IMG,
+  );
+  for (let i = products.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [products[i], products[j]] = [products[j], products[i]];
+  }
+  const selected = products.slice(0, 8);
+  if (!selected.length) {
+    gallery.innerHTML =
+      '<p class="stock-gallery-empty">Foto stok tersedia akan tampil di sini.</p>';
+    return;
+  }
+
+  const cardMarkup = (p, duplicate = false) =>
+    '<' +
+    (duplicate ? 'div' : 'button') +
+    ' class="stock-gallery-item"' +
+    (duplicate
+      ? ''
+      : ' type="button" data-product-id="' +
+        esc(p.id) +
+        '" aria-label="Lihat ' +
+        esc(p.name) +
+        '"') +
+    '><img src="' +
+    esc(p.img) +
+    '" alt="' +
+    esc(p.name) +
+    '"' +
+    (duplicate ? ' aria-hidden="true"' : ' loading="lazy" decoding="async"') +
+    '><span>' +
+    esc(p.name) +
+    '</span></' +
+    (duplicate ? 'div' : 'button') +
+    '>';
+  const groupMarkup = (duplicate = false) =>
+    '<div class="stock-gallery-group"' +
+    (duplicate ? ' aria-hidden="true"' : '') +
+    '>' +
+    selected.map((p) => cardMarkup(p, duplicate)).join('') +
+    '</div>';
+
+  gallery.innerHTML =
+    '<div class="stock-gallery-track">' + groupMarkup() + groupMarkup(true) + '</div>';
+  gallery.querySelectorAll('.stock-gallery-item[data-product-id]').forEach((button) => {
+    button.addEventListener('click', () => openProduct(button.dataset.productId));
+  });
 }
 
 function openProduct(id, colorName) {

@@ -11,9 +11,15 @@ const sw = fs.readFileSync(path.join(root, 'Pesanan/sw.js'), 'utf8');
 
 test('Pesanan loads its redesign and reuses the shared full-screen background image', () => {
   assert.match(html, /<link rel="stylesheet" href="\.\/pesanan-redesign\.css">/);
-  assert.match(html, /<img class="bg" src="\.\.\/app\/workspace-team\.webp"/);
-  assert.match(css, /body::before[\s\S]*url\("\.\.\/app\/workspace-team\.webp"\)/);
-  assert.match(css, /body\.bg-catalog::before[\s\S]*rgba\(240, 245, 253, \.96\)/);
+  assert.match(html, /<link rel="preload" as="image" href="\.\.\/app\/workspace-team\.webp"/);
+  assert.doesNotMatch(html, /<img class="bg"/);
+  assert.match(css, /--app-wallpaper: url\("\.\.\/app\/workspace-team\.webp"\)/);
+  assert.match(css, /body::before[\s\S]*var\(--app-wallpaper\)/);
+  assert.match(
+    css,
+    /body\.bg-catalog::before[\s\S]*rgba\(240, 245, 253, \.78\)[\s\S]*var\(--app-wallpaper\)/,
+  );
+  assert.match(css, /#view-product[\s\S]*color: #f4f7fc/);
 });
 
 test('product cards offer a variant action that keeps using the product detail flow', () => {
@@ -27,8 +33,21 @@ test('product cards offer a variant action that keeps using the product detail f
 });
 
 test('Pesanan service worker caches the redesign stylesheet and shared background', () => {
-  assert.match(sw, /const CACHE_VERSION = 'radja-pwa-v14\.12'/);
+  assert.match(sw, /const CACHE_VERSION = 'radja-pwa-v14\.14'/);
   assert.match(sw, /'\.\/pesanan-redesign\.css'/);
   assert.match(sw, /'\.\.\/app\/workspace-team\.webp'/);
   assert.doesNotMatch(sw, /'\.\/radja-kids-bg\.webp'/);
+});
+
+test('home shows a shuffled, automatically scrolling gallery of in-stock product photos', () => {
+  assert.match(html, /id="homeStockGallery"/);
+  assert.match(app, /function renderHomeStockGallery\(\)/);
+  assert.match(app, /p\.aktif && p\.totalStok > 0 && p\.img/);
+  assert.match(app, /Math\.random\(\) \* \(i \+ 1\)/);
+  assert.match(
+    app,
+    /button\.addEventListener\('click', \(\) => openProduct\(button\.dataset\.productId\)\)/,
+  );
+  assert.match(css, /animation: stock-gallery-scroll 38s linear infinite/);
+  assert.match(css, /prefers-reduced-motion: reduce[\s\S]*animation: none/);
 });
