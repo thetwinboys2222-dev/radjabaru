@@ -42,6 +42,27 @@ async function sha256(value: string): Promise<string> {
   return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, "0")).join("");
 }
 
+let pinLookupKeyPromise: Promise<CryptoKey | null> | null = null;
+async function pinLookupHash(pin: string): Promise<string | null> {
+  const secret = Deno.env.get("RADJA_PIN_LOOKUP_SECRET") ?? "";
+  if (secret.length < 32) return null;
+  if (!pinLookupKeyPromise) {
+    pinLookupKeyPromise = crypto.subtle.importKey(
+      "raw",
+      new TextEncoder().encode(secret),
+      { name: "HMAC", hash: "SHA-256" },
+      false,
+      ["sign"],
+    );
+  }
+  const signature = await crypto.subtle.sign(
+    "HMAC",
+    await pinLookupKeyPromise,
+    new TextEncoder().encode(pin),
+  );
+  return [...new Uint8Array(signature)].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
 function clients() {
   const url = Deno.env.get("SUPABASE_URL");
   const anonKey = Deno.env.get("SUPABASE_ANON_KEY");
@@ -167,15 +188,20 @@ async function syncPayrollEmployeeMaster(admin: SupabaseClient, account: Account
   if (error) throw new Error("Could not synchronize employee payroll profile");
 }
 
-async function createOrActivateEmployee(admin: SupabaseClient, accountId: string, name: string, bagian: string, kelompok: string, pin: string) {
-  const { data: registered, error: registerError } = await admin.rpc("radja_access_register_employee", {
+async function createOrActivateEmployee(admin: SupabaseClient, accountId: string, name: string, bagian: string, kelompok: string, pin: string, lookupHash: string | null) {
+  const registrationPayload = {
     p_id: accountId,
     p_name: name,
     p_bagian: bagian,
     p_kelompok_form: kelompok,
     p_auth_email: `${accountId}@access.radja.invalid`,
     p_pin: pin,
-  });
+    ...(lookupHash ? { p_pin_lookup_hash: lookupHash } : {}),
+  };
+  const { data: registered, error: registerError } = await admin.rpc(
+    "radja_access_register_employee",
+    registrationPayload,
+  );
   if (registerError || !Array.isArray(registered) || !registered[0]) {
     const dbMessage = `${registerError?.message ?? ""} ${registerError?.details ?? ""}`;
     if (dbMessage.includes("PIN_ALREADY_EXISTS")) throw new Error(DUPLICATE_PIN_MESSAGE);
@@ -562,6 +588,7 @@ Deno.serve(async (req) => {
       if (!UUID_RE.test(accountId) || !name || !bagian || !kelompok || !validRegistrationPin(pin)) {
         return fail("Nama, bagian, kelompok form, dan PIN tepat 6 digit wajib diisi.");
       }
+      const lookupHash = await pinLookupHash(pin);
       if (!await rateLimit(admin, "register", req.headers.get("x-forwarded-for") ?? "owner")) {
         return fail("Too many account creation attempts. Try again later.", 429);
       }
@@ -587,7 +614,7 @@ Deno.serve(async (req) => {
         }
         let account: Account;
         try {
-          account = await createOrActivateEmployee(admin, accountId, name, bagian, kelompok, pin);
+          account = await createOrActivateEmployee(admin, accountId, name, bagian, kelompok, pin, lookupHash);
           await syncPayrollEmployeeMaster(admin, account);
         } catch (error) {
           const message = error instanceof Error ? error.message : "Pembuatan akun Payroll gagal; periksa status sebelum mencoba ulang.";
@@ -597,7 +624,7 @@ Deno.serve(async (req) => {
       }
 
       try {
-        const account = await createOrActivateEmployee(admin, accountId, name, bagian, kelompok, pin);
+        const account = await createOrActivateEmployee(admin, accountId, name, bagian, kelompok, pin, lookupHash);
         return response({ ok: true, project, account_id: account.id, employee_id: account.employee_id, status: account.status });
       } catch (error) {
         const message = error instanceof Error ? error.message : "Pembuatan akun Inventory gagal; akun Payroll mungkin sudah dibuat dan perlu recovery.";
@@ -609,7 +636,21 @@ Deno.serve(async (req) => {
       const pin = body.password;
       if (!validPin(pin)) return fail("Invalid PIN", 401);
       if (!await rateLimit(admin, "login", req.headers.get("x-forwarded-for") ?? "unknown")) return fail("Too many attempts. Try again later.", 429);
-      const { data: matches, error } = await admin.rpc("radja_access_account_by_pin", { p_pin: pin });
+      const lookupHash = await pinLookupHash(pin);
+      let matches: Array<Record<string, unknown>> | null = null;
+      let error: { message?: string } | null = null;
+      if (lookupHash) {
+        const fast = await admin.rpc("radja_access_account_by_lookup_hash", {
+          p_pin: pin,
+          p_lookup_hash: lookupHash,
+        });
+        if (!fast.error) matches = fast.data;
+      }
+      if (!matches?.length) {
+        const legacy = await admin.rpc("radja_access_account_by_pin", { p_pin: pin });
+        matches = legacy.data;
+        error = legacy.error;
+      }
       if (error) {
         console.error("radja-access login account lookup failed", error instanceof Error ? error.name : "unknown error");
         return fail("Authentication service temporarily unavailable", 503);
@@ -620,7 +661,7 @@ Deno.serve(async (req) => {
         console.error("radja-access login returned an unexpected account count");
         return fail("Authentication service temporarily unavailable", 503);
       }
-      const account = matches[0];
+      const account = matches[0] as unknown as Account;
       if (account.status === "pending") return response({ ok: false, status: "pending", message: "akun sedang diproses Admin" }, 403);
       if (account.status !== "active") return fail("Invalid PIN or account", 401);
       if (account.role === "buyer" && project !== "inventory") return fail("Invalid PIN or account", 401);
@@ -662,6 +703,14 @@ Deno.serve(async (req) => {
         console.error("radja-access login Auth identity or metadata did not synchronize");
         return fail("Authentication service temporarily unavailable", 503);
       }
+      if (lookupHash) {
+        const { error: backfillError } = await admin
+          .from(TABLE)
+          .update({ pin_lookup_hash: lookupHash })
+          .eq("id", account.id)
+          .is("pin_lookup_hash", null);
+        if (backfillError) console.error("radja-access PIN lookup backfill failed", backfillError.name ?? "DatabaseError");
+      }
       return response({ ok: true, project, role: account.role, session: { access_token: session.session.access_token, refresh_token: session.session.refresh_token }, account: { id: account.id, name: account.name, bagian: account.bagian, kelompok_form: account.kelompok_form } });
     }
 
@@ -673,14 +722,25 @@ Deno.serve(async (req) => {
       const kelompok = text(body.kelompok_form, 120);
       const pin = body.password;
       if (!UUID_RE.test(id) || !name || !bagian || !kelompok || !validRegistrationPin(pin)) return fail("PIN pegawai harus terdiri dari tepat 6 digit angka.");
+      const lookupHash = await pinLookupHash(pin);
       if (!await rateLimit(admin, "register", req.headers.get("x-forwarded-for") ?? "unknown")) return fail("Too many registration attempts. Try again later.", 429);
       const authEmail = `${id}@access.radja.invalid`;
-      const { data: samePinRows, error: pinError } = await admin.rpc("radja_access_account_by_pin", { p_pin: pin });
+      let samePinRows: Array<Record<string, unknown>> | null = null;
+      let pinError: { message?: string } | null = null;
+      if (lookupHash) {
+        const fast = await admin.rpc("radja_access_account_by_lookup_hash", { p_pin: pin, p_lookup_hash: lookupHash });
+        if (!fast.error) samePinRows = fast.data;
+      }
+      if (!samePinRows?.length) {
+        const legacy = await admin.rpc("radja_access_account_by_pin", { p_pin: pin });
+        samePinRows = legacy.data;
+        pinError = legacy.error;
+      }
       if (pinError) return fail("Pendaftaran belum bisa diperiksa. Coba lagi nanti.", 500);
       const matches = Array.isArray(samePinRows) ? samePinRows : [];
-      const samePin = matches[0] ?? null;
+      const samePin = matches[0] as { role?: string; name?: string; bagian?: string | null; kelompok_form?: string | null; status?: string; id?: string } | undefined;
       if (matches.length) {
-        if (matches.length === 1 && samePin.role === "employee" && samePin.name === name && samePin.bagian === bagian && samePin.kelompok_form === kelompok && samePin.status === "pending") {
+        if (matches.length === 1 && samePin?.role === "employee" && samePin.name === name && samePin.bagian === bagian && samePin.kelompok_form === kelompok && samePin.status === "pending") {
           return response({ ok: true, project, account_id: samePin.id, status: samePin.status, message: "Registration is awaiting approval." }, 202);
         }
         return fail(DUPLICATE_PIN_MESSAGE, 409);
@@ -708,6 +768,7 @@ Deno.serve(async (req) => {
         p_kelompok_form: kelompok,
         p_auth_email: authEmail,
         p_pin: pin,
+        ...(lookupHash ? { p_pin_lookup_hash: lookupHash } : {}),
       });
       if (error || !Array.isArray(registered) || !registered[0]) {
         const dbMessage = `${error?.message ?? ""} ${error?.details ?? ""}`;
@@ -752,10 +813,13 @@ Deno.serve(async (req) => {
         if (getError) return fail("Could not load employee account", 500);
         if (!account) return fail("Akun pegawai tidak ditemukan.", 404);
         if (account.role !== "employee") return fail("Hanya akun pegawai yang dapat direset PIN-nya.", 400);
-        const { data: status, error: resetError } = await admin.rpc("radja_access_reset_employee_pin", {
+        const lookupHash = await pinLookupHash(pin);
+        const resetPayload = {
           p_id: id,
           p_pin: pin,
-        });
+          ...(lookupHash ? { p_pin_lookup_hash: lookupHash } : {}),
+        };
+        const { data: status, error: resetError } = await admin.rpc("radja_access_reset_employee_pin", resetPayload);
         if (resetError) return fail("Could not reset employee PIN", 500);
         if (status === "duplicate") return fail(DUPLICATE_PIN_MESSAGE, 409);
         if (status === "not_found") return fail("Akun pegawai tidak ditemukan.", 404);

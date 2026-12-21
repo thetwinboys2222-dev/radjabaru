@@ -11,9 +11,14 @@ create table if not exists public.app_access_accounts (
   employee_id text,
   auth_email text not null unique,
   pin_hash text not null,
+  -- HMAC lookup key; nullable so existing accounts can migrate lazily after login.
+  pin_lookup_hash text,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
+create index if not exists app_access_accounts_pin_lookup_hash_idx
+  on public.app_access_accounts (pin_lookup_hash)
+  where pin_lookup_hash is not null;
 alter table public.app_access_accounts enable row level security;
 revoke all on public.app_access_accounts from public, anon, authenticated;
 grant all on public.app_access_accounts to service_role;
@@ -74,10 +79,27 @@ $$;
 revoke all on function public.radja_access_account_by_pin(text) from public, anon, authenticated;
 grant execute on function public.radja_access_account_by_pin(text) to service_role;
 
+-- Fast path: the indexed HMAC narrows the candidate before bcrypt verification.
+-- The PIN is still checked with bcrypt, so the lookup key is not an auth bypass.
+create or replace function public.radja_access_account_by_lookup_hash(p_pin text, p_lookup_hash text)
+returns table(id uuid, name text, bagian text, kelompok_form text, role text, status text, employee_id text, auth_email text)
+language sql stable security definer
+set search_path = pg_catalog, public, pg_temp
+as $$
+  select a.id,a.name,a.bagian,a.kelompok_form,a.role,a.status,a.employee_id,a.auth_email
+    from public.app_access_accounts a
+   where a.pin_lookup_hash = p_lookup_hash
+     and extensions.crypt(p_pin, a.pin_hash) = a.pin_hash
+   order by a.created_at asc
+$$;
+revoke all on function public.radja_access_account_by_lookup_hash(text,text) from public, anon, authenticated;
+grant execute on function public.radja_access_account_by_lookup_hash(text,text) to service_role;
+
 -- Atomic employee registration: serialize by PIN to prevent duplicate credentials
 -- across simultaneous calls, then either return the exact pending retry or insert once.
 create or replace function public.radja_access_register_employee(
-  p_id uuid, p_name text, p_bagian text, p_kelompok_form text, p_auth_email text, p_pin text
+  p_id uuid, p_name text, p_bagian text, p_kelompok_form text, p_auth_email text, p_pin text,
+  p_pin_lookup_hash text
 ) returns table(id uuid, status text)
 language plpgsql volatile security definer
 set search_path = pg_catalog, public, pg_temp
@@ -89,7 +111,8 @@ begin
      or p_bagian is null or char_length(trim(p_bagian)) not between 1 and 120
      or p_kelompok_form is null or p_kelompok_form not in ('cutting','primary','secondary','packing','admin')
      or p_auth_email <> p_id::text || '@access.radja.invalid'
-     or p_pin is null or p_pin !~ '^[0-9]{6}$' then
+     or p_pin is null or p_pin !~ '^[0-9]{6}$'
+     or p_pin_lookup_hash is not null and p_pin_lookup_hash !~ '^[0-9a-f]{64}$' then
     raise exception 'INVALID_REGISTRATION_FIELDS';
   end if;
 
@@ -110,17 +133,32 @@ begin
   select * into v_existing from public.app_access_accounts a where a.id=p_id;
   if found then raise exception 'REGISTRATION_ID_ALREADY_EXISTS'; end if;
 
-  insert into public.app_access_accounts(id,name,bagian,kelompok_form,role,status,employee_id,auth_email,pin_hash)
-  values (p_id,trim(p_name),trim(p_bagian),trim(p_kelompok_form),'employee','pending',p_id::text,p_auth_email,extensions.crypt(p_pin,extensions.gen_salt('bf',12)));
+  insert into public.app_access_accounts(id,name,bagian,kelompok_form,role,status,employee_id,auth_email,pin_hash,pin_lookup_hash)
+  values (p_id,trim(p_name),trim(p_bagian),trim(p_kelompok_form),'employee','pending',p_id::text,p_auth_email,extensions.crypt(p_pin,extensions.gen_salt('bf',12)),p_pin_lookup_hash);
   return query select p_id,'pending'::text;
 end;
+$$;
+revoke all on function public.radja_access_register_employee(uuid,text,text,text,text,text) from public, anon, authenticated;
+grant execute on function public.radja_access_register_employee(uuid,text,text,text,text,text) to service_role;
+grant execute on function public.radja_access_register_employee(uuid,text,text,text,text,text,text) to service_role;
+
+-- Compatibility wrapper for older trusted callers during rollout.
+create or replace function public.radja_access_register_employee(
+  p_id uuid, p_name text, p_bagian text, p_kelompok_form text, p_auth_email text, p_pin text
+) returns table(id uuid, status text)
+language sql security definer
+set search_path = pg_catalog, public, pg_temp
+as $$
+  select * from public.radja_access_register_employee(
+    p_id, p_name, p_bagian, p_kelompok_form, p_auth_email, p_pin, null
+  )
 $$;
 revoke all on function public.radja_access_register_employee(uuid,text,text,text,text,text) from public, anon, authenticated;
 grant execute on function public.radja_access_register_employee(uuid,text,text,text,text,text) to service_role;
 
 -- Reset only employee credentials. Share the registration PIN lock so both paths
 -- serialize uniqueness checks against simultaneous registration or reset calls.
-create or replace function public.radja_access_reset_employee_pin(p_id uuid, p_pin text)
+create or replace function public.radja_access_reset_employee_pin(p_id uuid, p_pin text, p_pin_lookup_hash text)
 returns text
 language plpgsql volatile security definer
 set search_path = pg_catalog, public, pg_temp
@@ -128,7 +166,8 @@ as $$
 declare
   v_target uuid;
 begin
-  if p_id is null or p_pin is null or p_pin !~ '^[0-9]{6}$' then
+  if p_id is null or p_pin is null or p_pin !~ '^[0-9]{6}$'
+     or p_pin_lookup_hash is not null and p_pin_lookup_hash !~ '^[0-9a-f]{64}$' then
     return 'invalid';
   end if;
 
@@ -152,6 +191,7 @@ begin
 
   update public.app_access_accounts
      set pin_hash = extensions.crypt(p_pin, extensions.gen_salt('bf', 12)),
+         pin_lookup_hash = p_pin_lookup_hash,
          updated_at = now()
    where id = p_id and role = 'employee';
   if not found then
@@ -160,8 +200,17 @@ begin
   return 'updated';
 end;
 $$;
+create or replace function public.radja_access_reset_employee_pin(p_id uuid, p_pin text)
+returns text
+language sql security definer
+set search_path = pg_catalog, public, pg_temp
+as $$
+  select public.radja_access_reset_employee_pin(p_id, p_pin, null)
+$$;
 revoke all on function public.radja_access_reset_employee_pin(uuid,text) from public, anon, authenticated;
 grant execute on function public.radja_access_reset_employee_pin(uuid,text) to service_role;
+revoke all on function public.radja_access_reset_employee_pin(uuid,text,text) from public, anon, authenticated;
+grant execute on function public.radja_access_reset_employee_pin(uuid,text,text) to service_role;
 
 -- Periodically remove expired counters, e.g. via a scheduled SQL job:
 -- delete from public.radja_access_rate_limits where window_start < now() - interval '2 days';
