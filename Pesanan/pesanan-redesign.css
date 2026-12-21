@@ -31,13 +31,14 @@ body::before {
   content: "";
   position: fixed;
   inset: 0;
-  z-index: -1;
+  z-index: 0;
   pointer-events: none;
   background:
     linear-gradient(180deg, rgba(5, 17, 38, .90), rgba(7, 23, 49, .88) 58%, rgba(5, 17, 38, .96)),
     var(--app-wallpaper) center 35% / cover no-repeat;
 }
 body.bg-catalog::before {
+  opacity: 1;
   background:
     linear-gradient(180deg, rgba(240, 245, 253, .78), rgba(246, 249, 254, .80)),
     var(--app-wallpaper) center 35% / cover no-repeat;
@@ -271,16 +272,7 @@ header::before {
   color: var(--ink);
 }
 #view-catalog::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background:
-    radial-gradient(ellipse 42% 16% at 108% 18%, transparent 64%, rgba(255, 159, 28, .92) 64.6% 67%, transparent 67.6%),
-    radial-gradient(ellipse 70% 22% at 38% 105%, transparent 76%, rgba(16, 43, 87, .98) 76.6% 82%, transparent 82.6%),
-    repeating-linear-gradient(132deg, transparent 0 210px, rgba(255,255,255,.74) 211px 216px, transparent 217px 232px),
-    linear-gradient(160deg, #edf3fc, #f8faff 48%, #e8eff9);
+  content: none;
 }
 #view-catalog > .container {
   position: relative;

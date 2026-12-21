@@ -13,12 +13,14 @@ test('Pesanan loads its redesign and reuses the shared full-screen background im
   assert.match(html, /<link rel="stylesheet" href="\.\/pesanan-redesign\.css">/);
   assert.match(html, /<link rel="preload" as="image" href="\.\.\/app\/workspace-team\.webp"/);
   assert.doesNotMatch(html, /<img class="bg"/);
+  assert.doesNotMatch(html, /url\(["']?bg-pattern\.webp/);
   assert.match(css, /--app-wallpaper: url\("\.\.\/app\/workspace-team\.webp"\)/);
-  assert.match(css, /body::before[\s\S]*var\(--app-wallpaper\)/);
+  assert.match(css, /body::before\s*\{[\s\S]*z-index: 0;[\s\S]*var\(--app-wallpaper\)/);
   assert.match(
     css,
-    /body\.bg-catalog::before[\s\S]*rgba\(240, 245, 253, \.78\)[\s\S]*var\(--app-wallpaper\)/,
+    /body\.bg-catalog::before\s*\{\s*opacity: 1;[\s\S]*rgba\(240, 245, 253, \.78\)[\s\S]*var\(--app-wallpaper\)/,
   );
+  assert.match(css, /#view-catalog::before\s*\{\s*content: none;\s*\}/);
   assert.match(css, /#view-product[\s\S]*color: #f4f7fc/);
 });
 
@@ -33,7 +35,7 @@ test('product cards offer a variant action that keeps using the product detail f
 });
 
 test('Pesanan service worker caches the redesign stylesheet and shared background', () => {
-  assert.match(sw, /const CACHE_VERSION = 'radja-pwa-v14\.14'/);
+  assert.match(sw, /const CACHE_VERSION = 'radja-pwa-v14\.16'/);
   assert.match(sw, /'\.\/pesanan-redesign\.css'/);
   assert.match(sw, /'\.\.\/app\/workspace-team\.webp'/);
   assert.doesNotMatch(sw, /'\.\/radja-kids-bg\.webp'/);
