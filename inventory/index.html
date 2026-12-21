@@ -2833,10 +2833,6 @@ grid-template-columns: repeat(4, 1fr);}
                         <div class="rp-kpi-top"><div class="rp-kpi-icon"><i class="fa-solid fa-arrow-up-right-dots"></i></div><div class="rp-kpi-label">Barang Keluar</div></div>
                         <div><div id="kpi-total-brand" class="rp-kpi-value kpi-skel">0</div><div class="rp-kpi-sub">Total Transaksi</div></div>
                     </div>
-                    <div class="rp-stock-kpi rp-kpi-orange rp-kpi-low-stock">
-                        <div class="rp-kpi-top"><div class="rp-kpi-icon"><i class="fa-solid fa-triangle-exclamation"></i></div><div class="rp-kpi-label">Stok Menipis</div></div>
-                        <div><div id="kpi-stok-rendah" class="rp-kpi-value kpi-skel">0</div><div class="rp-kpi-sub">Varian ≤ 5 Pcs</div></div>
-                    </div>
                 </div>
 
                 <div class="rp-stock-section-head">
@@ -7222,7 +7218,7 @@ function updateSSK(tab, rowId) {
     }
 
     function resetDashboardKpis() {
-        ['kpi-total-produk', 'kpi-total-stok', 'kpi-total-brand', 'kpi-stok-rendah'].forEach(id => {
+        ['kpi-total-produk', 'kpi-total-stok', 'kpi-total-brand'].forEach(id => {
             const el = document.getElementById(id);
             if (!el) return;
             const animation = _dashboardKpiAnimations.get(el);
@@ -7248,17 +7244,6 @@ function updateSSK(tab, rowId) {
         const elProduk = document.getElementById('kpi-total-produk');
         const elStok = document.getElementById('kpi-total-stok');
         const elKeluar = document.getElementById('kpi-total-brand');
-        const elStokRendah = document.getElementById('kpi-stok-rendah');
-        const stockMap = _stockVariantServer || new Map();
-        let stokRendah = 0;
-        if (_stockVariantServer) {
-            stockMap.forEach((qty) => { if (qty > 0 && qty <= 5) stokRendah++; });
-        } else {
-            masterData.brand.forEach((brand) => {
-                Object.values(hitungStokBrand(brand.id)).forEach((qty) => { if (qty > 0 && qty <= 5) stokRendah++; });
-            });
-        }
-        if (elStokRendah) animateDashboardKpi(elStokRendah, stokRendah);
         if (elProduk) {
             let jumlahModel = 0;
             jumlahModel = dashboardTotals.modelCount;
