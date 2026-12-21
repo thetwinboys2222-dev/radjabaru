@@ -2298,6 +2298,15 @@ color:#64b5f6!important;}@media (max-width:360px){
   #bottom-navbar.rp-navbar-hidden .nav-btn{pointer-events:none!important}
   /* Tombol hamburger harus selalu berada di atas navbar agar dapat menutupnya. */
   #rp-nav-toggle{z-index:160!important;pointer-events:auto!important;width:70px!important;height:70px!important}
+  #rp-nav-toggle .fa-bars{
+    position:relative!important;display:block!important;width:22px!important;height:18px!important;
+    box-sizing:border-box!important;border-top:2px solid currentColor!important;
+    border-bottom:2px solid currentColor!important;font-size:0!important;line-height:0!important;
+  }
+  #rp-nav-toggle .fa-bars::before{
+    content:""!important;position:absolute!important;left:0!important;right:0!important;top:6px!important;
+    border-top:2px solid currentColor!important;
+  }
   #rp-main-menu-button{
     position:fixed!important;right:101px!important;bottom:14px!important;width:70px!important;height:70px!important;
     box-sizing:border-box!important;border:1px solid rgba(255,255,255,.22)!important;border-radius:50%!important;
@@ -2570,14 +2579,15 @@ color:#64b5f6!important;}@media (max-width:360px){
       }
       /* Final override: pastikan feedback tap mengalahkan shadow warna tombol. */
       #tab-stok .rp-stock-fab.rp-is-pressed,
+      .rp-menu-shortcut.rp-is-pressed,
       #rp-fab-laba.rp-is-pressed,
       #rp-fab-master.rp-is-pressed {
-        border-color: transparent !important;
+        border: 1px solid transparent !important;
         box-shadow: 0 4px 12px rgba(0, 0, 0, .48) !important;
       }
       #tab-stok .rp-stock-fab:not(.rp-back-hidden):active,
       .rp-menu-shortcut:not(.rp-back-hidden):active {
-        border-color: transparent !important;
+        border: 1px solid transparent !important;
         box-shadow: 0 4px 12px rgba(0, 0, 0, .48) !important;
       }
       .rp-menu-shortcut.rp-nav-selected,
@@ -4175,8 +4185,6 @@ END $$;</textarea>
                 btn.classList.add('rp-is-pressed');
                 btn.style.setProperty('transform', 'scale(.90)', 'important');
                 btn.style.setProperty('filter', 'brightness(1.28) saturate(1.28)', 'important');
-                btn.style.setProperty('border', '3px solid rgba(255,255,255,.92)', 'important');
-                btn.style.setProperty('box-shadow', '0 0 0 6px rgba(255,255,255,.88), 0 4px 12px rgba(0,0,0,.48)', 'important');
                 btn.style.setProperty('transition', 'none', 'important');
                 pressedTimer = window.setTimeout(clearPressed, 700);
             }, { passive: true });
