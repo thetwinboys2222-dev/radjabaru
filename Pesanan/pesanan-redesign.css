@@ -552,6 +552,87 @@ footer .container { padding-top: 15px; padding-bottom: 15px; }
   .p-card .ph { aspect-ratio: 1 / .88; }
 }
 
+@media (max-width: 640px) {
+  body.home-view {
+    height: 100dvh;
+    min-height: 0;
+    overflow: hidden;
+    overscroll-behavior: none;
+  }
+  body.home-view > header,
+  body.home-view > footer { flex: 0 0 auto; }
+  body.home-view > main {
+    flex: 1 1 0;
+    min-height: 0;
+    overflow: hidden;
+  }
+  body.home-view #view-home {
+    flex: 1 1 0;
+    min-height: 0;
+    overflow: hidden;
+  }
+  body.home-view .hero {
+    flex: 1 1 0;
+    min-height: 0;
+    overflow: hidden;
+  }
+  body.home-view .hero .container {
+    min-height: 0;
+    overflow: hidden;
+    padding: clamp(8px, 1.3dvh, 18px) 18px;
+  }
+  body.home-view .hero h1 {
+    flex: 0 1 auto;
+    font-size: clamp(23px, 7vw, 36px);
+  }
+  body.home-view .hero-cta { flex: 0 0 auto; margin-top: clamp(8px, 1.4dvh, 14px); }
+  body.home-view .hero-cta .btn { min-height: clamp(40px, 6.5dvh, 50px); }
+  body.home-view .hero-contact {
+    flex: 0 1 auto;
+    gap: clamp(3px, .7dvh, 6px);
+    margin-top: clamp(8px, 1.3dvh, 13px);
+  }
+  body.home-view .hero-why {
+    flex: 0 1 auto;
+    min-height: 0;
+    margin-top: clamp(8px, 1.4dvh, 14px);
+  }
+  body.home-view .hero-why-head { flex: 0 0 auto; margin-bottom: clamp(5px, .9dvh, 9px); }
+  body.home-view .hero-why-card {
+    height: clamp(76px, 12dvh, 96px);
+    min-height: 0;
+    padding: 7px 6px;
+  }
+  body.home-view .hero-why-icon { width: 20px; height: 20px; margin-bottom: 3px; }
+  body.home-view .hero-why-div { margin: 1px 0 3px; }
+  body.home-view .hero-why-num { font-size: 8px; }
+  body.home-view .hero-why-text b { font-size: 9px; }
+  body.home-view .hero-why-text p { font-size: 7px; }
+  body.home-view .stock-gallery {
+    flex: 0 0 auto;
+    min-height: 0;
+    margin-top: clamp(7px, 1.2dvh, 12px);
+    padding: clamp(7px, 1dvh, 10px);
+  }
+  body.home-view .stock-gallery-head { margin-bottom: clamp(5px, .8dvh, 8px); }
+  body.home-view .stock-gallery-item {
+    flex-basis: clamp(58px, 10.5dvh, 84px);
+    width: clamp(58px, 10.5dvh, 84px);
+  }
+}
+
+@media (max-width: 640px) and (max-height: 680px) {
+  body.home-view .hero h1 { font-size: clamp(21px, 6.5vw, 30px); }
+  body.home-view .hero-contact { gap: 2px; margin-top: 6px; }
+  body.home-view .hero-why { margin-top: 6px; }
+  body.home-view .hero-why-card { height: clamp(68px, 11dvh, 78px); }
+  body.home-view .stock-gallery { margin-top: 6px; }
+  body.home-view .stock-gallery-item {
+    flex-basis: clamp(52px, 9dvh, 64px);
+    width: clamp(52px, 9dvh, 64px);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
