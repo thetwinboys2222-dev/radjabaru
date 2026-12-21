@@ -59,10 +59,7 @@ header::before {
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background:
-    linear-gradient(132deg, transparent 0 60%, rgba(255, 159, 28, .10) 60.2% 60.8%, transparent 61%),
-    linear-gradient(132deg, transparent 0 64%, rgba(255, 159, 28, .70) 64.2% 64.8%, transparent 65%),
-    radial-gradient(ellipse at 92% -50%, rgba(54, 105, 173, .35), transparent 58%);
+  background: radial-gradient(ellipse at 92% -50%, rgba(54, 105, 173, .35), transparent 58%);
 }
 .h-main {
   position: relative;
@@ -463,9 +460,20 @@ footer {
 }
 footer .footer-contact {
   display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, auto);
+  grid-template-areas:
+    "address website"
+    "phone website";
+  align-items: center;
   gap: 2px;
   padding-top: 5px;
   padding-bottom: 5px;
+}
+.footer-contact > div:nth-child(1) { grid-area: address; }
+.footer-contact > div:nth-child(2) { grid-area: phone; }
+.footer-contact > div:nth-child(3) {
+  grid-area: website;
+  justify-self: end;
 }
 .footer-contact > div {
   display: flex;
@@ -490,6 +498,7 @@ footer .footer-contact {
 
 #toast { border-radius: 999px; }
 #pesanan-account-action {
+  bottom: 72px;
   border: 2px solid rgba(255,255,255,.75);
   box-shadow: 0 8px 22px rgba(3,15,34,.34);
 }

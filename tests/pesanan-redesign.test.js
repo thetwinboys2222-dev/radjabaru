@@ -25,6 +25,10 @@ test('Pesanan loads its redesign and reuses the shared full-screen background im
   assert.match(css, /rgba\(5, 17, 38, \.62\)[\s\S]*var\(--app-wallpaper\)/);
   assert.match(css, /header\s*\{[^}]*background: rgba\(7, 24, 50, \.48\)/);
   assert.match(css, /#backBar\s*\{[^}]*background: rgba\(7, 22, 46, \.40\)/);
+  const headerDecoration = css.match(/header::before\s*\{([^}]+)\}/);
+  assert.ok(headerDecoration);
+  assert.doesNotMatch(headerDecoration[1], /linear-gradient/);
+  assert.match(headerDecoration[1], /radial-gradient/);
 });
 
 test('home fits mobile viewport without scrolling and scales content for shorter screens', () => {
@@ -43,12 +47,18 @@ test('contact details are placed in the compact blue footer without the copyrigh
   assert.match(footer, /Jl\. Burujul, RT\.02 RW\.17, Bandung, 40218/);
   assert.match(footer, /\+62 815-7227-7118/);
   assert.match(footer, /https:\/\/radjaproduction\.web\.id/);
+  assert.match(footer, />radjaproduction\.web\.id<\/a>/);
   assert.doesNotMatch(footer, /© 2026 RADJA Production/);
   assert.doesNotMatch(hero, /hero-contact/);
   assert.match(
     css,
-    /footer \.footer-contact\s*\{[^}]*gap: 2px;[^}]*padding-top: 5px;[^}]*padding-bottom: 5px/,
+    /footer \.footer-contact\s*\{[^}]*grid-template-areas:[\s\S]*"address website"[\s\S]*"phone website"[\s\S]*gap: 2px;[\s\S]*padding-top: 5px;[\s\S]*padding-bottom: 5px/,
   );
+  assert.match(css, /\.footer-contact > div:nth-child\(3\)\s*\{[^}]*justify-self: end/);
+});
+
+test('floating logout button sits slightly closer to the bottom footer', () => {
+  assert.match(css, /#pesanan-account-action\s*\{[^}]*bottom: 72px/);
 });
 
 test('home stock gallery images are larger and the navy overlay is lighter', () => {
@@ -72,7 +82,7 @@ test('product cards offer a variant action that keeps using the product detail f
 });
 
 test('Pesanan service worker caches the redesign stylesheet and shared background', () => {
-  assert.match(sw, /const CACHE_VERSION = 'radja-pwa-v14\.20'/);
+  assert.match(sw, /const CACHE_VERSION = 'radja-pwa-v14\.23'/);
   assert.match(sw, /'\.\/pesanan-redesign\.css'/);
   assert.match(sw, /'\.\.\/app\/workspace-team\.webp'/);
   assert.doesNotMatch(sw, /'\.\/radja-kids-bg\.webp'/);
