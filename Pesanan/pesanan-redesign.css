@@ -37,12 +37,6 @@ body::before {
     linear-gradient(180deg, rgba(5, 17, 38, .62), rgba(7, 23, 49, .56) 58%, rgba(5, 17, 38, .68)),
     var(--app-wallpaper) center 35% / cover no-repeat;
 }
-body.bg-catalog::before {
-  opacity: 1;
-  background:
-    linear-gradient(180deg, rgba(240, 245, 253, .78), rgba(246, 249, 254, .80)),
-    var(--app-wallpaper) center 35% / cover no-repeat;
-}
 body.bg-catalog::after { content: none; }
 main, #backBar { position: relative; z-index: 1; }
 main { flex: 1 0 auto; }

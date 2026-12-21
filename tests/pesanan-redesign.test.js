@@ -16,13 +16,13 @@ test('Pesanan loads its redesign and reuses the shared full-screen background im
   assert.doesNotMatch(html, /url\(["']?bg-pattern\.webp/);
   assert.match(css, /--app-wallpaper: url\("\.\.\/app\/workspace-team\.webp"\)/);
   assert.match(css, /body::before\s*\{[\s\S]*z-index: 0;[\s\S]*var\(--app-wallpaper\)/);
-  assert.match(
-    css,
-    /body\.bg-catalog::before\s*\{\s*opacity: 1;[\s\S]*rgba\(240, 245, 253, \.78\)[\s\S]*var\(--app-wallpaper\)/,
-  );
+  assert.doesNotMatch(css, /body\.bg-catalog::before/);
   assert.match(css, /#view-catalog::before\s*\{\s*content: none;\s*\}/);
   assert.match(css, /#view-product[\s\S]*color: #f4f7fc/);
-  assert.match(css, /rgba\(5, 17, 38, \.62\)[\s\S]*var\(--app-wallpaper\)/);
+  assert.match(
+    css,
+    /linear-gradient\(180deg, rgba\(5, 17, 38, \.62\), rgba\(7, 23, 49, \.56\) 58%, rgba\(5, 17, 38, \.68\)\),\s*var\(--app-wallpaper\)/,
+  );
   assert.match(css, /header\s*\{[^}]*background: rgba\(7, 24, 50, \.48\)/);
   assert.match(css, /#backBar\s*\{[^}]*background: rgba\(7, 22, 46, \.40\)/);
   const headerDecoration = css.match(/header::before\s*\{([^}]+)\}/);
@@ -82,7 +82,7 @@ test('product cards offer a variant action that keeps using the product detail f
 });
 
 test('Pesanan service worker caches the redesign stylesheet and shared background', () => {
-  assert.match(sw, /const CACHE_VERSION = 'radja-pwa-v14\.23'/);
+  assert.match(sw, /const CACHE_VERSION = 'radja-pwa-v14\.24'/);
   assert.match(sw, /'\.\/pesanan-redesign\.css'/);
   assert.match(sw, /'\.\.\/app\/workspace-team\.webp'/);
   assert.doesNotMatch(sw, /'\.\/radja-kids-bg\.webp'/);
