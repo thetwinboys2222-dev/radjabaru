@@ -403,25 +403,25 @@ html.login-initializing .auth-stage {
   inset: -28%;
   z-index: 0;
   content: "";
-  background: var(--pin-watermark, linear-gradient(145deg, rgba(28, 111, 183, .22), rgba(93, 184, 218, .03) 58%, rgba(28, 68, 139, .16)));
+  background: linear-gradient(145deg, rgba(11, 29, 49, .38), rgba(31, 75, 122, .16) 54%, rgba(11, 29, 49, .34));
   border-radius: 48% 52% 64% 36%;
-  opacity: .9;
+  opacity: 1;
   pointer-events: none;
   transform: rotate(var(--pin-watermark-rotate, -24deg)) translate(var(--pin-watermark-x, -8%), var(--pin-watermark-y, 8%));
   transition: opacity .15s, transform .15s;
 }
 
-.auth-card .pin-keypad button[data-pin-key="1"] { --pin-watermark: linear-gradient(145deg, rgba(18, 104, 190, .26), rgba(91, 193, 222, .04) 60%, rgba(28, 68, 139, .18)); --pin-watermark-rotate: -28deg; }
-.auth-card .pin-keypad button[data-pin-key="2"] { --pin-watermark: linear-gradient(145deg, rgba(92, 73, 181, .22), rgba(154, 112, 217, .04) 60%, rgba(35, 69, 145, .18)); --pin-watermark-rotate: 18deg; }
-.auth-card .pin-keypad button[data-pin-key="3"] { --pin-watermark: linear-gradient(145deg, rgba(15, 136, 127, .22), rgba(90, 205, 178, .04) 60%, rgba(21, 82, 145, .17)); --pin-watermark-rotate: 36deg; }
-.auth-card .pin-keypad button[data-pin-key="4"] { --pin-watermark: linear-gradient(145deg, rgba(20, 117, 184, .22), rgba(115, 186, 224, .04) 60%, rgba(24, 71, 145, .16)); --pin-watermark-rotate: -12deg; }
-.auth-card .pin-keypad button[data-pin-key="5"] { --pin-watermark: linear-gradient(145deg, rgba(213, 128, 42, .2), rgba(247, 190, 75, .04) 60%, rgba(46, 74, 146, .16)); --pin-watermark-rotate: 24deg; }
-.auth-card .pin-keypad button[data-pin-key="6"] { --pin-watermark: linear-gradient(145deg, rgba(19, 133, 164, .22), rgba(94, 192, 214, .04) 60%, rgba(32, 67, 143, .18)); --pin-watermark-rotate: -38deg; }
-.auth-card .pin-keypad button[data-pin-key="7"] { --pin-watermark: linear-gradient(145deg, rgba(48, 98, 180, .24), rgba(111, 156, 226, .04) 60%, rgba(39, 67, 142, .18)); --pin-watermark-rotate: 10deg; }
-.auth-card .pin-keypad button[data-pin-key="8"] { --pin-watermark: linear-gradient(145deg, rgba(120, 68, 166, .2), rgba(205, 110, 181, .04) 60%, rgba(36, 67, 143, .17)); --pin-watermark-rotate: 42deg; }
-.auth-card .pin-keypad button[data-pin-key="9"] { --pin-watermark: linear-gradient(145deg, rgba(17, 123, 160, .22), rgba(93, 202, 195, .04) 60%, rgba(27, 68, 141, .17)); --pin-watermark-rotate: -18deg; }
-.auth-card .pin-keypad button[data-pin-key="0"] { --pin-watermark: linear-gradient(145deg, rgba(42, 91, 179, .25), rgba(99, 176, 228, .04) 60%, rgba(31, 62, 135, .18)); --pin-watermark-rotate: 30deg; }
-.auth-card .pin-keypad button[data-pin-key="delete"] { --pin-watermark: linear-gradient(145deg, rgba(174, 65, 89, .18), rgba(236, 132, 135, .03) 60%, rgba(109, 51, 105, .14)); --pin-watermark-rotate: -20deg; }
+.auth-card .pin-keypad button[data-pin-key="1"]::before { --pin-watermark-rotate: -28deg; }
+.auth-card .pin-keypad button[data-pin-key="2"]::before { --pin-watermark-rotate: 18deg; }
+.auth-card .pin-keypad button[data-pin-key="3"]::before { --pin-watermark-rotate: 36deg; }
+.auth-card .pin-keypad button[data-pin-key="4"]::before { --pin-watermark-rotate: -12deg; }
+.auth-card .pin-keypad button[data-pin-key="5"]::before { --pin-watermark-rotate: 24deg; }
+.auth-card .pin-keypad button[data-pin-key="6"]::before { --pin-watermark-rotate: -38deg; }
+.auth-card .pin-keypad button[data-pin-key="7"]::before { --pin-watermark-rotate: 10deg; }
+.auth-card .pin-keypad button[data-pin-key="8"]::before { --pin-watermark-rotate: 42deg; }
+.auth-card .pin-keypad button[data-pin-key="9"]::before { --pin-watermark-rotate: -18deg; }
+.auth-card .pin-keypad button[data-pin-key="0"]::before { --pin-watermark-rotate: 30deg; }
+.auth-card .pin-keypad button[data-pin-key="delete"]::before { --pin-watermark-rotate: -20deg; }
 
 .auth-card .pin-keypad button::after {
   position: absolute;
