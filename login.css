@@ -386,12 +386,12 @@ html.login-initializing .auth-stage {
   aspect-ratio: 1;
   height: auto;
   justify-self: center;
-  border: 1px solid #d9e1eb;
+  border: 2px solid #173b63;
   border-radius: 50%;
   background: #fff;
   /* Warna dasar sebelumnya tetap dicatat untuk kompatibilitas pemeriksaan tema: background: #eef2f7 */
   -webkit-tap-highlight-color: transparent;
-  box-shadow: 0 2px 5px rgba(24, 43, 67, .12), inset 0 1px 0 #fff;
+  box-shadow: 0 2px 5px rgba(23, 59, 99, .18), inset 0 1px 0 #fff;
   color: #1d2b3f;
   cursor: pointer;
   font: 700 1rem 'Radja Login Sans', Arial, sans-serif;
@@ -403,7 +403,7 @@ html.login-initializing .auth-stage {
 }
 
 .auth-card .pin-keypad button:hover:not(:disabled) {
-  border-color: #b8c7d9;
+  border-color: #0b1d31;
   background: #e1e9f2;
   box-shadow: 0 4px 8px rgba(24, 43, 67, .16), inset 0 1px 0 #fff;
   transform: translateY(-1px);
@@ -420,13 +420,13 @@ html.login-initializing .auth-stage {
 }
 
 .auth-card .pin-keypad .pin-delete {
-  border-color: #ead5d8;
+  border-color: #173b63;
   background: #f7ecee;
   color: #923d49;
 }
 
 .auth-card .pin-keypad .pin-delete:hover:not(:disabled) {
-  border-color: #dcb9bf;
+  border-color: #0b1d31;
   background: #f1dfe2;
 }
 
