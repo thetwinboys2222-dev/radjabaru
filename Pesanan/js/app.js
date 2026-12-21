@@ -368,7 +368,6 @@ function go(v, fromBack) {
   window.updatePesananAccountAction?.(v);
   window.scrollTo({ top: 0, behavior: 'auto' });
   document.body.classList.toggle('home-view', v === 'home');
-  document.body.classList.toggle('track-view', v === 'track');
   $('backBar').classList.toggle('show', v !== 'home');
   document.body.classList.toggle('bg-catalog', v === 'catalog');
   document.body.classList.toggle('hide-footer', v === 'admin');
