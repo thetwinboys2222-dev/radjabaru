@@ -2824,6 +2824,10 @@ grid-template-columns: repeat(4, 1fr);}
                         <div class="rp-kpi-top"><div class="rp-kpi-icon"><i class="fa-solid fa-arrow-up-right-dots"></i></div><div class="rp-kpi-label">Barang Keluar</div></div>
                         <div><div id="kpi-total-brand" class="rp-kpi-value kpi-skel">0</div><div class="rp-kpi-sub">Total Transaksi</div></div>
                     </div>
+                    <div class="rp-stock-kpi rp-kpi-orange rp-kpi-low-stock">
+                        <div class="rp-kpi-top"><div class="rp-kpi-icon"><i class="fa-solid fa-triangle-exclamation"></i></div><div class="rp-kpi-label">Stok Menipis</div></div>
+                        <div><div id="kpi-stok-rendah" class="rp-kpi-value kpi-skel">0</div><div class="rp-kpi-sub">Varian ≤ 5 Pcs</div></div>
+                    </div>
                 </div>
 
                 <div class="rp-stock-section-head">
@@ -7209,7 +7213,7 @@ function updateSSK(tab, rowId) {
     }
 
     function resetDashboardKpis() {
-        ['kpi-total-produk', 'kpi-total-stok', 'kpi-total-brand'].forEach(id => {
+        ['kpi-total-produk', 'kpi-total-stok', 'kpi-total-brand', 'kpi-stok-rendah'].forEach(id => {
             const el = document.getElementById(id);
             if (!el) return;
             const animation = _dashboardKpiAnimations.get(el);
@@ -7235,6 +7239,17 @@ function updateSSK(tab, rowId) {
         const elProduk = document.getElementById('kpi-total-produk');
         const elStok = document.getElementById('kpi-total-stok');
         const elKeluar = document.getElementById('kpi-total-brand');
+        const elStokRendah = document.getElementById('kpi-stok-rendah');
+        const stockMap = _stockVariantServer || new Map();
+        let stokRendah = 0;
+        if (_stockVariantServer) {
+            stockMap.forEach((qty) => { if (qty > 0 && qty <= 5) stokRendah++; });
+        } else {
+            masterData.brand.forEach((brand) => {
+                Object.values(hitungStokBrand(brand.id)).forEach((qty) => { if (qty > 0 && qty <= 5) stokRendah++; });
+            });
+        }
+        if (elStokRendah) animateDashboardKpi(elStokRendah, stokRendah);
         if (elProduk) {
             let jumlahModel = 0;
             jumlahModel = dashboardTotals.modelCount;
@@ -7654,6 +7669,8 @@ function updateSSK(tab, rowId) {
     }
 
     let _detailStokMap = {};
+    let _detailVisibleLimit = 100;
+    const STOCK_DETAIL_PAGE_SIZE = 100;
     let _detailBrandName = '';
     let _detailBrandId = null;
     let _activeWarnaFilter = null;
@@ -7791,7 +7808,8 @@ function updateSSK(tab, rowId) {
             return a.localeCompare(b, 'id', { sensitivity: 'base' });
         });
 
-        const rows = entries.map(([key, qty]) => {
+        const visibleEntries = entries.slice(0, _detailVisibleLimit);
+        const rows = visibleEntries.map(([key, qty]) => {
             const [model, rawWarna, ukuran] = key.split('||');
             const warna = rawWarna.trim();
             const hasMissingColor = !warna;
@@ -7832,10 +7850,19 @@ function updateSSK(tab, rowId) {
         }).join('');
 
         // Header kolom sudah statis di HTML, cukup isi baris data saja
+        const moreCount = entries.length - visibleEntries.length;
+        const moreMarkup = moreCount > 0
+            ? `<button type="button" data-rp-load-more-stock class="w-full mt-3 py-2.5 rounded-xl border-2 border-borderDark text-[10px] font-black text-black bg-darkBg hover:border-[#7699C9] transition-all">Tampilkan ${Math.min(STOCK_DETAIL_PAGE_SIZE, moreCount).toLocaleString('id-ID')} varian lagi <span class="opacity-60">(${moreCount.toLocaleString('id-ID')} tersisa)</span></button>`
+            : '';
         itemsEl.innerHTML = `
             <div class="rp-stock-compact-table">
                 <div class="rp-stock-compact-body">${rows}</div>
-            </div>`;
+            </div>${moreMarkup}`;
+    }
+
+    function loadMoreStockDetails() {
+        _detailVisibleLimit += STOCK_DETAIL_PAGE_SIZE;
+        renderDetailItems(null);
     }
 
     function filterByWarna(warnaNama, chipEl) {
@@ -7956,6 +7983,7 @@ function updateSSK(tab, rowId) {
         _detailBrandId = brandId;
         _activeWarnaFilter = null;
         _stokFilterType = null; _stokFilterValue = null;
+        _detailVisibleLimit = STOCK_DETAIL_PAGE_SIZE;
         const dashboard = document.getElementById('stok-dashboard-view');
         const detailView = document.getElementById('stok-detail-view');
         document.getElementById('detail-brand-name-text').innerText = toTitleCase(brandName);
@@ -8607,6 +8635,7 @@ function updateSSK(tab, rowId) {
     RPDom.delegate(document, 'click', '[data-rp-stock-chip-type]', (event, target) => {
         applyStokFilter(target.dataset.rpStockChipType, target.dataset.rpStockChipValue);
     });
+    RPDom.delegate(document, 'click', '[data-rp-load-more-stock]', () => loadMoreStockDetails());
     RPDom.delegate(document, 'click', '[data-rp-save-edit-modal]', (event, target) => simpanEditModal(Number(target.dataset.rpSaveEditModal)));
     RPDom.delegate(document, 'click', '[data-rp-cancel-edit-modal]', () => renderModelList());
     RPDom.delegate(document, 'click', '[data-rp-rename-model]', (event, target) => renameModel(Number(target.dataset.rpRenameModel)));
