@@ -22,6 +22,16 @@ test('Pesanan loads its redesign and reuses the shared full-screen background im
   );
   assert.match(css, /#view-catalog::before\s*\{\s*content: none;\s*\}/);
   assert.match(css, /#view-product[\s\S]*color: #f4f7fc/);
+  assert.match(css, /rgba\(5, 17, 38, \.62\)[\s\S]*var\(--app-wallpaper\)/);
+});
+
+test('home stock gallery images are larger and the navy overlay is lighter', () => {
+  const stockItem = css.match(/\.stock-gallery-item\s*\{([^}]+)\}/);
+  assert.ok(stockItem);
+  assert.match(stockItem[1], /flex: 0 0 164px/);
+  assert.match(stockItem[1], /height: 108px/);
+  assert.match(css, /\.stock-gallery-head h2\s*\{[^}]*font-size: 16px/);
+  assert.match(css, /rgba\(8, 27, 57, \.42\)/);
 });
 
 test('product cards offer a variant action that keeps using the product detail flow', () => {
