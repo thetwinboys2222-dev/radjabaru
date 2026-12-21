@@ -24,7 +24,8 @@
   }
 
   .auth-card .form-box.login {
-    transition: top .6s ease-in-out 1.2s, visibility 0s linear 1.8s;
+    top: 30%;
+    transition: visibility 0s linear 1.8s;
   }
 
   .auth-card.active .form-box {
