@@ -17,7 +17,10 @@ test('Pesanan loads its redesign and reuses the shared full-screen background im
 });
 
 test('product cards offer a variant action that keeps using the product detail flow', () => {
-  const card = app.slice(app.indexOf('function cardHTML('), app.indexOf('// Setelah kartu katalog'));
+  const card = app.slice(
+    app.indexOf('function cardHTML('),
+    app.indexOf('// Setelah kartu katalog'),
+  );
   assert.match(card, /class="p-card" onclick="openProduct\(/);
   assert.match(card, /class="p-buy-cta" aria-label="Pilih varian '/);
   assert.match(card, /esc\(p\.name\)/);
