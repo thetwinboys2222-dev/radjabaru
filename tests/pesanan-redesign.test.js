@@ -46,6 +46,18 @@ test('home fits mobile viewport without scrolling and scales content for shorter
   assert.match(css, /\.home-showcase-grid \.p-card/);
 });
 
+test('home places logout in the header area and a larger cart beside the hero title', () => {
+  const hero = html.slice(html.indexOf('id="view-home"'), html.indexOf('id="view-catalog"'));
+  assert.match(hero, /class="hero-title-row"[\s\S]*id="homeCartSlot"[\s\S]*id="pesananCartButton"/);
+  assert.match(html, /class="h-actions" id="headerActions"/);
+  assert.match(app, /const cartTarget = \$\(v === 'home' \? 'homeCartSlot' : 'headerActions'\)/);
+  assert.match(css, /#homeCartSlot \.cart-btn \.ico \{ font-size: 38px/);
+  assert.match(
+    css,
+    /#pesanan-account-action\s*\{[^}]*top: calc\(env\(safe-area-inset-top\) \+ 42px\);[^}]*bottom: auto/,
+  );
+});
+
 test('contact details are placed in the compact blue footer without the copyright line', () => {
   const footer = html.slice(html.indexOf('<footer>'), html.indexOf('</footer>'));
   const hero = html.slice(html.indexOf('id="view-home"'), html.indexOf('id="view-catalog"'));
@@ -63,8 +75,11 @@ test('contact details are placed in the compact blue footer without the copyrigh
   assert.match(css, /\.footer-contact > div:nth-child\(3\)\s*\{[^}]*justify-self: end/);
 });
 
-test('floating logout button sits slightly closer to the bottom footer', () => {
-  assert.match(css, /#pesanan-account-action\s*\{[^}]*bottom: 72px/);
+test('floating logout button sits in the top header area', () => {
+  assert.match(
+    css,
+    /#pesanan-account-action\s*\{[^}]*top: calc\(env\(safe-area-inset-top\) \+ 42px\)/,
+  );
 });
 
 test('home stock gallery images are larger and the navy overlay is lighter', () => {
@@ -90,7 +105,7 @@ test('product cards offer a variant action that keeps using the product detail f
 });
 
 test('Pesanan service worker caches the redesign stylesheet and shared background', () => {
-  assert.match(sw, /const CACHE_VERSION = 'radja-pwa-v14\.30'/);
+  assert.match(sw, /const CACHE_VERSION = 'radja-pwa-v14\.31'/);
   assert.match(sw, /'\.\/pesanan-redesign\.css'/);
   assert.match(sw, /'\.\.\/app\/workspace-team\.webp'/);
   assert.doesNotMatch(sw, /'\.\/radja-kids-bg\.webp'/);

@@ -343,6 +343,11 @@ function setCrumb(html) {
 function go(v, fromBack) {
   const cur = document.querySelector('.view.on')?.id?.replace('view-', '');
   if (v !== 'home') clearHomeShowcaseTimer();
+  const cartButton = $('pesananCartButton');
+  const cartTarget = $(v === 'home' ? 'homeCartSlot' : 'headerActions');
+  if (cartButton && cartTarget && cartButton.parentElement !== cartTarget) {
+    cartTarget.appendChild(cartButton);
+  }
   if (!fromBack && cur && cur !== v) {
     navStack.push(cur);
     // Daftarkan tab/halaman baru sebagai "state" di browser history, supaya

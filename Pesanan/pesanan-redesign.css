@@ -95,6 +95,26 @@ body.home-view .h-main .search { display: none; }
   letter-spacing: -.045em;
   text-wrap: balance;
 }
+.hero-title-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+}
+.hero-title-row h1 { min-width: 0; }
+#homeCartSlot { display: flex; justify-content: flex-end; }
+#homeCartSlot .cart-btn {
+  width: 62px;
+  height: 62px;
+  justify-content: center;
+  padding: 0;
+  border: 1px solid rgba(255,255,255,.42);
+  border-radius: 18px;
+  background: rgba(8,25,53,.62);
+  box-shadow: 0 8px 20px rgba(3,13,30,.28);
+}
+#homeCartSlot .cart-btn .ico { font-size: 38px; line-height: 1; }
+#homeCartSlot .cart-btn .badge { top: -5px; right: -5px; }
 .hero h1 em { color: #ffb13b; }
 .hero p { color: #d4dfef; }
 .hero-cta { margin-top: 24px; gap: 10px; }
@@ -518,7 +538,11 @@ footer .footer-contact {
 
 #toast { border-radius: 999px; }
 #pesanan-account-action {
-  bottom: 72px;
+  top: calc(env(safe-area-inset-top) + 42px);
+  right: 16px;
+  bottom: auto;
+  width: 54px;
+  height: 54px;
   border: 2px solid rgba(255,255,255,.75);
   box-shadow: 0 8px 22px rgba(3,15,34,.34);
 }
@@ -545,6 +569,9 @@ footer .footer-contact {
   .hero { min-height: calc(100dvh - 124px); }
   .hero .container { padding: 32px 18px 36px; }
   .hero h1 { font-size: clamp(31px, 8.5vw, 44px); }
+  .hero-title-row { gap: 8px; }
+  #homeCartSlot .cart-btn { width: 56px; height: 56px; border-radius: 15px; }
+  #homeCartSlot .cart-btn .ico { font-size: 34px; }
   .hero-cta { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
   .hero-cta .btn { min-height: 54px; padding: 10px 12px; font-size: 12px; }
   .hero-cta .cta-icon { width: 26px; height: 26px; flex-basis: 26px; }
@@ -641,6 +668,7 @@ footer .footer-contact {
     flex: 0 1 auto;
     font-size: clamp(23px, 7vw, 36px);
   }
+  body.home-view .hero-title-row { flex: 0 0 auto; }
   body.home-view .hero-cta { flex: 0 0 auto; margin-top: clamp(8px, 1.4dvh, 14px); }
   body.home-view .hero-cta .btn { min-height: clamp(40px, 6.5dvh, 50px); }
   body.home-view .hero-why {
