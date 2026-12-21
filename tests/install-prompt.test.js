@@ -118,7 +118,7 @@ test('handler dashboard menggunakan tombol pada cakupan yang benar', () => {
 });
 
 test('cache PWA dinaikkan untuk menyegarkan halaman hasil perbaikan', () => {
-  assert.match(serviceWorker, /const CACHE_NAME = 'radjabaru-shell-v230';/);
+  assert.match(serviceWorker, /const CACHE_NAME = 'radjabaru-shell-v231';/);
   assert.match(serviceWorker, /'\.\/login\.css\?v=132'/);
   assert.match(serviceWorker, /'\.\/login\.css\?v=91'/);
   assert.match(loginMobileCss, /border-radius: 48px/);

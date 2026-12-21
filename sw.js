@@ -1,4 +1,4 @@
-const CACHE_NAME = 'radjabaru-shell-v230';
+const CACHE_NAME = 'radjabaru-shell-v231';
 const FONT_ASSETS = [
   './assets/fonts/fonts.css',
   './assets/fonts/barlow-700.woff2',
@@ -26,7 +26,6 @@ const SHELL = [
   './inventory/radja_transaksi_background.webp?v=12.7',
   './inventory/lg2.svg',
   './app/workspace-team.webp',
-  './assets/login-team-decor-mobile-wide.webp',
   './assets/loading-icon-spool.png',
   './shared/route-guard.js',
   './pegawai/',
