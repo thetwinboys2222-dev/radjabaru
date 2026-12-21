@@ -36,6 +36,21 @@ test('home fits mobile viewport without scrolling and scales content for shorter
   assert.match(css, /max-height: 680px[\s\S]*body\.home-view \.stock-gallery-item/);
 });
 
+test('contact details are placed in the compact blue footer without the copyright line', () => {
+  const footer = html.slice(html.indexOf('<footer>'), html.indexOf('</footer>'));
+  const hero = html.slice(html.indexOf('id="view-home"'), html.indexOf('id="view-catalog"'));
+  assert.match(footer, /footer-contact/);
+  assert.match(footer, /Jl\. Burujul, RT\.02 RW\.17, Bandung, 40218/);
+  assert.match(footer, /\+62 815-7227-7118/);
+  assert.match(footer, /https:\/\/radjaproduction\.web\.id/);
+  assert.doesNotMatch(footer, /© 2026 RADJA Production/);
+  assert.doesNotMatch(hero, /hero-contact/);
+  assert.match(
+    css,
+    /footer \.footer-contact\s*\{[^}]*gap: 2px;[^}]*padding-top: 5px;[^}]*padding-bottom: 5px/,
+  );
+});
+
 test('home stock gallery images are larger and the navy overlay is lighter', () => {
   const stockItem = css.match(/\.stock-gallery-item\s*\{([^}]+)\}/);
   assert.ok(stockItem);
@@ -57,7 +72,7 @@ test('product cards offer a variant action that keeps using the product detail f
 });
 
 test('Pesanan service worker caches the redesign stylesheet and shared background', () => {
-  assert.match(sw, /const CACHE_VERSION = 'radja-pwa-v14\.19'/);
+  assert.match(sw, /const CACHE_VERSION = 'radja-pwa-v14\.20'/);
   assert.match(sw, /'\.\/pesanan-redesign\.css'/);
   assert.match(sw, /'\.\.\/app\/workspace-team\.webp'/);
   assert.doesNotMatch(sw, /'\.\/radja-kids-bg\.webp'/);
