@@ -6940,8 +6940,12 @@ window.bukaRekapBagian = () => {
         #rekapBagianOverlay .rb-stage-qty{color:#8cf0bd;font-size:11px;font-weight:900;white-space:nowrap;font-variant-numeric:tabular-nums}
         #rekapBagianOverlay .rb-stage.is-pending .rb-stage-name,#rekapBagianOverlay .rb-stage.is-pending .rb-stage-qty{color:#91a7bb}
         #rekapBagianOverlay .rb-report-message{padding:24px 12px;color:#c0d2e2;text-align:center;font-size:12px;line-height:1.5}
+        #rekapBagianOverlay .rb-report-message.is-loading{display:flex;align-items:center;justify-content:center;gap:12px;min-height:112px;margin:12px 0;padding:18px;border:1px solid rgba(82,215,255,.38);border-radius:14px;background:linear-gradient(145deg,rgba(82,215,255,.12),rgba(38,82,116,.38));color:#f2fbff;text-align:left;font-weight:800}
+        #rekapBagianOverlay .rb-loading-spinner{width:26px;height:26px;flex:0 0 26px;border:3px solid rgba(82,215,255,.2);border-top-color:#52d7ff;border-right-color:#52d7ff;border-radius:50%;animation:rbLoadingSpin .8s linear infinite}
+        #rekapBagianOverlay .rb-loading-copy{margin-top:3px;color:#c0d2e2;font-size:10px;font-weight:600}
+        @keyframes rbLoadingSpin{to{transform:rotate(360deg)}}
         #rekapBagianOverlay .rb-report-error{color:#ffb4be}
-        @media(prefers-reduced-motion:reduce){#rekapBagianOverlay .rb-close{transition:none}}
+        @media(prefers-reduced-motion:reduce){#rekapBagianOverlay .rb-close{transition:none}#rekapBagianOverlay .rb-loading-spinner{animation:none}}
         @media(max-width:380px){#rekapBagianOverlay .rb-summary{gap:5px}#rekapBagianOverlay .rb-summary-card{padding:8px 6px}#rekapBagianOverlay .rb-summary-value{font-size:13px}}
       </style>
       <div style="background:var(--card);border-radius:20px;padding:16px;width:100%;max-width:480px;height:calc(100vh - 32px - var(--safe-top) - var(--safe-bottom));height:calc(100dvh - 32px - var(--safe-top) - var(--safe-bottom));max-height:calc(100vh - 32px - var(--safe-top) - var(--safe-bottom));max-height:calc(100dvh - 32px - var(--safe-top) - var(--safe-bottom));overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y;">
@@ -6967,7 +6971,7 @@ window.bukaRekapBagian = () => {
           <i class="fa-solid fa-magnifying-glass" style="position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:12px;"></i>
           <input id="rekapBagianCari" type="search" placeholder="Cari batch, brand, model, atau bagian..." autocomplete="off" style="width:100%;padding:11px 12px 11px 36px;border:1.5px solid var(--border);border-radius:11px;background:var(--card);color:var(--text);font-family:inherit;font-size:12px;outline:none;">
         </div>
-        <div id="rekapBagianContent"></div>
+        <div id="rekapBagianContent" aria-live="polite" aria-atomic="true"></div>
         <button id="rekapBagianTutup" style="width:100%;background:transparent;color:var(--muted);border:1.5px solid var(--border);border-radius:12px;padding:12px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;margin-top:12px;">Tutup</button>
       </div>`;
   const backgroundElements = Array.from(document.body.children).map((element) => ({
@@ -7044,7 +7048,6 @@ window.bukaRekapBagian = () => {
     const sampai = document.getElementById('rekapBagianSampai').value;
     const periodeEl = document.getElementById('rekapBagianPeriode');
     const contentEl = document.getElementById('rekapBagianContent');
-
     if (!dari || !sampai) {
       periodeEl.textContent = 'Pilih tanggal mulai dan akhir.';
       contentEl.innerHTML = '';
@@ -7069,7 +7072,10 @@ window.bukaRekapBagian = () => {
         (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' })[ch],
       );
     if (batchProgressLoading) {
-      contentEl.innerHTML = '<div class="rb-report-message">Memuat riwayat batch produksi…</div>';
+      contentEl.innerHTML = `<div class="rb-report-message is-loading" role="status" aria-live="polite" aria-atomic="true">
+        <span class="rb-loading-spinner" aria-hidden="true"></span>
+        <div class="rb-loading-text">Memuat Rekap Bagian<div class="rb-loading-copy">Sedang mengambil data batch dan progres tiap bagian…</div></div>
+      </div>`;
       return;
     }
     if (batchProgressError) {
@@ -13905,7 +13911,7 @@ document.getElementById('pwaSkipBtn')?.addEventListener('click', () => {
         // Jangan memasang worker kedua untuk scope /payroll pada kunjungan yang
         // sama karena pergantian controller dapat mengulang loading halaman.
         if (navigator.serviceWorker.controller) return;
-        navigator.serviceWorker.register('./sw.js?v=1fb105f187a5', { updateViaCache: 'none' })
+        navigator.serviceWorker.register('./sw.js?v=f5d6edb98de7', { updateViaCache: 'none' })
           .then(reg => {
             swReg = reg;
             window.__radjaDebugLog('SW registered:', reg.scope);

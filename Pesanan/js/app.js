@@ -1164,7 +1164,10 @@ function cardHTML(p, dispColor) {
     '</div>' +
     '<div class="p-price">' +
     priceLabel(p) +
-    '<small>harga / pcs</small></div></div></div>'
+    '<small>harga / pcs</small></div>' +
+    '<div class="p-actions"><button type="button" class="p-buy-cta" aria-label="Pilih varian ' +
+    esc(p.name) +
+    '"><span aria-hidden="true">🛒</span> Pilih varian</button></div></div></div>'
   );
 }
 // Setelah kartu katalog dirender: kalau warna dengan stok terbanyak butuh proses overlay

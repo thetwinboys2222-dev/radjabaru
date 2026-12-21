@@ -27,6 +27,17 @@ test('Rekap Bagian menunjukkan alur Cutting, bagian terkait, dan hasil Packing',
   assert.match(source, /Total Hasil Packing/);
 });
 
+test('Rekap Bagian menampilkan status loading yang jelas dan dapat diakses', () => {
+  assert.match(source, /id="rekapBagianContent" aria-live="polite" aria-atomic="true"/);
+  assert.match(
+    source,
+    /class="rb-report-message is-loading" role="status" aria-live="polite" aria-atomic="true"/,
+  );
+  assert.match(source, /Memuat Rekap Bagian/);
+  assert.match(source, /Sedang mengambil data batch dan progres tiap bagian/);
+  assert.match(source, /rb-loading-spinner/);
+});
+
 test('Rekap Bagian memfilter berdasarkan tanggal pembuatan batch dan pencarian nama', () => {
   assert.match(source, /const batchDate = String\(batch\.created_at \|\| ''\)\.slice\(0, 10\)/);
   assert.match(source, /batchDate < dari \|\| batchDate > sampai/);

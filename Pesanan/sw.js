@@ -1,6 +1,6 @@
 /* RADJA Production — Service Worker (Robust Multi-Tab Update Handler) */
-const CACHE_VERSION = 'radja-pwa-v14.11';
-const RUNTIME_CACHE = 'radja-runtime-v14.11'; // Cache untuk dynamic content
+const CACHE_VERSION = 'radja-pwa-v14.12';
+const RUNTIME_CACHE = 'radja-runtime-v14.12'; // Cache untuk dynamic content
 const APP_FONT_ASSETS = [
   '../assets/fonts/fonts.css',
   '../assets/fonts/plus-jakarta-sans-400.woff2',
@@ -17,8 +17,8 @@ const APP_SHELL = [
   '../shared/auth-transition.css?v=122',
   '../shared/auth-transition.js?v=111',
   '../inventory/radja_transaksi_background.webp?v=12.7',
-  './radja-kids-bg.webp',
-  './bg-pattern.webp',
+  './pesanan-redesign.css',
+  '../app/workspace-team.webp',
   './icon-72.png',
   './icon-96.png',
   './icon-128.png',
@@ -120,24 +120,6 @@ self.addEventListener('fetch', (event) => {
       return res;
     });
     event.respondWith(networkResponse.catch(() => cachedResponse));
-    return;
-  }
-
-  if (url.pathname.endsWith('/radja-kids-bg.webp')) {
-    const cachedResponse = caches.match(req);
-    const networkResponse = fetch(req, { cache: 'no-store' }).then((res) => {
-      if (res.ok) {
-        const clone = res.clone();
-        caches.open(CACHE_VERSION).then((cache) => cache.put(req, clone));
-      }
-      return res;
-    });
-    event.respondWith(cachedResponse.then((cached) => cached || networkResponse));
-    event.waitUntil(
-      networkResponse.catch((err) => {
-        console.warn('[SW] Background image refresh failed:', err);
-      }),
-    );
     return;
   }
 

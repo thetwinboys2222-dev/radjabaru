@@ -2577,6 +2577,18 @@ color:#64b5f6!important;}@media (max-width:360px){
         border: 2px solid #24c875 !important;
         box-shadow: 0 8px 22px rgba(36, 200, 117, .18) !important;
       }
+      /* Keep master-tab navigation active without the orange focus highlight. */
+      #tab-master .rp-master-tab-card.rp-master-tab-active {
+        border-color: var(--input-border, rgba(118, 153, 201, .35)) !important;
+        background: var(--rp-card-bg) !important;
+        box-shadow: none !important;
+      }
+      #tab-master .rp-master-tab-card.rp-master-tab-active .rp-master-tab-icon {
+        background: rgba(255, 255, 255, .03) !important;
+      }
+      #tab-master .rp-master-tab-card.rp-master-tab-active .rp-master-tab-icon i {
+        color: currentColor !important;
+      }
       /* Final override: pastikan feedback tap mengalahkan shadow warna tombol. */
       #tab-stok .rp-stock-fab.rp-is-pressed,
       .rp-menu-shortcut.rp-is-pressed,
