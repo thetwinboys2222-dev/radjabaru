@@ -118,12 +118,12 @@ test('handler dashboard menggunakan tombol pada cakupan yang benar', () => {
 });
 
 test('cache PWA dinaikkan untuk menyegarkan halaman hasil perbaikan', () => {
-  assert.match(serviceWorker, /const CACHE_NAME = 'radjabaru-shell-v227';/);
+  assert.match(serviceWorker, /const CACHE_NAME = 'radjabaru-shell-v228';/);
   assert.match(serviceWorker, /'\.\/login\.css\?v=132'/);
   assert.match(serviceWorker, /'\.\/login\.css\?v=91'/);
   assert.match(loginMobileCss, /border-radius: 48px/);
-  assert.match(loginHtml, /login-mobile\.css\?v=194/);
-  assert.match(serviceWorker, /'\.\/login-mobile\.css\?v=194'/);
+  assert.match(loginHtml, /login-mobile\.css\?v=195/);
+  assert.match(serviceWorker, /'\.\/login-mobile\.css\?v=195'/);
 });
 
 test('login mobile keeps its card size and centering stable across viewport changes', () => {

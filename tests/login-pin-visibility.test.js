@@ -33,8 +33,9 @@ test('login otomatis submit setelah enam digit tanpa tombol Masuk', () => {
   assert.match(html, /function maybeSubmitLogin\(\)\{[^}]*\/\^\\d\{6\}\$\/[\s\S]*?loginForm\.requestSubmit\(\)/);
 });
 
-test('keypad tetap terlihat lebih lama saat panel beralih ke Daftar', () => {
-  assert.match(mobileCss, /\.auth-card\.active \.form-box\.login\s*\{\s*z-index: 3;\s*transition: top \.6s ease-in-out, visibility 0s linear 2s/);
+test('keypad ditunda saat Login menuju Daftar dan langsung tampil saat kembali ke Login', () => {
+  assert.match(mobileCss, /\.auth-card \.form-box\.login\s*\{\s*z-index: 3;\s*transition: top \.6s ease-in-out, visibility 0s linear 2s/);
+  assert.match(mobileCss, /\.auth-card\.active \.form-box\.login\s*\{\s*transition: top \.6s ease-in-out, visibility 0s linear;\s*\}/);
 });
 
 test('PIN salah menampilkan enam ikon silang solid dan nudge singkat', () => {
