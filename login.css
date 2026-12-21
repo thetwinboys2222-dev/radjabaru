@@ -291,15 +291,17 @@ html.login-initializing .auth-stage {
 .auth-card .pin-dot {
   width: 24px;
   height: 24px;
-  border: 2px solid #aeb8c7;
+  border: 2px solid #405875;
   border-radius: 50%;
-  background: transparent;
-  transition: background-color .18s, border-color .18s, transform .18s;
+  background: rgba(7, 26, 54, .08);
+  box-shadow: 0 1px 3px rgba(7, 26, 54, .16);
+  transition: background-color .18s, border-color .18s, box-shadow .18s, transform .18s;
 }
 
 .auth-card .pin-dot.is-filled {
-  border-color: var(--navy);
-  background: var(--navy);
+  border-color: #071a36;
+  background: #071a36;
+  box-shadow: 0 2px 6px rgba(7, 26, 54, .34);
   transform: scale(1.08);
 }
 
@@ -320,7 +322,7 @@ html.login-initializing .auth-stage {
 }
 
 .auth-card .pin-input-box:focus-within .pin-dot {
-  border-color: #687b96;
+  border-color: #1e3b5d;
 }
 
 .auth-card .pin-input-box:focus-within .pin-dot.is-filled {
