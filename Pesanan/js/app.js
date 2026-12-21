@@ -57,6 +57,7 @@ let pendingColorImg = {}; // foto per-warna yg baru diupload admin tapi belum "S
 let pendingVariantImg = {}; // override foto warna+ukuran yang belum disimpan — {modelId:{WARNA||UKURAN:url}}
 let PRODUCTS = []; // hasil gabungan (dibangun oleh buildProducts())
 let homeShowcaseTimer = null;
+let homeShowcaseSwapTimer = null;
 let homeShowcaseProducts = [];
 let homeShowcaseIndex = 0;
 let invReady = false,
@@ -1424,12 +1425,22 @@ function renderHomeShowcase(products) {
     applyCatalogBestColorImgs(pair, undefined, 'homecatimg-');
   };
 
+  clearTimeout(homeShowcaseSwapTimer);
+  homeShowcaseSwapTimer = null;
+  showcase.querySelector('.home-showcase-grid')?.classList.remove('is-changing');
   renderPair();
   if (homeShowcaseTimer === null) {
     homeShowcaseTimer = setInterval(() => {
       if (document.visibilityState !== 'visible') return;
-      homeShowcaseIndex = (homeShowcaseIndex + 2) % homeShowcaseProducts.length;
-      renderPair();
+      showcase.querySelector('.home-showcase-grid')?.classList.add('is-changing');
+      homeShowcaseSwapTimer = setTimeout(() => {
+        homeShowcaseIndex = (homeShowcaseIndex + 2) % homeShowcaseProducts.length;
+        renderPair();
+        requestAnimationFrame(() =>
+          showcase.querySelector('.home-showcase-grid')?.classList.remove('is-changing'),
+        );
+        homeShowcaseSwapTimer = null;
+      }, 420);
     }, 15000);
   }
 }
@@ -1439,6 +1450,9 @@ function clearHomeShowcaseTimer() {
     clearInterval(homeShowcaseTimer);
     homeShowcaseTimer = null;
   }
+  clearTimeout(homeShowcaseSwapTimer);
+  homeShowcaseSwapTimer = null;
+  $('homeProductShowcase')?.querySelector('.home-showcase-grid')?.classList.remove('is-changing');
 }
 
 function openProduct(id, colorName) {

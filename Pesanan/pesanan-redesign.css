@@ -60,6 +60,7 @@ header::before {
   padding: 14px 20px;
   gap: 16px;
 }
+body.home-view .h-main .search { display: none; }
 .logo-mark-svg { width: 44px; }
 .logo-word-svg { height: 23px; }
 .search {
@@ -130,8 +131,8 @@ header::before {
 
 .stock-gallery {
   max-width: 780px;
-  margin-top: 20px;
-  padding: 16px 16px 17px;
+  margin-top: 12px;
+  padding: 10px 11px 11px;
   overflow: hidden;
   border: 1px solid rgba(169, 197, 232, .20);
   border-radius: 16px;
@@ -143,7 +144,7 @@ header::before {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  margin-bottom: 13px;
+  margin-bottom: 8px;
 }
 .stock-gallery-head h2 {
   color: #fff;
@@ -174,7 +175,7 @@ header::before {
 }
 .stock-gallery-window:hover .stock-gallery-track,
 .stock-gallery-window:focus-within .stock-gallery-track { animation-play-state: paused; }
-.stock-gallery-group { display: flex; flex: 0 0 auto; gap: 12px; padding-right: 12px; }
+.stock-gallery-group { display: flex; flex: 0 0 auto; gap: 10px; padding-right: 10px; }
 .stock-gallery-item {
   position: relative;
   display: block;
@@ -235,7 +236,9 @@ header::before {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 12px;
+  transition: opacity .42s ease, transform .42s ease, filter .42s ease;
 }
+.home-showcase-grid.is-changing { opacity: 0; transform: translateY(5px); filter: blur(2px); }
 .home-showcase-grid .p-card { min-width: 0; border-radius: 14px; }
 .home-showcase-grid .p-card .ph { aspect-ratio: 1 / 1; }
 .home-showcase-grid .p-body { padding: 9px 10px 10px; }
@@ -563,11 +566,11 @@ footer .footer-contact {
   .hero-why-num { font-size: 9px; margin-bottom: 2px; }
   .hero-why-text b { font-size: 10px; line-height: 1.25; }
   .hero-why-text p { font-size: 8px; line-height: 1.35; }
-  .stock-gallery { margin-top: 14px; padding: 12px 11px 13px; border-radius: 13px; }
-  .stock-gallery-head { margin-bottom: 10px; }
+  .stock-gallery { margin-top: 9px; padding: 8px 9px 9px; border-radius: 13px; }
+  .stock-gallery-head { margin-bottom: 6px; }
   .stock-gallery-head h2 { font-size: 13px; }
   .stock-gallery-head > span { font-size: 9px; }
-  .stock-gallery-group { gap: 9px; padding-right: 9px; }
+  .stock-gallery-group { gap: 7px; padding-right: 7px; }
   .stock-gallery-item { flex-basis: 140px; width: 140px; border-radius: 9px; }
   .stock-gallery-item span { font-size: 9px; }
   .home-showcase { margin-top: 10px; }
@@ -659,13 +662,13 @@ footer .footer-contact {
   body.home-view .stock-gallery {
     flex: 0 0 auto;
     min-height: 0;
-    margin-top: clamp(7px, 1.2dvh, 12px);
-    padding: clamp(7px, 1dvh, 10px);
+    margin-top: clamp(5px, .8dvh, 8px);
+    padding: clamp(6px, .8dvh, 8px);
   }
-  body.home-view .stock-gallery-head { margin-bottom: clamp(5px, .8dvh, 8px); }
+  body.home-view .stock-gallery-head { margin-bottom: clamp(4px, .6dvh, 6px); }
   body.home-view .stock-gallery-item {
-    flex-basis: clamp(100px, 21dvh, 168px);
-    width: clamp(100px, 21dvh, 168px);
+    flex-basis: clamp(88px, 16dvh, 128px);
+    width: clamp(88px, 16dvh, 128px);
   }
   body.home-view .home-showcase {
     flex: 0 0 auto;
@@ -683,8 +686,8 @@ footer .footer-contact {
   body.home-view .hero-why-card { height: clamp(68px, 11dvh, 78px); }
   body.home-view .stock-gallery { margin-top: 6px; }
   body.home-view .stock-gallery-item {
-    flex-basis: clamp(88px, 17dvh, 116px);
-    width: clamp(88px, 17dvh, 116px);
+    flex-basis: clamp(76px, 13dvh, 92px);
+    width: clamp(76px, 13dvh, 92px);
   }
 }
 

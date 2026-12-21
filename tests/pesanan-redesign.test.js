@@ -36,9 +36,10 @@ test('home fits mobile viewport without scrolling and scales content for shorter
   assert.match(app, /classList\.toggle\('home-view', v === 'home'\)/);
   assert.match(css, /body\.home-view\s*\{[^}]*height: 100dvh;[^}]*overflow: hidden/);
   assert.match(css, /body\.home-view > main\s*\{[^}]*min-height: 0;[^}]*overflow: hidden/);
-  assert.match(css, /body\.home-view \.stock-gallery-item\s*\{[^}]*21dvh/);
+  assert.match(css, /body\.home-view \.h-main \.search\s*\{\s*display: none/);
+  assert.match(css, /body\.home-view \.stock-gallery-item\s*\{[^}]*16dvh/);
   assert.match(css, /max-height: 680px[\s\S]*body\.home-view \.stock-gallery-item/);
-  assert.match(css, /max-height: 680px[\s\S]*17dvh/);
+  assert.match(css, /max-height: 680px[\s\S]*13dvh/);
   assert.match(css, /max-height: 780px[\s\S]*body\.home-view \.home-showcase\s*\{\s*display: none/);
   assert.match(css, /body\.home-view \.home-showcase\s*\{[^}]*margin-top: clamp/);
   assert.doesNotMatch(css, /body\.home-view \.home-showcase\s*\{[^}]*margin-top: auto/);
@@ -73,6 +74,8 @@ test('home stock gallery images are larger and the navy overlay is lighter', () 
   assert.match(stockItem[1], /aspect-ratio: 1/);
   assert.match(css, /\.stock-gallery-item img\s*\{[^}]*object-fit: contain/);
   assert.match(css, /\.stock-gallery-head h2\s*\{[^}]*font-size: 16px/);
+  assert.match(css, /\.stock-gallery\s*\{[^}]*padding: 10px 11px 11px/);
+  assert.match(css, /body\.home-view \.stock-gallery-item\s*\{[^}]*128px/);
   assert.match(css, /rgba\(8, 27, 57, \.42\)/);
 });
 
@@ -87,7 +90,7 @@ test('product cards offer a variant action that keeps using the product detail f
 });
 
 test('Pesanan service worker caches the redesign stylesheet and shared background', () => {
-  assert.match(sw, /const CACHE_VERSION = 'radja-pwa-v14\.29'/);
+  assert.match(sw, /const CACHE_VERSION = 'radja-pwa-v14\.30'/);
   assert.match(sw, /'\.\/pesanan-redesign\.css'/);
   assert.match(sw, /'\.\.\/app\/workspace-team\.webp'/);
   assert.doesNotMatch(sw, /'\.\/radja-kids-bg\.webp'/);
@@ -129,6 +132,8 @@ test('home keeps the scrolling stock gallery and rotates two featured products e
     /homeShowcaseProducts\[\(homeShowcaseIndex \+ 1\) % homeShowcaseProducts\.length\]/,
   );
   assert.match(showcase, /setInterval\([\s\S]*15000/);
+  assert.match(showcase, /is-changing/);
+  assert.match(showcase, /setTimeout\([\s\S]*420/);
   assert.match(showcase, /cardHTML\(product, undefined, 'homecatimg-'\)/);
   assert.match(showcase, /applyCatalogBestColorImgs\(pair, undefined, 'homecatimg-'\)/);
   assert.match(app, /'<div class="p-price">'\s*\+\s*priceLabel\(p\)/);
