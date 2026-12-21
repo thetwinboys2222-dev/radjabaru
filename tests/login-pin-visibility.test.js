@@ -33,9 +33,9 @@ test('login otomatis submit setelah enam digit tanpa tombol Masuk', () => {
   assert.match(html, /function maybeSubmitLogin\(\)\{[^}]*\/\^\\d\{6\}\$\/[\s\S]*?loginForm\.requestSubmit\(\)/);
 });
 
-test('keypad tidak ikut bergeser saat Login beralih ke Daftar dan disembunyikan di akhir transisi', () => {
-  assert.match(mobileCss, /\.auth-card \.form-box\.login\s*\{\s*top: 30%;\s*transition: visibility 0s linear 1\.8s/);
-  assert.doesNotMatch(mobileCss, /\.auth-card \.form-box\.login\s*\{[^}]*transition: top/);
+test('keypad login muncul setelah panel saat beralih dari Daftar ke Login', () => {
+  assert.match(mobileCss, /\.auth-card \.form-box\s*\{\s*top: 0;/);
+  assert.match(mobileCss, /\.auth-card\.active \.form-box\s*\{\s*top: 30%;/);
   assert.match(css, /\.auth-card\.active \.form-box\.login\s*\{\s*visibility: visible;\s*transition-delay: 0s/);
 });
 

@@ -23,11 +23,6 @@
     padding: 16px 24px 12px;
   }
 
-  .auth-card .form-box.login {
-    top: 30%;
-    transition: visibility 0s linear 1.8s;
-  }
-
   .auth-card.active .form-box {
     top: 30%;
     left: 0;
