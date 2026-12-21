@@ -3420,7 +3420,9 @@ function renderPeriodList(list) {
         : orders.reduce((a, o) => a + o.items.reduce((x, i) => x + i.qty, 0), 0);
       const transactionCount = isLegacySepPeriod ? 61 : orders.length;
       return (
-        '<div class="pl-item" data-from="' +
+        '<div class="pl-item' +
+        (startIdx + i + 1 === 1 ? ' rank-one' : '') +
+        '" data-from="' +
         fromISO +
         '" data-to="' +
         toISO +
