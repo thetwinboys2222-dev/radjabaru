@@ -21,23 +21,41 @@ test('keypad PIN memakai tampilan numpad terang dengan tombol hapus beraksen', (
 });
 
 test('tombol angka keypad PIN berbentuk bulat di desktop dan mobile', () => {
-  assert.match(css, /\.auth-card \.pin-keypad button\s*\{[^}]*width:\s*min\(100%,\s*clamp\(70px,\s*min\(9vw,\s*9vh\),\s*88px\)\)[^}]*aspect-ratio:\s*1;[^}]*border-radius:\s*50%/);
+  assert.match(
+    css,
+    /\.auth-card \.pin-keypad button\s*\{[^}]*width:\s*min\(100%,\s*clamp\(70px,\s*min\(9vw,\s*9vh\),\s*88px\)\)[^}]*aspect-ratio:\s*1;[^}]*border-radius:\s*50%/,
+  );
   assert.match(css, /\.auth-card \.pin-keypad\s*\{[^}]*gap:\s*12px 18px/);
   assert.match(mobileCss, /\.auth-card \.pin-keypad\s*\{[^}]*gap:\s*10px 14px/);
-  assert.match(mobileCss, /\.auth-card \.pin-keypad button\s*\{[^}]*width:\s*min\(100%,\s*clamp\(60px,\s*min\(19vw,\s*9vh\),\s*86px\)\)[^}]*height:\s*auto/);
-  assert.match(mobileCss, /\.auth-card \.pin-keypad button\s*\{[^}]*width:\s*min\(100%,\s*clamp\(52px,\s*min\(18vw,\s*9vh\),\s*70px\)\)[^}]*height:\s*auto/);
+  assert.match(
+    mobileCss,
+    /\.auth-card \.pin-keypad button\s*\{[^}]*width:\s*min\(100%,\s*clamp\(60px,\s*min\(19vw,\s*9vh\),\s*86px\)\)[^}]*height:\s*auto/,
+  );
+  assert.match(
+    mobileCss,
+    /\.auth-card \.pin-keypad button\s*\{[^}]*width:\s*min\(100%,\s*clamp\(52px,\s*min\(18vw,\s*9vh\),\s*70px\)\)[^}]*height:\s*auto/,
+  );
 });
 
 test('login otomatis submit setelah enam digit tanpa tombol Masuk', () => {
   assert.doesNotMatch(html, /<button[^>]*type="submit"[^>]*>Masuk/);
-  assert.match(html, /function maybeSubmitLogin\(\)\{[^}]*\/\^\\d\{6\}\$\/[\s\S]*?loginForm\.requestSubmit\(\)/);
+  assert.match(
+    html,
+    /function maybeSubmitLogin\(\)\{[^}]*\/\^\\d\{6\}\$\/[\s\S]*?loginForm\.requestSubmit\(\)/,
+  );
 });
 
 test('keypad login muncul setelah panel saat beralih dari Daftar ke Login', () => {
   assert.match(mobileCss, /\.auth-card \.form-box\s*\{\s*top: 0;/);
   assert.match(mobileCss, /\.auth-card\.active \.form-box\s*\{\s*top: 30%;/);
-  assert.match(mobileCss, /\.auth-card\.active \.form-box\.login\s*\{\s*transition: \.6s ease-in-out 1\.2s, visibility 0s 1s/);
-  assert.match(css, /\.auth-card\.active \.form-box\.login\s*\{\s*visibility: visible;\s*transition-delay: 0s/);
+  assert.match(
+    mobileCss,
+    /\.auth-card\.active \.form-box\.login\s*\{\s*transition: \.6s ease-in-out 1\.2s, visibility 0s 1s/,
+  );
+  assert.match(
+    css,
+    /\.auth-card\.active \.form-box\.login\s*\{\s*visibility: visible;\s*transition-delay: 0s/,
+  );
 });
 
 test('PIN salah menampilkan enam ikon silang solid dan nudge singkat', () => {
@@ -86,10 +104,14 @@ test('submit pendaftaran mempertahankan teks dan menganimasikan ikon saat proses
 
 test('data bagian pendaftaran baru dimuat saat pengguna memilih Daftar', () => {
   assert.ok(
-    html.includes("document.querySelector('.login-btn').addEventListener('click',()=>{resetLoginEntry();setRegisterPinVisibility(false);container.classList.add('active')})"),
+    html.includes(
+      "document.querySelector('.login-btn').addEventListener('click',()=>{resetLoginEntry();setRegisterPinVisibility(false);container.classList.add('active')})",
+    ),
   );
   assert.ok(
-    html.includes("document.querySelector('.register-btn').addEventListener('click',()=>{resetLoginEntry();setRegisterPinVisibility(false);container.classList.remove('active');ensureBagianOptions()})"),
+    html.includes(
+      "document.querySelector('.register-btn').addEventListener('click',()=>{resetLoginEntry();setRegisterPinVisibility(false);container.classList.remove('active');ensureBagianOptions()})",
+    ),
   );
   assert.ok(!html.includes('else if(loginLockoutUntil)clearLoginLockout();ensureBagianOptions();'));
 });

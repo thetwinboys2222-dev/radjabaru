@@ -133,8 +133,14 @@ test('login mobile keeps its card size and centering stable across viewport chan
   assert.match(loginCss, /border-radius: 48px/);
   assert.match(loginMobileCss, /width: 86%/);
   assert.match(loginMobileCss, /height: 82vh;\s*height: 82svh;/);
-  assert.match(loginCss, /\.pin-keypad button \{\s*width: min\(100%, clamp\(70px, min\(9vw, 9vh\), 88px\)\);\s*aspect-ratio: 1;/);
-  assert.match(loginMobileCss, /\.pin-keypad button \{\s*width: min\(100%, clamp\(60px, min\(19vw, 9vh\), 86px\)\);\s*height: auto;/);
+  assert.match(
+    loginCss,
+    /\.pin-keypad button \{\s*width: min\(100%, clamp\(70px, min\(9vw, 9vh\), 88px\)\);\s*aspect-ratio: 1;/,
+  );
+  assert.match(
+    loginMobileCss,
+    /\.pin-keypad button \{\s*width: min\(100%, clamp\(60px, min\(19vw, 9vh\), 86px\)\);\s*height: auto;/,
+  );
   assert.match(loginCss, /-webkit-tap-highlight-color: transparent/);
   assert.match(loginCss, /\.pin-keypad button:focus:not\(:focus-visible\)\s*\{\s*outline: none;/);
   assert.match(loginCss, /#register-form \.custom-field\s*\{\s*height: 52px;\s*min-height: 52px;/);
