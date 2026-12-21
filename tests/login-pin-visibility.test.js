@@ -59,8 +59,8 @@ test('keypad login muncul setelah panel saat beralih dari Daftar ke Login', () =
 });
 
 test('PIN salah menampilkan enam ikon silang solid dan nudge singkat', () => {
-  assert.match(html, /<h1>Login<\/h1>/);
-  assert.match(html, /loginTitle\.textContent=rejectedPin\?'PIN Anda salah':'Login'/);
+  assert.match(html, /<h1>Welcome<\/h1>/);
+  assert.match(html, /loginTitle\.textContent=rejectedPin\?'PIN Anda salah':'Welcome'/);
   assert.match(html, /loginTitle\.classList\.toggle\('is-invalid',rejectedPin\)/);
   assert.match(css, /\.form-box\.login h1\.is-invalid\s*\{[^}]*color: #c6283d/);
   assert.match(html, /error\?\.kind==='credentials'\?'PIN tidak cocok'/);
