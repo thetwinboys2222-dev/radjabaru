@@ -29,7 +29,8 @@ test('home stock gallery images are larger and the navy overlay is lighter', () 
   const stockItem = css.match(/\.stock-gallery-item\s*\{([^}]+)\}/);
   assert.ok(stockItem);
   assert.match(stockItem[1], /flex: 0 0 164px/);
-  assert.match(stockItem[1], /height: 108px/);
+  assert.match(stockItem[1], /aspect-ratio: 1/);
+  assert.match(css, /\.stock-gallery-item img\s*\{[^}]*object-fit: contain/);
   assert.match(css, /\.stock-gallery-head h2\s*\{[^}]*font-size: 16px/);
   assert.match(css, /rgba\(8, 27, 57, \.42\)/);
 });
@@ -45,19 +46,25 @@ test('product cards offer a variant action that keeps using the product detail f
 });
 
 test('Pesanan service worker caches the redesign stylesheet and shared background', () => {
-  assert.match(sw, /const CACHE_VERSION = 'radja-pwa-v14\.16'/);
+  assert.match(sw, /const CACHE_VERSION = 'radja-pwa-v14\.17'/);
   assert.match(sw, /'\.\/pesanan-redesign\.css'/);
   assert.match(sw, /'\.\.\/app\/workspace-team\.webp'/);
   assert.doesNotMatch(sw, /'\.\/radja-kids-bg\.webp'/);
 });
 
 test('home shows a shuffled, automatically scrolling gallery of in-stock product photos', () => {
+  const gallery = app.slice(
+    app.indexOf('function renderHomeStockGallery()'),
+    app.indexOf('function openProduct(', app.indexOf('function renderHomeStockGallery()')),
+  );
   assert.match(html, /id="homeStockGallery"/);
-  assert.match(app, /function renderHomeStockGallery\(\)/);
-  assert.match(app, /p\.aktif && p\.totalStok > 0 && p\.img/);
-  assert.match(app, /Math\.random\(\) \* \(i \+ 1\)/);
+  assert.match(gallery, /p\.aktif && p\.totalStok > 0 && p\.img/);
+  assert.match(gallery, /Math\.random\(\) \* \(i \+ 1\)/);
+  assert.match(gallery, /<img width="164" height="164" src=/);
+  assert.match(gallery, /loading="eager" fetchpriority="low" decoding="async"/);
+  assert.match(gallery, /loading="eager" decoding="async"/);
   assert.match(
-    app,
+    gallery,
     /button\.addEventListener\('click', \(\) => openProduct\(button\.dataset\.productId\)\)/,
   );
   assert.match(css, /animation: stock-gallery-scroll 38s linear infinite/);

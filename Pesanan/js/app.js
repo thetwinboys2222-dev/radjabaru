@@ -1367,12 +1367,14 @@ function renderHomeStockGallery() {
         '" aria-label="Lihat ' +
         esc(p.name) +
         '"') +
-    '><img src="' +
+    '><img width="164" height="164" src="' +
     esc(p.img) +
     '" alt="' +
     esc(p.name) +
     '"' +
-    (duplicate ? ' aria-hidden="true"' : ' loading="lazy" decoding="async"') +
+    (duplicate
+      ? ' aria-hidden="true" loading="eager" decoding="async"'
+      : ' loading="eager" fetchpriority="low" decoding="async"') +
     '><span>' +
     esc(p.name) +
     '</span></' +
