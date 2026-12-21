@@ -1127,7 +1127,7 @@ function doSearch(e) {
   go('catalog');
 }
 
-function cardHTML(p, dispColor) {
+function cardHTML(p, dispColor, imgIdPrefix = 'catimg-') {
   dispColor = dispColor || p.bestColor;
   const habis = dispColor ? stokForColor(p, dispColor.n) <= 0 : p.totalStok <= 0;
   const isBest =
@@ -1149,7 +1149,8 @@ function cardHTML(p, dispColor) {
     ')">' +
     '<div class="ph' +
     (habis ? ' stok-off' : '') +
-    '"><img id="catimg-' +
+    '"><img id="' +
+    imgIdPrefix +
     p.id +
     '" src="' +
     img +
@@ -1180,7 +1181,7 @@ function cardHTML(p, dispColor) {
 let _catImgGen = 0;
 let _catImgObserver = null; // IntersectionObserver aktif untuk render katalog saat ini
 // Proses tint/overlay SATU produk (dipanggil saat kartunya masuk/mendekati viewport, bukan langsung semua)
-function _processCatalogBestColorImg(p, gen, dispColor) {
+function _processCatalogBestColorImg(p, gen, dispColor, imgIdPrefix = 'catimg-') {
   dispColor = dispColor || p.bestColor;
   const colorName = dispColor ? dispColor.n : '';
   const cUp = colorName.trim().toUpperCase();
@@ -1194,7 +1195,7 @@ function _processCatalogBestColorImg(p, gen, dispColor) {
   const ovNow = hasOverlay ? Object.assign({}, p.overlay, { invert: invertNow }) : null;
   composeImage(p.baseImg, ovNow, tintHex, function (url) {
     if (gen !== _catImgGen) return; // ada pemanggilan render katalog yang lebih baru, abaikan hasil basi ini
-    const tag = document.getElementById('catimg-' + p.id);
+    const tag = document.getElementById(imgIdPrefix + p.id);
     if (tag) tag.src = url;
   });
 }
@@ -1203,7 +1204,7 @@ function _processCatalogBestColorImg(p, gen, dispColor) {
 // kelas menengah-bawah ini bikin thread nge-freeze sesaat kalau banyak produk butuh auto-tint/overlay.
 // Sekarang pakai IntersectionObserver: proses tint/overlay baru jalan saat kartu itu masuk (atau mendekati,
 // via rootMargin) area layar, jadi beban CPU tersebar mengikuti scroll, bukan numpuk di satu waktu.
-function applyCatalogBestColorImgs(list, dispColorMap) {
+function applyCatalogBestColorImgs(list, dispColorMap, imgIdPrefix = 'catimg-') {
   dispColorMap = dispColorMap || {};
   const gen = ++_catImgGen; // token generasi — proses lama yang selesai belakangan tidak boleh menimpa hasil yang lebih baru
   if (_catImgObserver) {
@@ -1216,7 +1217,7 @@ function applyCatalogBestColorImgs(list, dispColorMap) {
   });
   if (!('IntersectionObserver' in window)) {
     // Fallback untuk browser sangat lama tanpa IntersectionObserver: perilaku lama (proses semua langsung)
-    list.forEach((p) => _processCatalogBestColorImg(p, gen, dispColorMap[p.id]));
+    list.forEach((p) => _processCatalogBestColorImg(p, gen, dispColorMap[p.id], imgIdPrefix));
     return;
   }
   _catImgObserver = new IntersectionObserver(
@@ -1224,15 +1225,15 @@ function applyCatalogBestColorImgs(list, dispColorMap) {
       entries.forEach(function (entry) {
         if (!entry.isIntersecting) return;
         _catImgObserver.unobserve(entry.target);
-        const id = entry.target.id.replace('catimg-', '');
+        const id = entry.target.id.slice(imgIdPrefix.length);
         const p = byId[id];
-        if (p) _processCatalogBestColorImg(p, gen, dispColorMap[id]);
+        if (p) _processCatalogBestColorImg(p, gen, dispColorMap[id], imgIdPrefix);
       });
     },
     { root: null, rootMargin: '400px 0px', threshold: 0.01 },
   ); // rootMargin 400px: mulai proses sebelum kartu benar2 kelihatan, biar tak "kosong sesaat" saat scroll
   list.forEach(function (p) {
-    const tag = document.getElementById('catimg-' + p.id);
+    const tag = document.getElementById(imgIdPrefix + p.id);
     if (tag) _catImgObserver.observe(tag);
   });
 }
@@ -1416,25 +1417,11 @@ function renderHomeShowcase(products) {
     if (!document.body.classList.contains('home-view')) return;
     const first = homeShowcaseProducts[homeShowcaseIndex % homeShowcaseProducts.length];
     const second = homeShowcaseProducts[(homeShowcaseIndex + 1) % homeShowcaseProducts.length];
-    showcase.innerHTML = [first, second]
-      .map(
-        (product) =>
-          '<button class="home-showcase-item" type="button" data-product-id="' +
-          esc(product.id) +
-          '" aria-label="Lihat ' +
-          esc(product.name) +
-          '"><img width="320" height="320" src="' +
-          esc(product.img) +
-          '" alt="' +
-          esc(product.name) +
-          '" loading="eager" decoding="async"><span>' +
-          esc(product.name) +
-          '</span></button>',
-      )
+    const pair = [first, second];
+    showcase.innerHTML = pair
+      .map((product) => cardHTML(product, undefined, 'homecatimg-'))
       .join('');
-    showcase.querySelectorAll('.home-showcase-item').forEach((button) => {
-      button.addEventListener('click', () => openProduct(button.dataset.productId));
-    });
+    applyCatalogBestColorImgs(pair, undefined, 'homecatimg-');
   };
 
   renderPair();

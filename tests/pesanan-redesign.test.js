@@ -40,6 +40,9 @@ test('home fits mobile viewport without scrolling and scales content for shorter
   assert.match(css, /max-height: 680px[\s\S]*body\.home-view \.stock-gallery-item/);
   assert.match(css, /max-height: 680px[\s\S]*17dvh/);
   assert.match(css, /max-height: 780px[\s\S]*body\.home-view \.home-showcase\s*\{\s*display: none/);
+  assert.match(css, /body\.home-view \.home-showcase\s*\{[^}]*margin-top: clamp/);
+  assert.doesNotMatch(css, /body\.home-view \.home-showcase\s*\{[^}]*margin-top: auto/);
+  assert.match(css, /\.home-showcase-grid \.p-card/);
 });
 
 test('contact details are placed in the compact blue footer without the copyright line', () => {
@@ -84,7 +87,7 @@ test('product cards offer a variant action that keeps using the product detail f
 });
 
 test('Pesanan service worker caches the redesign stylesheet and shared background', () => {
-  assert.match(sw, /const CACHE_VERSION = 'radja-pwa-v14\.28'/);
+  assert.match(sw, /const CACHE_VERSION = 'radja-pwa-v14\.29'/);
   assert.match(sw, /'\.\/pesanan-redesign\.css'/);
   assert.match(sw, /'\.\.\/app\/workspace-team\.webp'/);
   assert.doesNotMatch(sw, /'\.\/radja-kids-bg\.webp'/);
@@ -126,6 +129,9 @@ test('home keeps the scrolling stock gallery and rotates two featured products e
     /homeShowcaseProducts\[\(homeShowcaseIndex \+ 1\) % homeShowcaseProducts\.length\]/,
   );
   assert.match(showcase, /setInterval\([\s\S]*15000/);
-  assert.match(showcase, /class="home-showcase-item" type="button"/);
-  assert.match(showcase, /openProduct\(button\.dataset\.productId\)/);
+  assert.match(showcase, /cardHTML\(product, undefined, 'homecatimg-'\)/);
+  assert.match(showcase, /applyCatalogBestColorImgs\(pair, undefined, 'homecatimg-'\)/);
+  assert.match(app, /'<div class="p-price">'\s*\+\s*priceLabel\(p\)/);
+  assert.match(app, /class="p-buy-cta"/);
+  assert.match(app, /function cardHTML\(p, dispColor, imgIdPrefix = 'catimg-'\)/);
 });
